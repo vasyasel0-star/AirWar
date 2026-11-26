@@ -1,0 +1,45 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0-or-later"
+issueTrackerURL = "https://github.com/RBXLU/Project-AirSystem/issues"
+
+[[mods]]
+modId = "airwar"
+version = "1.1.1"
+displayName = "AirWar"
+logoFile = "logo.png"
+authors = "STX"
+credits = "Based on Project AirSystem by RBXLU (GPL-3.0-or-later)"
+description = '''
+Take the war to the sky. AirWar adds a full set of drones for Minecraft: scouts, FPV strikers, cargo carriers and loitering munitions flown by remote control or autopilot, with live camera feeds, radar stations and air raid sirens. Highly configurable, with optional integrations for TaCZ and Superb Warfare.
+
+Based on Project AirSystem by RBXLU, used under GPL-3.0-or-later.
+'''
+
+[[dependencies.airwar]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.209,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.airwar]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.airwar]]
+modId = "tacz"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.airwar]]
+modId = "superbwarfare"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

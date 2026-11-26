@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "airwar:block/shahed_launcher"}, "facing=east": {"model": "airwar:block/shahed_launcher", "y": 90}, "facing=south": {"model": "airwar:block/shahed_launcher", "y": 180}, "facing=west": {"model": "airwar:block/shahed_launcher", "y": 270}}}

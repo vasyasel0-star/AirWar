@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["TTT","TGT","TTT"],"key":{"T":{"item":"minecraft:tnt"},"G":{"item":"minecraft:gunpowder"}},"result":{"id":"airwar:warhead_module","count":1}}

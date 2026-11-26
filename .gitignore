@@ -1,0 +1,26 @@
+# Gradle files
+.gradle/
+build/
+
+# Run directories
+run/
+run-data/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+bin/
+out/
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# local tools
+mingit/

@@ -1,0 +1,298 @@
+{
+  "siren_alert": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:siren_alert",
+        "stream": false
+      }
+    ]
+  },
+  "siren_all_clear": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:siren_all_clear",
+        "stream": false
+      }
+    ]
+  },
+  "alarm_button_click": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:alarm_button_click",
+        "stream": false
+      }
+    ]
+  },
+  "drone_piston": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_piston",
+        "stream": false
+      }
+    ]
+  },
+  "drone_jet": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_jet",
+        "stream": false
+      }
+    ]
+  },
+  "drone_electric": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_electric",
+        "stream": false
+      }
+    ]
+  },
+  "drone_dive": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_dive",
+        "stream": false
+      }
+    ]
+  },
+  "drone_launch": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_launch",
+        "stream": false
+      }
+    ]
+  },
+  "engine_failure": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:engine_failure",
+        "stream": false
+      }
+    ]
+  },
+  "explosion_near": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:explosion_near",
+        "stream": false
+      }
+    ]
+  },
+  "explosion_distant": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:explosion_distant",
+        "stream": false
+      }
+    ]
+  },
+  "window_shatter": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:window_shatter",
+        "stream": false
+      }
+    ]
+  },
+  "debris_fall": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:debris_fall",
+        "stream": false
+      }
+    ]
+  },
+  "radar_lock": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "airwar:radar_lock",
+        "stream": false
+      }
+    ]
+  },
+  "remote_beep": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "airwar:remote_beep",
+        "stream": false
+      }
+    ]
+  },
+  "remote_error": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "airwar:remote_error",
+        "stream": false
+      }
+    ]
+  },
+  "map_mark": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "airwar:map_mark",
+        "stream": false
+      }
+    ]
+  },
+  "silence": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "airwar:silence",
+        "stream": false
+      }
+    ]
+  },
+  "drone_boxer": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_boxer",
+        "stream": false
+      }
+    ]
+  },
+  "drone_single": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_single",
+        "stream": false
+      }
+    ]
+  },
+  "drone_turbofan": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_turbofan",
+        "stream": false
+      }
+    ]
+  },
+  "drone_quad": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_quad",
+        "stream": false
+      }
+    ]
+  },
+  "drone_hex": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:drone_hex",
+        "stream": false
+      }
+    ]
+  },
+  "launch_rato": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:launch_rato",
+        "stream": false
+      }
+    ]
+  },
+  "launch_catapult": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:launch_catapult",
+        "stream": false
+      }
+    ]
+  },
+  "launch_runway": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:launch_runway",
+        "stream": false
+      }
+    ]
+  },
+  "launch_rotor": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:launch_rotor",
+        "stream": false
+      }
+    ]
+  },
+  "land_parachute": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:land_parachute",
+        "stream": false
+      }
+    ]
+  },
+  "touchdown_soft": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:touchdown_soft",
+        "stream": false
+      }
+    ]
+  },
+  "land_runway": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:land_runway",
+        "stream": false
+      }
+    ]
+  },
+  "land_rotor": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:land_rotor",
+        "stream": false
+      }
+    ]
+  },
+  "hornet_shot": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:hornet_shot1",
+        "stream": false
+      },
+      {
+        "name": "airwar:hornet_shot2",
+        "stream": false
+      },
+      {
+        "name": "airwar:hornet_shot3",
+        "stream": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":[" N ","CCC"," W "],"key":{"N":{"item":"minecraft:iron_nugget"},"C":{"item":"minecraft:charcoal"},"W":{"item":"minecraft:water_bucket"}},"result":{"count":2,"item":"airwar:drone_fuel"}}

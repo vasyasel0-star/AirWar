@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"airwar:block/drone"},"facing=east":{"model":"airwar:block/drone","y":90},"facing=south":{"model":"airwar:block/drone","y":180},"facing=west":{"model":"airwar:block/drone","y":270}}}

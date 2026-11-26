@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":[" N ","KKK"," W "],"key":{"N":{"item":"minecraft:iron_nugget"},"K":{"item":"minecraft:dried_kelp_block"},"W":{"item":"minecraft:water_bucket"}},"result":{"id":"airwar:drone_fuel","count":2}}

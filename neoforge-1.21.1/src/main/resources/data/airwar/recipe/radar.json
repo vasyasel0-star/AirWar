@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"building","pattern":["GDG","ICI","III"],"key":{"G":{"item":"airwar:guidance_module"},"D":{"item":"minecraft:copper_block"},"I":{"item":"minecraft:iron_ingot"},"C":{"item":"minecraft:redstone_block"}},"result":{"id":"airwar:radar","count":1}}

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":[" I ","CRC","CRC"],"key":{"I":{"item":"minecraft:iron_nugget"},"C":{"item":"minecraft:copper_ingot"},"R":{"item":"minecraft:redstone"}},"result":{"id":"airwar:battery_pack","count":1}}

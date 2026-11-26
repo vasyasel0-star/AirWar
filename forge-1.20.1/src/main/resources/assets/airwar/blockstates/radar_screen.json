@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"airwar:block/radar_screen"},"facing=east":{"model":"airwar:block/radar_screen","y":90},"facing=south":{"model":"airwar:block/radar_screen","y":180},"facing=west":{"model":"airwar:block/radar_screen","y":270}}}

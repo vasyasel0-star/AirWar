@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: airwar
+Specification-Vendor: RBXLU
+Specification-Version: 1
+Implementation-Title: Project AirWar
+Implementation-Version: 1.1.0
+Implementation-Vendor: RBXLU
+Created-By: 21.0.12.1 (Ubuntu)
+
