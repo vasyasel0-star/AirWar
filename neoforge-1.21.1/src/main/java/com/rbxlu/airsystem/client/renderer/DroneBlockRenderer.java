@@ -53,8 +53,16 @@ implements BlockEntityRenderer<DroneBlockEntity> {
         if (droneBlockEntity.getKind() == DroneKind.STRIZH) {
             poseStack.translate(0.0, 0.26, 0.0);
         }
+        boolean onLauncher = false;
+        if (droneBlockEntity.getLevel() != null && droneBlockEntity.getBlockPos() != null) {
+            onLauncher = com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(droneBlockEntity.getLevel(), droneBlockEntity.getBlockPos());
+        }
         float f2 = ((Direction)droneBlockEntity.getBlockState().getValue((Property)DroneBlock.FACING)).toYRot();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - f2));
+        if (onLauncher) {
+            poseStack.translate(0.0, 0.65, -0.2);
+            poseStack.mulPose(Axis.XP.rotationDegrees(15.0f));
+        }
         poseStack.scale(-1.0f, -1.0f, 1.0f);
         DroneModel droneModel = this.model(droneBlockEntity.getKind());
         droneModel.setup(DroneState.IDLE, false, 0.0f, 0.0f);

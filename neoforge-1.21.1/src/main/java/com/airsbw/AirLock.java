@@ -92,13 +92,13 @@ public class AirLock {
             AirLockPlace.place(bee, vec3, object2.velocity(), object2.box());
             bee.setDeltaMovement(object2.velocity());
         }
-        Iterator<Object> iterator = PROXY.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Bee>> iterator = PROXY.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry entry = (Map.Entry)iterator.next();
-            vec3 = (Bee)entry.getValue();
-            if (vec3.level() != serverLevel || hashSet.contains(entry.getKey())) continue;
-            AirLock.forget(scoreboard, (Entity)vec3);
-            vec3.discard();
+            Map.Entry<UUID, Bee> entry = iterator.next();
+            Bee bee = entry.getValue();
+            if (bee.level() != serverLevel || hashSet.contains(entry.getKey())) continue;
+            AirLock.forget(scoreboard, (Entity)bee);
+            bee.discard();
             iterator.remove();
         }
     }

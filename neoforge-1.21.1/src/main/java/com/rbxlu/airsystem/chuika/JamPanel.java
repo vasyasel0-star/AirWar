@@ -312,19 +312,19 @@ public final class JamPanel {
                 return;
             }
             JamPanel.collect(minecraft, droneFeedScreen);
-            throwable = post.getGuiGraphics();
+            net.minecraft.client.gui.GuiGraphics guiGraphics = post.getGuiGraphics();
             Font font = minecraft.font;
-            throwable.fill(0, 0, droneFeedScreen.width, droneFeedScreen.height, Theme.map(-1342177280));
-            throwable.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
-            throwable.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
-            throwable.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
-            throwable.drawString(font, "\u041f\u0423\u041b\u042c\u0422 \u0427\u0423\u0419\u041a\u0410  \u2014  \u0412\u042b\u0411\u041e\u0420 \u0414\u0420\u041e\u041d\u0410", lx + 8, ly + 6, Theme.map(-6297441));
+            guiGraphics.fill(0, 0, droneFeedScreen.width, droneFeedScreen.height, Theme.map(-1342177280));
+            guiGraphics.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
+            guiGraphics.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
+            guiGraphics.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
+            guiGraphics.drawString(font, "\u041f\u0423\u041b\u042c\u0422 \u0427\u0423\u0419\u041a\u0410  \u2014  \u0412\u042b\u0411\u041e\u0420 \u0414\u0420\u041e\u041d\u0410", lx + 8, ly + 6, Theme.map(-6297441));
             String string = shown + " / 200 m";
-            throwable.drawString(font, string, lx + lw - 8 - font.width(string), ly + 6, Theme.map(-7362417));
+            guiGraphics.drawString(font, string, lx + lw - 8 - font.width(string), ly + 6, Theme.map(-7362417));
             ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
             if (shown == 0) {
                 String string2 = "\u041d\u0435\u0442 \u0434\u0440\u043e\u043d\u043e\u0432 \u0432 \u0437\u043e\u043d\u0435 200 \u0431\u043b\u043e\u043a\u043e\u0432";
-                throwable.drawString(font, string2, lx + (lw - font.width(string2)) / 2, ly + 40, Theme.map(-4144960));
+                guiGraphics.drawString(font, string2, lx + (lw - font.width(string2)) / 2, ly + 40, Theme.map(-4144960));
             }
             int n = JamPanel.cols();
             int n2 = post.getMouseX();
@@ -337,29 +337,29 @@ public final class JamPanel {
                 int n5 = JamPanel.cellY(i, n);
                 boolean bl2 = n2 >= n4 && n2 < n4 + 78 - 4 && n3 >= n5 && n3 < n5 + 74 - 4;
                 boolean bl3 = bl = clientDrone != null && clientDrone.netId() == clientDrone2.netId();
-                throwable.fill(n4, n5, n4 + 78 - 4, n5 + 74 - 4, bl ? Theme.map(-13673937) : (bl2 ? Theme.map(-14009814) : Theme.map(-15196136)));
+                guiGraphics.fill(n4, n5, n4 + 78 - 4, n5 + 74 - 4, bl ? Theme.map(-13673937) : (bl2 ? Theme.map(-14009814) : Theme.map(-15196136)));
                 if (bl2 || bl) {
                     int n6 = bl ? Theme.map(-8586116) : Theme.map(-5189456);
-                    throwable.fill(n4, n5, n4 + 78 - 4, n5 + 1, n6);
-                    throwable.fill(n4, n5 + 74 - 5, n4 + 78 - 4, n5 + 74 - 4, n6);
-                    throwable.fill(n4, n5, n4 + 1, n5 + 74 - 4, n6);
-                    throwable.fill(n4 + 78 - 5, n5, n4 + 78 - 4, n5 + 74 - 4, n6);
+                    guiGraphics.fill(n4, n5, n4 + 78 - 4, n5 + 1, n6);
+                    guiGraphics.fill(n4, n5 + 74 - 5, n4 + 78 - 4, n5 + 74 - 4, n6);
+                    guiGraphics.fill(n4, n5, n4 + 1, n5 + 74 - 4, n6);
+                    guiGraphics.fill(n4 + 78 - 5, n5, n4 + 78 - 4, n5 + 74 - 4, n6);
                 }
                 if (ICONS.contains(string3 = clientDrone2.kind().getId())) {
-                    throwable.blit(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)("textures/item/" + string3 + ".png")), n4 + 17, n5 + 3, 40, 40, 0.0f, 0.0f, 64, 64, 64, 64);
+                    guiGraphics.blit(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)("textures/item/" + string3 + ".png")), n4 + 17, n5 + 3, 40, 40, 0.0f, 0.0f, 64, 64, 64, 64);
                 } else {
-                    throwable.fill(n4 + 17, n5 + 6, n4 + 53, n5 + 40, Theme.map(-12957126));
+                    guiGraphics.fill(n4 + 17, n5 + 6, n4 + 53, n5 + 40, Theme.map(-12957126));
                 }
                 String string4 = JamPanel.name(clientDrone2);
                 while (string4.length() > 3 && font.width(string4) > 70) {
                     string4 = string4.substring(0, string4.length() - 1);
                 }
-                throwable.drawString(font, string4, n4 + (74 - font.width(string4)) / 2, n5 + 46, Theme.map(-2039584));
+                guiGraphics.drawString(font, string4, n4 + (74 - font.width(string4)) / 2, n5 + 46, Theme.map(-2039584));
                 String string5 = (int)Math.sqrt(JamPanel.dist2(clientDrone2)) + " m";
-                throwable.drawString(font, string5, n4 + (74 - font.width(string5)) / 2, n5 + 57, bl ? Theme.map(-6297441) : Theme.map(-7362417));
+                guiGraphics.drawString(font, string5, n4 + (74 - font.width(string5)) / 2, n5 + 57, bl ? Theme.map(-6297441) : Theme.map(-7362417));
             }
             String string6 = "[TAB] \u0437\u0430\u043a\u0440\u044b\u0442\u044c / \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0443\u043b\u044c\u0442   \u2022   \u041a\u043b\u0438\u043a \u043f\u043e \u0434\u0440\u043e\u043d\u0443 \u2014 \u043a\u0430\u043c\u0435\u0440\u0430";
-            throwable.drawString(font, string6, lx + (lw - font.width(string6)) / 2, ly + lh - 12, Theme.map(-9404304));
+            guiGraphics.drawString(font, string6, lx + (lw - font.width(string6)) / 2, ly + lh - 12, Theme.map(-9404304));
         }
         catch (Throwable throwable) {
             RC.log(throwable);

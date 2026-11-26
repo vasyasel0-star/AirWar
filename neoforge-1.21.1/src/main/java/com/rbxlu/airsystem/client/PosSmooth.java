@@ -23,6 +23,21 @@ public final class PosSmooth {
     private PosSmooth() {
     }
 
+    private static final class S {
+        final double[] x = new double[16];
+        final double[] y = new double[16];
+        final double[] z = new double[16];
+        long newest;
+        int count;
+        double clock;
+        boolean clockInit;
+        long lastNs;
+        boolean haveR;
+        double rx;
+        double ry;
+        double rz;
+    }
+
     /*
      * WARNING - Removed try catching itself - possible behaviour change.
      */
