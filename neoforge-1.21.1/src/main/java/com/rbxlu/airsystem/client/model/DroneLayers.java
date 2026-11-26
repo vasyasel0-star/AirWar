@@ -456,24 +456,6 @@ public final class DroneLayers {
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
             case GERBERA -> new Vector3f(0.0f, 6.5f, -29.0f);
         };
-            case 19 -> new Vector3f(0.0f, -5.2f, -30.5f);
-            case 20 -> new Vector3f(0.0f, 1.5f, -14.5f);
-            case 21 -> new Vector3f(0.0f, 6.5f, -26.0f);
-            case 22 -> new Vector3f(0.0f, 6.5f, -23.0f);
-            case 23 -> new Vector3f(0.0f, 23.5f, -73.5f);
-            case 24 -> new Vector3f(0.0f, 3.5f, -46.0f);
-            case 25 -> new Vector3f(0.0f, 1.0f, -12.0f);
-            case 26 -> new Vector3f(0.0f, 1.5f, -13.5f);
-            case 27 -> new Vector3f(0.0f, 2.5f, -15.5f);
-            case 28 -> new Vector3f(0.0f, 3.4f, -6.2f);
-            case 29 -> new Vector3f(0.0f, 4.76f, -8.679999f);
-            case 30 -> new Vector3f(0.0f, 3.06f, -5.5799994f);
-            case 31 -> new Vector3f(0.0f, 7.4800005f, -13.64f);
-            case 32 -> new Vector3f(0.0f, 6.5f, -40.5f);
-            case 33 -> new Vector3f(0.0f, 6.5f, -40.5f);
-            case 34 -> new Vector3f(0.0f, 6.5f, -37.8f);
-            case 35 -> new Vector3f(0.0f, 6.5f, -29.0f);
-        };
     }
 
     private DroneLayers() {
