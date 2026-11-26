@@ -49,7 +49,6 @@ public final class ModCreativeTabs {
         ModCreativeTabs.header(output, "itemGroup.airwar.section.equipment");
         output.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
         output.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
-        output.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
         ModCreativeTabs.acceptById(output, "chuika");
         ModCreativeTabs.acceptById(output, "signal_jammer");
         output.accept((ItemLike)ModItems.RADAR.get());

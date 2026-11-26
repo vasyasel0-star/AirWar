@@ -50,7 +50,6 @@ public final class ModItems {
     public static final DeferredHolder<Item, BlockItem> NET_MOUNT = ITEMS.register("net_mount", () -> new BlockItem((Block)ModBlocks.NET_MOUNT.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> DRONE_NET = ITEMS.register("drone_net", () -> new BlockItem((Block)ModBlocks.DRONE_NET.get(), new Item.Properties()));
     public static final DeferredHolder<Item, BlockItem> ASSEMBLY_BENCH = ITEMS.register("assembly_bench", () -> new BlockItem((Block)ModBlocks.ASSEMBLY_BENCH.get(), new Item.Properties()));
-    public static final DeferredHolder<Item, BlockItem> SHAHED_LAUNCHER = ITEMS.register("shahed_launcher", () -> new BlockItem((Block)ModBlocks.SHAHED_LAUNCHER.get(), new Item.Properties()));
     public static final DeferredHolder<Item, Item> DRONE_FUEL = ITEMS.register("drone_fuel", () -> new Item(new Item.Properties()));
     public static final DeferredHolder<Item, Item> BATTERY_PACK = ITEMS.register("battery_pack", () -> new Item(new Item.Properties()));
 

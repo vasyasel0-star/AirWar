@@ -29,8 +29,6 @@ import com.rbxlu.airsystem.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
-import net.minecraft.world.level.BlockGetter;
 import com.rbxlu.airsystem.content.drone.DroneState;
 import com.rbxlu.airsystem.content.drone.Munition;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
@@ -326,12 +324,6 @@ public final class ServerPayloadHandler {
             ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_too_many");
             return;
         }
-        if (LauncherBlock.requiresLauncher(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, (BlockPos)droneFlight)) {
-            LauncherBlock.misfire(serverLevel, (BlockPos)droneFlight, droneBlockEntity);
-            itemStack.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.misfire");
-            return;
-        }
         boolean bl2 = !bl || targetPoint == null || !((DroneFit)object2).guidance();
         BlockPos blockPos = bl2 ? BlockPos.ZERO : targetPoint.pos();
         float f = bl2 ? droneBlockEntity.launchYaw() : droneBlockEntity.launchYaw(blockPos);
@@ -384,11 +376,6 @@ public final class ServerPayloadHandler {
             DroneBlockEntity droneBlockEntity = (DroneBlockEntity)((Object)object2);
             object2 = droneBlockEntity.getFit();
             if (!((DroneFit)object2).hasFuel() || !((DroneFit)object2).guidance() || Math.sqrt(blockPos.distToCenterSqr((Position)serverPlayer.position())) > AirSystemConfig.controlRange()) {
-                ++n;
-                continue;
-            }
-            if (LauncherBlock.requiresLauncher(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, blockPos)) {
-                LauncherBlock.misfire(serverLevel, blockPos, droneBlockEntity);
                 ++n;
                 continue;
             }

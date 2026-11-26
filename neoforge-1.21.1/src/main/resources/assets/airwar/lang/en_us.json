@@ -553,7 +553,5 @@
   "airwar.configuration.thrustPercent.tooltip": "§6Developer§r\n§7Engine thrust multiplier. 100 = default.§r",
   "entity.airwar.palianytsia": "Palianytsia",
   "entity.airwar.drone_palianytsia": "Palianytsia",
-  "item.airwar.palianytsia": "Palianytsia",
-  "block.airwar.shahed_launcher": "Shahed Launcher",
-  "message.airwar.remote.misfire": "§cNo launcher! The booster ignited on the ground and the drone blew up"
+  "item.airwar.palianytsia": "Palianytsia"
 }

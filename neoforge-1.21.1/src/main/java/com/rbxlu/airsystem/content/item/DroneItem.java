@@ -27,7 +27,6 @@ import com.rbxlu.airsystem.content.drone.DroneBlock;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
 import com.rbxlu.airsystem.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
 import com.rbxlu.airsystem.registry.ModBlocks;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import java.util.List;
@@ -79,10 +78,6 @@ extends Item {
             return InteractionResult.SUCCESS;
         }
         Direction direction = useOnContext.getPlayer() != null ? useOnContext.getPlayer().getDirection().getOpposite() : Direction.NORTH;
-        BlockState belowState = level.getBlockState(blockPos.below());
-        if (belowState.getBlock() instanceof LauncherBlock) {
-            direction = (Direction)belowState.getValue((Property)LauncherBlock.FACING);
-        }
         level.setBlockAndUpdate(blockPos, (BlockState)((DroneBlock)((Object)ModBlocks.DRONE.get())).defaultBlockState().setValue((Property)DroneBlock.FACING, (Comparable)direction));
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (blockEntity instanceof DroneBlockEntity) {

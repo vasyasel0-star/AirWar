@@ -20,7 +20,6 @@ import com.rbxlu.airsystem.content.alarm.AirRaidSirenBlock;
 import com.rbxlu.airsystem.content.alarm.AlarmButtonBlock;
 import com.rbxlu.airsystem.content.assembly.AssemblyBenchBlock;
 import com.rbxlu.airsystem.content.drone.DroneBlock;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
 import com.rbxlu.airsystem.content.net.DroneNetBlock;
 import com.rbxlu.airsystem.content.net.NetMountBlock;
 import com.rbxlu.airsystem.content.radar.RadarBlock;
@@ -48,7 +47,6 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, NetMountBlock> NET_MOUNT = BLOCKS.register("net_mount", () -> new NetMountBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 4.0f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredHolder<Block, DroneNetBlock> DRONE_NET = BLOCKS.register("drone_net", () -> new DroneNetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).strength(1.0f, 2.0f).sound(SoundType.WOOL).noOcclusion().isViewBlocking((blockState, blockGetter, blockPos) -> false).isSuffocating((blockState, blockGetter, blockPos) -> false)));
     public static final DeferredHolder<Block, AssemblyBenchBlock> ASSEMBLY_BENCH = BLOCKS.register("assembly_bench", () -> new AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
-    public static final DeferredHolder<Block, LauncherBlock> SHAHED_LAUNCHER = BLOCKS.register("shahed_launcher", () -> new LauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
 
     public static void register(IEventBus iEventBus) {
         BLOCKS.register(iEventBus);

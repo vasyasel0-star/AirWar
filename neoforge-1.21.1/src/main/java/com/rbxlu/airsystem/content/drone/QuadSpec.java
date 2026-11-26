@@ -7,6 +7,8 @@ import com.rbxlu.airsystem.client.FlightMode;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 
 public record QuadSpec(float thrustToWeight, float rate, float yawRate, float uptilt, boolean selfLevel) {
+    private final float uptilt;
+
     public static QuadSpec of(DroneKind droneKind) {
         if (droneKind == DroneKind.CARGO) {
             droneKind = DroneKind.VAMPIRE;
