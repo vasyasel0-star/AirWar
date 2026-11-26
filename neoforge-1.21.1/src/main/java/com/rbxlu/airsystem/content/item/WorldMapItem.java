@@ -1,20 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.network.chat.Component
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.InteractionResultHolder
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.Item$Properties
- *  net.minecraft.world.item.Item$TooltipContext
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.TooltipFlag
- *  net.minecraft.world.level.Level
- */
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.client.ClientHooks;
@@ -29,28 +12,30 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.level.Level;
 
-public class WorldMapItem
-extends Item {
-    public WorldMapItem(Item.Properties properties) {
-        super(properties);
-    }
+public class WorldMapItem extends Item {
+   public WorldMapItem(Properties var1) {
+      super(var1);
+   }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (level.isClientSide) {
-            ClientHooks.openWorldMap(interactionHand);
-        }
-        return InteractionResultHolder.sidedSuccess((Object)itemStack, (boolean)level.isClientSide);
-    }
+   public InteractionResultHolder<ItemStack> use(Level var1, Player var2, InteractionHand var3) {
+      ItemStack var4 = var2.getItemInHand(var3);
+      if (var1.isClientSide) {
+         ClientHooks.openWorldMap(var3);
+      }
 
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        ModDataComponents.TargetPoint targetPoint = (ModDataComponents.TargetPoint)itemStack.get((DataComponentType)ModDataComponents.MAP_MARK.get());
-        if (targetPoint != null) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.map.mark", (Object[])new Object[]{targetPoint.toString()}).withStyle(ChatFormatting.GOLD));
-        }
-        list.add((Component)Component.translatable((String)"tooltip.airwar.map.hint").withStyle(ChatFormatting.DARK_GRAY));
-    }
+      return InteractionResultHolder.sidedSuccess(var4, var1.isClientSide);
+   }
+
+   public void appendHoverText(ItemStack var1, TooltipContext var2, List<Component> var3, TooltipFlag var4) {
+      ModDataComponents.TargetPoint var5 = (ModDataComponents.TargetPoint)var1.get((DataComponentType)ModDataComponents.MAP_MARK.get());
+      if (var5 != null) {
+         var3.add(Component.translatable("tooltip.airwar.map.mark", new Object[]{var5.toString()}).withStyle(ChatFormatting.GOLD));
+      }
+
+      var3.add(Component.translatable("tooltip.airwar.map.hint").withStyle(ChatFormatting.DARK_GRAY));
+   }
 }
-

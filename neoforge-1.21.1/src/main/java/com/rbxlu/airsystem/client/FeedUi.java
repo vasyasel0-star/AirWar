@@ -1,22 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  net.minecraft.client.gui.Font
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.components.AbstractWidget
- *  net.minecraft.client.gui.components.events.GuiEventListener
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.chat.FormattedText
- */
 package com.rbxlu.airsystem.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.rbxlu.airsystem.chuika.JamClient;
-import com.rbxlu.airsystem.client.FlightMode;
-import com.rbxlu.airsystem.client.Theme;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -28,119 +13,116 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 
 public final class FeedUi {
-    private static final Map<Object, Integer> PRI = Collections.synchronizedMap(new WeakHashMap());
+   private static final Map<Object, Integer> PRI = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private FeedUi() {
-    }
+   private FeedUi() {
+   }
 
-    private static int classify(int n, int n2) {
-        if (n2 == 8 && n == -154) {
-            return 0;
-        }
-        if (n2 == 32 && n == -154) {
-            return 1;
-        }
-        if (n2 == 8 && n == -80) {
-            return 2;
-        }
-        if (n2 == 32 && n == 84) {
-            return 3;
-        }
-        if (n2 == 8 && n == 84) {
-            return 4;
-        }
-        if (n2 == 56 && n == -154) {
-            return 5;
-        }
-        if (n2 == 32 && n == -100) {
-            return 6;
-        }
-        if (n2 == 32 && n == -76) {
-            return 7;
-        }
-        if (n2 == 32 && n == 80) {
-            return 8;
-        }
-        return -1;
-    }
+   private static int classify(int var0, int var1) {
+      if (var1 == 8 && var0 == -154) {
+         return 0;
+      } else if (var1 == 32 && var0 == -154) {
+         return 1;
+      } else if (var1 == 8 && var0 == -80) {
+         return 2;
+      } else if (var1 == 32 && var0 == 84) {
+         return 3;
+      } else if (var1 == 8 && var0 == 84) {
+         return 4;
+      } else if (var1 == 56 && var0 == -154) {
+         return 5;
+      } else if (var1 == 32 && var0 == -100) {
+         return 6;
+      } else if (var1 == 32 && var0 == -76) {
+         return 7;
+      } else {
+         return var1 == 32 && var0 == 80 ? 8 : -1;
+      }
+   }
 
-    public static void arrange(Screen screen, Font font, int n) {
-        int n2;
-        int n3;
-        Object object2;
-        ArrayList<AbstractWidget> arrayList = new ArrayList<AbstractWidget>();
-        int n4 = n / 2;
-        for (Object object2 : screen.children()) {
-            if (!(object2 instanceof AbstractWidget)) continue;
-            AbstractWidget abstractWidget2 = (AbstractWidget)object2;
-            Integer n5 = PRI.get(abstractWidget2);
-            if (n5 == null) {
-                n3 = FeedUi.classify(abstractWidget2.getX() - n4, abstractWidget2.getY());
-                if (n3 < 0) continue;
-                PRI.put(abstractWidget2, n3);
+   public static void arrange(Screen var0, Font var1, int var2) {
+      ArrayList var3 = new ArrayList();
+      int var4 = var2 / 2;
+
+      for (GuiEventListener var6 : var0.children()) {
+         if (var6 instanceof AbstractWidget) {
+            AbstractWidget var7 = (AbstractWidget)var6;
+            Integer var8 = PRI.get(var7);
+            if (var8 == null) {
+               int var9 = classify(var7.getX() - var4, var7.getY());
+               if (var9 < 0) {
+                  continue;
+               }
+
+               PRI.put(var7, var9);
             }
-            arrayList.add(abstractWidget2);
-        }
-        if (arrayList.isEmpty()) {
-            return;
-        }
-        arrayList.sort(Comparator.comparingInt(abstractWidget -> PRI.get(abstractWidget)));
-        int n6 = arrayList.size();
-        object2 = new int[n6];
-        for (n2 = 0; n2 < n6; ++n2) {
-            int n7 = PRI.get(arrayList.get(n2));
-            object2[n2] = (GuiEventListener)(n7 == 6 || n7 == 8 ? 20 : Math.max(24, font.width((FormattedText)((AbstractWidget)arrayList.get(n2)).getMessage()) + 12));
-        }
-        n2 = 4;
-        int n8 = n - 16;
-        n3 = 0;
-        int n9 = 0;
-        while (n9 < n6) {
-            int n10;
-            int n11 = 0;
-            for (n10 = n9; n10 < n6 && (n10 == n9 || n11 + n2 + object2[n10] <= n8); ++n10) {
-                n11 += (n10 == n9 ? 0 : n2) + object2[n10];
-            }
-            int n12 = (n - n11) / 2;
-            for (int i = n9; i < n10; ++i) {
-                AbstractWidget abstractWidget3 = (AbstractWidget)arrayList.get(i);
-                abstractWidget3.setWidth((int)object2[i]);
-                abstractWidget3.setX(n12);
-                abstractWidget3.setY(4 + n3 * 22);
-                n12 += object2[i] + n2;
-            }
-            ++n3;
-            n9 = n10;
-        }
-    }
 
-    public static void hint(GuiGraphics guiGraphics, Font font, Component component, int n, int n2, int n3) {
-        int n4;
-        if (JamClient.locked()) {
-            return;
-        }
-        if (n3 == Theme.map(-1184275) && FlightMode.cursorHidden) {
-            return;
-        }
-        int n5 = font.width((FormattedText)component);
-        if (n5 <= (n4 = n * 2 - 40) || n5 <= 0) {
-            guiGraphics.drawCenteredString(font, component, n, n2, n3);
-            return;
-        }
-        float f = Math.max(0.5f, (float)n4 / (float)n5);
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        poseStack.translate((float)n, (float)n2, 0.0f);
-        poseStack.scale(f, f, 1.0f);
-        guiGraphics.drawCenteredString(font, component, 0, 0, n3);
-        poseStack.popPose();
-    }
+            var3.add(var7);
+         }
+      }
 
-    public static String modeKey(String string) {
-        return FlightMode.mode == 2 ? "screen.airwar.feed.mode_arcade" : string;
-    }
+      if (!var3.isEmpty()) {
+         var3.sort(Comparator.comparingInt(var0x -> PRI.get(var0x)));
+         int var16 = var3.size();
+         int[] var17 = new int[var16];
+
+         for (int var18 = 0; var18 < var16; var18++) {
+            int var20 = PRI.get(var3.get(var18));
+            var17[var18] = var20 != 6 && var20 != 8 ? Math.max(24, var1.width(((AbstractWidget)var3.get(var18)).getMessage()) + 12) : 20;
+         }
+
+         byte var19 = 4;
+         int var21 = var2 - 16;
+         int var22 = 0;
+         int var10 = 0;
+
+         while (var10 < var16) {
+            int var11 = var10;
+
+            int var12;
+            for (var12 = 0; var11 < var16 && (var11 == var10 || var12 + var19 + var17[var11] <= var21); var11++) {
+               var12 += (var11 == var10 ? 0 : var19) + var17[var11];
+            }
+
+            int var13 = (var2 - var12) / 2;
+
+            for (int var14 = var10; var14 < var11; var14++) {
+               AbstractWidget var15 = (AbstractWidget)var3.get(var14);
+               var15.setWidth(var17[var14]);
+               var15.setX(var13);
+               var15.setY(4 + var22 * 22);
+               var13 += var17[var14] + var19;
+            }
+
+            var22++;
+            var10 = var11;
+         }
+      }
+   }
+
+   public static void hint(GuiGraphics var0, Font var1, Component var2, int var3, int var4, int var5) {
+      if (!JamClient.locked()) {
+         if (var5 != Theme.map(-1184275) || !FlightMode.cursorHidden) {
+            int var6 = var1.width(var2);
+            int var7 = var3 * 2 - 40;
+            if (var6 > var7 && var6 > 0) {
+               float var8 = Math.max(0.5F, (float)var7 / (float)var6);
+               PoseStack var9 = var0.pose();
+               var9.pushPose();
+               var9.translate((float)var3, (float)var4, 0.0F);
+               var9.scale(var8, var8, 1.0F);
+               var0.drawCenteredString(var1, var2, 0, 0, var5);
+               var9.popPose();
+            } else {
+               var0.drawCenteredString(var1, var2, var3, var4, var5);
+            }
+         }
+      }
+   }
+
+   public static String modeKey(String var0) {
+      return FlightMode.mode == 2 ? "screen.airwar.feed.mode_arcade" : var0;
+   }
 }
-

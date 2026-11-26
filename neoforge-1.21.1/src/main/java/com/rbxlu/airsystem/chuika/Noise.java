@@ -1,64 +1,59 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.GuiGraphics
- */
 package com.rbxlu.airsystem.chuika;
 
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.gui.GuiGraphics;
 
 public final class Noise {
-    private Noise() {
-    }
+   private Noise() {
+   }
 
-    private static int argb(int n, int n2) {
-        return n << 24 | n2 << 16 | n2 << 8 | n2;
-    }
+   private static int argb(int var0, int var1) {
+      return var0 << 24 | var1 << 16 | var1 << 8 | var1;
+   }
 
-    public static void draw(GuiGraphics guiGraphics, int n, int n2, float f) {
-        int n3;
-        int n4;
-        int n5;
-        int n6;
-        int n7;
-        if (f <= 0.0f) {
-            return;
-        }
-        if (f > 1.0f) {
-            f = 1.0f;
-        }
-        ThreadLocalRandom threadLocalRandom = ThreadLocalRandom.current();
-        int n8 = (int)(Math.pow(f, 1.6) * 215.0);
-        if (n8 > 0) {
-            guiGraphics.fill(0, 0, n, n2, Noise.argb(Math.min(n8, 235), 120));
-        }
-        int n9 = (int)(260.0f + f * 2600.0f);
-        for (int i = 0; i < n9; ++i) {
-            int n10 = threadLocalRandom.nextInt(n);
-            n7 = threadLocalRandom.nextInt(n2);
-            n6 = 1 + (threadLocalRandom.nextFloat() < f * 0.9f ? 1 : 0) + (threadLocalRandom.nextFloat() < f * 0.45f ? 1 : 0);
-            n5 = Math.min(235, 45 + threadLocalRandom.nextInt(95) + (int)(f * 85.0f));
-            guiGraphics.fill(n10, n7, n10 + n6, n7 + n6, Noise.argb(n5, 90 + threadLocalRandom.nextInt(165)));
-        }
-        long l = System.currentTimeMillis();
-        n7 = 1 + (int)(f * 4.0f);
-        for (n6 = 0; n6 < n7; ++n6) {
-            n5 = 6 + n6 * 3;
-            n4 = (int)((l / (long)n5 + (long)n6 * 97L) % (long)(n2 + 40)) - 20;
-            n3 = 3 + (int)(f * 12.0f);
-            guiGraphics.fill(0, n4, n, n4 + n3, Noise.argb(Math.min(200, 22 + (int)(f * 95.0f)), 175 + n6 * 20 % 70));
-        }
-        n6 = Math.max(2, (int)(14.0f - f * 11.0f));
-        n5 = 1 + (int)(f * 3.0f);
-        for (n4 = 0; n4 < n5; ++n4) {
-            if (threadLocalRandom.nextInt(n6) != 0) continue;
-            n3 = threadLocalRandom.nextInt(n2);
-            int n11 = threadLocalRandom.nextInt(Math.max(1, n / 2));
-            int n12 = n / 6 + threadLocalRandom.nextInt(Math.max(1, n / 3));
-            guiGraphics.fill(n11, n3, Math.min(n, n11 + n12), n3 + 1 + threadLocalRandom.nextInt(2), Noise.argb(80 + threadLocalRandom.nextInt(150), 215));
-        }
-    }
+   public static void draw(GuiGraphics var0, int var1, int var2, float var3) {
+      if (!(var3 <= 0.0F)) {
+         if (var3 > 1.0F) {
+            var3 = 1.0F;
+         }
+
+         ThreadLocalRandom var4 = ThreadLocalRandom.current();
+         int var5 = (int)(Math.pow((double)var3, 1.6) * 215.0);
+         if (var5 > 0) {
+            var0.fill(0, 0, var1, var2, argb(Math.min(var5, 235), 120));
+         }
+
+         int var6 = (int)(260.0F + var3 * 2600.0F);
+
+         for (int var7 = 0; var7 < var6; var7++) {
+            int var8 = var4.nextInt(var1);
+            int var9 = var4.nextInt(var2);
+            int var10 = 1 + (var4.nextFloat() < var3 * 0.9F ? 1 : 0) + (var4.nextFloat() < var3 * 0.45F ? 1 : 0);
+            int var11 = Math.min(235, 45 + var4.nextInt(95) + (int)(var3 * 85.0F));
+            var0.fill(var8, var9, var8 + var10, var9 + var10, argb(var11, 90 + var4.nextInt(165)));
+         }
+
+         long var16 = System.currentTimeMillis();
+         int var17 = 1 + (int)(var3 * 4.0F);
+
+         for (int var18 = 0; var18 < var17; var18++) {
+            int var20 = 6 + var18 * 3;
+            int var12 = (int)((var16 / (long)var20 + (long)var18 * 97L) % (long)(var2 + 40)) - 20;
+            int var13 = 3 + (int)(var3 * 12.0F);
+            var0.fill(0, var12, var1, var12 + var13, argb(Math.min(200, 22 + (int)(var3 * 95.0F)), 175 + var18 * 20 % 70));
+         }
+
+         int var19 = Math.max(2, (int)(14.0F - var3 * 11.0F));
+         int var21 = 1 + (int)(var3 * 3.0F);
+
+         for (int var22 = 0; var22 < var21; var22++) {
+            if (var4.nextInt(var19) == 0) {
+               int var23 = var4.nextInt(var2);
+               int var14 = var4.nextInt(Math.max(1, var1 / 2));
+               int var15 = var1 / 6 + var4.nextInt(Math.max(1, var1 / 3));
+               var0.fill(var14, var23, Math.min(var1, var14 + var15), var23 + 1 + var4.nextInt(2), argb(80 + var4.nextInt(150), 215));
+            }
+         }
+      }
+   }
 }
-

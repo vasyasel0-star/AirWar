@@ -1,28 +1,8 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.blaze3d.vertex.PoseStack$Pose
- *  com.mojang.blaze3d.vertex.VertexConsumer
- *  com.mojang.math.Axis
- *  net.minecraft.client.Camera
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.MultiBufferSource$BufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent$Stage
- */
 package com.rbxlu.airsystem.client.handler;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -31,181 +11,217 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 public final class Fireballs {
-    private static final ResourceLocation FLASH = Fireballs.texture("flash");
-    private static final ResourceLocation[] FIRE = new ResourceLocation[]{Fireballs.texture("fire_0"), Fireballs.texture("fire_1"), Fireballs.texture("fire_2"), Fireballs.texture("fire_3")};
-    private static final int FLASH_TICKS = 7;
-    private static final double FLASH_REACH = 640.0;
-    private static final double FIRE_REACH = 260.0;
-    private static final int MAX_BALLS = 48;
-    private static final List<Ball> BALLS = new ArrayList<Ball>();
+   private static final ResourceLocation FLASH = texture("flash");
+   private static final ResourceLocation[] FIRE = new ResourceLocation[]{texture("fire_0"), texture("fire_1"), texture("fire_2"), texture("fire_3")};
+   private static final int FLASH_TICKS = 7;
+   private static final double FLASH_REACH = 640.0;
+   private static final double FIRE_REACH = 260.0;
+   private static final int MAX_BALLS = 48;
+   private static final List<Fireballs.Ball> BALLS = new ArrayList<>();
 
-    public static void spawn(Vec3 vec3, float f, boolean bl, boolean bl2, RandomSource randomSource) {
-        float f2 = 0.9f + f * (bl2 ? 0.35f : 0.5f);
-        int n = Mth.clamp((int)Math.round(5.0f + f * (bl ? 4.0f : 3.0f)), (int)6, (int)34);
-        int n2 = 0;
-        ArrayList<Puff> arrayList = new ArrayList<Puff>();
-        for (int i = 0; i < n; ++i) {
-            Vec3 vec32 = new Vec3(randomSource.nextGaussian(), randomSource.nextGaussian() * 0.7 + 0.25, randomSource.nextGaussian()).normalize();
-            double d = (double)f2 * 0.45 * Math.sqrt(randomSource.nextDouble());
-            int n3 = 12 + randomSource.nextInt(10) + (bl ? 10 : 0);
-            int n4 = randomSource.nextInt(4);
-            arrayList.add(new Puff(vec32.scale(d), vec32.scale((double)f2 * 0.05).add(0.0, 0.035 + randomSource.nextDouble() * 0.03, 0.0), f2 * (0.55f + randomSource.nextFloat() * 0.6f), randomSource.nextFloat() * 360.0f, (randomSource.nextFloat() - 0.5f) * 8.0f, randomSource.nextInt(FIRE.length), n4, n3));
-            n2 = Math.max(n2, n4 + n3);
-        }
-        Ball ball = new Ball(vec3, f * (bl2 ? 0.6f : 1.0f), Math.max(n2, 7));
-        ball.puffs.addAll(arrayList);
-        BALLS.add(ball);
-        while (BALLS.size() > 48) {
-            BALLS.remove(0);
-        }
-    }
+   public static void spawn(Vec3 var0, float var1, boolean var2, boolean var3, RandomSource var4) {
+      float var5 = 0.9F + var1 * (var3 ? 0.35F : 0.5F);
+      int var6 = Mth.clamp(Math.round(5.0F + var1 * (var2 ? 4.0F : 3.0F)), 6, 34);
+      int var7 = 0;
+      ArrayList var8 = new ArrayList();
 
-    public static void tick() {
-        Iterator<Ball> iterator = BALLS.iterator();
-        while (iterator.hasNext()) {
-            Ball ball = iterator.next();
-            if (++ball.age <= ball.lifetime) continue;
-            iterator.remove();
-        }
-    }
+      for (int var9 = 0; var9 < var6; var9++) {
+         Vec3 var10 = new Vec3(var4.nextGaussian(), var4.nextGaussian() * 0.7 + 0.25, var4.nextGaussian()).normalize();
+         double var11 = (double)var5 * 0.45 * Math.sqrt(var4.nextDouble());
+         int var13 = 12 + var4.nextInt(10) + (var2 ? 10 : 0);
+         int var14 = var4.nextInt(4);
+         var8.add(
+            new Fireballs.Puff(
+               var10.scale(var11),
+               var10.scale((double)var5 * 0.05).add(0.0, 0.035 + var4.nextDouble() * 0.03, 0.0),
+               var5 * (0.55F + var4.nextFloat() * 0.6F),
+               var4.nextFloat() * 360.0F,
+               (var4.nextFloat() - 0.5F) * 8.0F,
+               var4.nextInt(FIRE.length),
+               var14,
+               var13
+            )
+         );
+         var7 = Math.max(var7, var14 + var13);
+      }
 
-    public static void render(RenderLevelStageEvent renderLevelStageEvent) {
-        if (renderLevelStageEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || BALLS.isEmpty()) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
-        float f = renderLevelStageEvent.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Camera camera = renderLevelStageEvent.getCamera();
-        Vec3 vec3 = camera.getPosition();
-        PoseStack poseStack = renderLevelStageEvent.getPoseStack();
-        MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        for (Ball ball : BALLS) {
-            double d = ball.at.distanceTo(vec3);
-            float f2 = (float)ball.age + f;
-            if (d < 260.0) {
-                for (Puff puff : ball.puffs) {
-                    Fireballs.fire(poseStack, (MultiBufferSource)bufferSource, camera, vec3, ball, puff, f2);
-                }
+      Fireballs.Ball var15 = new Fireballs.Ball(var0, var1 * (var3 ? 0.6F : 1.0F), Math.max(var7, 7));
+      var15.puffs.addAll(var8);
+      BALLS.add(var15);
+
+      while (BALLS.size() > 48) {
+         BALLS.remove(0);
+      }
+   }
+
+   public static void tick() {
+      Iterator var0 = BALLS.iterator();
+
+      while (var0.hasNext()) {
+         Fireballs.Ball var1 = (Fireballs.Ball)var0.next();
+         if (++var1.age > var1.lifetime) {
+            var0.remove();
+         }
+      }
+   }
+
+   public static void render(RenderLevelStageEvent var0) {
+      if (var0.getStage() == Stage.AFTER_PARTICLES && !BALLS.isEmpty()) {
+         Minecraft var1 = Minecraft.getInstance();
+         if (var1.level != null) {
+            float var2 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
+            Camera var3 = var0.getCamera();
+            Vec3 var4 = var3.getPosition();
+            PoseStack var5 = var0.getPoseStack();
+            BufferSource var6 = var1.renderBuffers().bufferSource();
+
+            for (Fireballs.Ball var8 : BALLS) {
+               double var9 = var8.at.distanceTo(var4);
+               float var11 = (float)var8.age + var2;
+               if (var9 < 260.0) {
+                  for (Fireballs.Puff var13 : var8.puffs) {
+                     fire(var5, var6, var3, var4, var8, var13, var11);
+                  }
+               }
+
+               if (var9 < 640.0 && var11 < 7.0F) {
+                  flash(var5, var6, var3, var4, var8, var11, var9);
+               }
             }
-            if (!(d < 640.0) || !(f2 < 7.0f)) continue;
-            Fireballs.flash(poseStack, (MultiBufferSource)bufferSource, camera, vec3, ball, f2, d);
-        }
-        bufferSource.endBatch();
-    }
 
-    private static void flash(PoseStack poseStack, MultiBufferSource multiBufferSource, Camera camera, Vec3 vec3, Ball ball, float f, double d) {
-        float f2 = f / 7.0f;
-        float f3 = (1.0f - f2) * (1.0f - f2);
-        float f4 = (2.5f + ball.power * 2.2f) * (0.55f + 0.45f * Mth.sqrt((float)f2)) + (float)d * 0.012f;
-        Fireballs.billboard(poseStack, multiBufferSource.getBuffer(RenderType.eyes((ResourceLocation)FLASH)), camera, vec3, ball.at, f4, 0.0f, f3, f3 * 0.96f, f3 * 0.85f);
-    }
+            var6.endBatch();
+         }
+      }
+   }
 
-    private static void fire(PoseStack poseStack, MultiBufferSource multiBufferSource, Camera camera, Vec3 vec3, Ball ball, Puff puff, float f) {
-        float f2;
-        float f3;
-        float f4;
-        float f5;
-        float f6 = f - (float)puff.delay;
-        if (f6 <= 0.0f || f6 >= (float)puff.life) {
-            return;
-        }
-        float f7 = f6 / (float)puff.life;
-        if (f7 < 0.18f) {
-            f5 = f7 / 0.18f;
-            f4 = 1.0f;
-            f3 = Mth.lerp((float)f5, (float)0.95f, (float)0.62f);
-            f2 = Mth.lerp((float)f5, (float)0.75f, (float)0.18f);
-        } else if (f7 < 0.55f) {
-            f5 = (f7 - 0.18f) / 0.37f;
-            f4 = Mth.lerp((float)f5, (float)1.0f, (float)0.78f);
-            f3 = Mth.lerp((float)f5, (float)0.62f, (float)0.22f);
-            f2 = Mth.lerp((float)f5, (float)0.18f, (float)0.04f);
-        } else {
-            f5 = (f7 - 0.55f) / 0.45f;
-            f4 = Mth.lerp((float)f5, (float)0.78f, (float)0.18f);
-            f3 = Mth.lerp((float)f5, (float)0.22f, (float)0.03f);
-            f2 = Mth.lerp((float)f5, (float)0.04f, (float)0.01f);
-        }
-        f5 = 1.0f - f7 * f7;
-        Vec3 vec32 = ball.at.add(puff.offset.scale(1.0 + (double)f7 * 1.4)).add(puff.drift.scale((double)f6));
-        float f8 = puff.size * (0.45f + 0.75f * Mth.sqrt((float)f7));
-        Fireballs.billboard(poseStack, multiBufferSource.getBuffer(RenderType.eyes((ResourceLocation)FIRE[puff.texture])), camera, vec3, vec32, f8, puff.roll + puff.spin * f6, f4 * f5, f3 * f5, f2 * f5);
-    }
+   private static void flash(PoseStack var0, MultiBufferSource var1, Camera var2, Vec3 var3, Fireballs.Ball var4, float var5, double var6) {
+      float var8 = var5 / 7.0F;
+      float var9 = (1.0F - var8) * (1.0F - var8);
+      float var10 = (2.5F + var4.power * 2.2F) * (0.55F + 0.45F * Mth.sqrt(var8)) + (float)var6 * 0.012F;
+      billboard(var0, var1.getBuffer(RenderType.eyes(FLASH)), var2, var3, var4.at, var10, 0.0F, var9, var9 * 0.96F, var9 * 0.85F);
+   }
 
-    private static void billboard(PoseStack poseStack, VertexConsumer vertexConsumer, Camera camera, Vec3 vec3, Vec3 vec32, float f, float f2, float f3, float f4, float f5) {
-        poseStack.pushPose();
-        poseStack.translate(vec32.x - vec3.x, vec32.y - vec3.y, vec32.z - vec3.z);
-        poseStack.mulPose(camera.rotation());
-        poseStack.mulPose(Axis.ZP.rotationDegrees(f2));
-        poseStack.scale(f, f, f);
-        PoseStack.Pose pose = poseStack.last();
-        Fireballs.vertex(vertexConsumer, pose, 1.0f, -1.0f, 1.0f, 1.0f, f3, f4, f5);
-        Fireballs.vertex(vertexConsumer, pose, 1.0f, 1.0f, 1.0f, 0.0f, f3, f4, f5);
-        Fireballs.vertex(vertexConsumer, pose, -1.0f, 1.0f, 0.0f, 0.0f, f3, f4, f5);
-        Fireballs.vertex(vertexConsumer, pose, -1.0f, -1.0f, 0.0f, 1.0f, f3, f4, f5);
-        poseStack.popPose();
-    }
+   private static void fire(PoseStack var0, MultiBufferSource var1, Camera var2, Vec3 var3, Fireballs.Ball var4, Fireballs.Puff var5, float var6) {
+      float var7 = var6 - (float)var5.delay;
+      if (!(var7 <= 0.0F) && !(var7 >= (float)var5.life)) {
+         float var8 = var7 / (float)var5.life;
+         float var9;
+         float var10;
+         float var11;
+         if (var8 < 0.18F) {
+            float var12 = var8 / 0.18F;
+            var9 = 1.0F;
+            var10 = Mth.lerp(var12, 0.95F, 0.62F);
+            var11 = Mth.lerp(var12, 0.75F, 0.18F);
+         } else if (var8 < 0.55F) {
+            float var15 = (var8 - 0.18F) / 0.37F;
+            var9 = Mth.lerp(var15, 1.0F, 0.78F);
+            var10 = Mth.lerp(var15, 0.62F, 0.22F);
+            var11 = Mth.lerp(var15, 0.18F, 0.04F);
+         } else {
+            float var16 = (var8 - 0.55F) / 0.45F;
+            var9 = Mth.lerp(var16, 0.78F, 0.18F);
+            var10 = Mth.lerp(var16, 0.22F, 0.03F);
+            var11 = Mth.lerp(var16, 0.04F, 0.01F);
+         }
 
-    private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f, float f2, float f3, float f4, float f5, float f6, float f7) {
-        vertexConsumer.addVertex(pose, f, f2, 0.0f).setColor(f5, f6, f7, 1.0f).setUv(f3, f4).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0.0f, 0.0f, 1.0f);
-    }
+         float var17 = 1.0F - var8 * var8;
+         Vec3 var13 = var4.at.add(var5.offset.scale(1.0 + (double)var8 * 1.4)).add(var5.drift.scale((double)var7));
+         float var14 = var5.size * (0.45F + 0.75F * Mth.sqrt(var8));
+         billboard(
+            var0,
+            var1.getBuffer(RenderType.eyes(FIRE[var5.texture])),
+            var2,
+            var3,
+            var13,
+            var14,
+            var5.roll + var5.spin * var7,
+            var9 * var17,
+            var10 * var17,
+            var11 * var17
+         );
+      }
+   }
 
-    public static void clear() {
-        BALLS.clear();
-    }
+   private static void billboard(
+      PoseStack var0, VertexConsumer var1, Camera var2, Vec3 var3, Vec3 var4, float var5, float var6, float var7, float var8, float var9
+   ) {
+      var0.pushPose();
+      var0.translate(var4.x - var3.x, var4.y - var3.y, var4.z - var3.z);
+      var0.mulPose(var2.rotation());
+      var0.mulPose(Axis.ZP.rotationDegrees(var6));
+      var0.scale(var5, var5, var5);
+      Pose var10 = var0.last();
+      vertex(var1, var10, 1.0F, -1.0F, 1.0F, 1.0F, var7, var8, var9);
+      vertex(var1, var10, 1.0F, 1.0F, 1.0F, 0.0F, var7, var8, var9);
+      vertex(var1, var10, -1.0F, 1.0F, 0.0F, 0.0F, var7, var8, var9);
+      vertex(var1, var10, -1.0F, -1.0F, 0.0F, 1.0F, var7, var8, var9);
+      var0.popPose();
+   }
 
-    private static ResourceLocation texture(String string) {
-        return ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)("textures/effect/" + string + ".png"));
-    }
+   private static void vertex(VertexConsumer var0, Pose var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+      var0.addVertex(var1, var2, var3, 0.0F)
+         .setColor(var6, var7, var8, 1.0F)
+         .setUv(var4, var5)
+         .setOverlay(OverlayTexture.NO_OVERLAY)
+         .setLight(15728880)
+         .setNormal(var1, 0.0F, 0.0F, 1.0F);
+   }
 
-    private Fireballs() {
-    }
+   public static void clear() {
+      BALLS.clear();
+   }
 
-    private static final class Puff {
-        final Vec3 offset;
-        final Vec3 drift;
-        final float size;
-        final float roll;
-        final float spin;
-        final int texture;
-        final int delay;
-        final int life;
+   private static ResourceLocation texture(String var0) {
+      return ResourceLocation.fromNamespaceAndPath("airwar", "textures/effect/" + var0 + ".png");
+   }
 
-        Puff(Vec3 vec3, Vec3 vec32, float f, float f2, float f3, int n, int n2, int n3) {
-            this.offset = vec3;
-            this.drift = vec32;
-            this.size = f;
-            this.roll = f2;
-            this.spin = f3;
-            this.texture = n;
-            this.delay = n2;
-            this.life = n3;
-        }
-    }
+   private Fireballs() {
+   }
 
-    private static final class Ball {
-        final Vec3 at;
-        final float power;
-        final List<Puff> puffs = new ArrayList<Puff>();
-        final int lifetime;
-        int age;
+   private static final class Ball {
+      final Vec3 at;
+      final float power;
+      final List<Fireballs.Puff> puffs = new ArrayList<>();
+      final int lifetime;
+      int age;
 
-        Ball(Vec3 vec3, float f, int n) {
-            this.at = vec3;
-            this.power = f;
-            this.lifetime = n;
-        }
-    }
+      Ball(Vec3 var1, float var2, int var3) {
+         this.at = var1;
+         this.power = var2;
+         this.lifetime = var3;
+      }
+   }
+
+   private static final class Puff {
+      final Vec3 offset;
+      final Vec3 drift;
+      final float size;
+      final float roll;
+      final float spin;
+      final int texture;
+      final int delay;
+      final int life;
+
+      Puff(Vec3 var1, Vec3 var2, float var3, float var4, float var5, int var6, int var7, int var8) {
+         this.offset = var1;
+         this.drift = var2;
+         this.size = var3;
+         this.roll = var4;
+         this.spin = var5;
+         this.texture = var6;
+         this.delay = var7;
+         this.life = var8;
+      }
+   }
 }
-

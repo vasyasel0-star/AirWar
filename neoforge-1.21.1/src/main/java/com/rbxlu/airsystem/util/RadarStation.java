@@ -1,21 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.components.Button
- *  net.minecraft.core.BlockPos
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.InteractionResult
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.phys.BlockHitResult
- *  net.neoforged.neoforge.network.PacketDistributor
- *  net.neoforged.neoforge.network.handling.IPayloadContext
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.client.ClientHooks;
@@ -26,8 +8,6 @@ import com.rbxlu.airsystem.content.radar.RadarScreenBlockEntity;
 import com.rbxlu.airsystem.network.payload.RadarContactsPayload;
 import com.rbxlu.airsystem.network.payload.RadarQueryPayload;
 import com.rbxlu.airsystem.network.payload.RemoteActionPayload;
-import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.rbxlu.airsystem.util.ScreenAlarm;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,221 +27,245 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public final class RadarStation {
-    private static final double SIREN_RANGE = 192.0;
-    private static final Map<Object, Boolean> OFF = new WeakHashMap<Object, Boolean>();
-    private static final Map<Object, AirRaidSirenBlockEntity> SIREN = new WeakHashMap<Object, AirRaidSirenBlockEntity>();
+   private static final double SIREN_RANGE = 192.0;
+   private static final Map<Object, Boolean> OFF = new WeakHashMap<>();
+   private static final Map<Object, AirRaidSirenBlockEntity> SIREN = new WeakHashMap<>();
 
-    private RadarStation() {
-    }
+   private RadarStation() {
+   }
 
-    public static boolean isAuto(Object object) {
-        return !OFF.containsKey(object);
-    }
+   public static boolean isAuto(Object var0) {
+      return !OFF.containsKey(var0);
+   }
 
-    private static AirRaidSirenBlockEntity siren(RadarBlockEntity radarBlockEntity, boolean bl) {
-        AirRaidSirenBlockEntity airRaidSirenBlockEntity = SIREN.get((Object)radarBlockEntity);
-        if (airRaidSirenBlockEntity == null && bl) {
-            new AirRaidSirenBlockEntity(radarBlockEntity.getBlockPos(), ScreenAlarm.sirenState()).virtualFlag = true;
-            airRaidSirenBlockEntity = new AirRaidSirenBlockEntity(radarBlockEntity.getBlockPos(), ScreenAlarm.sirenState());
-            airRaidSirenBlockEntity.setLevel(radarBlockEntity.getLevel());
-            SIREN.put((Object)radarBlockEntity, airRaidSirenBlockEntity);
-        }
-        return airRaidSirenBlockEntity;
-    }
+   private static AirRaidSirenBlockEntity siren(RadarBlockEntity var0, boolean var1) {
+      AirRaidSirenBlockEntity var2 = SIREN.get(var0);
+      if (var2 == null && var1) {
+         AirRaidSirenBlockEntity var10000 = new AirRaidSirenBlockEntity(var0.getBlockPos(), ScreenAlarm.sirenState());
+         var10000.virtualFlag = true;
+         var2 = var10000;
+         var2.setLevel(var0.getLevel());
+         SIREN.put(var0, var2);
+      }
 
-    public static void tick(RadarBlockEntity radarBlockEntity) {
-        try {
-            Level level = radarBlockEntity.getLevel();
-            if (level == null || level.isClientSide) {
-                return;
-            }
-            AirRaidSirenBlockEntity airRaidSirenBlockEntity = SIREN.get((Object)radarBlockEntity);
-            if (airRaidSirenBlockEntity != null) {
-                airRaidSirenBlockEntity.serverTick();
-            }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+      return var2;
+   }
 
-    public static void ownSiren(RadarBlockEntity radarBlockEntity, boolean bl) {
-        AirRaidSirenBlockEntity airRaidSirenBlockEntity = RadarStation.siren(radarBlockEntity, bl);
-        if (airRaidSirenBlockEntity == null) {
+   public static void tick(RadarBlockEntity var0) {
+      try {
+         Level var1 = var0.getLevel();
+         if (var1 == null || var1.isClientSide) {
             return;
-        }
-        if (bl) {
-            if (!airRaidSirenBlockEntity.isActive() && !airRaidSirenBlockEntity.isAllClear()) {
-                airRaidSirenBlockEntity.sound(true, null);
-            }
-        } else if (airRaidSirenBlockEntity.isActive()) {
-            airRaidSirenBlockEntity.sound(false, null);
-        }
-    }
+         }
 
-    public static void afterSweep(RadarBlockEntity radarBlockEntity) {
-        try {
-            Level level = radarBlockEntity.getLevel();
-            if (level == null || level.isClientSide || OFF.containsKey((Object)radarBlockEntity)) {
-                return;
-            }
-            List<RadarContact> list = radarBlockEntity.contacts();
-            if (list == null) {
-                return;
-            }
-            boolean bl = false;
-            for (RadarContact object : list) {
-                if (false) continue;
-                bl = true;
-                break;
-            }
-            if (!bl) {
-                return;
-            }
-            RadarStation.ownSiren(radarBlockEntity, true);
-            BlockPos blockPos = radarBlockEntity.getBlockPos();
-            for (BlockPos blockPos2 : new ArrayList<BlockPos>(AirRaidSirenBlockEntity.registered(level))) {
-                AirRaidSirenBlockEntity airRaidSirenBlockEntity;
-                BlockEntity blockEntity;
-                double d;
-                double d2;
-                double d3 = blockPos2.getX() - blockPos.getX();
-                if (d3 * d3 + (d2 = (double)(blockPos2.getY() - blockPos.getY())) * d2 + (d = (double)(blockPos2.getZ() - blockPos.getZ())) * d > 36864.0 || !((blockEntity = level.getBlockEntity(blockPos2)) instanceof AirRaidSirenBlockEntity) || (airRaidSirenBlockEntity = (AirRaidSirenBlockEntity)blockEntity).isActive() || airRaidSirenBlockEntity.isAllClear()) continue;
-                airRaidSirenBlockEntity.sound(true, null);
-            }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+         AirRaidSirenBlockEntity var2 = SIREN.get(var0);
+         if (var2 != null) {
+            var2.serverTick();
+         }
+      } catch (Throwable var3) {
+         var3.printStackTrace();
+      }
+   }
 
-    public static InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        try {
-            if (level.isClientSide) {
-                ClientHooks.openRadarScreen(blockPos);
+   public static void ownSiren(RadarBlockEntity var0, boolean var1) {
+      AirRaidSirenBlockEntity var2 = siren(var0, var1);
+      if (var2 != null) {
+         if (var1) {
+            if (!var2.isActive() && !var2.isAllClear()) {
+               var2.sound(true, null);
             }
-            return InteractionResult.SUCCESS;
-        }
-        catch (Throwable throwable) {
-            return InteractionResult.PASS;
-        }
-    }
+         } else if (var2.isActive()) {
+            var2.sound(false, null);
+         }
+      }
+   }
 
-    public static boolean query(IPayloadContext iPayloadContext, RadarQueryPayload radarQueryPayload) {
-        try {
-            Player player = iPayloadContext.player();
-            if (!(player instanceof ServerPlayer)) {
-                return false;
-            }
-            ServerPlayer serverPlayer = (ServerPlayer)player;
-            BlockEntity blockEntity = serverPlayer.level().getBlockEntity(radarQueryPayload.screen());
-            if (blockEntity instanceof RadarBlockEntity) {
-                RadarBlockEntity radarBlockEntity = (RadarBlockEntity)blockEntity;
-                ArrayList arrayList = radarBlockEntity.contacts();
-                PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)new RadarContactsPayload(radarQueryPayload.screen(), AirSystemConfig.radarRange(), 1, arrayList == null ? new ArrayList() : arrayList), (CustomPacketPayload[])new CustomPacketPayload[0]);
-                return true;
-            }
-        }
-        catch (Throwable throwable) {
-            // empty catch block
-        }
-        return false;
-    }
+   public static void afterSweep(RadarBlockEntity var0) {
+      try {
+         Level var1 = var0.getLevel();
+         if (var1 == null || var1.isClientSide || OFF.containsKey(var0)) {
+            return;
+         }
 
-    public static boolean remote(IPayloadContext iPayloadContext, RemoteActionPayload remoteActionPayload) {
-        if (ScreenAlarm.remote(iPayloadContext, remoteActionPayload)) {
+         List<RadarContact> var2 = var0.contacts();
+         if (var2 == null) {
+            return;
+         }
+
+         boolean var3 = false;
+
+         for (RadarContact var5 : var2) {
+            if (true) {
+               var3 = true;
+               break;
+            }
+         }
+
+         if (!var3) {
+            return;
+         }
+
+         ownSiren(var0, true);
+         BlockPos var16 = var0.getBlockPos();
+
+         for (BlockPos var6 : new ArrayList<>(AirRaidSirenBlockEntity.registered(var1))) {
+            double var7 = (double)(var6.getX() - var16.getX());
+            double var9 = (double)(var6.getY() - var16.getY());
+            double var11 = (double)(var6.getZ() - var16.getZ());
+            if (!(var7 * var7 + var9 * var9 + var11 * var11 > 36864.0)) {
+               BlockEntity var13 = var1.getBlockEntity(var6);
+               if (var13 instanceof AirRaidSirenBlockEntity) {
+                  AirRaidSirenBlockEntity var14 = (AirRaidSirenBlockEntity)var13;
+                  if (!var14.isActive() && !var14.isAllClear()) {
+                     var14.sound(true, null);
+                  }
+               }
+            }
+         }
+      } catch (Throwable var15) {
+         var15.printStackTrace();
+      }
+   }
+
+   public static InteractionResult use(BlockState var0, Level var1, BlockPos var2, Player var3, BlockHitResult var4) {
+      try {
+         if (var1.isClientSide) {
+            ClientHooks.openRadarScreen(var2);
+         }
+
+         return InteractionResult.SUCCESS;
+      } catch (Throwable var6) {
+         return InteractionResult.PASS;
+      }
+   }
+
+   public static boolean query(IPayloadContext var0, RadarQueryPayload var1) {
+      try {
+         if (!(var0.player() instanceof ServerPlayer var3)) {
+            return false;
+         }
+
+         if (var3.level().getBlockEntity(var1.screen()) instanceof RadarBlockEntity var5) {
+            List var6 = var5.contacts();
+            PacketDistributor.sendToPlayer(
+               var3,
+               new RadarContactsPayload(var1.screen(), AirSystemConfig.radarRange(), 1, (List<RadarContact>)(var6 == null ? new ArrayList<>() : var6)),
+               new CustomPacketPayload[0]
+            );
             return true;
-        }
-        try {
-            int n = remoteActionPayload.action();
-            if (n < 100 || n > 102) {
-                return false;
-            }
-            Player player = iPayloadContext.player();
-            if (!(player instanceof ServerPlayer)) {
-                return true;
-            }
-            ServerPlayer serverPlayer = (ServerPlayer)player;
-            BlockPos blockPos = remoteActionPayload.target();
-            Level level = serverPlayer.level();
-            double d = (double)blockPos.getX() - serverPlayer.getX();
-            double d2 = (double)blockPos.getY() - serverPlayer.getY();
-            double d3 = (double)blockPos.getZ() - serverPlayer.getZ();
-            if (d * d + d2 * d2 + d3 * d3 > 9216.0) {
-                return true;
-            }
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (n == 102) {
-                if (blockEntity instanceof RadarBlockEntity) {
-                    RadarStation.toggle(blockEntity, serverPlayer);
-                } else if (blockEntity instanceof RadarScreenBlockEntity) {
-                    RadarScreenBlockEntity radarScreenBlockEntity = (RadarScreenBlockEntity)blockEntity;
-                    boolean bl = false;
-                    for (BlockPos blockPos2 : radarScreenBlockEntity.stations()) {
-                        BlockEntity blockEntity2 = level.getBlockEntity(blockPos2);
-                        if (!(blockEntity2 instanceof RadarBlockEntity)) continue;
-                        RadarStation.toggle(blockEntity2, null);
-                        bl = true;
-                    }
-                    serverPlayer.displayClientMessage((Component)Component.literal((String)(bl ? "\u0421\u0442\u0430\u043d\u0446\u0438\u0438: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0435\u043d\u0430" : "\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0441\u0442\u0430\u043d\u0446\u0438\u0439")), true);
-                }
-                return true;
-            }
-            int n2 = 0;
-            if (blockEntity instanceof RadarBlockEntity) {
-                RadarBlockEntity radarBlockEntity = (RadarBlockEntity)blockEntity;
-                RadarStation.ownSiren(radarBlockEntity, n == 100);
-                ++n2;
-            }
-            for (BlockPos blockPos3 : new ArrayList<BlockPos>(AirRaidSirenBlockEntity.registered(level))) {
-                BlockEntity blockEntity3;
-                double d4;
-                double d5;
-                double d6 = blockPos3.getX() - blockPos.getX();
-                if (d6 * d6 + (d5 = (double)(blockPos3.getY() - blockPos.getY())) * d5 + (d4 = (double)(blockPos3.getZ() - blockPos.getZ())) * d4 > 36864.0 || !((blockEntity3 = level.getBlockEntity(blockPos3)) instanceof AirRaidSirenBlockEntity)) continue;
-                AirRaidSirenBlockEntity airRaidSirenBlockEntity = (AirRaidSirenBlockEntity)blockEntity3;
-                if (n == 100 && !airRaidSirenBlockEntity.isActive()) {
-                    airRaidSirenBlockEntity.sound(true, null);
-                    ++n2;
-                    continue;
-                }
-                if (n != 101 || !airRaidSirenBlockEntity.isActive()) continue;
-                airRaidSirenBlockEntity.sound(false, null);
-                ++n2;
-            }
-            serverPlayer.displayClientMessage((Component)Component.literal((String)((n == 100 ? "\u0422\u0440\u0435\u0432\u043e\u0433\u0430: \u0441\u0438\u0440\u0435\u043d \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e " : "\u041e\u0442\u0431\u043e\u0439: \u0441\u0438\u0440\u0435\u043d \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u043e ") + n2)), true);
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-        return true;
-    }
+         }
+      } catch (Throwable var7) {
+      }
 
-    private static void toggle(BlockEntity blockEntity, ServerPlayer serverPlayer) {
-        boolean bl;
-        if (OFF.containsKey(blockEntity)) {
-            OFF.remove(blockEntity);
-            bl = false;
-        } else {
-            OFF.put(blockEntity, Boolean.TRUE);
-            bl = true;
-        }
-        if (serverPlayer != null) {
-            serverPlayer.displayClientMessage((Component)Component.literal((String)(bl ? "\u0420\u0430\u0434\u0430\u0440: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0412\u042b\u041a\u041b" : "\u0420\u0430\u0434\u0430\u0440: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0412\u041a\u041b")), true);
-        }
-    }
+      return false;
+   }
 
-    public static Button button(int n, BlockPos blockPos, int n2, int n3) {
-        try {
-            int n4 = 100 + n;
-            String string = n == 0 ? "\u0422\u0440\u0435\u0432\u043e\u0433\u0430" : (n == 1 ? "\u041e\u0442\u0431\u043e\u0439" : "\u0410\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0432\u043a\u043b/\u0432\u044b\u043a\u043b");
-            int n5 = n2 - 168 + 8;
-            int n6 = n3 - 66 + n * 21;
-            return Button.builder((Component)Component.literal((String)string), button -> PacketDistributor.sendToServer((CustomPacketPayload)new RemoteActionPayload(n4, blockPos, ""), (CustomPacketPayload[])new CustomPacketPayload[0])).bounds(n5, n6, 152, 19).build();
-        }
-        catch (Throwable throwable) {
-            return null;
-        }
-    }
+   public static boolean remote(IPayloadContext var0, RemoteActionPayload var1) {
+      if (ScreenAlarm.remote(var0, var1)) {
+         return true;
+      } else {
+         try {
+            int var2 = var1.action();
+            if (var2 < 100 || var2 > 102) {
+               return false;
+            }
+
+            if (!(var0.player() instanceof ServerPlayer var4)) {
+               return true;
+            }
+
+            BlockPos var5 = var1.target();
+            Level var6 = var4.level();
+            double var7 = (double)var5.getX() - var4.getX();
+            double var9 = (double)var5.getY() - var4.getY();
+            double var11 = (double)var5.getZ() - var4.getZ();
+            if (var7 * var7 + var9 * var9 + var11 * var11 > 9216.0) {
+               return true;
+            }
+
+            BlockEntity var13 = var6.getBlockEntity(var5);
+            if (var2 == 102) {
+               if (var13 instanceof RadarBlockEntity) {
+                  toggle(var13, var4);
+               } else if (var13 instanceof RadarScreenBlockEntity var26) {
+                  boolean var28 = false;
+
+                  for (BlockPos var30 : var26.stations()) {
+                     BlockEntity var18 = var6.getBlockEntity(var30);
+                     if (var18 instanceof RadarBlockEntity) {
+                        toggle(var18, null);
+                        var28 = true;
+                     }
+                  }
+
+                  var4.displayClientMessage(Component.literal(var28 ? "Станции: автотревога переключена" : "Нет связанных станций"), true);
+               }
+
+               return true;
+            }
+
+            int var14 = 0;
+            if (var13 instanceof RadarBlockEntity var15) {
+               ownSiren(var15, var2 == 100);
+               var14++;
+            }
+
+            for (BlockPos var16 : new ArrayList<>(AirRaidSirenBlockEntity.registered(var6))) {
+               double var17 = (double)(var16.getX() - var5.getX());
+               double var19 = (double)(var16.getY() - var5.getY());
+               double var21 = (double)(var16.getZ() - var5.getZ());
+               if (!(var17 * var17 + var19 * var19 + var21 * var21 > 36864.0)) {
+                  BlockEntity var23 = var6.getBlockEntity(var16);
+                  if (var23 instanceof AirRaidSirenBlockEntity) {
+                     AirRaidSirenBlockEntity var24 = (AirRaidSirenBlockEntity)var23;
+                     if (var2 == 100 && !var24.isActive()) {
+                        var24.sound(true, null);
+                        var14++;
+                     } else if (var2 == 101 && var24.isActive()) {
+                        var24.sound(false, null);
+                        var14++;
+                     }
+                  }
+               }
+            }
+
+            var4.displayClientMessage(Component.literal((var2 == 100 ? "Тревога: сирен включено " : "Отбой: сирен выключено ") + var14), true);
+         } catch (Throwable var25) {
+            var25.printStackTrace();
+         }
+
+         return true;
+      }
+   }
+
+   private static void toggle(BlockEntity var0, ServerPlayer var1) {
+      boolean var2;
+      if (OFF.containsKey(var0)) {
+         OFF.remove(var0);
+         var2 = false;
+      } else {
+         OFF.put(var0, Boolean.TRUE);
+         var2 = true;
+      }
+
+      if (var1 != null) {
+         var1.displayClientMessage(Component.literal(var2 ? "Радар: автотревога ВЫКЛ" : "Радар: автотревога ВКЛ"), true);
+      }
+   }
+
+   public static Button button(int var0, BlockPos var1, int var2, int var3) {
+      try {
+         int var4 = 100 + var0;
+         String var5 = var0 == 0 ? "Тревога" : (var0 == 1 ? "Отбой" : "Автотревога вкл/выкл");
+         int var6 = var2 - 168 + 8;
+         int var7 = var3 - 66 + var0 * 21;
+         return Button.builder(
+               Component.literal(var5), var2x -> PacketDistributor.sendToServer(new RemoteActionPayload(var4, var1, ""), new CustomPacketPayload[0])
+            )
+            .bounds(var6, var7, 152, 19)
+            .build();
+      } catch (Throwable var8) {
+         return null;
+      }
+   }
 }
-

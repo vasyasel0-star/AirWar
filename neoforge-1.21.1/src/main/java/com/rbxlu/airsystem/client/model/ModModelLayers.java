@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.ModelLayerLocation
- *  net.minecraft.resources.ResourceLocation
- */
 package com.rbxlu.airsystem.client.model;
 
 import com.rbxlu.airsystem.content.drone.DroneKind;
@@ -14,26 +7,25 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ModModelLayers {
-    private static final Map<DroneKind, ModelLayerLocation> DRONES = new EnumMap<DroneKind, ModelLayerLocation>(DroneKind.class);
-    public static final ModelLayerLocation AERIAL_BOMB = ModModelLayers.create("aerial_bomb");
-    public static final ModelLayerLocation RADAR = ModModelLayers.create("radar");
-    public static final ModelLayerLocation DEBRIS = ModModelLayers.create("debris");
+   private static final Map<DroneKind, ModelLayerLocation> DRONES = new EnumMap<>(DroneKind.class);
+   public static final ModelLayerLocation AERIAL_BOMB = create("aerial_bomb");
+   public static final ModelLayerLocation RADAR = create("radar");
+   public static final ModelLayerLocation DEBRIS = create("debris");
 
-    private static ModelLayerLocation create(String string) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)string), "main");
-    }
+   private static ModelLayerLocation create(String var0) {
+      return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("airwar", var0), "main");
+   }
 
-    public static ModelLayerLocation drone(DroneKind droneKind) {
-        return DRONES.get((Object)droneKind);
-    }
+   public static ModelLayerLocation drone(DroneKind var0) {
+      return DRONES.get(var0);
+   }
 
-    private ModModelLayers() {
-    }
+   private ModModelLayers() {
+   }
 
-    static {
-        for (DroneKind droneKind : DroneKind.values()) {
-            DRONES.put(droneKind, ModModelLayers.create("drone_" + droneKind.getId()));
-        }
-    }
+   static {
+      for (DroneKind var3 : DroneKind.values()) {
+         DRONES.put(var3, create("drone_" + var3.getId()));
+      }
+   }
 }
-

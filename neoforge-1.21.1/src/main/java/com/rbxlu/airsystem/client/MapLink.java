@@ -1,15 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.player.LocalPlayer
- *  net.minecraft.core.BlockPos
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.world.InteractionHand
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.client;
 
 import com.rbxlu.airsystem.client.screen.WorldMapScreen;
@@ -24,27 +12,25 @@ import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class MapLink {
-    private MapLink() {
-    }
+   private MapLink() {
+   }
 
-    public static void afterMark(WorldMapScreen worldMapScreen) {
-        worldMapScreen.copyMarker();
-        try {
-            InteractionHand interactionHand;
-            BlockPos blockPos = worldMapScreen.marker;
-            LocalPlayer localPlayer = Minecraft.getInstance().player;
-            if (blockPos == null || localPlayer == null) {
-                return;
-            }
-            InteractionHand interactionHand2 = interactionHand = worldMapScreen.hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            if (localPlayer.getItemInHand(interactionHand).getItem() instanceof RemoteControlItem) {
-                PacketDistributor.sendToServer((CustomPacketPayload)new RemoteActionPayload(0, blockPos, interactionHand.name()), (CustomPacketPayload[])new CustomPacketPayload[0]);
-                localPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.map.target_sent", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}), true);
-            }
-        }
-        catch (Throwable throwable) {
-            // empty catch block
-        }
-    }
+   public static void afterMark(WorldMapScreen var0) {
+      var0.copyMarker();
+
+      try {
+         BlockPos var1 = var0.marker;
+         LocalPlayer var2 = Minecraft.getInstance().player;
+         if (var1 == null || var2 == null) {
+            return;
+         }
+
+         InteractionHand var3 = var0.hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+         if (var2.getItemInHand(var3).getItem() instanceof RemoteControlItem) {
+            PacketDistributor.sendToServer(new RemoteActionPayload(0, var1, var3.name()), new CustomPacketPayload[0]);
+            var2.displayClientMessage(Component.translatable("message.airwar.map.target_sent", new Object[]{var1.getX(), var1.getY(), var1.getZ()}), true);
+         }
+      } catch (Throwable var4) {
+      }
+   }
 }
-

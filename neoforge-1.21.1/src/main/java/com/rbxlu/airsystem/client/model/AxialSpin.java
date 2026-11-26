@@ -1,23 +1,16 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.ModelPart
- */
 package com.rbxlu.airsystem.client.model;
 
 import net.minecraft.client.model.geom.ModelPart;
 
 public final class AxialSpin {
-    private AxialSpin() {
-    }
+   private AxialSpin() {
+   }
 
-    public static void spin(ModelPart modelPart, float f) {
-        if (modelPart.hasChild("axial")) {
-            modelPart.zRot = f;
-        } else {
-            modelPart.yRot = f;
-        }
-    }
+   public static void spin(ModelPart var0, float var1) {
+      if (var0.hasChild("axial")) {
+         var0.zRot = var1;
+      } else {
+         var0.yRot = var1;
+      }
+   }
 }
-

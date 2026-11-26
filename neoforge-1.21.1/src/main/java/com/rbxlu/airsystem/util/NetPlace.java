@@ -1,66 +1,51 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.Property
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.content.net.DroneNetRoofBlock;
-import com.rbxlu.airsystem.util.NetZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public final class NetPlace {
-    private NetPlace() {
-    }
+   private NetPlace() {
+   }
 
-    public static void placed(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity) {
-        if (!(blockState.getBlock() instanceof DroneNetRoofBlock)) {
-            NetZone.placed(level, blockPos, blockState, livingEntity);
-            return;
-        }
-        try {
-            int n;
-            Direction direction;
-            if (livingEntity != null && livingEntity.isShiftKeyDown()) {
-                return;
+   public static void placed(Level var0, BlockPos var1, BlockState var2, LivingEntity var3) {
+      if (!(var2.getBlock() instanceof DroneNetRoofBlock)) {
+         NetZone.placed(var0, var1, var2, var3);
+      } else {
+         try {
+            if (var3 != null && var3.isShiftKeyDown()) {
+               return;
             }
-            Direction direction2 = direction = livingEntity != null ? livingEntity.getDirection() : Direction.NORTH;
-            if (livingEntity != null && (livingEntity.getXRot() < -30.0f || livingEntity.getEyeY() < (double)blockPos.getY())) {
-                direction = direction.getOpposite();
+
+            Direction var4 = var3 != null ? var3.getDirection() : Direction.NORTH;
+            if (var3 != null && (var3.getXRot() < -30.0F || var3.getEyeY() < (double)var1.getY())) {
+               var4 = var4.getOpposite();
             }
-            int n2 = direction.getStepX() == 0 ? -1 : (n = direction.getStepX() > 0 ? 0 : -2);
-            int n3 = direction.getStepZ() == 0 ? -1 : (direction.getStepZ() > 0 ? 0 : -2);
-            for (int i = 0; i < 3; ++i) {
-                for (int j = 0; j < 3; ++j) {
-                    int n4 = n + i;
-                    int n5 = n3 + j;
-                    BlockState blockState2 = (BlockState)((BlockState)blockState.setValue((Property)NetZone.GX, (Comparable)Integer.valueOf(i))).setValue((Property)NetZone.GY, (Comparable)Integer.valueOf(j));
-                    if (n4 == 0 && n5 == 0) {
-                        level.setBlock(blockPos, NetZone.roofConn((BlockGetter)level, blockPos, blockState2), 3);
-                        continue;
-                    }
-                    BlockPos blockPos2 = blockPos.offset(n4, 0, n5);
-                    if (!level.getBlockState(blockPos2).canBeReplaced()) continue;
-                    level.setBlock(blockPos2, NetZone.roofConn((BlockGetter)level, blockPos2, blockState2), 3);
-                }
+
+            int var5 = var4.getStepX() == 0 ? -1 : (var4.getStepX() > 0 ? 0 : -2);
+            int var6 = var4.getStepZ() == 0 ? -1 : (var4.getStepZ() > 0 ? 0 : -2);
+
+            for (int var7 = 0; var7 < 3; var7++) {
+               for (int var8 = 0; var8 < 3; var8++) {
+                  int var9 = var5 + var7;
+                  int var10 = var6 + var8;
+                  BlockState var11 = (BlockState)((BlockState)var2.setValue(NetZone.GX, var7)).setValue(NetZone.GY, var8);
+                  if (var9 == 0 && var10 == 0) {
+                     var0.setBlock(var1, NetZone.roofConn(var0, var1, var11), 3);
+                  } else {
+                     BlockPos var12 = var1.offset(var9, 0, var10);
+                     if (var0.getBlockState(var12).canBeReplaced()) {
+                        var0.setBlock(var12, NetZone.roofConn(var0, var12, var11), 3);
+                     }
+                  }
+               }
             }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+         } catch (Throwable var13) {
+            var13.printStackTrace();
+         }
+      }
+   }
 }
-

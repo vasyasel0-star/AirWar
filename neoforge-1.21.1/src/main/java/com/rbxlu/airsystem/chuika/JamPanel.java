@@ -1,30 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Camera
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.Font
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.client.renderer.GameRenderer
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$MouseButtonPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$Render$Post
- *  net.neoforged.neoforge.network.PacketDistributor
- *  org.joml.Vector3f
- */
 package com.rbxlu.airsystem.chuika;
 
-import com.rbxlu.airsystem.chuika.ChuikaClient;
-import com.rbxlu.airsystem.chuika.ChuikaMod;
-import com.rbxlu.airsystem.chuika.JamClient;
-import com.rbxlu.airsystem.chuika.JamOrigin;
-import com.rbxlu.airsystem.chuika.SwitchPayload;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.Theme;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
@@ -45,330 +20,408 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre;
+import net.neoforged.neoforge.client.event.ScreenEvent.Render.Post;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
 public final class JamPanel {
-    private static final int CW = 78;
-    private static final int CH = 74;
-    private static final int MAXC = 6;
-    private static final int MAXN = 18;
-    private static final Set<String> ICONS = new HashSet<String>(Arrays.asList("bayraktar_tb2", "bober", "eleron_3", "fpv_10", "fpv_7", "fpv_scout", "furia", "garpiya_a1", "geran_2", "geran_3", "gerbera", "granat_4", "kub_bla", "lancet_1", "lancet_3", "leleka_100", "liutyi", "orion", "orlan_10", "orlan_30", "pd_2", "ram_ii", "s_70", "shahed_101", "shahed_107", "shahed_129", "shahed_131", "shahed_136", "shahed_238", "shark", "supercam_s350", "uj_22", "vampire", "zala_421_08", "zala_421_16e"));
-    private static boolean open;
-    private static boolean picked;
-    private static Screen last;
-    private static long switchUntil;
-    private static final List<ClientDroneStore.ClientDrone> list;
-    private static int lx;
-    private static int ly;
-    private static int lw;
-    private static int lh;
-    private static int shown;
-    private static Field thermalF;
-    private static Method fovM;
+   private static final int CW = 78;
+   private static final int CH = 74;
+   private static final int MAXC = 6;
+   private static final int MAXN = 18;
+   private static final Set<String> ICONS = new HashSet<>(
+      Arrays.asList(
+         "bayraktar_tb2",
+         "bober",
+         "eleron_3",
+         "fpv_10",
+         "fpv_7",
+         "fpv_scout",
+         "furia",
+         "garpiya_a1",
+         "geran_2",
+         "geran_3",
+         "gerbera",
+         "granat_4",
+         "kub_bla",
+         "lancet_1",
+         "lancet_3",
+         "leleka_100",
+         "liutyi",
+         "orion",
+         "orlan_10",
+         "orlan_30",
+         "pd_2",
+         "ram_ii",
+         "s_70",
+         "shahed_101",
+         "shahed_107",
+         "shahed_129",
+         "shahed_131",
+         "shahed_136",
+         "shahed_238",
+         "shark",
+         "supercam_s350",
+         "uj_22",
+         "vampire",
+         "zala_421_08",
+         "zala_421_16e"
+      )
+   );
+   private static boolean open;
+   private static boolean picked;
+   private static Screen last;
+   private static long switchUntil;
+   private static final List<ClientDroneStore.ClientDrone> list = new ArrayList<>();
+   private static int lx;
+   private static int ly;
+   private static int lw;
+   private static int lh;
+   private static int shown;
+   private static Field thermalF;
+   private static Method fovM;
 
-    private JamPanel() {
-    }
+   private JamPanel() {
+   }
 
-    public static boolean switching() {
-        return System.currentTimeMillis() < switchUntil;
-    }
+   public static boolean switching() {
+      return System.currentTimeMillis() < switchUntil;
+   }
 
-    public static void beforeClosing() {
-        if (JamPanel.switching()) {
-            try {
-                Field field = RC.getDeclaredField(ChuikaClient.class, "bound");
-                field.setAccessible(true);
-                field.set(null, null);
-            }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                Throwable throwable2 = throwable;
-            }
-        }
-    }
+   public static void beforeClosing() {
+      if (switching()) {
+         try {
+            Field var0 = RC.getDeclaredField(ChuikaClient.class, "bound");
+            var0.setAccessible(true);
+            var0.set(null, null);
+         } catch (Throwable var1) {
+            RC.log(var1);
+         }
+      }
+   }
 
-    public static boolean eligible(ClientDroneStore.ClientDrone clientDrone) {
-        if (clientDrone == null) {
-            return false;
-        }
-        String string = clientDrone.kind().getId();
-        return "fpv_10".equals(string) || "fpv_scout".equals(string) || "fpv_7".equals(string);
-    }
+   public static boolean eligible(ClientDroneStore.ClientDrone var0) {
+      if (var0 == null) {
+         return false;
+      } else {
+         String var1 = var0.kind().getId();
+         return "fpv_10".equals(var1) || "fpv_scout".equals(var1) || "fpv_7".equals(var1);
+      }
+   }
 
-    private static boolean active(Screen screen) {
-        return screen instanceof DroneFeedScreen && ChuikaClient.isChuika(screen);
-    }
+   private static boolean active(Screen var0) {
+      return var0 instanceof DroneFeedScreen && ChuikaClient.isChuika(var0);
+   }
 
-    private static double dist2(ClientDroneStore.ClientDrone clientDrone) {
-        double d = clientDrone.position().x - JamOrigin.cx;
-        double d2 = clientDrone.position().z - JamOrigin.cz;
-        return d * d + d2 * d2;
-    }
+   private static double dist2(ClientDroneStore.ClientDrone var0) {
+      double var1 = var0.position().x - JamOrigin.cx;
+      double var3 = var0.position().z - JamOrigin.cz;
+      return var1 * var1 + var3 * var3;
+   }
 
-    private static void collect(Minecraft minecraft, DroneFeedScreen droneFeedScreen) {
-        list.clear();
-        if (!JamOrigin.has && minecraft.player != null) {
-            JamOrigin.cx = minecraft.player.getX();
-            JamOrigin.cz = minecraft.player.getZ();
-        }
-        for (ClientDroneStore.ClientDrone clientDrone3 : ClientDroneStore.drones()) {
-            if (clientDrone3.state() == null || !clientDrone3.state().isAirborne() || clientDrone3.state().isFinished() || !(JamPanel.dist2(clientDrone3) <= 40000.0)) continue;
-            list.add(clientDrone3);
-        }
-        Collections.sort(list, (clientDrone, clientDrone2) -> Integer.compare(clientDrone.netId(), clientDrone2.netId()));
-        shown = Math.min(list.size(), 18);
-        int n = Math.max(1, Math.min(6, Math.max(shown, 3)));
-        int n2 = Math.max(1, (shown + n - 1) / n);
-        lw = n * 78 + 16;
-        lh = n2 * 74 + 44;
-        lx = (droneFeedScreen.width - lw) / 2;
-        ly = Math.max(8, (droneFeedScreen.height - lh) / 2 - 20);
-    }
+   private static void collect(Minecraft var0, DroneFeedScreen var1) {
+      list.clear();
+      if (!JamOrigin.has && var0.player != null) {
+         JamOrigin.cx = var0.player.getX();
+         JamOrigin.cz = var0.player.getZ();
+      }
 
-    private static int cellX(int n, int n2) {
-        return lx + 8 + n % n2 * 78;
-    }
+      for (ClientDroneStore.ClientDrone var3 : ClientDroneStore.drones()) {
+         if (var3.state() != null && var3.state().isAirborne() && !var3.state().isFinished() && dist2(var3) <= 40000.0) {
+            list.add(var3);
+         }
+      }
 
-    private static int cellY(int n, int n2) {
-        return ly + 28 + n / n2 * 74;
-    }
+      Collections.sort(list, (var0x, var1x) -> Integer.compare(var0x.netId(), var1x.netId()));
+      shown = Math.min(list.size(), 18);
+      int var4 = Math.max(1, Math.min(6, Math.max(shown, 3)));
+      int var5 = Math.max(1, (shown + var4 - 1) / var4);
+      lw = var4 * 78 + 16;
+      lh = var5 * 74 + 44;
+      lx = (var1.width - lw) / 2;
+      ly = Math.max(8, (var1.height - lh) / 2 - 20);
+   }
 
-    private static int cols() {
-        return Math.max(1, Math.min(6, Math.max(shown, 3)));
-    }
+   private static int cellX(int var0, int var1) {
+      return lx + 8 + var0 % var1 * 78;
+   }
 
-    private static String name(ClientDroneStore.ClientDrone clientDrone) {
-        return clientDrone.kind().getId().toUpperCase().replace('_', ' ');
-    }
+   private static int cellY(int var0, int var1) {
+      return ly + 28 + var0 / var1 * 74;
+   }
 
-    public static void onKey(ScreenEvent.KeyPressed.Pre pre) {
-        try {
-            if (pre.getKeyCode() == 258 && JamPanel.active(pre.getScreen())) {
-                open = !open;
-                pre.setCanceled(true);
-            }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+   private static int cols() {
+      return Math.max(1, Math.min(6, Math.max(shown, 3)));
+   }
 
-    public static void onMouse(ScreenEvent.MouseButtonPressed.Pre pre) {
-        try {
-            Screen screen = pre.getScreen();
-            if (!(open && pre.getButton() == 0 && screen instanceof DroneFeedScreen && JamPanel.active(screen))) {
-                return;
-            }
-            double d = pre.getMouseX();
-            double d2 = pre.getMouseY();
-            if (d < (double)lx || d > (double)(lx + lw) || d2 < (double)ly || d2 > (double)(ly + lh)) {
-                return;
-            }
-            pre.setCanceled(true);
-            DroneFeedScreen droneFeedScreen = (DroneFeedScreen)screen;
-            ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-            int n = JamPanel.cols();
-            for (int i = 0; i < shown; ++i) {
-                int n2 = JamPanel.cellX(i, n);
-                int n3 = JamPanel.cellY(i, n);
-                if (!(d >= (double)n2) || !(d < (double)(n2 + 78 - 4)) || !(d2 >= (double)n3) || !(d2 < (double)(n3 + 74 - 4))) continue;
-                ClientDroneStore.ClientDrone clientDrone2 = list.get(i);
-                if (clientDrone != null && clientDrone.netId() == clientDrone2.netId()) {
-                    open = false;
-                    return;
-                }
-                picked = true;
-                open = false;
-                long l = System.currentTimeMillis();
-                switchUntil = l + 4000L;
-                ChuikaMod.ARMED_AT = l;
-                PacketDistributor.sendToServer((CustomPacketPayload)new SwitchPayload(clientDrone2.netId(), 2), (CustomPacketPayload[])new CustomPacketPayload[0]);
-                return;
-            }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+   private static String name(ClientDroneStore.ClientDrone var0) {
+      return var0.kind().getId().toUpperCase().replace('_', ' ');
+   }
 
-    private static boolean thermalOn() {
-        try {
-            if (thermalF == null) {
-                thermalF = RC.getDeclaredField(JamClient.class, "thermal");
-                thermalF.setAccessible(true);
-            }
-            return thermalF.getBoolean(null);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return false;
-        }
-    }
+   public static void onKey(Pre var0) {
+      try {
+         if (var0.getKeyCode() == 258 && active(var0.getScreen())) {
+            open = !open;
+            var0.setCanceled(true);
+         }
+      } catch (Throwable var2) {
+         RC.log(var2);
+      }
+   }
 
-    private static void blob(GuiGraphics guiGraphics, Vec3 vec3, Vector3f vector3f, Vector3f vector3f2, Vector3f vector3f3, double d, int n, int n2, double d2, double d3, double d4, double d5, double d6) {
-        double d7 = d2 - vec3.x;
-        double d8 = d3 - vec3.y;
-        double d9 = d4 - vec3.z;
-        double d10 = d7 * (double)vector3f.x + d8 * (double)vector3f.y + d9 * (double)vector3f.z;
-        if (d10 < 1.0 || d10 > 180.0) {
+   public static void onMouse(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre var0) {
+      try {
+         Screen var1 = var0.getScreen();
+         if (!open || var0.getButton() != 0 || !(var1 instanceof DroneFeedScreen) || !active(var1)) {
             return;
-        }
-        double d11 = -(d7 * (double)vector3f3.x + d8 * (double)vector3f3.y + d9 * (double)vector3f3.z);
-        double d12 = d7 * (double)vector3f2.x + d8 * (double)vector3f2.y + d9 * (double)vector3f2.z;
-        double d13 = (double)n2 / 2.0 / d / d10;
-        double d14 = (double)n / 2.0 + d11 * d13;
-        double d15 = (double)n2 / 2.0 - d12 * d13;
-        double d16 = Math.max(2.5, d5 * 0.5 * d13 * 1.15);
-        double d17 = Math.max(3.5, d6 * 0.5 * d13 * 1.1);
-        if (d14 < -d16 || d14 > (double)n + d16 || d15 < -d17 || d15 > (double)n2 + d17) {
-            return;
-        }
-        double[] dArray = new double[]{1.0, 0.68, 0.38};
-        int[] nArray = new int[]{Theme.map(-1862328320), Theme.map(-1325434368), Theme.map(-788541376)};
-        for (int i = 0; i < 3; ++i) {
-            double d18 = d17 * dArray[i];
-            double d19 = d16 * dArray[i];
-            int n3 = (int)d18;
-            for (int j = -n3; j <= n3; ++j) {
-                double d20 = d18 <= 0.0 ? 0.0 : (double)j / d18;
-                int n4 = (int)(d19 * Math.sqrt(Math.max(0.0, 1.0 - d20 * d20)));
-                int n5 = (int)d15 + j;
-                guiGraphics.fill((int)d14 - n4, n5, (int)d14 + n4 + 1, n5 + 1, nArray[i]);
-            }
-        }
-    }
+         }
 
-    private static void heat(Minecraft minecraft, DroneFeedScreen droneFeedScreen, GuiGraphics guiGraphics) {
-        if (minecraft.level == null || minecraft.player == null) {
+         double var2 = var0.getMouseX();
+         double var4 = var0.getMouseY();
+         if (var2 < (double)lx || var2 > (double)(lx + lw) || var4 < (double)ly || var4 > (double)(ly + lh)) {
             return;
-        }
-        Camera camera = minecraft.gameRenderer.getMainCamera();
-        Vec3 vec3 = camera.getPosition();
-        Vector3f vector3f = camera.getLookVector();
-        Vector3f vector3f2 = camera.getUpVector();
-        Vector3f vector3f3 = camera.getLeftVector();
-        double d = 70.0;
-        try {
+         }
+
+         var0.setCanceled(true);
+         DroneFeedScreen var6 = (DroneFeedScreen)var1;
+         ClientDroneStore.ClientDrone var7 = var6.drone();
+         int var8 = cols();
+
+         for (int var9 = 0; var9 < shown; var9++) {
+            int var10 = cellX(var9, var8);
+            int var11 = cellY(var9, var8);
+            if (var2 >= (double)var10 && var2 < (double)(var10 + 78 - 4) && var4 >= (double)var11 && var4 < (double)(var11 + 74 - 4)) {
+               ClientDroneStore.ClientDrone var12 = list.get(var9);
+               if (var7 != null && var7.netId() == var12.netId()) {
+                  open = false;
+                  return;
+               }
+
+               picked = true;
+               open = false;
+               long var13 = System.currentTimeMillis();
+               switchUntil = var13 + 4000L;
+               ChuikaMod.ARMED_AT = var13;
+               PacketDistributor.sendToServer(new SwitchPayload(var12.netId(), 2), new CustomPacketPayload[0]);
+               return;
+            }
+         }
+      } catch (Throwable var15) {
+         RC.log(var15);
+      }
+   }
+
+   private static boolean thermalOn() {
+      try {
+         if (thermalF == null) {
+            thermalF = RC.getDeclaredField(JamClient.class, "thermal");
+            thermalF.setAccessible(true);
+         }
+
+         return thermalF.getBoolean(null);
+      } catch (Throwable var1) {
+         RC.log(var1);
+         return false;
+      }
+   }
+
+   private static void blob(
+      GuiGraphics var0,
+      Vec3 var1,
+      Vector3f var2,
+      Vector3f var3,
+      Vector3f var4,
+      double var5,
+      int var7,
+      int var8,
+      double var9,
+      double var11,
+      double var13,
+      double var15,
+      double var17
+   ) {
+      double var19 = var9 - var1.x;
+      double var21 = var11 - var1.y;
+      double var23 = var13 - var1.z;
+      double var25 = var19 * (double)var2.x + var21 * (double)var2.y + var23 * (double)var2.z;
+      if (!(var25 < 1.0) && !(var25 > 180.0)) {
+         double var27 = -(var19 * (double)var4.x + var21 * (double)var4.y + var23 * (double)var4.z);
+         double var29 = var19 * (double)var3.x + var21 * (double)var3.y + var23 * (double)var3.z;
+         double var31 = (double)var8 / 2.0 / var5 / var25;
+         double var33 = (double)var7 / 2.0 + var27 * var31;
+         double var35 = (double)var8 / 2.0 - var29 * var31;
+         double var37 = Math.max(2.5, var15 * 0.5 * var31 * 1.15);
+         double var39 = Math.max(3.5, var17 * 0.5 * var31 * 1.1);
+         if (!(var33 < -var37) && !(var33 > (double)var7 + var37) && !(var35 < -var39) && !(var35 > (double)var8 + var39)) {
+            double[] var41 = new double[]{1.0, 0.68, 0.38};
+            int[] var42 = new int[]{Theme.map(-1862328320), Theme.map(-1325434368), Theme.map(-788541376)};
+
+            for (int var43 = 0; var43 < 3; var43++) {
+               double var44 = var39 * var41[var43];
+               double var46 = var37 * var41[var43];
+               int var48 = (int)var44;
+
+               for (int var49 = -var48; var49 <= var48; var49++) {
+                  double var50 = var44 <= 0.0 ? 0.0 : (double)var49 / var44;
+                  int var52 = (int)(var46 * Math.sqrt(Math.max(0.0, 1.0 - var50 * var50)));
+                  int var53 = (int)var35 + var49;
+                  var0.fill((int)var33 - var52, var53, (int)var33 + var52 + 1, var53 + 1, var42[var43]);
+               }
+            }
+         }
+      }
+   }
+
+   private static void heat(Minecraft var0, DroneFeedScreen var1, GuiGraphics var2) {
+      if (var0.level != null && var0.player != null) {
+         Camera var3 = var0.gameRenderer.getMainCamera();
+         Vec3 var4 = var3.getPosition();
+         Vector3f var5 = var3.getLookVector();
+         Vector3f var6 = var3.getUpVector();
+         Vector3f var7 = var3.getLeftVector();
+         double var8 = 70.0;
+
+         try {
             if (fovM == null) {
-                fovM = RC.getDeclaredMethod(GameRenderer.class, "getFov", new Class[]{Camera.class, Float.TYPE, Boolean.TYPE});
-                fovM.setAccessible(true);
+               fovM = RC.getDeclaredMethod(GameRenderer.class, "getFov", new Class[]{Camera.class, float.class, boolean.class});
+               fovM.setAccessible(true);
             }
-            d = (Double)fovM.invoke(minecraft.gameRenderer, camera, Float.valueOf(1.0f), true);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-        double d2 = Math.tan(Math.toRadians(d) / 2.0);
-        int n = droneFeedScreen.width;
-        int n2 = droneFeedScreen.height;
-        for (Object object : minecraft.level.entitiesForRendering()) {
-            if (!(object instanceof LivingEntity) || object == minecraft.player || object.getClass().getSimpleName().equals("ArmorStand")) continue;
-            JamPanel.blob(guiGraphics, vec3, vector3f, vector3f2, vector3f3, d2, n, n2, object.getX(), object.getY() + (double)object.getBbHeight() * 0.5, object.getZ(), object.getBbWidth(), object.getBbHeight());
-        }
-        ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-        for (ClientDroneStore.ClientDrone clientDrone2 : ClientDroneStore.drones()) {
-            if (clientDrone != null && clientDrone2.netId() == clientDrone.netId() || clientDrone2.state() == null || !clientDrone2.state().isAirborne()) continue;
-            Vec3 vec32 = clientDrone2.position();
-            JamPanel.blob(guiGraphics, vec3, vector3f, vector3f2, vector3f3, d2, n, n2, vec32.x, vec32.y, vec32.z, 1.2, 0.6);
-        }
-    }
 
-    public static void render(ScreenEvent.Render.Post post) {
-        try {
-            Throwable throwable;
-            Screen screen = post.getScreen();
-            if (!(screen instanceof DroneFeedScreen)) {
-                return;
-            }
-            Minecraft minecraft = Minecraft.getInstance();
-            DroneFeedScreen droneFeedScreen = (DroneFeedScreen)screen;
-            if (JamPanel.thermalOn()) {
-                try {
-                    JamPanel.heat(minecraft, droneFeedScreen, post.getGuiGraphics());
-                }
-                catch (Throwable throwable2) {
-                    RC.log(throwable2);
-                    throwable = throwable2;
-                }
-            }
-            if (!JamPanel.active(screen)) {
-                return;
-            }
-            if (screen != last) {
-                last = screen;
-                switchUntil = 0L;
-                open = !picked;
-                picked = false;
-            }
-            if (!open) {
-                return;
-            }
-            JamPanel.collect(minecraft, droneFeedScreen);
-            net.minecraft.client.gui.GuiGraphics guiGraphics = post.getGuiGraphics();
-            Font font = minecraft.font;
-            guiGraphics.fill(0, 0, droneFeedScreen.width, droneFeedScreen.height, Theme.map(-1342177280));
-            guiGraphics.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
-            guiGraphics.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
-            guiGraphics.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
-            guiGraphics.drawString(font, "\u041f\u0423\u041b\u042c\u0422 \u0427\u0423\u0419\u041a\u0410  \u2014  \u0412\u042b\u0411\u041e\u0420 \u0414\u0420\u041e\u041d\u0410", lx + 8, ly + 6, Theme.map(-6297441));
-            String string = shown + " / 200 m";
-            guiGraphics.drawString(font, string, lx + lw - 8 - font.width(string), ly + 6, Theme.map(-7362417));
-            ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-            if (shown == 0) {
-                String string2 = "\u041d\u0435\u0442 \u0434\u0440\u043e\u043d\u043e\u0432 \u0432 \u0437\u043e\u043d\u0435 200 \u0431\u043b\u043e\u043a\u043e\u0432";
-                guiGraphics.drawString(font, string2, lx + (lw - font.width(string2)) / 2, ly + 40, Theme.map(-4144960));
-            }
-            int n = JamPanel.cols();
-            int n2 = post.getMouseX();
-            int n3 = post.getMouseY();
-            for (int i = 0; i < shown; ++i) {
-                String string3;
-                boolean bl;
-                ClientDroneStore.ClientDrone clientDrone2 = list.get(i);
-                int n4 = JamPanel.cellX(i, n);
-                int n5 = JamPanel.cellY(i, n);
-                boolean bl2 = n2 >= n4 && n2 < n4 + 78 - 4 && n3 >= n5 && n3 < n5 + 74 - 4;
-                boolean bl3 = bl = clientDrone != null && clientDrone.netId() == clientDrone2.netId();
-                guiGraphics.fill(n4, n5, n4 + 78 - 4, n5 + 74 - 4, bl ? Theme.map(-13673937) : (bl2 ? Theme.map(-14009814) : Theme.map(-15196136)));
-                if (bl2 || bl) {
-                    int n6 = bl ? Theme.map(-8586116) : Theme.map(-5189456);
-                    guiGraphics.fill(n4, n5, n4 + 78 - 4, n5 + 1, n6);
-                    guiGraphics.fill(n4, n5 + 74 - 5, n4 + 78 - 4, n5 + 74 - 4, n6);
-                    guiGraphics.fill(n4, n5, n4 + 1, n5 + 74 - 4, n6);
-                    guiGraphics.fill(n4 + 78 - 5, n5, n4 + 78 - 4, n5 + 74 - 4, n6);
-                }
-                if (ICONS.contains(string3 = clientDrone2.kind().getId())) {
-                    guiGraphics.blit(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)("textures/item/" + string3 + ".png")), n4 + 17, n5 + 3, 40, 40, 0.0f, 0.0f, 64, 64, 64, 64);
-                } else {
-                    guiGraphics.fill(n4 + 17, n5 + 6, n4 + 53, n5 + 40, Theme.map(-12957126));
-                }
-                String string4 = JamPanel.name(clientDrone2);
-                while (string4.length() > 3 && font.width(string4) > 70) {
-                    string4 = string4.substring(0, string4.length() - 1);
-                }
-                guiGraphics.drawString(font, string4, n4 + (74 - font.width(string4)) / 2, n5 + 46, Theme.map(-2039584));
-                String string5 = (int)Math.sqrt(JamPanel.dist2(clientDrone2)) + " m";
-                guiGraphics.drawString(font, string5, n4 + (74 - font.width(string5)) / 2, n5 + 57, bl ? Theme.map(-6297441) : Theme.map(-7362417));
-            }
-            String string6 = "[TAB] \u0437\u0430\u043a\u0440\u044b\u0442\u044c / \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0443\u043b\u044c\u0442   \u2022   \u041a\u043b\u0438\u043a \u043f\u043e \u0434\u0440\u043e\u043d\u0443 \u2014 \u043a\u0430\u043c\u0435\u0440\u0430";
-            guiGraphics.drawString(font, string6, lx + (lw - font.width(string6)) / 2, ly + lh - 12, Theme.map(-9404304));
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable3 = throwable;
-        }
-    }
+            var8 = (Double)fovM.invoke(var0.gameRenderer, var3, 1.0F, true);
+         } catch (Throwable var18) {
+            RC.log(var18);
+         }
 
-    static {
-        list = new ArrayList<ClientDroneStore.ClientDrone>();
-    }
+         double var10 = Math.tan(Math.toRadians(var8) / 2.0);
+         int var12 = var1.width;
+         int var13 = var1.height;
+
+         for (Entity var15 : var0.level.entitiesForRendering()) {
+            if (var15 instanceof LivingEntity && var15 != var0.player && !var15.getClass().getSimpleName().equals("ArmorStand")) {
+               blob(
+                  var2,
+                  var4,
+                  var5,
+                  var6,
+                  var7,
+                  var10,
+                  var12,
+                  var13,
+                  var15.getX(),
+                  var15.getY() + (double)var15.getBbHeight() * 0.5,
+                  var15.getZ(),
+                  (double)var15.getBbWidth(),
+                  (double)var15.getBbHeight()
+               );
+            }
+         }
+
+         ClientDroneStore.ClientDrone var19 = var1.drone();
+
+         for (ClientDroneStore.ClientDrone var16 : ClientDroneStore.drones()) {
+            if ((var19 == null || var16.netId() != var19.netId()) && var16.state() != null && var16.state().isAirborne()) {
+               Vec3 var17 = var16.position();
+               blob(var2, var4, var5, var6, var7, var10, var12, var13, var17.x, var17.y, var17.z, 1.2, 0.6);
+            }
+         }
+      }
+   }
+
+   public static void render(Post var0) {
+      try {
+         Screen var1 = var0.getScreen();
+         if (!(var1 instanceof DroneFeedScreen)) {
+            return;
+         }
+
+         Minecraft var2 = Minecraft.getInstance();
+         DroneFeedScreen var3 = (DroneFeedScreen)var1;
+         if (thermalOn()) {
+            try {
+               heat(var2, var3, var0.getGuiGraphics());
+            } catch (Throwable var20) {
+               RC.log(var20);
+            }
+         }
+
+         if (!active(var1)) {
+            return;
+         }
+
+         if (var1 != last) {
+            last = var1;
+            switchUntil = 0L;
+            open = !picked;
+            picked = false;
+         }
+
+         if (!open) {
+            return;
+         }
+
+         collect(var2, var3);
+         GuiGraphics var4 = var0.getGuiGraphics();
+         Font var5 = var2.font;
+         var4.fill(0, 0, var3.width, var3.height, Theme.map(-1342177280));
+         var4.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
+         var4.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
+         var4.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
+         var4.drawString(var5, "ПУЛЬТ ЧУЙКА  —  ВЫБОР ДРОНА", lx + 8, ly + 6, Theme.map(-6297441));
+         String var6 = shown + " / 200 m";
+         var4.drawString(var5, var6, lx + lw - 8 - var5.width(var6), ly + 6, Theme.map(-7362417));
+         ClientDroneStore.ClientDrone var7 = var3.drone();
+         if (shown == 0) {
+            String var8 = "Нет дронов в зоне 200 блоков";
+            var4.drawString(var5, var8, lx + (lw - var5.width(var8)) / 2, ly + 40, Theme.map(-4144960));
+         }
+
+         int var22 = cols();
+         int var9 = var0.getMouseX();
+         int var10 = var0.getMouseY();
+
+         for (int var11 = 0; var11 < shown; var11++) {
+            ClientDroneStore.ClientDrone var12 = list.get(var11);
+            int var13 = cellX(var11, var22);
+            int var14 = cellY(var11, var22);
+            boolean var15 = var9 >= var13 && var9 < var13 + 78 - 4 && var10 >= var14 && var10 < var14 + 74 - 4;
+            boolean var16 = var7 != null && var7.netId() == var12.netId();
+            var4.fill(var13, var14, var13 + 78 - 4, var14 + 74 - 4, var16 ? Theme.map(-13673937) : (var15 ? Theme.map(-14009814) : Theme.map(-15196136)));
+            if (var15 || var16) {
+               int var17 = var16 ? Theme.map(-8586116) : Theme.map(-5189456);
+               var4.fill(var13, var14, var13 + 78 - 4, var14 + 1, var17);
+               var4.fill(var13, var14 + 74 - 5, var13 + 78 - 4, var14 + 74 - 4, var17);
+               var4.fill(var13, var14, var13 + 1, var14 + 74 - 4, var17);
+               var4.fill(var13 + 78 - 5, var14, var13 + 78 - 4, var14 + 74 - 4, var17);
+            }
+
+            String var24 = var12.kind().getId();
+            if (ICONS.contains(var24)) {
+               var4.blit(
+                  ResourceLocation.fromNamespaceAndPath("airwar", "textures/item/" + var24 + ".png"), var13 + 17, var14 + 3, 40, 40, 0.0F, 0.0F, 64, 64, 64, 64
+               );
+            } else {
+               var4.fill(var13 + 17, var14 + 6, var13 + 53, var14 + 40, Theme.map(-12957126));
+            }
+
+            String var18 = name(var12);
+
+            while (var18.length() > 3 && var5.width(var18) > 70) {
+               var18 = var18.substring(0, var18.length() - 1);
+            }
+
+            var4.drawString(var5, var18, var13 + (74 - var5.width(var18)) / 2, var14 + 46, Theme.map(-2039584));
+            String var19 = (int)Math.sqrt(dist2(var12)) + " m";
+            var4.drawString(var5, var19, var13 + (74 - var5.width(var19)) / 2, var14 + 57, var16 ? Theme.map(-6297441) : Theme.map(-7362417));
+         }
+
+         String var23 = "[TAB] закрыть / открыть пульт   •   Клик по дрону — камера";
+         var4.drawString(var5, var23, lx + (lw - var5.width(var23)) / 2, ly + lh - 12, Theme.map(-9404304));
+      } catch (Throwable var21) {
+         RC.log(var21);
+      }
+   }
 }
-

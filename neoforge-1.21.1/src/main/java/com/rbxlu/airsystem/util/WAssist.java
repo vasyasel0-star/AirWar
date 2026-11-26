@@ -1,83 +1,72 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.world.phys.Vec3
- *  org.joml.Quaternionf
- *  org.joml.Vector3f
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.client.AirSystemClientConfig;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
-import com.rbxlu.airsystem.util.AcroQuat;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class WAssist {
-    private static final int TAG = 0x40000000;
+   private static final int TAG = 1073741824;
 
-    private WAssist() {
-    }
+   private WAssist() {
+   }
 
-    public static void assist(DroneFlight droneFlight, Quaternionf quaternionf, float f) {
-        AcroQuat.assist(droneFlight, quaternionf, f);
-        int n = droneFlight.input;
-        if ((n & ~(n >>> 1) & 0x40000000) == 0 || (n & 1) == 0) {
-            return;
-        }
-        double d = WAssist.k(AirSystemClientConfig.wAssist());
-        if (d <= 0.0) {
-            return;
-        }
-        Vec3 vec3 = droneFlight.velocity;
-        Vector3f vector3f = quaternionf.transform(new Vector3f(0.0f, 0.0f, 1.0f));
-        double[] dArray = WAssist.target(vector3f.x, vector3f.y, vector3f.z, (n & 0x10) != 0);
-        double[] dArray2 = WAssist.steer(vec3.x, vec3.y, vec3.z, dArray[0], dArray[1], dArray[2], d);
-        droneFlight.velocity = new Vec3(dArray2[0], dArray2[1], dArray2[2]);
-    }
+   public static void assist(DroneFlight var0, Quaternionf var1, float var2) {
+      AcroQuat.assist(var0, var1, var2);
+      int var3 = var0.input;
+      if ((var3 & ~(var3 >>> 1) & 1073741824) != 0 && (var3 & 1) != 0) {
+         double var4 = k((double)AirSystemClientConfig.wAssist());
+         if (!(var4 <= 0.0)) {
+            Vec3 var6 = var0.velocity;
+            Vector3f var7 = var1.transform(new Vector3f(0.0F, 0.0F, 1.0F));
+            double[] var8 = target((double)var7.x, (double)var7.y, (double)var7.z, (var3 & 16) != 0);
+            double[] var9 = steer(var6.x, var6.y, var6.z, var8[0], var8[1], var8[2], var4);
+            var0.velocity = new Vec3(var9[0], var9[1], var9[2]);
+         }
+      }
+   }
 
-    static double k(double d) {
-        return Math.max(0.0, Math.min(0.5, 0.0667 * (d - 1.0)));
-    }
+   static double k(double var0) {
+      return Math.max(0.0, Math.min(0.5, 0.0667 * (var0 - 1.0)));
+   }
 
-    static double[] target(double d, double d2, double d3, boolean bl) {
-        double d4 = Math.sqrt(d * d + d2 * d2 + d3 * d3);
-        if (d4 < 1.0E-6) {
-            return new double[]{d, d2, d3};
-        }
-        d /= d4;
-        d2 /= d4;
-        d3 /= d4;
-        double d5 = Math.asin(Math.max(-1.0, Math.min(1.0, d2)));
-        if (d5 >= 0.0) {
-            return new double[]{d, d2, d3};
-        }
-        double d6 = Math.toRadians(bl ? 35.0 : 10.0);
-        double d7 = Math.min(0.0, d5 + d6);
-        double d8 = Math.sqrt(d * d + d3 * d3);
-        if (d8 < 0.001) {
-            return new double[]{d, d2, d3};
-        }
-        double d9 = Math.cos(d7);
-        return new double[]{d / d8 * d9, Math.sin(d7), d3 / d8 * d9};
-    }
+   static double[] target(double var0, double var2, double var4, boolean var6) {
+      double var7 = Math.sqrt(var0 * var0 + var2 * var2 + var4 * var4);
+      if (var7 < 1.0E-6) {
+         return new double[]{var0, var2, var4};
+      } else {
+         var0 /= var7;
+         var2 /= var7;
+         var4 /= var7;
+         double var9 = Math.asin(Math.max(-1.0, Math.min(1.0, var2)));
+         if (var9 >= 0.0) {
+            return new double[]{var0, var2, var4};
+         } else {
+            double var11 = Math.toRadians(var6 ? 35.0 : 10.0);
+            double var13 = Math.min(0.0, var9 + var11);
+            double var15 = Math.sqrt(var0 * var0 + var4 * var4);
+            if (var15 < 0.001) {
+               return new double[]{var0, var2, var4};
+            } else {
+               double var17 = Math.cos(var13);
+               return new double[]{var0 / var15 * var17, Math.sin(var13), var4 / var15 * var17};
+            }
+         }
+      }
+   }
 
-    static double[] steer(double d, double d2, double d3, double d4, double d5, double d6, double d7) {
-        double d8 = Math.sqrt(d * d + d2 * d2 + d3 * d3);
-        double d9 = Math.sqrt(d4 * d4 + d5 * d5 + d6 * d6);
-        if (d8 < 0.02 || d9 < 1.0E-6) {
-            return new double[]{d, d2, d3};
-        }
-        double d10 = d / d8 * (1.0 - d7) + d4 / d9 * d7;
-        double d11 = d2 / d8 * (1.0 - d7) + d5 / d9 * d7;
-        double d12 = d3 / d8 * (1.0 - d7) + d6 / d9 * d7;
-        double d13 = Math.sqrt(d10 * d10 + d11 * d11 + d12 * d12);
-        if (d13 < 1.0E-6) {
-            return new double[]{d, d2, d3};
-        }
-        return new double[]{d10 / d13 * d8, d11 / d13 * d8, d12 / d13 * d8};
-    }
+   static double[] steer(double var0, double var2, double var4, double var6, double var8, double var10, double var12) {
+      double var14 = Math.sqrt(var0 * var0 + var2 * var2 + var4 * var4);
+      double var16 = Math.sqrt(var6 * var6 + var8 * var8 + var10 * var10);
+      if (!(var14 < 0.02) && !(var16 < 1.0E-6)) {
+         double var18 = var0 / var14 * (1.0 - var12) + var6 / var16 * var12;
+         double var20 = var2 / var14 * (1.0 - var12) + var8 / var16 * var12;
+         double var22 = var4 / var14 * (1.0 - var12) + var10 / var16 * var12;
+         double var24 = Math.sqrt(var18 * var18 + var20 * var20 + var22 * var22);
+         return var24 < 1.0E-6 ? new double[]{var0, var2, var4} : new double[]{var18 / var24 * var14, var20 / var24 * var14, var22 / var24 * var14};
+      } else {
+         return new double[]{var0, var2, var4};
+      }
+   }
 }
-

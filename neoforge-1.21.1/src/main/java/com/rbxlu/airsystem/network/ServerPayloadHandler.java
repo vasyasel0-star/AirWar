@@ -1,26 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.core.Vec3i
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.neoforged.neoforge.network.handling.IPayloadContext
- */
 package com.rbxlu.airsystem.network;
 
 import com.rbxlu.airsystem.chuika.JamMod;
@@ -34,7 +11,6 @@ import com.rbxlu.airsystem.content.drone.Munition;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
 import com.rbxlu.airsystem.content.item.WorldMapItem;
 import com.rbxlu.airsystem.content.radar.RadarScreenBlockEntity;
-import com.rbxlu.airsystem.network.SelectDrone;
 import com.rbxlu.airsystem.network.payload.DroneCommandPayload;
 import com.rbxlu.airsystem.network.payload.DroneInputPayload;
 import com.rbxlu.airsystem.network.payload.RadarContactsPayload;
@@ -55,434 +31,421 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public final class ServerPayloadHandler {
-    private static final double SCREEN_REACH = 12.0;
+   private static final double SCREEN_REACH = 12.0;
 
-    public static void handleRadarQuery(RadarQueryPayload radarQueryPayload, IPayloadContext iPayloadContext) {
-        iPayloadContext.enqueueWork(() -> {
-            if (RadarStation.query(iPayloadContext, radarQueryPayload)) {
-                return;
+   public static void handleRadarQuery(RadarQueryPayload var0, IPayloadContext var1) {
+      var1.enqueueWork(() -> {
+         if (!RadarStation.query(var1, var0)) {
+            if (var1.player() instanceof ServerPlayer var2) {
+               BlockPos var6 = var0.screen();
+               if (!(var2.distanceToSqr((double)var6.getX() + 0.5, (double)var6.getY() + 0.5, (double)var6.getZ() + 0.5) > 144.0)) {
+                  if (var2.level().getBlockEntity(var6) instanceof RadarScreenBlockEntity var4) {
+                     var2.connection.send(new RadarContactsPayload(var4.origin(), AirSystemConfig.radarRange(), var4.stations().size(), var4.contacts()));
+                  }
+               }
             }
-            Player player = iPayloadContext.player();
-            if (!(player instanceof ServerPlayer)) {
-                return;
-            }
-            ServerPlayer serverPlayer = (ServerPlayer)player;
-            player = radarQueryPayload.screen();
-            if (serverPlayer.distanceToSqr((double)player.getX() + 0.5, (double)player.getY() + 0.5, (double)player.getZ() + 0.5) > 144.0) {
-                return;
-            }
-            BlockEntity blockEntity = serverPlayer.level().getBlockEntity((BlockPos)player);
-            if (!(blockEntity instanceof RadarScreenBlockEntity)) {
-                return;
-            }
-            RadarScreenBlockEntity radarScreenBlockEntity = (RadarScreenBlockEntity)blockEntity;
-            serverPlayer.connection.send((CustomPacketPayload)new RadarContactsPayload(radarScreenBlockEntity.origin(), AirSystemConfig.radarRange(), radarScreenBlockEntity.stations().size(), radarScreenBlockEntity.contacts()));
-        });
-    }
+         }
+      });
+   }
 
-    public static void handleDroneInput(DroneInputPayload droneInputPayload, IPayloadContext iPayloadContext) {
-        if (JamMod.viewOnly(iPayloadContext)) {
-            return;
-        }
-        iPayloadContext.enqueueWork(() -> {
-            Object object = iPayloadContext.player();
-            if (!(object instanceof ServerPlayer)) {
-                return;
+   public static void handleDroneInput(DroneInputPayload var0, IPayloadContext var1) {
+      if (!JamMod.viewOnly(var1)) {
+         var1.enqueueWork(() -> {
+            if (var1.player() instanceof ServerPlayer var2) {
+               DroneFlight var4 = findFlight(var2, var0.entityId());
+               if (var4 != null && var4.manual() && var4.isOperator(var2)) {
+                  AcroNet.deliver(var4, var0);
+               }
             }
-            ServerPlayer serverPlayer = (ServerPlayer)object;
-            object = ServerPayloadHandler.findFlight(serverPlayer, droneInputPayload.entityId());
-            if (object != null && ((DroneFlight)object).manual() && ((DroneFlight)object).isOperator(serverPlayer)) {
-                AcroNet.deliver((DroneFlight)object, droneInputPayload);
-            }
-        });
-    }
+         });
+      }
+   }
 
-    public static void handleDroneCommand(DroneCommandPayload droneCommandPayload, IPayloadContext iPayloadContext) {
-        if (JamMod.cmdBlocked(droneCommandPayload, iPayloadContext)) {
-            return;
-        }
-        iPayloadContext.enqueueWork(() -> {
-            Object object = iPayloadContext.player();
-            if (!(object instanceof ServerPlayer)) {
-                return;
+   public static void handleDroneCommand(DroneCommandPayload var0, IPayloadContext var1) {
+      if (!JamMod.cmdBlocked(var0, var1)) {
+         var1.enqueueWork(
+            () -> {
+               if (var1.player() instanceof ServerPlayer var2) {
+                  DroneFlight var7 = findFlight(var2, var0.entityId());
+                  if (var7 != null && var7.isOperator(var2)) {
+                     ServerLevel var4 = var2.serverLevel();
+                     switch (var0.command()) {
+                        case 0:
+                           boolean var8 = !var7.manual();
+                           var7.setManual(var8);
+                           var2.displayClientMessage(Component.translatable(var8 ? "message.airwar.drone.manual_on" : "message.airwar.drone.manual_off"), true);
+                           break;
+                        case 1:
+                           if (var7.kind().getRole() == DroneKind.Role.STRIKE) {
+                              if (!HornetGun.fire(var4, var7, var2)) {
+                                 DroneFlightManager var5 = DroneFlightManager.get(var4);
+                                 Munition var6 = var7.releaseMunition(var5.nextNetId());
+                                 if (var6 == null) {
+                                    fail(var2, "message.airwar.drone.no_munitions");
+                                 } else {
+                                    var5.addMunition(var6);
+                                    var4.playSound(
+                                       null,
+                                       var7.position().x,
+                                       var7.position().y,
+                                       var7.position().z,
+                                       (SoundEvent)ModSounds.DRONE_LAUNCH.get(),
+                                       SoundSource.NEUTRAL,
+                                       3.0F,
+                                       1.4F
+                                    );
+                                 }
+                              }
+                           } else if (var7.kind().hasWarhead() && var7.state().isControllable() && var7.hasTarget()) {
+                              var7.setState(DroneState.DIVE);
+                           }
+                           break;
+                        case 2:
+                           DroneFeedSessions.close(var2);
+                           break;
+                        case 3:
+                           DroneKill.destroy(var7, var4);
+                           break;
+                        case 4:
+                           if (var7.beginReturn(var4)) {
+                              var2.displayClientMessage(Component.translatable("message.airwar.drone.landing").withStyle(ChatFormatting.GREEN), true);
+                           } else {
+                              fail(var2, var7.kind().canRecover() ? "message.airwar.drone.landing_impossible" : "message.airwar.drone.landing_one_way");
+                           }
+                           break;
+                        case 5:
+                           cycleGroup(var2, var7, 1);
+                           break;
+                        case 6:
+                           cycleGroup(var2, var7, -1);
+                           break;
+                        case 7:
+                           leadGroup(var2, var7);
+                     }
+                  }
+               }
             }
-            ServerPlayer serverPlayer = (ServerPlayer)object;
-            object = ServerPayloadHandler.findFlight(serverPlayer, droneCommandPayload.entityId());
-            if (object == null || !((DroneFlight)object).isOperator(serverPlayer)) {
-                return;
-            }
-            ServerLevel serverLevel = serverPlayer.serverLevel();
-            switch (droneCommandPayload.command()) {
-                case 0: {
-                    boolean bl = !((DroneFlight)object).manual();
-                    ((DroneFlight)object).setManual(bl);
-                    serverPlayer.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.drone.manual_on" : "message.airwar.drone.manual_off")), true);
-                    break;
-                }
-                case 1: {
-                    if (((DroneFlight)object).kind().getRole() == DroneKind.Role.STRIKE) {
-                        if (HornetGun.fire(serverLevel, (DroneFlight)object, serverPlayer)) break;
-                        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-                        Munition munition = ((DroneFlight)object).releaseMunition(droneFlightManager.nextNetId());
-                        if (munition == null) {
-                            ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_munitions");
-                            break;
-                        }
-                        droneFlightManager.addMunition(munition);
-                        serverLevel.playSound(null, ((DroneFlight)object).position().x, ((DroneFlight)object).position().y, ((DroneFlight)object).position().z, (SoundEvent)ModSounds.DRONE_LAUNCH.get(), SoundSource.NEUTRAL, 3.0f, 1.4f);
-                        break;
-                    }
-                    if (!((DroneFlight)object).kind().hasWarhead() || !((DroneFlight)object).state().isControllable() || !((DroneFlight)object).hasTarget()) break;
-                    ((DroneFlight)object).setState(DroneState.DIVE);
-                    break;
-                }
-                case 4: {
-                    if (((DroneFlight)object).beginReturn(serverLevel)) {
-                        serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.landing").withStyle(ChatFormatting.GREEN), true);
-                        break;
-                    }
-                    ServerPayloadHandler.fail(serverPlayer, ((DroneFlight)object).kind().canRecover() ? "message.airwar.drone.landing_impossible" : "message.airwar.drone.landing_one_way");
-                    break;
-                }
-                case 5: {
-                    ServerPayloadHandler.cycleGroup(serverPlayer, (DroneFlight)object, 1);
-                    break;
-                }
-                case 6: {
-                    ServerPayloadHandler.cycleGroup(serverPlayer, (DroneFlight)object, -1);
-                    break;
-                }
-                case 7: {
-                    ServerPayloadHandler.leadGroup(serverPlayer, (DroneFlight)object);
-                    break;
-                }
-                case 2: {
-                    DroneFeedSessions.close(serverPlayer);
-                    break;
-                }
-                case 3: {
-                    DroneKill.destroy((DroneFlight)object, serverLevel);
-                    break;
-                }
-            }
-        });
-    }
+         );
+      }
+   }
 
-    public static void handleRemoteAction(RemoteActionPayload remoteActionPayload, IPayloadContext iPayloadContext) {
-        iPayloadContext.enqueueWork(() -> {
-            if (RadarStation.remote(iPayloadContext, remoteActionPayload)) {
-                return;
-            }
-            Player player = iPayloadContext.player();
-            if (!(player instanceof ServerPlayer)) {
-                return;
-            }
-            ServerPlayer serverPlayer = (ServerPlayer)player;
-            switch (remoteActionPayload.action()) {
-                case 0: {
-                    ServerPayloadHandler.setTarget(serverPlayer, remoteActionPayload.target(), remoteActionPayload.label());
-                    break;
-                }
-                case 1: {
-                    SelectDrone.launch(serverPlayer);
-                    break;
-                }
-                case 2: {
-                    ServerPayloadHandler.markMap(serverPlayer, remoteActionPayload.target(), remoteActionPayload.label());
-                    break;
-                }
-                case 3: 
-                case 4: {
-                    if (remoteActionPayload.action() == 4) {
-                        SelectDrone.run(serverPlayer, remoteActionPayload.label());
+   public static void handleRemoteAction(RemoteActionPayload var0, IPayloadContext var1) {
+      var1.enqueueWork(() -> {
+         if (!RadarStation.remote(var1, var0)) {
+            if (var1.player() instanceof ServerPlayer var2) {
+               switch (var0.action()) {
+                  case 0:
+                     setTarget(var2, var0.target(), var0.label());
+                     break;
+                  case 1:
+                     SelectDrone.launch(var2);
+                     break;
+                  case 2:
+                     markMap(var2, var0.target(), var0.label());
+                     break;
+                  case 3:
+                  case 4:
+                     if (var0.action() == 4) {
+                        SelectDrone.run(var2, var0.label());
                         return;
-                    }
-                    ServerPayloadHandler.setRequireTarget(serverPlayer, "1".equals(remoteActionPayload.label()));
-                    break;
-                }
+                     }
+
+                     setRequireTarget(var2, "1".equals(var0.label()));
+               }
             }
-        });
-    }
+         }
+      });
+   }
 
-    private static void setTarget(ServerPlayer serverPlayer, BlockPos blockPos, String string) {
-        BlockEntity blockEntity;
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
-        if (itemStack.isEmpty()) {
-            return;
-        }
-        itemStack.set((DataComponentType)ModDataComponents.TARGET_POINT.get(), (Object)new ModDataComponents.TargetPoint(blockPos.getX(), blockPos.getY(), blockPos.getZ(), string));
-        BlockPos blockPos2 = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        if (blockPos2 != null && (blockEntity = serverPlayer.level().getBlockEntity(blockPos2)) instanceof DroneBlockEntity) {
-            DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
-            droneBlockEntity.setTarget(blockPos);
-        }
-        serverPlayer.playNotifySound((SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
-        serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.remote.target_set", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.GOLD), true);
-    }
+   private static void setTarget(ServerPlayer var0, BlockPos var1, String var2) {
+      ItemStack var3 = findHeld(var0, RemoteControlItem.class);
+      if (!var3.isEmpty()) {
+         var3.set((DataComponentType)ModDataComponents.TARGET_POINT.get(), new ModDataComponents.TargetPoint(var1.getX(), var1.getY(), var1.getZ(), var2));
+         BlockPos var4 = (BlockPos)var3.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+         if (var4 != null && var0.level().getBlockEntity(var4) instanceof DroneBlockEntity var5) {
+            var5.setTarget(var1);
+         }
 
-    private static void markMap(ServerPlayer serverPlayer, BlockPos blockPos, String string) {
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, WorldMapItem.class);
-        if (itemStack.isEmpty()) {
-            return;
-        }
-        itemStack.set((DataComponentType)ModDataComponents.MAP_MARK.get(), (Object)new ModDataComponents.TargetPoint(blockPos.getX(), blockPos.getY(), blockPos.getZ(), string));
-        serverPlayer.playNotifySound((SoundEvent)ModSounds.MAP_MARK.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
-    }
+         var0.playNotifySound((SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 0.7F, 1.0F);
+         var0.displayClientMessage(
+            Component.translatable("message.airwar.remote.target_set", new Object[]{var1.getX(), var1.getY(), var1.getZ()}).withStyle(ChatFormatting.GOLD),
+            true
+         );
+      }
+   }
 
-    private static void setRequireTarget(ServerPlayer serverPlayer, boolean bl) {
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
-        if (itemStack.isEmpty()) {
-            return;
-        }
-        itemStack.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), (Object)bl);
-    }
+   private static void markMap(ServerPlayer var0, BlockPos var1, String var2) {
+      ItemStack var3 = findHeld(var0, WorldMapItem.class);
+      if (!var3.isEmpty()) {
+         var3.set((DataComponentType)ModDataComponents.MAP_MARK.get(), new ModDataComponents.TargetPoint(var1.getX(), var1.getY(), var1.getZ(), var2));
+         var0.playNotifySound((SoundEvent)ModSounds.MAP_MARK.get(), SoundSource.PLAYERS, 0.7F, 1.0F);
+      }
+   }
 
-    private static boolean requireTarget(ItemStack itemStack, DroneKind droneKind) {
-        Boolean bl = (Boolean)itemStack.get((DataComponentType)ModDataComponents.REQUIRE_TARGET.get());
-        if (bl != null) {
-            return bl;
-        }
-        return droneKind.getRole() != DroneKind.Role.RECON;
-    }
+   private static void setRequireTarget(ServerPlayer var0, boolean var1) {
+      ItemStack var2 = findHeld(var0, RemoteControlItem.class);
+      if (!var2.isEmpty()) {
+         var2.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), var1);
+      }
+   }
 
-    public static void launch(ServerPlayer serverPlayer) {
-        DroneFlight droneFlight;
-        Object object;
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
-        if (itemStack.isEmpty()) {
-            return;
-        }
-        ServerLevel serverLevel = serverPlayer.serverLevel();
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-        UUID uUID = (UUID)itemStack.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        if (uUID != null) {
-            object = droneFlightManager.byId(uUID);
-            if (object != null && ((DroneFlight)object).isAlive()) {
-                DroneFeedSessions.open(serverPlayer, (DroneFlight)object);
-                return;
+   private static boolean requireTarget(ItemStack var0, DroneKind var1) {
+      Boolean var2 = (Boolean)var0.get((DataComponentType)ModDataComponents.REQUIRE_TARGET.get());
+      return var2 != null ? var2 : var1.getRole() != DroneKind.Role.RECON;
+   }
+
+   public static void launch(ServerPlayer var0) {
+      ItemStack var1 = findHeld(var0, RemoteControlItem.class);
+      if (!var1.isEmpty()) {
+         ServerLevel var2 = var0.serverLevel();
+         DroneFlightManager var3 = DroneFlightManager.get(var2);
+         UUID var4 = (UUID)var1.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+         if (var4 != null) {
+            DroneFlight var5 = var3.byId(var4);
+            if (var5 != null && var5.isAlive()) {
+               DroneFeedSessions.open(var0, var5);
+               return;
             }
-            itemStack.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        }
-        if (!(object = (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of())).isEmpty()) {
-            droneFlight = ServerPayloadHandler.firstAlive(droneFlightManager, (List<UUID>)object);
-            if (droneFlight != null) {
-                DroneFeedSessions.open(serverPlayer, droneFlight);
-                return;
+
+            var1.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+         }
+
+         List var16 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
+         if (!var16.isEmpty()) {
+            DroneFlight var6 = firstAlive(var3, var16);
+            if (var6 != null) {
+               DroneFeedSessions.open(var0, var6);
+               return;
             }
-            itemStack.remove((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get());
-        }
-        droneFlight = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        ModDataComponents.TargetPoint targetPoint = (ModDataComponents.TargetPoint)itemStack.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
-        List list = (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
-        if (!list.isEmpty()) {
-            ServerPayloadHandler.launchGroup(serverPlayer, itemStack, serverLevel, droneFlightManager, list, targetPoint);
-            return;
-        }
-        if (droneFlight == null) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_no_drone");
-            return;
-        }
-        Object object2 = serverLevel.getBlockEntity((BlockPos)droneFlight);
-        if (!(object2 instanceof DroneBlockEntity)) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_lost");
-            itemStack.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-            return;
-        }
-        DroneBlockEntity droneBlockEntity = (DroneBlockEntity)((Object)object2);
-        object2 = droneBlockEntity.getFit();
-        if (!((DroneFit)object2).hasFuel()) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.dry");
-            return;
-        }
-        boolean bl = ServerPayloadHandler.requireTarget(itemStack, droneBlockEntity.getKind());
-        if (bl && targetPoint == null) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_no_target");
-            return;
-        }
-        if (Math.sqrt(droneFlight.distToCenterSqr((Position)serverPlayer.position())) > AirSystemConfig.controlRange()) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_range");
-            return;
-        }
-        if (droneFlightManager.flights().size() >= AirSystemConfig.maxFlights()) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_too_many");
-            return;
-        }
-        boolean bl2 = !bl || targetPoint == null || !((DroneFit)object2).guidance();
-        BlockPos blockPos = bl2 ? BlockPos.ZERO : targetPoint.pos();
-        float f = bl2 ? droneBlockEntity.launchYaw() : droneBlockEntity.launchYaw(blockPos);
-        DroneFlight droneFlight2 = droneFlightManager.launch(serverLevel, droneBlockEntity.getKind(), droneBlockEntity.launchPosition(), f, blockPos, (BlockPos)droneFlight, serverPlayer);
-        droneFlight2.setFit((DroneFit)object2);
-        if (bl2) {
-            droneFlight2.setManual(true);
-        }
-        serverLevel.removeBlock((BlockPos)droneFlight, false);
-        itemStack.set((DataComponentType)ModDataComponents.LINKED_FLIGHT.get(), (Object)droneFlight2.id());
-        itemStack.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        serverLevel.playSound(null, (BlockPos)droneFlight, ModSounds.launch(droneBlockEntity.getKind()), SoundSource.NEUTRAL, 6.0f, 1.0f);
-        serverPlayer.displayClientMessage((Component)(bl2 ? Component.translatable((String)"message.airwar.remote.launched_free").withStyle(ChatFormatting.AQUA) : Component.translatable((String)"message.airwar.remote.launched", (Object[])new Object[]{targetPoint.x(), targetPoint.y(), targetPoint.z()}).withStyle(ChatFormatting.GREEN)), true);
-        if (!((DroneFit)object2).guidance() && bl && targetPoint != null) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_guidance");
-        }
-        if (((DroneFit)object2).camera()) {
-            DroneFeedSessions.open(serverPlayer, droneFlight2);
-        } else {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_camera");
-        }
-    }
 
-    @Nullable
-    private static DroneFlight firstAlive(DroneFlightManager droneFlightManager, List<UUID> list) {
-        for (UUID uUID : list) {
-            DroneFlight droneFlight = droneFlightManager.byId(uUID);
-            if (droneFlight == null || !droneFlight.isAlive()) continue;
-            return droneFlight;
-        }
-        return null;
-    }
+            var1.remove((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get());
+         }
 
-    private static void launchGroup(ServerPlayer serverPlayer, ItemStack itemStack, ServerLevel serverLevel, DroneFlightManager droneFlightManager, List<BlockPos> list, @Nullable ModDataComponents.TargetPoint targetPoint) {
-        if (targetPoint == null) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_no_target");
-            return;
-        }
-        RandomSource randomSource = serverLevel.getRandom();
-        ArrayList<UUID> arrayList = new ArrayList<UUID>();
-        int n = 0;
-        Object object = list.iterator();
-        while (object.hasNext()) {
-            Object object2;
-            BlockPos blockPos = object.next();
-            if (droneFlightManager.flights().size() >= AirSystemConfig.maxFlights() || !((object2 = serverLevel.getBlockEntity(blockPos)) instanceof DroneBlockEntity)) {
-                ++n;
-                continue;
+         BlockPos var17 = (BlockPos)var1.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+         ModDataComponents.TargetPoint var7 = (ModDataComponents.TargetPoint)var1.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
+         List var8 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
+         if (!var8.isEmpty()) {
+            launchGroup(var0, var1, var2, var3, var8, var7);
+         } else if (var17 == null) {
+            fail(var0, "message.airwar.remote.error_no_drone");
+         } else if (!(var2.getBlockEntity(var17) instanceof DroneBlockEntity var9)) {
+            fail(var0, "message.airwar.remote.error_lost");
+            var1.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+         } else {
+            DroneFit var18 = var9.getFit();
+            if (!var18.hasFuel()) {
+               fail(var0, "message.airwar.drone.dry");
+            } else {
+               boolean var11 = requireTarget(var1, var9.getKind());
+               if (var11 && var7 == null) {
+                  fail(var0, "message.airwar.remote.error_no_target");
+               } else if (Math.sqrt(var17.distToCenterSqr(var0.position())) > AirSystemConfig.controlRange()) {
+                  fail(var0, "message.airwar.remote.error_range");
+               } else if (var3.flights().size() >= AirSystemConfig.maxFlights()) {
+                  fail(var0, "message.airwar.remote.error_too_many");
+               } else {
+                  boolean var12 = !var11 || var7 == null || !var18.guidance();
+                  BlockPos var13 = var12 ? BlockPos.ZERO : var7.pos();
+                  float var14 = var12 ? var9.launchYaw() : var9.launchYaw(var13);
+                  DroneFlight var15 = var3.launch(var2, var9.getKind(), var9.launchPosition(), var14, var13, var17, var0);
+                  var15.setFit(var18);
+                  if (var12) {
+                     var15.setManual(true);
+                  }
+
+                  var2.removeBlock(var17, false);
+                  var1.set((DataComponentType)ModDataComponents.LINKED_FLIGHT.get(), var15.id());
+                  var1.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+                  var2.playSound(null, var17, ModSounds.launch(var9.getKind()), SoundSource.NEUTRAL, 6.0F, 1.0F);
+                  var0.displayClientMessage(
+                     var12
+                        ? Component.translatable("message.airwar.remote.launched_free").withStyle(ChatFormatting.AQUA)
+                        : Component.translatable("message.airwar.remote.launched", new Object[]{var7.x(), var7.y(), var7.z()}).withStyle(ChatFormatting.GREEN),
+                     true
+                  );
+                  if (!var18.guidance() && var11 && var7 != null) {
+                     fail(var0, "message.airwar.drone.no_guidance");
+                  }
+
+                  if (var18.camera()) {
+                     DroneFeedSessions.open(var0, var15);
+                  } else {
+                     fail(var0, "message.airwar.drone.no_camera");
+                  }
+               }
             }
-            DroneBlockEntity droneBlockEntity = (DroneBlockEntity)((Object)object2);
-            object2 = droneBlockEntity.getFit();
-            if (!((DroneFit)object2).hasFuel() || !((DroneFit)object2).guidance() || Math.sqrt(blockPos.distToCenterSqr((Position)serverPlayer.position())) > AirSystemConfig.controlRange()) {
-                ++n;
-                continue;
+         }
+      }
+   }
+
+   @Nullable
+   private static DroneFlight firstAlive(DroneFlightManager var0, List<UUID> var1) {
+      for (UUID var3 : var1) {
+         DroneFlight var4 = var0.byId(var3);
+         if (var4 != null && var4.isAlive()) {
+            return var4;
+         }
+      }
+
+      return null;
+   }
+
+   private static void launchGroup(
+      ServerPlayer var0, ItemStack var1, ServerLevel var2, DroneFlightManager var3, List<BlockPos> var4, @Nullable ModDataComponents.TargetPoint var5
+   ) {
+      if (var5 == null) {
+         fail(var0, "message.airwar.remote.error_no_target");
+      } else {
+         RandomSource var6 = var2.getRandom();
+         ArrayList var7 = new ArrayList();
+         int var8 = 0;
+
+         for (BlockPos var10 : var4) {
+            if (var3.flights().size() < AirSystemConfig.maxFlights() && var2.getBlockEntity(var10) instanceof DroneBlockEntity var11) {
+               DroneFit var16 = var11.getFit();
+               if (var16.hasFuel() && var16.guidance() && !(Math.sqrt(var10.distToCenterSqr(var0.position())) > AirSystemConfig.controlRange())) {
+                  BlockPos var13 = Salvo.scatter(var6, var5.pos(), Math.sqrt(var10.distSqr(var5.pos())));
+                  DroneFlight var14 = var3.launch(var2, var11.getKind(), var11.launchPosition(), var11.launchYaw(var13), var13, var10, var0);
+                  var14.setFit(var16);
+                  var2.removeBlock(var10, false);
+                  var2.playSound(null, var10, ModSounds.launch(var11.getKind()), SoundSource.NEUTRAL, 6.0F, 1.0F);
+                  var7.add(var14.id());
+               } else {
+                  var8++;
+               }
+            } else {
+               var8++;
             }
-            BlockPos blockPos2 = Salvo.scatter(randomSource, targetPoint.pos(), Math.sqrt(blockPos.distSqr((Vec3i)targetPoint.pos())));
-            DroneFlight droneFlight = droneFlightManager.launch(serverLevel, droneBlockEntity.getKind(), droneBlockEntity.launchPosition(), droneBlockEntity.launchYaw(blockPos2), blockPos2, blockPos, serverPlayer);
-            droneFlight.setFit((DroneFit)object2);
-            serverLevel.removeBlock(blockPos, false);
-            serverLevel.playSound(null, blockPos, ModSounds.launch(droneBlockEntity.getKind()), SoundSource.NEUTRAL, 6.0f, 1.0f);
-            arrayList.add(droneFlight.id());
-        }
-        itemStack.remove((DataComponentType)ModDataComponents.GROUP_PADS.get());
-        if (arrayList.isEmpty()) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.none_launched");
-            return;
-        }
-        itemStack.set((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.copyOf(arrayList));
-        serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.group.launched", (Object[])new Object[]{arrayList.size(), targetPoint.x(), targetPoint.y(), targetPoint.z()}).withStyle(ChatFormatting.GREEN), true);
-        if (n > 0) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.skipped");
-        }
-        if ((object = ServerPayloadHandler.firstAlive(droneFlightManager, arrayList)) != null) {
-            DroneFeedSessions.open(serverPlayer, (DroneFlight)object);
-        }
-    }
+         }
 
-    private static void cycleGroup(ServerPlayer serverPlayer, DroneFlight droneFlight, int n) {
-        List list;
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
-        List list2 = list = itemStack.isEmpty() ? List.of() : (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
-        if (list.size() < 2) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.alone");
-            return;
-        }
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverPlayer.serverLevel());
-        int n2 = list.indexOf(droneFlight.id());
-        for (int i = 1; i <= list.size(); ++i) {
-            UUID uUID = (UUID)list.get(Math.floorMod(n2 + n * i, list.size()));
-            DroneFlight droneFlight2 = droneFlightManager.byId(uUID);
-            if (droneFlight2 == null || !droneFlight2.isAlive() || droneFlight2.id().equals(droneFlight.id())) continue;
-            if (!droneFlightManager.followersOf(droneFlight).isEmpty()) {
-                ServerPayloadHandler.formUp(droneFlightManager, droneFlight2, list);
+         var1.remove((DataComponentType)ModDataComponents.GROUP_PADS.get());
+         if (var7.isEmpty()) {
+            fail(var0, "message.airwar.group.none_launched");
+         } else {
+            var1.set((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.copyOf(var7));
+            var0.displayClientMessage(
+               Component.translatable("message.airwar.group.launched", new Object[]{var7.size(), var5.x(), var5.y(), var5.z()}).withStyle(ChatFormatting.GREEN),
+               true
+            );
+            if (var8 > 0) {
+               fail(var0, "message.airwar.group.skipped");
             }
-            DroneFeedSessions.open(serverPlayer, droneFlight2);
-            serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.group.watching", (Object[])new Object[]{list.indexOf(uUID) + 1, list.size(), Component.translatable((String)droneFlight2.kind().getTranslationKey())}), true);
-            return;
-        }
-        ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.alone");
-    }
 
-    private static void leadGroup(ServerPlayer serverPlayer, DroneFlight droneFlight) {
-        List list;
-        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
-        List list2 = list = itemStack.isEmpty() ? List.of() : (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
-        if (!list.contains(droneFlight.id())) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.alone");
-            return;
-        }
-        ServerLevel serverLevel = serverPlayer.serverLevel();
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-        List<DroneFlight> list3 = droneFlightManager.followersOf(droneFlight);
-        if (!list3.isEmpty()) {
-            for (DroneFlight droneFlight2 : list3) {
-                droneFlight2.follow(null, 0);
+            DroneFlight var15 = firstAlive(var3, var7);
+            if (var15 != null) {
+               DroneFeedSessions.open(var0, var15);
             }
-            serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.group.formation_off").withStyle(ChatFormatting.YELLOW), true);
-            return;
-        }
-        int n = ServerPayloadHandler.formUp(droneFlightManager, droneFlight, list);
-        if (n == 0) {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.group.alone");
-            return;
-        }
-        serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.group.formation_on", (Object[])new Object[]{n}).withStyle(ChatFormatting.GREEN), true);
-    }
+         }
+      }
+   }
 
-    private static int formUp(DroneFlightManager droneFlightManager, DroneFlight droneFlight, List<UUID> list) {
-        droneFlight.follow(null, 0);
-        droneFlight.setManual(true);
-        int n = 0;
-        for (UUID uUID : list) {
-            DroneFlight droneFlight2 = droneFlightManager.byId(uUID);
-            if (droneFlight2 == null || droneFlight2 == droneFlight || !droneFlight2.isAlive() || droneFlight2.engineDead() || !droneFlight2.state().isControllable() || droneFlight2.state().isRecovering()) continue;
-            droneFlight2.follow(droneFlight.id(), ++n);
-        }
-        return n;
-    }
+   private static void cycleGroup(ServerPlayer var0, DroneFlight var1, int var2) {
+      ItemStack var3 = findHeld(var0, RemoteControlItem.class);
+      List var4 = var3.isEmpty() ? List.of() : (List)var3.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
+      if (var4.size() < 2) {
+         fail(var0, "message.airwar.group.alone");
+      } else {
+         DroneFlightManager var5 = DroneFlightManager.get(var0.serverLevel());
+         int var6 = var4.indexOf(var1.id());
 
-    private static void fail(ServerPlayer serverPlayer, String string) {
-        serverPlayer.displayClientMessage((Component)Component.translatable((String)string).withStyle(ChatFormatting.RED), true);
-        serverPlayer.playNotifySound((SoundEvent)ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
-    }
+         for (int var7 = 1; var7 <= var4.size(); var7++) {
+            UUID var8 = (UUID)var4.get(Math.floorMod(var6 + var2 * var7, var4.size()));
+            DroneFlight var9 = var5.byId(var8);
+            if (var9 != null && var9.isAlive() && !var9.id().equals(var1.id())) {
+               if (!var5.followersOf(var1).isEmpty()) {
+                  formUp(var5, var9, var4);
+               }
 
-    private static ItemStack findHeld(ServerPlayer serverPlayer, Class<?> clazz) {
-        for (InteractionHand interactionHand : InteractionHand.values()) {
-            ItemStack itemStack = serverPlayer.getItemInHand(interactionHand);
-            if (!clazz.isInstance(itemStack.getItem())) continue;
-            return itemStack;
-        }
-        return ItemStack.EMPTY;
-    }
+               DroneFeedSessions.open(var0, var9);
+               var0.displayClientMessage(
+                  Component.translatable(
+                     "message.airwar.group.watching",
+                     new Object[]{var4.indexOf(var8) + 1, var4.size(), Component.translatable(var9.kind().getTranslationKey())}
+                  ),
+                  true
+               );
+               return;
+            }
+         }
 
-    @Nullable
-    private static DroneFlight findFlight(ServerPlayer serverPlayer, int n) {
-        return DroneFlightManager.get(serverPlayer.serverLevel()).byNetId(n & 0x3FFFFFFF);
-    }
+         fail(var0, "message.airwar.group.alone");
+      }
+   }
 
-    private ServerPayloadHandler() {
-    }
+   private static void leadGroup(ServerPlayer var0, DroneFlight var1) {
+      ItemStack var2 = findHeld(var0, RemoteControlItem.class);
+      List var3 = var2.isEmpty() ? List.of() : (List)var2.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
+      if (!var3.contains(var1.id())) {
+         fail(var0, "message.airwar.group.alone");
+      } else {
+         ServerLevel var4 = var0.serverLevel();
+         DroneFlightManager var5 = DroneFlightManager.get(var4);
+         List<DroneFlight> var6 = var5.followersOf(var1);
+         if (var6.isEmpty()) {
+            int var9 = formUp(var5, var1, var3);
+            if (var9 == 0) {
+               fail(var0, "message.airwar.group.alone");
+            } else {
+               var0.displayClientMessage(Component.translatable("message.airwar.group.formation_on", new Object[]{var9}).withStyle(ChatFormatting.GREEN), true);
+            }
+         } else {
+            for (DroneFlight var8 : var6) {
+               var8.follow(null, 0);
+            }
+
+            var0.displayClientMessage(Component.translatable("message.airwar.group.formation_off").withStyle(ChatFormatting.YELLOW), true);
+         }
+      }
+   }
+
+   private static int formUp(DroneFlightManager var0, DroneFlight var1, List<UUID> var2) {
+      var1.follow(null, 0);
+      var1.setManual(true);
+      int var3 = 0;
+
+      for (UUID var5 : var2) {
+         DroneFlight var6 = var0.byId(var5);
+         if (var6 != null && var6 != var1 && var6.isAlive() && !var6.engineDead() && var6.state().isControllable() && !var6.state().isRecovering()) {
+            var6.follow(var1.id(), ++var3);
+         }
+      }
+
+      return var3;
+   }
+
+   private static void fail(ServerPlayer var0, String var1) {
+      var0.displayClientMessage(Component.translatable(var1).withStyle(ChatFormatting.RED), true);
+      var0.playNotifySound((SoundEvent)ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
+   }
+
+   private static ItemStack findHeld(ServerPlayer var0, Class<?> var1) {
+      for (InteractionHand var5 : InteractionHand.values()) {
+         ItemStack var6 = var0.getItemInHand(var5);
+         if (var1.isInstance(var6.getItem())) {
+            return var6;
+         }
+      }
+
+      return ItemStack.EMPTY;
+   }
+
+   @Nullable
+   private static DroneFlight findFlight(ServerPlayer var0, int var1) {
+      return DroneFlightManager.get(var0.serverLevel()).byNetId(var1 & 1073741823);
+   }
+
+   private ServerPayloadHandler() {
+   }
 }
-

@@ -1,30 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.multiplayer.ClientLevel
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.core.particles.BlockParticleOption
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.Mth
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.level.ClipContext
- *  net.minecraft.world.level.ClipContext$Block
- *  net.minecraft.world.level.ClipContext$Fluid
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.phys.HitResult$Type
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.client.handler;
 
-import com.rbxlu.airsystem.client.handler.BlastOverlay;
-import com.rbxlu.airsystem.client.handler.Fireballs;
-import com.rbxlu.airsystem.client.handler.ScreenShakeHandler;
 import com.rbxlu.airsystem.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -32,268 +7,331 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult.Type;
 
 public final class ImpactVisuals {
-    private static final double SHOCK_SPEED = 2.4;
-    private static final int SHOCK_TICKS = 18;
-    private static final int COLUMN_TICKS = 150;
-    private static final List<DelayedSound> PENDING = new ArrayList<DelayedSound>();
-    private static final List<Blast> BLASTS = new ArrayList<Blast>();
+   private static final double SHOCK_SPEED = 2.4;
+   private static final int SHOCK_TICKS = 18;
+   private static final int COLUMN_TICKS = 150;
+   private static final List<ImpactVisuals.DelayedSound> PENDING = new ArrayList<>();
+   private static final List<ImpactVisuals.Blast> BLASTS = new ArrayList<>();
 
-    public static void spawn(Vec3 vec3, float f, boolean bl, boolean bl2) {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel clientLevel = minecraft.level;
-        if (clientLevel == null || minecraft.player == null) {
-            return;
-        }
-        double d = minecraft.player.position().distanceTo(vec3);
-        ScreenShakeHandler.add(vec3, f * (bl2 ? 0.5f : 1.0f));
-        ImpactVisuals.queueSounds(vec3, f, d);
-        Fireballs.spawn(vec3, f, bl, bl2, clientLevel.random);
-        float f2 = (float)Mth.clamp((double)(1.35 - d / 130.0), (double)0.0, (double)1.0);
-        if (f2 <= 0.0f) {
-            return;
-        }
-        ImpactVisuals.flash(minecraft, vec3, f, d, bl2);
-        ImpactVisuals.fireball(clientLevel, vec3, f, bl, f2);
-        BLASTS.add(new Blast(vec3, f, bl, bl2, f2));
-    }
+   public static void spawn(Vec3 var0, float var1, boolean var2, boolean var3) {
+      Minecraft var4 = Minecraft.getInstance();
+      ClientLevel var5 = var4.level;
+      if (var5 != null && var4.player != null) {
+         double var6 = var4.player.position().distanceTo(var0);
+         ScreenShakeHandler.add(var0, var1 * (var3 ? 0.5F : 1.0F));
+         queueSounds(var0, var1, var6);
+         Fireballs.spawn(var0, var1, var2, var3, var5.random);
+         float var8 = (float)Mth.clamp(1.35 - var6 / 130.0, 0.0, 1.0);
+         if (!(var8 <= 0.0F)) {
+            flash(var4, var0, var1, var6, var3);
+            fireball(var5, var0, var1, var2, var8);
+            BLASTS.add(new ImpactVisuals.Blast(var0, var1, var2, var3, var8));
+         }
+      }
+   }
 
-    private static void flash(Minecraft minecraft, Vec3 vec3, float f, double d, boolean bl) {
-        if (minecraft.level == null || minecraft.player == null) {
-            return;
-        }
-        Vec3 vec32 = minecraft.player.getEyePosition();
-        boolean bl2 = minecraft.level.clip(new ClipContext(vec32, vec3, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, (Entity)minecraft.player)).getType() == HitResult.Type.MISS;
-        float f2 = (float)((double)f / (d * 0.14 + 2.2));
-        if (!bl2) {
-            f2 *= 0.22f;
-        }
-        if (bl) {
-            f2 *= 0.5f;
-        }
-        BlastOverlay.flash(Mth.clamp((float)f2, (float)0.0f, (float)1.0f), vec3);
-    }
+   private static void flash(Minecraft var0, Vec3 var1, float var2, double var3, boolean var5) {
+      if (var0.level != null && var0.player != null) {
+         Vec3 var6 = var0.player.getEyePosition();
+         boolean var7 = var0.level.clip(new ClipContext(var6, var1, Block.VISUAL, Fluid.NONE, var0.player)).getType() == Type.MISS;
+         float var8 = (float)((double)var2 / (var3 * 0.14 + 2.2));
+         if (!var7) {
+            var8 *= 0.22F;
+         }
 
-    private static void fireball(ClientLevel clientLevel, Vec3 vec3, float f, boolean bl, float f2) {
-        double d;
-        double d2;
-        int n;
-        clientLevel.addParticle((ParticleOptions)ParticleTypes.FLASH, vec3.x, vec3.y + 0.5, vec3.z, 0.0, 0.0, 0.0);
-        clientLevel.addParticle((ParticleOptions)ParticleTypes.EXPLOSION_EMITTER, vec3.x, vec3.y + 0.4, vec3.z, 0.0, 0.0, 0.0);
-        int n2 = (int)(f * 16.0f * f2);
-        for (n = 0; n < n2; ++n) {
-            double d3 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            double d4 = clientLevel.random.nextDouble() * Math.PI * 0.6 - 0.15;
-            double d5 = 0.2 + clientLevel.random.nextDouble() * (double)f * 0.2;
-            double d6 = Math.cos(d3) * Math.cos(d4) * d5;
-            double d7 = Math.sin(d4) * d5;
-            double d8 = Math.sin(d3) * Math.cos(d4) * d5;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y + 0.4, vec3.z, d6, d7, d8);
-            if (n % 2 == 0) {
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.SMALL_FLAME, vec3.x, vec3.y + 0.4, vec3.z, d6 * 1.4, d7 * 1.4, d8 * 1.4);
+         if (var5) {
+            var8 *= 0.5F;
+         }
+
+         BlastOverlay.flash(Mth.clamp(var8, 0.0F, 1.0F), var1);
+      }
+   }
+
+   private static void fireball(ClientLevel var0, Vec3 var1, float var2, boolean var3, float var4) {
+      var0.addParticle(ParticleTypes.FLASH, var1.x, var1.y + 0.5, var1.z, 0.0, 0.0, 0.0);
+      var0.addParticle(ParticleTypes.EXPLOSION_EMITTER, var1.x, var1.y + 0.4, var1.z, 0.0, 0.0, 0.0);
+      int var5 = (int)(var2 * 16.0F * var4);
+
+      for (int var6 = 0; var6 < var5; var6++) {
+         double var7 = var0.random.nextDouble() * Math.PI * 2.0;
+         double var9 = var0.random.nextDouble() * Math.PI * 0.6 - 0.15;
+         double var11 = 0.2 + var0.random.nextDouble() * (double)var2 * 0.2;
+         double var13 = Math.cos(var7) * Math.cos(var9) * var11;
+         double var15 = Math.sin(var9) * var11;
+         double var17 = Math.sin(var7) * Math.cos(var9) * var11;
+         var0.addParticle(ParticleTypes.FLAME, var1.x, var1.y + 0.4, var1.z, var13, var15, var17);
+         if (var6 % 2 == 0) {
+            var0.addParticle(ParticleTypes.SMALL_FLAME, var1.x, var1.y + 0.4, var1.z, var13 * 1.4, var15 * 1.4, var17 * 1.4);
+         }
+
+         if (var6 % 3 == 0) {
+            var0.addParticle(ParticleTypes.LARGE_SMOKE, var1.x, var1.y + 0.5, var1.z, var13 * 0.5, var15 * 0.5, var17 * 0.5);
+         }
+
+         if (var3 && var6 % 4 == 0) {
+            var0.addParticle(ParticleTypes.LAVA, var1.x, var1.y + 0.3, var1.z, var13, var15, var17);
+         }
+      }
+
+      int var19 = (int)(var2 * 5.0F * var4);
+
+      for (int var20 = 0; var20 < var19; var20++) {
+         double var8 = var0.random.nextDouble() * Math.PI * 2.0;
+         double var10 = var0.random.nextDouble() * Math.PI * 0.55;
+         double var12 = 0.6 + var0.random.nextDouble() * (double)var2 * 0.35;
+         var0.addParticle(
+            ParticleTypes.FIREWORK,
+            var1.x,
+            var1.y + 0.5,
+            var1.z,
+            Math.cos(var8) * Math.cos(var10) * var12,
+            Math.sin(var10) * var12,
+            Math.sin(var8) * Math.cos(var10) * var12
+         );
+      }
+
+      BlockState var21 = var0.getBlockState(BlockPos.containing(var1).below());
+      if (!var21.isAir()) {
+         int var22 = (int)(var2 * 10.0F * var4);
+
+         for (int var23 = 0; var23 < var22; var23++) {
+            double var24 = var0.random.nextDouble() * Math.PI * 2.0;
+            double var25 = 0.25 + var0.random.nextDouble() * (double)var2 * 0.18;
+            var0.addParticle(
+               new BlockParticleOption(ParticleTypes.BLOCK, var21),
+               var1.x,
+               var1.y + 0.2,
+               var1.z,
+               Math.cos(var24) * var25,
+               0.35 + var0.random.nextDouble() * 0.5,
+               Math.sin(var24) * var25
+            );
+         }
+      }
+   }
+
+   private static void queueSounds(Vec3 var0, float var1, double var2) {
+      int var4 = (int)(var2 / 17.0);
+      if (var2 < 48.0) {
+         PENDING.add(
+            new ImpactVisuals.DelayedSound(
+               var0, (SoundEvent)ModSounds.EXPLOSION_NEAR.get(), Math.min(2.0F + var1 * 0.6F, 8.0F), 0.9F + (float)Math.random() * 0.2F, var4
+            )
+         );
+         PENDING.add(new ImpactVisuals.DelayedSound(var0, (SoundEvent)ModSounds.EXPLOSION_DISTANT.get(), Math.min(1.5F + var1 * 0.4F, 6.0F), 0.75F, var4 + 1));
+         PENDING.add(new ImpactVisuals.DelayedSound(var0, (SoundEvent)ModSounds.DEBRIS_FALL.get(), 1.8F, 1.0F, var4 + 14));
+      } else {
+         float var5 = (float)Mth.clamp(6.0 - var2 / 60.0, 1.0, 6.0);
+         PENDING.add(new ImpactVisuals.DelayedSound(var0, (SoundEvent)ModSounds.EXPLOSION_DISTANT.get(), var5, 0.8F, var4));
+      }
+   }
+
+   public static void tick() {
+      Minecraft var0 = Minecraft.getInstance();
+      ClientLevel var1 = var0.level;
+      if (var1 == null) {
+         clear();
+      } else {
+         tickSounds(var1);
+         Iterator var2 = BLASTS.iterator();
+
+         while (var2.hasNext()) {
+            ImpactVisuals.Blast var3 = (ImpactVisuals.Blast)var2.next();
+            var3.age++;
+            if (!advance(var1, var3)) {
+               var2.remove();
             }
-            if (n % 3 == 0) {
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.LARGE_SMOKE, vec3.x, vec3.y + 0.5, vec3.z, d6 * 0.5, d7 * 0.5, d8 * 0.5);
+         }
+      }
+   }
+
+   private static boolean advance(ClientLevel var0, ImpactVisuals.Blast var1) {
+      if (var1.age <= 5) {
+         expandingFire(var0, var1);
+      }
+
+      if (var1.age <= 18) {
+         groundWave(var0, var1);
+         airRing(var0, var1);
+      }
+
+      if (var1.age <= 150) {
+         smokeColumn(var0, var1);
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   private static void expandingFire(ClientLevel var0, ImpactVisuals.Blast var1) {
+      int var2 = (int)(var1.power * 4.0F * var1.detail);
+      double var3 = (double)var1.power * 0.35 * (double)var1.age;
+
+      for (int var5 = 0; var5 < var2; var5++) {
+         double var6 = var0.random.nextDouble() * Math.PI * 2.0;
+         double var8 = var0.random.nextDouble() * Math.PI - (Math.PI / 2);
+         double var10 = var1.at.x + Math.cos(var6) * Math.cos(var8) * var3;
+         double var12 = var1.at.y + 0.5 + Math.sin(var8) * var3 * 0.7;
+         double var14 = var1.at.z + Math.sin(var6) * Math.cos(var8) * var3;
+         var0.addParticle(var1.age < 3 ? ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE, var10, var12, var14, 0.0, 0.02, 0.0);
+      }
+   }
+
+   private static void groundWave(ClientLevel var0, ImpactVisuals.Blast var1) {
+      double var2 = 2.4 * (double)var1.age * Math.min(1.0, (double)var1.power / 4.0 + 0.4);
+      int var4 = (int)Mth.clamp(var2 * 3.0 * (double)var1.detail, 6.0, 90.0);
+      double var5 = 1.0 - (double)var1.age / 18.0;
+
+      for (int var7 = 0; var7 < var4; var7++) {
+         double var8 = (Math.PI * 2) * (double)var7 / (double)var4 + var0.random.nextDouble() * 0.1;
+         double var10 = var1.at.x + Math.cos(var8) * var2;
+         double var12 = var1.at.z + Math.sin(var8) * var2;
+         double var14 = var1.at.y + 0.1;
+         var0.addParticle(ParticleTypes.DUST_PLUME, var10, var14, var12, Math.cos(var8) * 0.12, 0.04 * var5, Math.sin(var8) * 0.12);
+         if (var7 % 3 == 0) {
+            var0.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, var10, var14, var12, Math.cos(var8) * 0.2, 0.02, Math.sin(var8) * 0.2);
+         }
+      }
+
+      if (var1.age <= 4 && var1.detail > 0.5F) {
+         for (int var16 = 0; var16 < 6; var16++) {
+            double var17 = (Math.PI * 2) * (double)var16 / 6.0;
+            var0.addParticle(
+               ParticleTypes.GUST, var1.at.x + Math.cos(var17) * var2 * 0.6, var1.at.y + 0.4, var1.at.z + Math.sin(var17) * var2 * 0.6, 0.0, 0.0, 0.0
+            );
+         }
+      }
+   }
+
+   private static void airRing(ClientLevel var0, ImpactVisuals.Blast var1) {
+      if (var1.age <= 10 && !(var1.detail < 0.4F)) {
+         double var2 = 3.36 * (double)var1.age;
+         int var4 = (int)Mth.clamp(var2 * 2.0 * (double)var1.detail, 8.0, 64.0);
+
+         for (int var5 = 0; var5 < var4; var5++) {
+            double var6 = (Math.PI * 2) * (double)var5 / (double)var4;
+            double var8 = (var0.random.nextDouble() - 0.3) * 0.9;
+            var0.addParticle(
+               ParticleTypes.CLOUD,
+               var1.at.x + Math.cos(var6) * Math.cos(var8) * var2,
+               var1.at.y + 0.8 + Math.sin(var8) * var2 * 0.5,
+               var1.at.z + Math.sin(var6) * Math.cos(var8) * var2,
+               0.0,
+               0.01,
+               0.0
+            );
+         }
+      }
+   }
+
+   private static void smokeColumn(ClientLevel var0, ImpactVisuals.Blast var1) {
+      int var2 = Math.max(2, (int)(var1.power * 2.4F * var1.detail));
+      double var3 = (double)var1.age * 0.07;
+      double var5 = (double)var1.power * (0.3 + (double)var1.age * 0.008);
+
+      for (int var7 = 0; var7 < var2; var7++) {
+         double var8 = var0.random.nextDouble() * Math.PI * 2.0;
+         double var10 = var0.random.nextDouble() * var5;
+         double var12 = var1.at.x + Math.cos(var8) * var10;
+         double var14 = var1.at.z + Math.sin(var8) * var10;
+         double var16 = var1.at.y + 0.6 + var3 * var0.random.nextDouble();
+         var0.addParticle(
+            ParticleTypes.LARGE_SMOKE, var12, var16, var14, Math.cos(var8) * 0.015, 0.06 + var0.random.nextDouble() * 0.05, Math.sin(var8) * 0.015
+         );
+         if (var7 % 2 == 0) {
+            var0.addParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, var12, var16, var14, 0.0, 0.02 + var0.random.nextDouble() * 0.03, 0.0);
+         }
+      }
+
+      if (var1.age < 26) {
+         int var18 = Math.max(1, (int)(var1.power * 0.8F * var1.detail));
+
+         for (int var19 = 0; var19 < var18; var19++) {
+            double var9 = var0.random.nextDouble() * Math.PI * 2.0;
+            double var11 = var0.random.nextDouble() * var5 * 0.6;
+            var0.addParticle(
+               ParticleTypes.FLAME,
+               var1.at.x + Math.cos(var9) * var11,
+               var1.at.y + 0.4 + var0.random.nextDouble() * var3 * 0.5,
+               var1.at.z + Math.sin(var9) * var11,
+               0.0,
+               0.05 + var0.random.nextDouble() * 0.06,
+               0.0
+            );
+         }
+      }
+
+      if (var1.incendiary && var1.age % 3 == 0) {
+         var0.addParticle(
+            ParticleTypes.ASH,
+            var1.at.x + (var0.random.nextDouble() - 0.5) * var5 * 2.0,
+            var1.at.y + 1.0 + var3,
+            var1.at.z + (var0.random.nextDouble() - 0.5) * var5 * 2.0,
+            0.0,
+            0.0,
+            0.0
+         );
+      }
+   }
+
+   private static void tickSounds(ClientLevel var0) {
+      if (!PENDING.isEmpty()) {
+         ArrayList<ImpactVisuals.DelayedSound> var1 = new ArrayList<>();
+         PENDING.removeIf(var1x -> {
+            if (var1x.delay() <= 0) {
+               var1.add(var1x);
+               return true;
+            } else {
+               return false;
             }
-            if (!bl || n % 4 != 0) continue;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.LAVA, vec3.x, vec3.y + 0.3, vec3.z, d6, d7, d8);
-        }
-        n = (int)(f * 5.0f * f2);
-        for (int i = 0; i < n; ++i) {
-            double d9 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            d2 = clientLevel.random.nextDouble() * Math.PI * 0.55;
-            d = 0.6 + clientLevel.random.nextDouble() * (double)f * 0.35;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FIREWORK, vec3.x, vec3.y + 0.5, vec3.z, Math.cos(d9) * Math.cos(d2) * d, Math.sin(d2) * d, Math.sin(d9) * Math.cos(d2) * d);
-        }
-        BlockState blockState = clientLevel.getBlockState(BlockPos.containing((Position)vec3).below());
-        if (!blockState.isAir()) {
-            int n3 = (int)(f * 10.0f * f2);
-            for (int i = 0; i < n3; ++i) {
-                d2 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-                d = 0.25 + clientLevel.random.nextDouble() * (double)f * 0.18;
-                clientLevel.addParticle((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y + 0.2, vec3.z, Math.cos(d2) * d, 0.35 + clientLevel.random.nextDouble() * 0.5, Math.sin(d2) * d);
-            }
-        }
-    }
+         });
 
-    private static void queueSounds(Vec3 vec3, float f, double d) {
-        int n = (int)(d / 17.0);
-        if (d < 48.0) {
-            PENDING.add(new DelayedSound(vec3, (SoundEvent)ModSounds.EXPLOSION_NEAR.get(), Math.min(2.0f + f * 0.6f, 8.0f), 0.9f + (float)Math.random() * 0.2f, n));
-            PENDING.add(new DelayedSound(vec3, (SoundEvent)ModSounds.EXPLOSION_DISTANT.get(), Math.min(1.5f + f * 0.4f, 6.0f), 0.75f, n + 1));
-            PENDING.add(new DelayedSound(vec3, (SoundEvent)ModSounds.DEBRIS_FALL.get(), 1.8f, 1.0f, n + 14));
-        } else {
-            float f2 = (float)Mth.clamp((double)(6.0 - d / 60.0), (double)1.0, (double)6.0);
-            PENDING.add(new DelayedSound(vec3, (SoundEvent)ModSounds.EXPLOSION_DISTANT.get(), f2, 0.8f, n));
-        }
-    }
+         for (ImpactVisuals.DelayedSound var3 : var1) {
+            var0.playLocalSound(var3.at().x, var3.at().y, var3.at().z, var3.sound(), SoundSource.BLOCKS, var3.volume(), var3.pitch(), false);
+         }
 
-    public static void tick() {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel clientLevel = minecraft.level;
-        if (clientLevel == null) {
-            ImpactVisuals.clear();
-            return;
-        }
-        ImpactVisuals.tickSounds(clientLevel);
-        Iterator<Blast> iterator = BLASTS.iterator();
-        while (iterator.hasNext()) {
-            Blast blast = iterator.next();
-            ++blast.age;
-            if (ImpactVisuals.advance(clientLevel, blast)) continue;
-            iterator.remove();
-        }
-    }
+         PENDING.replaceAll(var0x -> new ImpactVisuals.DelayedSound(var0x.at(), var0x.sound(), var0x.volume(), var0x.pitch(), var0x.delay() - 1));
+      }
+   }
 
-    private static boolean advance(ClientLevel clientLevel, Blast blast) {
-        if (blast.age <= 5) {
-            ImpactVisuals.expandingFire(clientLevel, blast);
-        }
-        if (blast.age <= 18) {
-            ImpactVisuals.groundWave(clientLevel, blast);
-            ImpactVisuals.airRing(clientLevel, blast);
-        }
-        if (blast.age <= 150) {
-            ImpactVisuals.smokeColumn(clientLevel, blast);
-            return true;
-        }
-        return false;
-    }
+   public static void clear() {
+      PENDING.clear();
+      BLASTS.clear();
+   }
 
-    private static void expandingFire(ClientLevel clientLevel, Blast blast) {
-        int n = (int)(blast.power * 4.0f * blast.detail);
-        double d = (double)blast.power * 0.35 * (double)blast.age;
-        for (int i = 0; i < n; ++i) {
-            double d2 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            double d3 = clientLevel.random.nextDouble() * Math.PI - 1.5707963267948966;
-            double d4 = blast.at.x + Math.cos(d2) * Math.cos(d3) * d;
-            double d5 = blast.at.y + 0.5 + Math.sin(d3) * d * 0.7;
-            double d6 = blast.at.z + Math.sin(d2) * Math.cos(d3) * d;
-            clientLevel.addParticle((ParticleOptions)(blast.age < 3 ? ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE), d4, d5, d6, 0.0, 0.02, 0.0);
-        }
-    }
+   private ImpactVisuals() {
+   }
 
-    private static void groundWave(ClientLevel clientLevel, Blast blast) {
-        double d;
-        int n;
-        double d2 = 2.4 * (double)blast.age * Math.min(1.0, (double)blast.power / 4.0 + 0.4);
-        int n2 = (int)Mth.clamp((double)(d2 * 3.0 * (double)blast.detail), (double)6.0, (double)90.0);
-        double d3 = 1.0 - (double)blast.age / 18.0;
-        for (n = 0; n < n2; ++n) {
-            d = Math.PI * 2 * (double)n / (double)n2 + clientLevel.random.nextDouble() * 0.1;
-            double d4 = blast.at.x + Math.cos(d) * d2;
-            double d5 = blast.at.z + Math.sin(d) * d2;
-            double d6 = blast.at.y + 0.1;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.DUST_PLUME, d4, d6, d5, Math.cos(d) * 0.12, 0.04 * d3, Math.sin(d) * 0.12);
-            if (n % 3 != 0) continue;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.CAMPFIRE_COSY_SMOKE, d4, d6, d5, Math.cos(d) * 0.2, 0.02, Math.sin(d) * 0.2);
-        }
-        if (blast.age <= 4 && blast.detail > 0.5f) {
-            for (n = 0; n < 6; ++n) {
-                d = Math.PI * 2 * (double)n / 6.0;
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.GUST, blast.at.x + Math.cos(d) * d2 * 0.6, blast.at.y + 0.4, blast.at.z + Math.sin(d) * d2 * 0.6, 0.0, 0.0, 0.0);
-            }
-        }
-    }
+   private static final class Blast {
+      private final Vec3 at;
+      private final float power;
+      private final boolean incendiary;
+      private final boolean wreck;
+      private final float detail;
+      private int age;
 
-    private static void airRing(ClientLevel clientLevel, Blast blast) {
-        if (blast.age > 10 || blast.detail < 0.4f) {
-            return;
-        }
-        double d = 3.36 * (double)blast.age;
-        int n = (int)Mth.clamp((double)(d * 2.0 * (double)blast.detail), (double)8.0, (double)64.0);
-        for (int i = 0; i < n; ++i) {
-            double d2 = Math.PI * 2 * (double)i / (double)n;
-            double d3 = (clientLevel.random.nextDouble() - 0.3) * 0.9;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.CLOUD, blast.at.x + Math.cos(d2) * Math.cos(d3) * d, blast.at.y + 0.8 + Math.sin(d3) * d * 0.5, blast.at.z + Math.sin(d2) * Math.cos(d3) * d, 0.0, 0.01, 0.0);
-        }
-    }
+      private Blast(Vec3 var1, float var2, boolean var3, boolean var4, float var5) {
+         this.at = var1;
+         this.power = var2;
+         this.incendiary = var3;
+         this.wreck = var4;
+         this.detail = var5;
+      }
+   }
 
-    private static void smokeColumn(ClientLevel clientLevel, Blast blast) {
-        int n;
-        int n2 = Math.max(2, (int)(blast.power * 2.4f * blast.detail));
-        double d = (double)blast.age * 0.07;
-        double d2 = (double)blast.power * (0.3 + (double)blast.age * 0.008);
-        for (n = 0; n < n2; ++n) {
-            double d3 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            double d4 = clientLevel.random.nextDouble() * d2;
-            double d5 = blast.at.x + Math.cos(d3) * d4;
-            double d6 = blast.at.z + Math.sin(d3) * d4;
-            double d7 = blast.at.y + 0.6 + d * clientLevel.random.nextDouble();
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.LARGE_SMOKE, d5, d7, d6, Math.cos(d3) * 0.015, 0.06 + clientLevel.random.nextDouble() * 0.05, Math.sin(d3) * 0.015);
-            if (n % 2 != 0) continue;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, d5, d7, d6, 0.0, 0.02 + clientLevel.random.nextDouble() * 0.03, 0.0);
-        }
-        if (blast.age < 26) {
-            n = Math.max(1, (int)(blast.power * 0.8f * blast.detail));
-            for (int i = 0; i < n; ++i) {
-                double d8 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-                double d9 = clientLevel.random.nextDouble() * d2 * 0.6;
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, blast.at.x + Math.cos(d8) * d9, blast.at.y + 0.4 + clientLevel.random.nextDouble() * d * 0.5, blast.at.z + Math.sin(d8) * d9, 0.0, 0.05 + clientLevel.random.nextDouble() * 0.06, 0.0);
-            }
-        }
-        if (blast.incendiary && blast.age % 3 == 0) {
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.ASH, blast.at.x + (clientLevel.random.nextDouble() - 0.5) * d2 * 2.0, blast.at.y + 1.0 + d, blast.at.z + (clientLevel.random.nextDouble() - 0.5) * d2 * 2.0, 0.0, 0.0, 0.0);
-        }
-    }
-
-    private static void tickSounds(ClientLevel clientLevel) {
-        if (PENDING.isEmpty()) {
-            return;
-        }
-        ArrayList arrayList = new ArrayList();
-        PENDING.removeIf(delayedSound -> {
-            if (delayedSound.delay() <= 0) {
-                arrayList.add(delayedSound);
-                return true;
-            }
-            return false;
-        });
-        for (DelayedSound delayedSound2 : arrayList) {
-            clientLevel.playLocalSound(delayedSound2.at().x, delayedSound2.at().y, delayedSound2.at().z, delayedSound2.sound(), SoundSource.BLOCKS, delayedSound2.volume(), delayedSound2.pitch(), false);
-        }
-        PENDING.replaceAll(delayedSound -> new DelayedSound(delayedSound.at(), delayedSound.sound(), delayedSound.volume(), delayedSound.pitch(), delayedSound.delay() - 1));
-    }
-
-    public static void clear() {
-        PENDING.clear();
-        BLASTS.clear();
-    }
-
-    private ImpactVisuals() {
-    }
-
-    private static final class Blast {
-        private final Vec3 at;
-        private final float power;
-        private final boolean incendiary;
-        private final boolean wreck;
-        private final float detail;
-        private int age;
-
-        private Blast(Vec3 vec3, float f, boolean bl, boolean bl2, float f2) {
-            this.at = vec3;
-            this.power = f;
-            this.incendiary = bl;
-            this.wreck = bl2;
-            this.detail = f2;
-        }
-    }
-
-    private record DelayedSound(Vec3 at, SoundEvent sound, float volume, float pitch, int delay) {
-    }
+   private static record DelayedSound(Vec3 at, SoundEvent sound, float volume, float pitch, int delay) {
+   }
 }
-

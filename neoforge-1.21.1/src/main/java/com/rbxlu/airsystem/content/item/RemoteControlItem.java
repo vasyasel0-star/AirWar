@@ -1,26 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.network.chat.Component
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.InteractionResult
- *  net.minecraft.world.InteractionResultHolder
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.Item$Properties
- *  net.minecraft.world.item.Item$TooltipContext
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.TooltipFlag
- *  net.minecraft.world.item.context.UseOnContext
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.entity.BlockEntity
- */
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.client.ClientHooks;
@@ -48,101 +25,119 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
-public class RemoteControlItem
-extends Item {
-    public RemoteControlItem(Item.Properties properties) {
-        super(properties);
-    }
+public class RemoteControlItem extends Item {
+   public RemoteControlItem(Properties var1) {
+      super(var1);
+   }
 
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        BlockPos blockPos;
-        Level level = useOnContext.getLevel();
-        BlockEntity blockEntity = level.getBlockEntity(blockPos = useOnContext.getClickedPos());
-        if (!(blockEntity instanceof DroneBlockEntity)) {
-            return InteractionResult.PASS;
-        }
-        DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
-        if (level.isClientSide) {
+   public InteractionResult useOn(UseOnContext var1) {
+      Level var2 = var1.getLevel();
+      BlockPos var3 = var1.getClickedPos();
+      if (var2.getBlockEntity(var3) instanceof DroneBlockEntity var4) {
+         if (var2.isClientSide) {
             return InteractionResult.SUCCESS;
-        }
-        blockEntity = useOnContext.getItemInHand();
-        if (useOnContext.getPlayer() != null && useOnContext.getPlayer().isShiftKeyDown()) {
-            return RemoteControlItem.toggleInGroup((ItemStack)blockEntity, blockPos, droneBlockEntity, useOnContext.getPlayer(), level);
-        }
-        SelectDrone.onLink((ItemStack)blockEntity, blockPos);
-        blockEntity.set((DataComponentType)ModDataComponents.LINKED_DRONE.get(), (Object)blockPos);
-        SelectDrone.noop((ItemStack)blockEntity, (DataComponentType)ModDataComponents.GROUP_PADS.get());
-        SelectDrone.noop((ItemStack)blockEntity, (DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        blockEntity.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), (Object)(droneBlockEntity.getKind().getRole() != DroneKind.Role.RECON ? 1 : 0));
-        ModDataComponents.TargetPoint targetPoint = (ModDataComponents.TargetPoint)blockEntity.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
-        if (targetPoint != null) {
-            droneBlockEntity.setTarget(targetPoint.pos());
-        }
-        level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0f, 1.2f);
-        if (useOnContext.getPlayer() != null) {
-            useOnContext.getPlayer().displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.linked", (Object[])new Object[]{Component.translatable((String)droneBlockEntity.getKind().getTranslationKey())}), true);
-        }
-        return InteractionResult.CONSUME;
-    }
+         } else {
+            ItemStack var7 = var1.getItemInHand();
+            if (var1.getPlayer() != null && var1.getPlayer().isShiftKeyDown()) {
+               return toggleInGroup(var7, var3, var4, var1.getPlayer(), var2);
+            } else {
+               SelectDrone.onLink(var7, var3);
+               var7.set((DataComponentType)ModDataComponents.LINKED_DRONE.get(), var3);
+               SelectDrone.noop(var7, (DataComponentType)ModDataComponents.GROUP_PADS.get());
+               SelectDrone.noop(var7, (DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+               var7.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), var4.getKind().getRole() != DroneKind.Role.RECON);
+               ModDataComponents.TargetPoint var6 = (ModDataComponents.TargetPoint)var7.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
+               if (var6 != null) {
+                  var4.setTarget(var6.pos());
+               }
 
-    private static InteractionResult toggleInGroup(ItemStack itemStack, BlockPos blockPos, DroneBlockEntity droneBlockEntity, Player player, Level level) {
-        ArrayList<BlockPos> arrayList = new ArrayList<BlockPos>((Collection)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
-        boolean bl = arrayList.remove(blockPos);
-        if (!bl) {
-            arrayList.add(blockPos.immutable());
-        }
-        if (arrayList.isEmpty()) {
-            itemStack.remove((DataComponentType)ModDataComponents.GROUP_PADS.get());
-        } else {
-            itemStack.set((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.copyOf(arrayList));
-            itemStack.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        }
-        itemStack.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        itemStack.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), (Object)true);
-        level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0f, bl ? 0.9f : 1.4f);
-        player.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.group.removed" : "message.airwar.group.added"), (Object[])new Object[]{Component.translatable((String)droneBlockEntity.getKind().getTranslationKey()), arrayList.size()}), true);
-        return InteractionResult.CONSUME;
-    }
+               var2.playSound(null, var3, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0F, 1.2F);
+               if (var1.getPlayer() != null) {
+                  var1.getPlayer()
+                     .displayClientMessage(
+                        Component.translatable("message.airwar.drone.linked", new Object[]{Component.translatable(var4.getKind().getTranslationKey())}), true
+                     );
+               }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (level.isClientSide) {
-            ClientHooks.openRemoteControl(interactionHand);
-        }
-        return InteractionResultHolder.sidedSuccess((Object)itemStack, (boolean)level.isClientSide);
-    }
+               return InteractionResult.CONSUME;
+            }
+         }
+      } else {
+         return InteractionResult.PASS;
+      }
+   }
 
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        BlockPos blockPos = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        UUID uUID = (UUID)itemStack.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        List list2 = (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
-        List list3 = (List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
-        if (!list3.isEmpty()) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.group_airborne", (Object[])new Object[]{list3.size()}).withStyle(ChatFormatting.AQUA));
-        } else if (!list2.isEmpty()) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.group", (Object[])new Object[]{list2.size()}).withStyle(ChatFormatting.GREEN));
-        } else if (uUID != null) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.in_flight").withStyle(ChatFormatting.AQUA));
-        } else if (blockPos != null) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.linked_at", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.GREEN));
-        } else {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.not_linked").withStyle(ChatFormatting.RED));
-        }
-        ModDataComponents.TargetPoint targetPoint = (ModDataComponents.TargetPoint)itemStack.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
-        if (targetPoint != null) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.target", (Object[])new Object[]{targetPoint.toString()}).withStyle(ChatFormatting.GOLD));
-        } else {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.no_target").withStyle(ChatFormatting.GRAY));
-        }
-        list.add((Component)Component.translatable((String)"tooltip.airwar.remote.hint").withStyle(ChatFormatting.DARK_GRAY));
-    }
+   private static InteractionResult toggleInGroup(ItemStack var0, BlockPos var1, DroneBlockEntity var2, Player var3, Level var4) {
+      ArrayList var5 = new ArrayList((Collection)var0.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
+      boolean var6 = var5.remove(var1);
+      if (!var6) {
+         var5.add(var1.immutable());
+      }
 
-    public void initializeClient(Consumer consumer) {
-        consumer.accept(new RemoteExt());
-    }
+      if (var5.isEmpty()) {
+         var0.remove((DataComponentType)ModDataComponents.GROUP_PADS.get());
+      } else {
+         var0.set((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.copyOf(var5));
+         var0.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+      }
+
+      var0.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+      var0.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), true);
+      var4.playSound(null, var1, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0F, var6 ? 0.9F : 1.4F);
+      var3.displayClientMessage(
+         Component.translatable(
+            var6 ? "message.airwar.group.removed" : "message.airwar.group.added",
+            new Object[]{Component.translatable(var2.getKind().getTranslationKey()), var5.size()}
+         ),
+         true
+      );
+      return InteractionResult.CONSUME;
+   }
+
+   public InteractionResultHolder<ItemStack> use(Level var1, Player var2, InteractionHand var3) {
+      ItemStack var4 = var2.getItemInHand(var3);
+      if (var1.isClientSide) {
+         ClientHooks.openRemoteControl(var3);
+      }
+
+      return InteractionResultHolder.sidedSuccess(var4, var1.isClientSide);
+   }
+
+   public void appendHoverText(ItemStack var1, TooltipContext var2, List<Component> var3, TooltipFlag var4) {
+      BlockPos var5 = (BlockPos)var1.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+      UUID var6 = (UUID)var1.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+      List var7 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
+      List var8 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
+      if (!var8.isEmpty()) {
+         var3.add(Component.translatable("tooltip.airwar.remote.group_airborne", new Object[]{var8.size()}).withStyle(ChatFormatting.AQUA));
+      } else if (!var7.isEmpty()) {
+         var3.add(Component.translatable("tooltip.airwar.remote.group", new Object[]{var7.size()}).withStyle(ChatFormatting.GREEN));
+      } else if (var6 != null) {
+         var3.add(Component.translatable("tooltip.airwar.remote.in_flight").withStyle(ChatFormatting.AQUA));
+      } else if (var5 != null) {
+         var3.add(
+            Component.translatable("tooltip.airwar.remote.linked_at", new Object[]{var5.getX(), var5.getY(), var5.getZ()}).withStyle(ChatFormatting.GREEN)
+         );
+      } else {
+         var3.add(Component.translatable("tooltip.airwar.remote.not_linked").withStyle(ChatFormatting.RED));
+      }
+
+      ModDataComponents.TargetPoint var9 = (ModDataComponents.TargetPoint)var1.get((DataComponentType)ModDataComponents.TARGET_POINT.get());
+      if (var9 != null) {
+         var3.add(Component.translatable("tooltip.airwar.remote.target", new Object[]{var9.toString()}).withStyle(ChatFormatting.GOLD));
+      } else {
+         var3.add(Component.translatable("tooltip.airwar.remote.no_target").withStyle(ChatFormatting.GRAY));
+      }
+
+      var3.add(Component.translatable("tooltip.airwar.remote.hint").withStyle(ChatFormatting.DARK_GRAY));
+   }
+
+   public void initializeClient(Consumer var1) {
+      var1.accept(new RemoteExt());
+   }
 }
-

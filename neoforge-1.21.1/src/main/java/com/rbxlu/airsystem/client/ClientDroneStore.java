@@ -1,20 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  java.lang.MatchException
- *  javax.annotation.Nullable
- *  net.minecraft.client.Minecraft
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.FreeLook;
-import com.rbxlu.airsystem.client.PosSmooth;
 import com.rbxlu.airsystem.client.sound.DroneEngineSound;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.drone.DroneState;
@@ -27,333 +12,348 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClientDroneStore {
-    private static final int STALE_TICKS = 60;
-    private static final int LERP_STEPS = 3;
-    private static final double TRAIL_DISTANCE = 96.0;
-    private static final Map<Integer, ClientDrone> DRONES = new HashMap<Integer, ClientDrone>();
-    private static final Map<Integer, ClientMunition> MUNITIONS = new HashMap<Integer, ClientMunition>();
+   private static final int STALE_TICKS = 60;
+   private static final int LERP_STEPS = 3;
+   private static final double TRAIL_DISTANCE = 96.0;
+   private static final Map<Integer, ClientDroneStore.ClientDrone> DRONES = new HashMap<>();
+   private static final Map<Integer, ClientDroneStore.ClientMunition> MUNITIONS = new HashMap<>();
 
-    public static Collection<ClientDrone> drones() {
-        return DRONES.values();
-    }
+   public static Collection<ClientDroneStore.ClientDrone> drones() {
+      return DRONES.values();
+   }
 
-    public static Collection<ClientMunition> munitions() {
-        return MUNITIONS.values();
-    }
+   public static Collection<ClientDroneStore.ClientMunition> munitions() {
+      return MUNITIONS.values();
+   }
 
-    @Nullable
-    public static ClientDrone byNetId(int n) {
-        return DRONES.get(n);
-    }
+   @Nullable
+   public static ClientDroneStore.ClientDrone byNetId(int var0) {
+      return DRONES.get(var0);
+   }
 
-    public static void accept(DroneSyncPayload droneSyncPayload) {
-        Object object;
-        for (DroneSyncPayload.Snapshot record : droneSyncPayload.drones()) {
-            object = DRONES.computeIfAbsent(record.netId(), n -> {
-                ClientDrone clientDrone = new ClientDrone((int)n, record.kind(), new Vec3(record.x(), record.y(), record.z()));
-                DroneEngineSound.start(clientDrone);
-                return clientDrone;
-            });
-            ((ClientDrone)object).accept(record);
-        }
-        for (DroneSyncPayload.MunitionSnapshot munitionSnapshot : droneSyncPayload.munitions()) {
-            object = MUNITIONS.computeIfAbsent(munitionSnapshot.netId(), n -> new ClientMunition((int)n, new Vec3(munitionSnapshot.x(), munitionSnapshot.y(), munitionSnapshot.z())));
-            ((ClientMunition)object).previous = ((ClientMunition)object).current;
-            Vec3 vec3 = new Vec3(munitionSnapshot.x(), munitionSnapshot.y(), munitionSnapshot.z());
-            if (vec3.distanceToSqr(((ClientMunition)object).current) > 4096.0) {
-                ((ClientMunition)object).previous = vec3;
-            }
-            ((ClientMunition)object).current = vec3;
-            ((ClientMunition)object).yaw = munitionSnapshot.yaw();
-            ((ClientMunition)object).pitch = munitionSnapshot.pitch();
-            ((ClientMunition)object).silentTicks = 0;
-        }
-    }
+   public static void accept(DroneSyncPayload var0) {
+      for (DroneSyncPayload.Snapshot var2 : var0.drones()) {
+         ClientDroneStore.ClientDrone var3 = DRONES.computeIfAbsent(var2.netId(), var1 -> {
+            ClientDroneStore.ClientDrone var2x = new ClientDroneStore.ClientDrone(var1, var2.kind(), new Vec3(var2.x(), var2.y(), var2.z()));
+            DroneEngineSound.start(var2x);
+            return var2x;
+         });
+         var3.accept(var2);
+      }
 
-    public static void remove(List<Integer> list) {
-        for (Integer n : list) {
-            DRONES.remove(n);
-            MUNITIONS.remove(n);
-        }
-    }
+      for (DroneSyncPayload.MunitionSnapshot var6 : var0.munitions()) {
+         ClientDroneStore.ClientMunition var7 = MUNITIONS.computeIfAbsent(
+            var6.netId(), var1 -> new ClientDroneStore.ClientMunition(var1, new Vec3(var6.x(), var6.y(), var6.z()))
+         );
+         var7.previous = var7.current;
+         Vec3 var4 = new Vec3(var6.x(), var6.y(), var6.z());
+         if (var4.distanceToSqr(var7.current) > 4096.0) {
+            var7.previous = var4;
+         }
 
-    public static void tick() {
-        ClientDrone clientDrone;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            ClientDroneStore.clear();
-            return;
-        }
-        Iterator<ClientDrone> iterator = DRONES.values().iterator();
-        ArrayList<ClientDrone> arrayList = new ArrayList<ClientDrone>();
-        while (iterator.hasNext()) {
-            clientDrone = iterator.next();
-            clientDrone.tick();
-            if (clientDrone.silentTicks > 60) {
-                iterator.remove();
-                continue;
-            }
-            arrayList.add(clientDrone);
-        }
-        clientDrone = minecraft.gameRenderer.getMainCamera().getPosition();
-        for (ClientDrone clientDrone2 : arrayList) {
-            if (!(clientDrone2.current.distanceToSqr((Vec3)clientDrone) <= 9216.0)) continue;
-            ClientDroneStore.spawnTrail(minecraft, clientDrone2);
-        }
-        MUNITIONS.values().removeIf(clientMunition -> {
-            ++clientMunition.age;
-            ++clientMunition.silentTicks;
-            if (clientMunition.silentTicks > 60) {
-                return true;
-            }
-            if (clientMunition.age % 2 == 0) {
-                minecraft.level.addParticle((ParticleOptions)ParticleTypes.SMOKE, clientMunition.current.x, clientMunition.current.y, clientMunition.current.z, 0.0, 0.0, 0.0);
-            }
-            return false;
-        });
-    }
+         var7.current = var4;
+         var7.yaw = var6.yaw();
+         var7.pitch = var6.pitch();
+         var7.silentTicks = 0;
+      }
+   }
 
-    private static void spawnTrail(Minecraft minecraft, ClientDrone clientDrone) {
-        if (minecraft.level == null || !clientDrone.state.isAirborne()) {
-            return;
-        }
-        float f = (float)Math.toRadians(clientDrone.yaw);
-        float f2 = (float)Math.toRadians(clientDrone.pitch);
-        double d = Math.cos(f2);
-        Vec3 vec3 = new Vec3(Math.sin(f) * d, Math.sin(f2), -Math.cos(f) * d).scale((double)clientDrone.kind.getLength() * 0.5);
-        double d2 = clientDrone.current.x + vec3.x;
-        double d3 = clientDrone.current.y + vec3.y;
-        double d4 = clientDrone.current.z + vec3.z;
-        RandomSource randomSource = minecraft.level.random;
-        if (clientDrone.engineDead) {
-            for (int i = 0; i < 3; ++i) {
-                minecraft.level.addParticle((ParticleOptions)ParticleTypes.LARGE_SMOKE, d2 + (randomSource.nextDouble() - 0.5), d3 + (randomSource.nextDouble() - 0.5), d4 + (randomSource.nextDouble() - 0.5), 0.0, 0.02, 0.0);
-            }
-            if (randomSource.nextInt(3) == 0) {
-                minecraft.level.addParticle((ParticleOptions)ParticleTypes.FLAME, d2, d3, d4, 0.0, 0.0, 0.0);
-            }
-            return;
-        }
-        if (clientDrone.kind.getEngineSound() == DroneKind.EngineSound.JET) {
-            if (randomSource.nextBoolean()) {
-                minecraft.level.addParticle((ParticleOptions)ParticleTypes.SMOKE, d2, d3, d4, 0.0, 0.0, 0.0);
-            }
-        } else if (clientDrone.kind.getEngineSound() == DroneKind.EngineSound.PISTON && randomSource.nextInt(6) == 0) {
-            minecraft.level.addParticle((ParticleOptions)ParticleTypes.SMOKE, d2, d3, d4, 0.0, 0.0, 0.0);
-        }
-    }
+   public static void remove(List<Integer> var0) {
+      for (Integer var2 : var0) {
+         DRONES.remove(var2);
+         MUNITIONS.remove(var2);
+      }
+   }
 
-    public static void clear() {
-        DRONES.clear();
-        MUNITIONS.clear();
-    }
+   public static void tick() {
+      Minecraft var0 = Minecraft.getInstance();
+      if (var0.level == null) {
+         clear();
+      } else {
+         Iterator var1 = DRONES.values().iterator();
+         ArrayList<ClientDroneStore.ClientDrone> var2 = new ArrayList<>();
 
-    private ClientDroneStore() {
-    }
-
-    public static final class ClientDrone {
-        private final int netId;
-        private DroneKind kind;
-        private DroneState state = DroneState.CRUISE;
-        private boolean engineDead;
-        private boolean manual;
-        private float throttle = 1.0f;
-        private boolean chute;
-        private Vec3 previous;
-        private Vec3 current;
-        private float previousYaw;
-        private float yaw;
-        private float previousPitch;
-        private float pitch;
-        private float previousRoll;
-        private float roll;
-        private Vec3 target;
-        private float targetYaw;
-        private float targetPitch;
-        private float targetRoll;
-        private int lerpSteps;
-        private float propellerSpin;
-        private double speed;
-        private int age;
-        private int silentTicks;
-
-        private ClientDrone(int n, DroneKind droneKind, Vec3 vec3) {
-            this.netId = n;
-            this.kind = droneKind;
-            this.previous = vec3;
-            this.current = vec3;
-            this.target = vec3;
-        }
-
-        public int netId() {
-            return this.netId;
-        }
-
-        public DroneKind kind() {
-            return this.kind;
-        }
-
-        public DroneState state() {
-            return this.state;
-        }
-
-        public boolean engineDead() {
-            return this.engineDead;
-        }
-
-        public boolean manual() {
-            return this.manual;
-        }
-
-        public float propellerSpin() {
-            return this.propellerSpin;
-        }
-
-        public int age() {
-            return this.age;
-        }
-
-        public Vec3 position() {
-            return this.current;
-        }
-
-        public Vec3 lerpPosition(float f) {
-            return PosSmooth.render(this, this.previous, this.current, f);
-        }
-
-        public float lerpYaw(float f) {
-            return FreeLook.yaw(Mth.rotLerp((float)f, (float)this.previousYaw, (float)this.yaw), this.netId);
-        }
-
-        public float lerpPitch(float f) {
-            return FreeLook.pitch(Mth.rotLerp((float)f, (float)this.previousPitch, (float)this.pitch), this.netId);
-        }
-
-        public float lerpRoll(float f) {
-            return FreeLook.roll(Mth.rotLerp((float)f, (float)this.previousRoll, (float)this.roll), this.netId);
-        }
-
-        public double speed() {
-            return this.speed;
-        }
-
-        public float throttle() {
-            return this.throttle;
-        }
-
-        public boolean chute() {
-            return this.chute;
-        }
-
-        public Vec3 velocity() {
-            return this.current.subtract(this.previous);
-        }
-
-        private void accept(DroneSyncPayload.Snapshot snapshot) {
-            PosSmooth.push(this, snapshot.x(), snapshot.y(), snapshot.z());
-            this.kind = snapshot.kind();
-            this.state = snapshot.state();
-            this.engineDead = snapshot.engineDead();
-            this.manual = snapshot.manual();
-            this.throttle = snapshot.throttle();
-            this.chute = snapshot.chute();
-            Vec3 vec3 = new Vec3(snapshot.x(), snapshot.y(), snapshot.z());
-            this.speed = vec3.distanceTo(this.target);
-            if (vec3.distanceToSqr(this.current) > 4096.0) {
-                this.previous = vec3;
-                this.current = vec3;
-                this.previousYaw = this.yaw = snapshot.yaw();
-                this.previousPitch = this.pitch = snapshot.pitch();
-                this.previousRoll = this.roll = snapshot.roll();
-                this.lerpSteps = 0;
+         while (var1.hasNext()) {
+            ClientDroneStore.ClientDrone var3 = (ClientDroneStore.ClientDrone)var1.next();
+            var3.tick();
+            if (var3.silentTicks > 60) {
+               var1.remove();
             } else {
-                this.lerpSteps = 2;
+               var2.add(var3);
             }
-            this.target = vec3;
-            this.targetYaw = snapshot.yaw();
-            this.targetPitch = snapshot.pitch();
-            this.targetRoll = snapshot.roll();
-            this.silentTicks = 0;
-        }
+         }
 
-        private void tick() {
-            ++this.age;
-            ++this.silentTicks;
-            this.advance();
-            if (!this.state.isAirborne()) {
-                return;
+         Vec3 var6 = var0.gameRenderer.getMainCamera().getPosition();
+
+         for (ClientDroneStore.ClientDrone var5 : var2) {
+            if (var5.current.distanceToSqr(var6) <= 9216.0) {
+               spawnTrail(var0, var5);
             }
-            float f = switch (this.kind.getEngineSound()) {
-                default -> throw new MatchException(null, null);
-                case DroneKind.EngineSound.JET -> 3.6f;
-                case DroneKind.EngineSound.PISTON -> 2.4f;
-                case DroneKind.EngineSound.ELECTRIC -> 3.0f;
+         }
+
+         MUNITIONS.values().removeIf(var1x -> {
+            var1x.age++;
+            var1x.silentTicks++;
+            if (var1x.silentTicks > 60) {
+               return true;
+            } else {
+               if (var1x.age % 2 == 0) {
+                  var0.level.addParticle(ParticleTypes.SMOKE, var1x.current.x, var1x.current.y, var1x.current.z, 0.0, 0.0, 0.0);
+               }
+
+               return false;
+            }
+         });
+      }
+   }
+
+   private static void spawnTrail(Minecraft var0, ClientDroneStore.ClientDrone var1) {
+      if (var0.level != null && var1.state.isAirborne()) {
+         float var2 = (float)Math.toRadians((double)var1.yaw);
+         float var3 = (float)Math.toRadians((double)var1.pitch);
+         double var4 = Math.cos((double)var3);
+         Vec3 var6 = new Vec3(Math.sin((double)var2) * var4, Math.sin((double)var3), -Math.cos((double)var2) * var4).scale((double)var1.kind.getLength() * 0.5);
+         double var7 = var1.current.x + var6.x;
+         double var9 = var1.current.y + var6.y;
+         double var11 = var1.current.z + var6.z;
+         RandomSource var13 = var0.level.random;
+         if (!var1.engineDead) {
+            if (var1.kind.getEngineSound() == DroneKind.EngineSound.JET) {
+               if (var13.nextBoolean()) {
+                  var0.level.addParticle(ParticleTypes.SMOKE, var7, var9, var11, 0.0, 0.0, 0.0);
+               }
+            } else if (var1.kind.getEngineSound() == DroneKind.EngineSound.PISTON && var13.nextInt(6) == 0) {
+               var0.level.addParticle(ParticleTypes.SMOKE, var7, var9, var11, 0.0, 0.0, 0.0);
+            }
+         } else {
+            for (int var14 = 0; var14 < 3; var14++) {
+               var0.level
+                  .addParticle(
+                     ParticleTypes.LARGE_SMOKE,
+                     var7 + (var13.nextDouble() - 0.5),
+                     var9 + (var13.nextDouble() - 0.5),
+                     var11 + (var13.nextDouble() - 0.5),
+                     0.0,
+                     0.02,
+                     0.0
+                  );
+            }
+
+            if (var13.nextInt(3) == 0) {
+               var0.level.addParticle(ParticleTypes.FLAME, var7, var9, var11, 0.0, 0.0, 0.0);
+            }
+         }
+      }
+   }
+
+   public static void clear() {
+      DRONES.clear();
+      MUNITIONS.clear();
+   }
+
+   private ClientDroneStore() {
+   }
+
+   public static final class ClientDrone {
+      private final int netId;
+      private DroneKind kind;
+      private DroneState state = DroneState.CRUISE;
+      private boolean engineDead;
+      private boolean manual;
+      private float throttle = 1.0F;
+      private boolean chute;
+      private Vec3 previous;
+      private Vec3 current;
+      private float previousYaw;
+      private float yaw;
+      private float previousPitch;
+      private float pitch;
+      private float previousRoll;
+      private float roll;
+      private Vec3 target;
+      private float targetYaw;
+      private float targetPitch;
+      private float targetRoll;
+      private int lerpSteps;
+      private float propellerSpin;
+      private double speed;
+      private int age;
+      private int silentTicks;
+
+      private ClientDrone(int var1, DroneKind var2, Vec3 var3) {
+         this.netId = var1;
+         this.kind = var2;
+         this.previous = var3;
+         this.current = var3;
+         this.target = var3;
+      }
+
+      public int netId() {
+         return this.netId;
+      }
+
+      public DroneKind kind() {
+         return this.kind;
+      }
+
+      public DroneState state() {
+         return this.state;
+      }
+
+      public boolean engineDead() {
+         return this.engineDead;
+      }
+
+      public boolean manual() {
+         return this.manual;
+      }
+
+      public float propellerSpin() {
+         return this.propellerSpin;
+      }
+
+      public int age() {
+         return this.age;
+      }
+
+      public Vec3 position() {
+         return this.current;
+      }
+
+      public Vec3 lerpPosition(float var1) {
+         return PosSmooth.render(this, this.previous, this.current, var1);
+      }
+
+      public float lerpYaw(float var1) {
+         return FreeLook.yaw(Mth.rotLerp(var1, this.previousYaw, this.yaw), this.netId);
+      }
+
+      public float lerpPitch(float var1) {
+         return FreeLook.pitch(Mth.rotLerp(var1, this.previousPitch, this.pitch), this.netId);
+      }
+
+      public float lerpRoll(float var1) {
+         return FreeLook.roll(Mth.rotLerp(var1, this.previousRoll, this.roll), this.netId);
+      }
+
+      public double speed() {
+         return this.speed;
+      }
+
+      public float throttle() {
+         return this.throttle;
+      }
+
+      public boolean chute() {
+         return this.chute;
+      }
+
+      public Vec3 velocity() {
+         return this.current.subtract(this.previous);
+      }
+
+      private void accept(DroneSyncPayload.Snapshot var1) {
+         PosSmooth.push(this, var1.x(), var1.y(), var1.z());
+         this.kind = var1.kind();
+         this.state = var1.state();
+         this.engineDead = var1.engineDead();
+         this.manual = var1.manual();
+         this.throttle = var1.throttle();
+         this.chute = var1.chute();
+         Vec3 var2 = new Vec3(var1.x(), var1.y(), var1.z());
+         this.speed = var2.distanceTo(this.target);
+         if (var2.distanceToSqr(this.current) > 4096.0) {
+            this.previous = var2;
+            this.current = var2;
+            this.previousYaw = this.yaw = var1.yaw();
+            this.previousPitch = this.pitch = var1.pitch();
+            this.previousRoll = this.roll = var1.roll();
+            this.lerpSteps = 0;
+         } else {
+            this.lerpSteps = 2;
+         }
+
+         this.target = var2;
+         this.targetYaw = var1.yaw();
+         this.targetPitch = var1.pitch();
+         this.targetRoll = var1.roll();
+         this.silentTicks = 0;
+      }
+
+      private void tick() {
+         this.age++;
+         this.silentTicks++;
+         this.advance();
+         if (this.state.isAirborne()) {
+            float var1 = switch (this.kind.getEngineSound()) {
+               case JET -> 3.6F;
+               case PISTON -> 2.4F;
+               case ELECTRIC -> 3.0F;
             };
-            this.propellerSpin = (this.propellerSpin + f * 12.0f * (this.engineDead ? 0.15f : this.throttle)) % 360.0f;
-        }
+            this.propellerSpin = (this.propellerSpin + var1 * 12.0F * (this.engineDead ? 0.15F : this.throttle)) % 360.0F;
+         }
+      }
 
-        private void advance() {
-            this.previous = this.current;
-            this.previousYaw = this.yaw;
-            this.previousPitch = this.pitch;
-            this.previousRoll = this.roll;
-            if (this.lerpSteps <= 0) {
-                this.current = this.target;
-                this.yaw = this.targetYaw;
-                this.pitch = this.targetPitch;
-                this.roll = this.targetRoll;
-                return;
-            }
-            double d = 1.0 / (double)this.lerpSteps;
-            this.current = this.current.add(this.target.subtract(this.current).scale(d));
-            this.yaw += Mth.degreesDifference((float)this.yaw, (float)this.targetYaw) * (float)d;
-            this.pitch += Mth.degreesDifference((float)this.pitch, (float)this.targetPitch) * (float)d;
-            this.roll += Mth.degreesDifference((float)this.roll, (float)this.targetRoll) * (float)d;
-            --this.lerpSteps;
-        }
-    }
+      private void advance() {
+         this.previous = this.current;
+         this.previousYaw = this.yaw;
+         this.previousPitch = this.pitch;
+         this.previousRoll = this.roll;
+         if (this.lerpSteps <= 0) {
+            this.current = this.target;
+            this.yaw = this.targetYaw;
+            this.pitch = this.targetPitch;
+            this.roll = this.targetRoll;
+         } else {
+            double var1 = 1.0 / (double)this.lerpSteps;
+            this.current = this.current.add(this.target.subtract(this.current).scale(var1));
+            this.yaw = this.yaw + Mth.degreesDifference(this.yaw, this.targetYaw) * (float)var1;
+            this.pitch = this.pitch + Mth.degreesDifference(this.pitch, this.targetPitch) * (float)var1;
+            this.roll = this.roll + Mth.degreesDifference(this.roll, this.targetRoll) * (float)var1;
+            this.lerpSteps--;
+         }
+      }
+   }
 
-    public static final class ClientMunition {
-        private final int netId;
-        private Vec3 previous;
-        private Vec3 current;
-        private float yaw;
-        private float pitch;
-        private int age;
-        private int silentTicks;
+   public static final class ClientMunition {
+      private final int netId;
+      private Vec3 previous;
+      private Vec3 current;
+      private float yaw;
+      private float pitch;
+      private int age;
+      private int silentTicks;
 
-        private ClientMunition(int n, Vec3 vec3) {
-            this.netId = n;
-            this.previous = vec3;
-            this.current = vec3;
-        }
+      private ClientMunition(int var1, Vec3 var2) {
+         this.netId = var1;
+         this.previous = var2;
+         this.current = var2;
+      }
 
-        public Vec3 lerpPosition(float f) {
-            return this.previous.lerp(this.current, (double)f);
-        }
+      public Vec3 lerpPosition(float var1) {
+         return this.previous.lerp(this.current, (double)var1);
+      }
 
-        public float yaw() {
-            return this.yaw;
-        }
+      public float yaw() {
+         return this.yaw;
+      }
 
-        public float pitch() {
-            return this.pitch;
-        }
+      public float pitch() {
+         return this.pitch;
+      }
 
-        public int age() {
-            return this.age;
-        }
+      public int age() {
+         return this.age;
+      }
 
-        public Vec3 position() {
-            return this.current;
-        }
-    }
+      public Vec3 position() {
+         return this.current;
+      }
+   }
 }
-

@@ -1,34 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.HolderLookup$Provider
- *  net.minecraft.core.Position
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.nbt.ListTag
- *  net.minecraft.nbt.Tag
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.saveddata.SavedData
- *  net.minecraft.world.level.saveddata.SavedData$Factory
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.content.drone;
 
-import com.rbxlu.airsystem.content.drone.CargoStore;
-import com.rbxlu.airsystem.content.drone.DroneFlight;
-import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.DroneState;
-import com.rbxlu.airsystem.content.drone.Munition;
 import com.rbxlu.airsystem.network.payload.DroneRemovePayload;
 import com.rbxlu.airsystem.network.payload.DroneSyncPayload;
 import com.rbxlu.airsystem.network.payload.DroneTelemetryPayload;
@@ -46,292 +17,342 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Position;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class DroneFlightManager
-extends SavedData {
-    private static final String NAME = "airwar_flights";
-    private static final double PROJECTILE_WATCH = 160.0;
-    private static final int SYNC_INTERVAL = 2;
-    private final Map<UUID, DroneFlight> flights = new HashMap<UUID, DroneFlight>();
-    private int syncCounter;
-    private final List<Munition> munitions = new ArrayList<Munition>();
-    private int nextNetId = 1;
+public class DroneFlightManager extends SavedData {
+   private static final String NAME = "airwar_flights";
+   private static final double PROJECTILE_WATCH = 160.0;
+   private static final int SYNC_INTERVAL = 2;
+   private final Map<UUID, DroneFlight> flights = new HashMap<>();
+   private int syncCounter;
+   private final List<Munition> munitions = new ArrayList<>();
+   private int nextNetId = 1;
 
-    public static SavedData.Factory<DroneFlightManager> factory() {
-        return new SavedData.Factory(DroneFlightManager::new, DroneFlightManager::load, null);
-    }
+   public static Factory<DroneFlightManager> factory() {
+      return new Factory<>(DroneFlightManager::new, DroneFlightManager::load, null);
+   }
 
-    public static DroneFlightManager get(ServerLevel serverLevel) {
-        return (DroneFlightManager)serverLevel.getDataStorage().computeIfAbsent(DroneFlightManager.factory(), NAME);
-    }
+   public static DroneFlightManager get(ServerLevel var0) {
+      return (DroneFlightManager)var0.getDataStorage().computeIfAbsent(factory(), "airwar_flights");
+   }
 
-    public Collection<DroneFlight> flights() {
-        return this.flights.values();
-    }
+   public Collection<DroneFlight> flights() {
+      return this.flights.values();
+   }
 
-    @Nullable
-    public DroneFlight byId(UUID uUID) {
-        return this.flights.get(uUID);
-    }
+   @Nullable
+   public DroneFlight byId(UUID var1) {
+      return this.flights.get(var1);
+   }
 
-    @Nullable
-    public DroneFlight byNetId(int n) {
-        for (DroneFlight droneFlight : this.flights.values()) {
-            if (droneFlight.netId() != n) continue;
-            return droneFlight;
-        }
-        return null;
-    }
+   @Nullable
+   public DroneFlight byNetId(int var1) {
+      for (DroneFlight var3 : this.flights.values()) {
+         if (var3.netId() == var1) {
+            return var3;
+         }
+      }
 
-    @Nullable
-    public DroneFlight nearestAirborne(Vec3 vec3, double d) {
-        DroneFlight droneFlight = null;
-        double d2 = d * d;
-        for (DroneFlight droneFlight2 : this.flights.values()) {
-            double d3;
-            if (!droneFlight2.state().isAirborne() || !((d3 = droneFlight2.position().distanceToSqr(vec3)) < d2)) continue;
-            d2 = d3;
-            droneFlight = droneFlight2;
-        }
-        return droneFlight;
-    }
+      return null;
+   }
 
-    public static boolean isFriendly(DroneFlight droneFlight, Vec3 vec3, double d) {
-        return d > 0.0 && droneFlight.hasHome() && droneFlight.home().distToCenterSqr((Position)vec3) <= d * d;
-    }
+   @Nullable
+   public DroneFlight nearestAirborne(Vec3 var1, double var2) {
+      DroneFlight var4 = null;
+      double var5 = var2 * var2;
 
-    public List<DroneFlight> followersOf(DroneFlight droneFlight) {
-        ArrayList<DroneFlight> arrayList = new ArrayList<DroneFlight>();
-        for (DroneFlight droneFlight2 : this.flights.values()) {
-            if (!droneFlight.id().equals(droneFlight2.leader()) || !droneFlight2.isAlive()) continue;
-            arrayList.add(droneFlight2);
-        }
-        return arrayList;
-    }
-
-    public List<DroneFlight> inBox(AABB aABB) {
-        ArrayList<DroneFlight> arrayList = new ArrayList<DroneFlight>();
-        for (DroneFlight droneFlight : this.flights.values()) {
-            if (!aABB.intersects(droneFlight.box())) continue;
-            arrayList.add(droneFlight);
-        }
-        return arrayList;
-    }
-
-    public DroneFlight launch(ServerLevel serverLevel, DroneKind droneKind, Vec3 vec3, float f, BlockPos blockPos, @Nullable ServerPlayer serverPlayer) {
-        return this.launch(serverLevel, droneKind, vec3, f, blockPos, BlockPos.containing((Position)vec3), serverPlayer);
-    }
-
-    public DroneFlight launch(ServerLevel serverLevel, DroneKind droneKind, Vec3 vec3, float f, BlockPos blockPos, BlockPos blockPos2, @Nullable ServerPlayer serverPlayer) {
-        DroneFlight droneFlight = new DroneFlight(UUID.randomUUID(), this.nextNetId++, droneKind, vec3, f);
-        droneFlight.setTarget(blockPos);
-        droneFlight.setHome(blockPos2);
-        if (serverPlayer != null) {
-            droneFlight.setOperator(serverPlayer.getUUID());
-        }
-        this.flights.put(droneFlight.id(), droneFlight);
-        this.setDirty();
-        return droneFlight;
-    }
-
-    public void tick(ServerLevel serverLevel) {
-        Object object;
-        if (this.flights.isEmpty() && this.munitions.isEmpty()) {
-            return;
-        }
-        ArrayList<Integer> arrayList = null;
-        Iterator<DroneFlight> iterator = this.flights.values().iterator();
-        while (iterator.hasNext()) {
-            object = iterator.next();
-            ChunkForcing.follow(serverLevel, ((DroneFlight)object).id(), ((DroneFlight)object).position().x, ((DroneFlight)object).position().z, ((DroneFlight)object).velocity().x, ((DroneFlight)object).velocity().z);
-            this.checkProjectiles(serverLevel, (DroneFlight)object);
-            if (!((DroneFlight)object).tick(serverLevel, this)) continue;
-            ChunkForcing.release(serverLevel, ((DroneFlight)object).id());
-            if (((DroneFlight)object).state() == DroneState.LANDED) {
-                this.rebindRemote(serverLevel, (DroneFlight)object);
+      for (DroneFlight var8 : this.flights.values()) {
+         if (var8.state().isAirborne()) {
+            double var9 = var8.position().distanceToSqr(var1);
+            if (var9 < var5) {
+               var5 = var9;
+               var4 = var8;
             }
-            if (arrayList == null) {
-                arrayList = new ArrayList();
+         }
+      }
+
+      return var4;
+   }
+
+   public static boolean isFriendly(DroneFlight var0, Vec3 var1, double var2) {
+      return var2 > 0.0 && var0.hasHome() && var0.home().distToCenterSqr(var1) <= var2 * var2;
+   }
+
+   public List<DroneFlight> followersOf(DroneFlight var1) {
+      ArrayList var2 = new ArrayList();
+
+      for (DroneFlight var4 : this.flights.values()) {
+         if (var1.id().equals(var4.leader()) && var4.isAlive()) {
+            var2.add(var4);
+         }
+      }
+
+      return var2;
+   }
+
+   public List<DroneFlight> inBox(AABB var1) {
+      ArrayList var2 = new ArrayList();
+
+      for (DroneFlight var4 : this.flights.values()) {
+         if (var1.intersects(var4.box())) {
+            var2.add(var4);
+         }
+      }
+
+      return var2;
+   }
+
+   public DroneFlight launch(ServerLevel var1, DroneKind var2, Vec3 var3, float var4, BlockPos var5, @Nullable ServerPlayer var6) {
+      return this.launch(var1, var2, var3, var4, var5, BlockPos.containing(var3), var6);
+   }
+
+   public DroneFlight launch(ServerLevel var1, DroneKind var2, Vec3 var3, float var4, BlockPos var5, BlockPos var6, @Nullable ServerPlayer var7) {
+      DroneFlight var8 = new DroneFlight(UUID.randomUUID(), this.nextNetId++, var2, var3, var4);
+      var8.setTarget(var5);
+      var8.setHome(var6);
+      if (var7 != null) {
+         var8.setOperator(var7.getUUID());
+      }
+
+      this.flights.put(var8.id(), var8);
+      this.setDirty();
+      return var8;
+   }
+
+   public void tick(ServerLevel var1) {
+      if (!this.flights.isEmpty() || !this.munitions.isEmpty()) {
+         ArrayList var2 = null;
+         Iterator var3 = this.flights.values().iterator();
+
+         while (var3.hasNext()) {
+            DroneFlight var4 = (DroneFlight)var3.next();
+            ChunkForcing.follow(var1, var4.id(), var4.position().x, var4.position().z, var4.velocity().x, var4.velocity().z);
+            this.checkProjectiles(var1, var4);
+            if (var4.tick(var1, this)) {
+               ChunkForcing.release(var1, var4.id());
+               if (var4.state() == DroneState.LANDED) {
+                  this.rebindRemote(var1, var4);
+               }
+
+               if (var2 == null) {
+                  var2 = new ArrayList();
+               }
+
+               var2.add(var4.netId());
+               var3.remove();
             }
-            arrayList.add(((DroneFlight)object).netId());
-            iterator.remove();
-        }
-        object = this.munitions.iterator();
-        while (object.hasNext()) {
-            Munition munition = (Munition)object.next();
-            if (!munition.tick(serverLevel)) continue;
-            if (arrayList == null) {
-                arrayList = new ArrayList<Integer>();
+         }
+
+         Iterator var6 = this.munitions.iterator();
+
+         while (var6.hasNext()) {
+            Munition var5 = (Munition)var6.next();
+            if (var5.tick(var1)) {
+               if (var2 == null) {
+                  var2 = new ArrayList();
+               }
+
+               var2.add(var5.netId());
+               var6.remove();
             }
-            arrayList.add(munition.netId());
-            object.remove();
-        }
-        if (arrayList != null) {
-            this.broadcast(serverLevel, new DroneRemovePayload(arrayList));
-        }
-        this.sync(serverLevel);
-        this.setDirty();
-    }
+         }
 
-    private void rebindRemote(ServerLevel serverLevel, DroneFlight droneFlight) {
-        if (droneFlight.operator() == null) {
-            return;
-        }
-        ServerPlayer serverPlayer = serverLevel.getServer().getPlayerList().getPlayer(droneFlight.operator());
-        if (serverPlayer == null) {
-            return;
-        }
-        BlockPos blockPos = BlockPos.containing((Position)droneFlight.position());
-        for (ItemStack itemStack : serverPlayer.getInventory().items) {
-            UUID uUID = (UUID)itemStack.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-            if (uUID == null || !uUID.equals(droneFlight.id())) continue;
-            itemStack.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-            itemStack.set((DataComponentType)ModDataComponents.LINKED_DRONE.get(), (Object)blockPos);
-        }
-        serverPlayer.displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.landed", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.GREEN), true);
-    }
+         if (var2 != null) {
+            this.broadcast(var1, new DroneRemovePayload(var2));
+         }
 
-    public void addMunition(Munition munition) {
-        this.munitions.add(munition);
-        this.setDirty();
-    }
+         this.sync(var1);
+         this.setDirty();
+      }
+   }
 
-    public int nextNetId() {
-        return this.nextNetId++;
-    }
+   private void rebindRemote(ServerLevel var1, DroneFlight var2) {
+      if (var2.operator() != null) {
+         ServerPlayer var3 = var1.getServer().getPlayerList().getPlayer(var2.operator());
+         if (var3 != null) {
+            BlockPos var4 = BlockPos.containing(var2.position());
 
-    private void checkProjectiles(ServerLevel serverLevel, DroneFlight droneFlight) {
-        DroneKill.scan(serverLevel, droneFlight);
-    }
-
-    private void sync(ServerLevel serverLevel) {
-        if (serverLevel.players().isEmpty()) {
-            return;
-        }
-        if (++this.syncCounter % 1 != 0) {
-            return;
-        }
-        double d = AirSystemConfig.syncRange();
-        double d2 = d * d;
-        ArrayList<DroneFlight> arrayList = new ArrayList<DroneFlight>(this.flights.values());
-        ArrayList<DroneSyncPayload.Snapshot> arrayList2 = new ArrayList<DroneSyncPayload.Snapshot>(arrayList.size());
-        for (DroneFlight iterator : arrayList) {
-            arrayList2.add(DroneSyncPayload.Snapshot.of(iterator));
-        }
-        ArrayList arrayList3 = new ArrayList(this.munitions.size());
-        for (Munition munition : this.munitions) {
-            arrayList3.add(DroneSyncPayload.MunitionSnapshot.of(munition));
-        }
-        for (Munition munition : serverLevel.players()) {
-            Vec3 vec3 = munition.position();
-            UUID uUID = munition.getUUID();
-            ArrayList<DroneSyncPayload.Snapshot> arrayList4 = new ArrayList<DroneSyncPayload.Snapshot>(arrayList.size());
-            for (int i = 0; i < arrayList.size(); ++i) {
-                DroneFlight droneFlight = (DroneFlight)arrayList.get(i);
-                boolean bl = uUID.equals(droneFlight.operator());
-                if (!bl && !(vec3.distanceToSqr(droneFlight.position()) <= d2)) continue;
-                arrayList4.add((DroneSyncPayload.Snapshot)arrayList2.get(i));
+            for (ItemStack var6 : var3.getInventory().items) {
+               UUID var7 = (UUID)var6.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+               if (var7 != null && var7.equals(var2.id())) {
+                  var6.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+                  var6.set((DataComponentType)ModDataComponents.LINKED_DRONE.get(), var4);
+               }
             }
-            ArrayList<DroneSyncPayload.MunitionSnapshot> arrayList5 = new ArrayList<DroneSyncPayload.MunitionSnapshot>(this.munitions.size());
-            for (int i = 0; i < this.munitions.size(); ++i) {
-                if (!(vec3.distanceToSqr(this.munitions.get(i).position()) <= d2)) continue;
-                arrayList5.add((DroneSyncPayload.MunitionSnapshot)arrayList3.get(i));
+
+            var3.displayClientMessage(
+               Component.translatable("message.airwar.drone.landed", new Object[]{var4.getX(), var4.getY(), var4.getZ()}).withStyle(ChatFormatting.GREEN), true
+            );
+         }
+      }
+   }
+
+   public void addMunition(Munition var1) {
+      this.munitions.add(var1);
+      this.setDirty();
+   }
+
+   public int nextNetId() {
+      return this.nextNetId++;
+   }
+
+   private void checkProjectiles(ServerLevel var1, DroneFlight var2) {
+      DroneKill.scan(var1, var2);
+   }
+
+   private void sync(ServerLevel var1) {
+      if (!var1.players().isEmpty()) {
+         if (++this.syncCounter % 1 == 0) {
+            double var2 = AirSystemConfig.syncRange();
+            double var4 = var2 * var2;
+            ArrayList<DroneFlight> var6 = new ArrayList<>(this.flights.values());
+            ArrayList var7 = new ArrayList(var6.size());
+
+            for (DroneFlight var9 : var6) {
+               var7.add(DroneSyncPayload.Snapshot.of(var9));
             }
-            if (!arrayList4.isEmpty() || !arrayList5.isEmpty()) {
-                PacketDistributor.sendToPlayer((ServerPlayer)munition, (CustomPacketPayload)new DroneSyncPayload(arrayList4, arrayList5), (CustomPacketPayload[])new CustomPacketPayload[0]);
+
+            ArrayList var17 = new ArrayList(this.munitions.size());
+
+            for (Munition var10 : this.munitions) {
+               var17.add(DroneSyncPayload.MunitionSnapshot.of(var10));
             }
-            this.sendTelemetry((ServerPlayer)munition);
-        }
-    }
 
-    private void sendTelemetry(ServerPlayer serverPlayer) {
-        if (serverPlayer.tickCount % 5 != 0) {
-            return;
-        }
-        for (DroneFlight droneFlight : this.flights.values()) {
-            if (droneFlight.operator() == null || !droneFlight.operator().equals(serverPlayer.getUUID())) continue;
-            PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)new DroneTelemetryPayload(droneFlight.netId(), droneFlight.target(), droneFlight.fuel(), droneFlight.munitions(), droneFlight.kind().getCoreHits() - droneFlight.coreHits(), this.followersOf(droneFlight).size()), (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+            for (ServerPlayer var20 : var1.players()) {
+               Vec3 var11 = var20.position();
+               UUID var12 = var20.getUUID();
+               ArrayList var13 = new ArrayList(var6.size());
 
-    private void broadcast(ServerLevel serverLevel, DroneRemovePayload droneRemovePayload) {
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)droneRemovePayload, (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+               for (int var14 = 0; var14 < var6.size(); var14++) {
+                  DroneFlight var15 = (DroneFlight)var6.get(var14);
+                  boolean var16 = var12.equals(var15.operator());
+                  if (var16 || var11.distanceToSqr(var15.position()) <= var4) {
+                     var13.add((DroneSyncPayload.Snapshot)var7.get(var14));
+                  }
+               }
 
-    public int abortAll(ServerLevel serverLevel) {
-        int n = this.flights.size();
-        ArrayList<Integer> arrayList = new ArrayList<Integer>();
-        for (DroneFlight object : this.flights.values()) {
-            ChunkForcing.release(serverLevel, object.id());
-            arrayList.add(object.netId());
-        }
-        this.flights.clear();
-        for (Munition munition : this.munitions) {
-            arrayList.add(munition.netId());
-        }
-        this.munitions.clear();
-        if (!arrayList.isEmpty()) {
-            this.broadcast(serverLevel, new DroneRemovePayload(arrayList));
-        }
-        this.setDirty();
-        return n;
-    }
+               ArrayList var21 = new ArrayList(this.munitions.size());
 
-    public void remove(ServerLevel serverLevel, DroneFlight droneFlight) {
-        if (this.flights.remove(droneFlight.id()) != null) {
-            ChunkForcing.release(serverLevel, droneFlight.id());
-            this.broadcast(serverLevel, new DroneRemovePayload(List.of(Integer.valueOf(droneFlight.netId()))));
-            this.setDirty();
-        }
-    }
+               for (int var22 = 0; var22 < this.munitions.size(); var22++) {
+                  if (var11.distanceToSqr(this.munitions.get(var22).position()) <= var4) {
+                     var21.add((DroneSyncPayload.MunitionSnapshot)var17.get(var22));
+                  }
+               }
 
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        CargoStore.saveFlights(compoundTag, provider);
-        ListTag listTag = new ListTag();
-        for (DroneFlight object : this.flights.values()) {
-            listTag.add((Object)object.save());
-        }
-        compoundTag.put("Flights", (Tag)listTag);
-        ListTag listTag2 = new ListTag();
-        for (Munition munition : this.munitions) {
-            listTag2.add((Object)munition.save());
-        }
-        compoundTag.put("Munitions", (Tag)listTag2);
-        compoundTag.putInt("NextNetId", this.nextNetId);
-        return compoundTag;
-    }
+               if (!var13.isEmpty() || !var21.isEmpty()) {
+                  PacketDistributor.sendToPlayer(var20, new DroneSyncPayload(var13, var21), new CustomPacketPayload[0]);
+               }
 
-    private static DroneFlightManager load(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        CargoStore.loadFlights(compoundTag, provider);
-        DroneFlightManager droneFlightManager = new DroneFlightManager();
-        droneFlightManager.nextNetId = Math.max(1, compoundTag.getInt("NextNetId"));
-        ListTag listTag = compoundTag.getList("Flights", 10);
-        for (int i = 0; i < listTag.size(); ++i) {
-            DroneFlight droneFlight = DroneFlight.load(listTag.getCompound(i), droneFlightManager.nextNetId++);
-            droneFlightManager.flights.put(droneFlight.id(), droneFlight);
-        }
-        ListTag listTag2 = compoundTag.getList("Munitions", 10);
-        for (int i = 0; i < listTag2.size(); ++i) {
-            droneFlightManager.munitions.add(Munition.load(listTag2.getCompound(i), droneFlightManager.nextNetId++));
-        }
-        return droneFlightManager;
-    }
+               this.sendTelemetry(var20);
+            }
+         }
+      }
+   }
+
+   private void sendTelemetry(ServerPlayer var1) {
+      if (var1.tickCount % 5 == 0) {
+         for (DroneFlight var3 : this.flights.values()) {
+            if (var3.operator() != null && var3.operator().equals(var1.getUUID())) {
+               PacketDistributor.sendToPlayer(
+                  var1,
+                  new DroneTelemetryPayload(
+                     var3.netId(), var3.target(), var3.fuel(), var3.munitions(), var3.kind().getCoreHits() - var3.coreHits(), this.followersOf(var3).size()
+                  ),
+                  new CustomPacketPayload[0]
+               );
+            }
+         }
+      }
+   }
+
+   private void broadcast(ServerLevel var1, DroneRemovePayload var2) {
+      for (ServerPlayer var4 : var1.players()) {
+         PacketDistributor.sendToPlayer(var4, var2, new CustomPacketPayload[0]);
+      }
+   }
+
+   public int abortAll(ServerLevel var1) {
+      int var2 = this.flights.size();
+      ArrayList var3 = new ArrayList();
+
+      for (DroneFlight var5 : this.flights.values()) {
+         ChunkForcing.release(var1, var5.id());
+         var3.add(var5.netId());
+      }
+
+      this.flights.clear();
+
+      for (Munition var7 : this.munitions) {
+         var3.add(var7.netId());
+      }
+
+      this.munitions.clear();
+      if (!var3.isEmpty()) {
+         this.broadcast(var1, new DroneRemovePayload(var3));
+      }
+
+      this.setDirty();
+      return var2;
+   }
+
+   public void remove(ServerLevel var1, DroneFlight var2) {
+      if (this.flights.remove(var2.id()) != null) {
+         ChunkForcing.release(var1, var2.id());
+         this.broadcast(var1, new DroneRemovePayload(List.of(var2.netId())));
+         this.setDirty();
+      }
+   }
+
+   public CompoundTag save(CompoundTag var1, Provider var2) {
+      CargoStore.saveFlights(var1, var2);
+      ListTag var3 = new ListTag();
+
+      for (DroneFlight var5 : this.flights.values()) {
+         var3.add(var5.save());
+      }
+
+      var1.put("Flights", var3);
+      ListTag var7 = new ListTag();
+
+      for (Munition var6 : this.munitions) {
+         var7.add(var6.save());
+      }
+
+      var1.put("Munitions", var7);
+      var1.putInt("NextNetId", this.nextNetId);
+      return var1;
+   }
+
+   private static DroneFlightManager load(CompoundTag var0, Provider var1) {
+      CargoStore.loadFlights(var0, var1);
+      DroneFlightManager var2 = new DroneFlightManager();
+      var2.nextNetId = Math.max(1, var0.getInt("NextNetId"));
+      ListTag var3 = var0.getList("Flights", 10);
+
+      for (int var4 = 0; var4 < var3.size(); var4++) {
+         DroneFlight var5 = DroneFlight.load(var3.getCompound(var4), var2.nextNetId++);
+         var2.flights.put(var5.id(), var5);
+      }
+
+      ListTag var6 = var0.getList("Munitions", 10);
+
+      for (int var7 = 0; var7 < var6.size(); var7++) {
+         var2.munitions.add(Munition.load(var6.getCompound(var7), var2.nextNetId++));
+      }
+
+      return var2;
+   }
 }
-

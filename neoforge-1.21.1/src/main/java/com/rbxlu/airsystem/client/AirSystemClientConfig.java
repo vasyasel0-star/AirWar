@@ -1,168 +1,144 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.neoforged.neoforge.common.ModConfigSpec
- *  net.neoforged.neoforge.common.ModConfigSpec$Builder
- *  net.neoforged.neoforge.common.ModConfigSpec$EnumValue
- *  net.neoforged.neoforge.common.ModConfigSpec$IntValue
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.PadAxis;
-import com.rbxlu.airsystem.client.PadButton;
-import com.rbxlu.airsystem.client.PadPref;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+import net.neoforged.neoforge.common.ModConfigSpec.EnumValue;
+import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 public final class AirSystemClientConfig {
-    private static final ModConfigSpec.Builder BUILDER;
-    private static final ModConfigSpec.IntValue ALARM_VOLUME;
-    private static final ModConfigSpec.IntValue DRONE_VOLUME;
-    private static final ModConfigSpec.IntValue CALL_VOLUME;
-    private static final ModConfigSpec.IntValue MOUSE_SENSITIVITY;
-    private static final ModConfigSpec.IntValue W_ASSIST;
-    private static final PadPref PAD_SENS;
-    private static final PadPref PAD_DEADZONE;
-    private static final PadPref PAD_CURVE;
-    private static final PadPref PAD_INVERT;
-    private static final PadPref BIND_ROLL;
-    private static final PadPref BIND_PITCH;
-    private static final PadPref BIND_YAW;
-    private static final PadPref BIND_THROTTLE;
-    private static final PadPref BIND_FORWARD;
-    private static final PadPref BIND_BRAKE;
-    private static final ModConfigSpec.IntValue ARCADE_BANK;
-    public static final ModConfigSpec SPEC;
-    private static final ModConfigSpec.IntValue ARCADE_BANK_STRAFE;
-    private static final ModConfigSpec.IntValue ARCADE_BANK_PITCH;
-    private static final PadPref PAD_LAYOUT;
+   private static final Builder BUILDER = new Builder();
+   private static final IntValue ALARM_VOLUME = BUILDER.comment("Volume of sirens and the alarm button, 0-100% (on top of the Blocks slider)")
+      .defineInRange("volume.alarmVolume", 100, 0, 100);
+   private static final IntValue DRONE_VOLUME = BUILDER.comment("Volume of engines, launches and dives, 0-100% (on top of the Friendly Creatures slider)")
+      .defineInRange("volume.droneVolume", 100, 0, 100);
+   private static final IntValue CALL_VOLUME = BUILDER.comment("Volume of radio calls, beeps and radar locks, 0-100% (on top of the Players slider)")
+      .defineInRange("volume.callVolume", 100, 0, 100);
+   private static final IntValue MOUSE_SENSITIVITY = BUILDER.comment("Acro (mouse) mode: sensitivity in percent. 100 = default")
+      .defineInRange("acro.mouseSensitivity", 100, 5, 500);
+   private static final IntValue W_ASSIST = BUILDER.comment("Acro (mouse) mode: steering assist while W is held, in percent. 100 = off (old behaviour)")
+      .defineInRange("acro.wAssistLevel", 150, 100, 400);
+   private static final PadPref PAD_SENS = PadPref.SENS;
+   private static final PadPref PAD_DEADZONE = PadPref.DEADZONE;
+   private static final PadPref PAD_CURVE = PadPref.CURVE;
+   private static final PadPref PAD_INVERT = PadPref.INVERT;
+   private static final PadPref BIND_ROLL = PadPref.ROLL;
+   private static final PadPref BIND_PITCH = PadPref.PITCH;
+   private static final PadPref BIND_YAW = PadPref.YAW;
+   private static final PadPref BIND_THROTTLE = PadPref.THROTTLE;
+   private static final PadPref BIND_FORWARD = PadPref.FORWARD;
+   private static final PadPref BIND_BRAKE = PadPref.BRAKE;
+   private static final IntValue ARCADE_BANK = BUILDER.comment("Arcade mode: visual camera bank in turns, in percent. 0 = off, negative = reversed")
+      .defineInRange("camera.arcadeBank", 100, -200, 200);
+   public static final ModConfigSpec SPEC = BUILDER.build();
+   private static final IntValue ARCADE_BANK_STRAFE = BUILDER.comment(
+         "Arcade mode: visual camera roll when moving with A/D, in percent of the mouse-turn bank (100 = same strength as the mouse). Multiplied by the main Arcade camera bank setting. 0 = off, negative = reversed"
+      )
+      .defineInRange("camera.arcadeBankStrafe", 100, -200, 200);
+   private static final IntValue ARCADE_BANK_PITCH = BUILDER.comment(
+         "Arcade mode: visual camera nose tilt when moving with W/S, in percent of the mouse-turn bank (100 = same strength as the mouse). Multiplied by the main Arcade camera bank setting. 0 = off, negative = reversed"
+      )
+      .defineInRange("camera.arcadeBankPitch", 40, -200, 200);
+   private static final PadPref PAD_LAYOUT = PadPref.LAYOUT;
 
-    private AirSystemClientConfig() {
-    }
+   private AirSystemClientConfig() {
+   }
 
-    public static void markLoaded() {
-    }
+   public static void markLoaded() {
+   }
 
-    private static float percent(ModConfigSpec.IntValue intValue, float f) {
-        try {
-            return (float)((Integer)intValue.get()).intValue() / 100.0f;
-        }
-        catch (RuntimeException runtimeException) {
-            return f;
-        }
-    }
+   private static float percent(IntValue var0, float var1) {
+      try {
+         return (float)((Integer)var0.get()).intValue() / 100.0F;
+      } catch (RuntimeException var3) {
+         return var1;
+      }
+   }
 
-    public static float alarmVolume() {
-        return AirSystemClientConfig.percent(ALARM_VOLUME, 1.0f);
-    }
+   public static float alarmVolume() {
+      return percent(ALARM_VOLUME, 1.0F);
+   }
 
-    public static float droneVolume() {
-        return AirSystemClientConfig.percent(DRONE_VOLUME, 1.0f);
-    }
+   public static float droneVolume() {
+      return percent(DRONE_VOLUME, 1.0F);
+   }
 
-    public static float callVolume() {
-        return AirSystemClientConfig.percent(CALL_VOLUME, 1.0f);
-    }
+   public static float callVolume() {
+      return percent(CALL_VOLUME, 1.0F);
+   }
 
-    public static float keyboardAcro() {
-        return 1.0f;
-    }
+   public static float keyboardAcro() {
+      return 1.0F;
+   }
 
-    public static float wAssist() {
-        return AirSystemClientConfig.percent(W_ASSIST, 1.5f);
-    }
+   public static float wAssist() {
+      return percent(W_ASSIST, 1.5F);
+   }
 
-    private static <E extends Enum<E>> E value(ModConfigSpec.EnumValue<E> enumValue, E e) {
-        try {
-            return (E)((Enum)enumValue.get());
-        }
-        catch (RuntimeException runtimeException) {
-            return e;
-        }
-    }
+   private static <E extends Enum<E>> E value(EnumValue<E> var0, E var1) {
+      try {
+         return (E)var0.get();
+      } catch (RuntimeException var3) {
+         return (E)var1;
+      }
+   }
 
-    public static double padSensitivity() {
-        return PadPref.sens();
-    }
+   public static double padSensitivity() {
+      return PadPref.sens();
+   }
 
-    public static double padDeadzone() {
-        return PadPref.deadzone();
-    }
+   public static double padDeadzone() {
+      return PadPref.deadzone();
+   }
 
-    public static double padCurve() {
-        return PadPref.curve();
-    }
+   public static double padCurve() {
+      return PadPref.curve();
+   }
 
-    public static boolean padInvertPitch() {
-        return PadPref.invert();
-    }
+   public static boolean padInvertPitch() {
+      return PadPref.invert();
+   }
 
-    public static PadAxis bindRoll() {
-        return PadPref.roll();
-    }
+   public static PadAxis bindRoll() {
+      return PadPref.roll();
+   }
 
-    public static PadAxis bindPitch() {
-        return PadPref.pitch();
-    }
+   public static PadAxis bindPitch() {
+      return PadPref.pitch();
+   }
 
-    public static PadAxis bindYaw() {
-        return PadPref.yaw();
-    }
+   public static PadAxis bindYaw() {
+      return PadPref.yaw();
+   }
 
-    public static PadAxis bindThrottle() {
-        return PadPref.throttle();
-    }
+   public static PadAxis bindThrottle() {
+      return PadPref.throttle();
+   }
 
-    public static PadButton bindForward() {
-        return PadPref.forward();
-    }
+   public static PadButton bindForward() {
+      return PadPref.forward();
+   }
 
-    public static PadButton bindBrake() {
-        return PadPref.brake();
-    }
+   public static PadButton bindBrake() {
+      return PadPref.brake();
+   }
 
-    public static float arcadeBank() {
-        return AirSystemClientConfig.percent(ARCADE_BANK, 1.0f);
-    }
+   public static float arcadeBank() {
+      return percent(ARCADE_BANK, 1.0F);
+   }
 
-    public static double mouseSensitivity(double d) {
-        return AirSystemClientConfig.percent(MOUSE_SENSITIVITY, (float)d);
-    }
+   public static double mouseSensitivity(double var0) {
+      return (double)percent(MOUSE_SENSITIVITY, (float)var0);
+   }
 
-    static {
-        BIND_ROLL = PadPref.ROLL;
-        BIND_PITCH = PadPref.PITCH;
-        BIND_YAW = PadPref.YAW;
-        BIND_THROTTLE = PadPref.THROTTLE;
-        BIND_FORWARD = PadPref.FORWARD;
-        BIND_BRAKE = PadPref.BRAKE;
-        PAD_SENS = PadPref.SENS;
-        PAD_DEADZONE = PadPref.DEADZONE;
-        PAD_CURVE = PadPref.CURVE;
-        PAD_INVERT = PadPref.INVERT;
-        PAD_LAYOUT = PadPref.LAYOUT;
-        BUILDER = new ModConfigSpec.Builder();
-        ARCADE_BANK = BUILDER.comment("Arcade mode: visual camera bank in turns, in percent. 0 = off, negative = reversed").defineInRange("camera.arcadeBank", 100, -200, 200);
-        ARCADE_BANK_STRAFE = BUILDER.comment("Arcade mode: visual camera roll when moving with A/D, in percent of the mouse-turn bank (100 = same strength as the mouse). Multiplied by the main Arcade camera bank setting. 0 = off, negative = reversed").defineInRange("camera.arcadeBankStrafe", 100, -200, 200);
-        ARCADE_BANK_PITCH = BUILDER.comment("Arcade mode: visual camera nose tilt when moving with W/S, in percent of the mouse-turn bank (100 = same strength as the mouse). Multiplied by the main Arcade camera bank setting. 0 = off, negative = reversed").defineInRange("camera.arcadeBankPitch", 40, -200, 200);
-        MOUSE_SENSITIVITY = BUILDER.comment("Acro (mouse) mode: sensitivity in percent. 100 = default").defineInRange("acro.mouseSensitivity", 100, 5, 500);
-        W_ASSIST = BUILDER.comment("Acro (mouse) mode: steering assist while W is held, in percent. 100 = off (old behaviour)").defineInRange("acro.wAssistLevel", 150, 100, 400);
-        ALARM_VOLUME = BUILDER.comment("Volume of sirens and the alarm button, 0-100% (on top of the Blocks slider)").defineInRange("volume.alarmVolume", 100, 0, 100);
-        DRONE_VOLUME = BUILDER.comment("Volume of engines, launches and dives, 0-100% (on top of the Friendly Creatures slider)").defineInRange("volume.droneVolume", 100, 0, 100);
-        CALL_VOLUME = BUILDER.comment("Volume of radio calls, beeps and radar locks, 0-100% (on top of the Players slider)").defineInRange("volume.callVolume", 100, 0, 100);
-        SPEC = BUILDER.build();
-    }
+   public static float arcadeBankStrafe() {
+      return percent(ARCADE_BANK_STRAFE, 1.0F);
+   }
 
-    public static float arcadeBankStrafe() {
-        return AirSystemClientConfig.percent(ARCADE_BANK_STRAFE, 1.0f);
-    }
+   public static float arcadeBankPitch() {
+      return percent(ARCADE_BANK_PITCH, 1.0F);
+   }
 
-    public static float arcadeBankPitch() {
-        return AirSystemClientConfig.percent(ARCADE_BANK_PITCH, 1.0f);
-    }
-
-    public static int padLayout() {
-        return PadPref.layout();
-    }
+   public static int padLayout() {
+      return PadPref.layout();
+   }
 }
-

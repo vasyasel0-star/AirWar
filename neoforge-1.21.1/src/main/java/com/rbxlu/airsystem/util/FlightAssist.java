@@ -1,101 +1,92 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.server.level.ServerLevel
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.QuadSpec;
-import com.rbxlu.airsystem.util.AcroNet;
-import com.rbxlu.airsystem.util.ArcadeFlight;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
 
 public final class FlightAssist {
-    private static final Map<DroneFlight, Float> YAW = new WeakHashMap<DroneFlight, Float>();
-    private static final Map<DroneFlight, int[]> DESCENT = new WeakHashMap<DroneFlight, int[]>();
-    private static final double GRAVITY = 0.024525;
-    private static final double DAMP_K = 0.102;
-    private static final double SMOOTH = 0.5;
-    private static final double SINK_SPEED = -0.09;
+   private static final Map<DroneFlight, Float> YAW = new WeakHashMap<>();
+   private static final Map<DroneFlight, int[]> DESCENT = new WeakHashMap<>();
+   private static final double GRAVITY = 0.024525;
+   private static final double DAMP_K = 0.102;
+   private static final double SMOOTH = 0.5;
+   private static final double SINK_SPEED = -0.09;
 
-    private FlightAssist() {
-    }
+   private FlightAssist() {
+   }
 
-    public static void apply$orig(DroneFlight droneFlight, ServerLevel serverLevel) {
-        double d;
-        Object object;
-        boolean bl;
-        int n = droneFlight.input;
-        boolean bl2 = bl = (n & 0x200) != 0;
-        if (bl && (object = YAW.get(droneFlight)) != null) {
-            droneFlight.yaw = ((Float)object).floatValue();
-        }
-        ArcadeFlight.apply(droneFlight, serverLevel);
-        if (bl) {
-            YAW.put(droneFlight, Float.valueOf(droneFlight.yaw));
-            DESCENT.remove(droneFlight);
-            return;
-        }
-        if (!YAW.isEmpty()) {
-            YAW.remove(droneFlight);
-        }
-        object = DESCENT.get(droneFlight);
-        if ((n & 0x10) != 0) {
-            if (object != null) {
-                DESCENT.remove(droneFlight);
+   public static void apply$orig(DroneFlight var0, ServerLevel var1) {
+      int var2 = var0.input;
+      boolean var3 = (var2 & 512) != 0;
+      if (var3) {
+         Float var4 = YAW.get(var0);
+         if (var4 != null) {
+            var0.yaw = var4;
+         }
+      }
+
+      ArcadeFlight.apply(var0, var1);
+      if (var3) {
+         YAW.put(var0, var0.yaw);
+         DESCENT.remove(var0);
+      } else {
+         if (!YAW.isEmpty()) {
+            YAW.remove(var0);
+         }
+
+         int[] var19 = DESCENT.get(var0);
+         if ((var2 & 16) != 0) {
+            if (var19 != null) {
+               DESCENT.remove(var0);
             }
-            return;
-        }
-        if ((n & 0x20) != 0) {
-            if (object == null) {
-                DESCENT.put(droneFlight, new int[]{0});
+         } else if ((var2 & 32) != 0) {
+            if (var19 == null) {
+               DESCENT.put(var0, new int[]{0});
             } else {
-                object[0] = false;
+               var19[0] = 0;
             }
-            return;
-        }
-        QuadSpec quadSpec = QuadSpec.of(droneFlight.kind());
-        if (quadSpec == null) {
-            return;
-        }
-        float f = quadSpec.thrustToWeight();
-        if (f <= 0.01f) {
-            return;
-        }
-        double d2 = droneFlight.velocity.y;
-        double d3 = 0.0;
-        if (object != null) {
-            Object object2 = object;
-            object2[0] = object2[0] + true;
-            if (object[0] > 10 && Math.abs(d2) < 0.004) {
-                DESCENT.remove(droneFlight);
-            } else {
-                d3 = -0.09;
-            }
-        }
-        if ((d = Math.cos(Math.toRadians(droneFlight.pitch)) * Math.cos(Math.toRadians(droneFlight.roll))) < 0.3) {
-            return;
-        }
-        double d4 = 1.0 / (double)f / d;
-        double d5 = (d2 - d3) * 0.102 / ((double)f * 0.024525);
-        double d6 = d4 - d5;
-        if (d6 < 0.0) {
-            d6 = 0.0;
-        }
-        if (d6 > 1.0) {
-            d6 = 1.0;
-        }
-        droneFlight.throttle += (float)((d6 - (double)droneFlight.throttle) * 0.5);
-    }
+         } else {
+            QuadSpec var5 = QuadSpec.of(var0.kind());
+            if (var5 != null) {
+               float var6 = var5.thrustToWeight();
+               if (!(var6 <= 0.01F)) {
+                  double var7 = var0.velocity.y;
+                  double var9 = 0.0;
+                  if (var19 != null) {
+                     var19[0]++;
+                     if (var19[0] > 10 && Math.abs(var7) < 0.004) {
+                        DESCENT.remove(var0);
+                     } else {
+                        var9 = -0.09;
+                     }
+                  }
 
-    public static void apply(DroneFlight droneFlight, ServerLevel serverLevel) {
-        if (!AcroNet.post(droneFlight)) {
-            FlightAssist.apply$orig(droneFlight, serverLevel);
-        }
-    }
+                  double var11 = Math.cos(Math.toRadians((double)var0.pitch)) * Math.cos(Math.toRadians((double)var0.roll));
+                  if (!(var11 < 0.3)) {
+                     double var13 = 1.0 / (double)var6 / var11;
+                     double var15 = (var7 - var9) * 0.102 / ((double)var6 * 0.024525);
+                     double var17 = var13 - var15;
+                     if (var17 < 0.0) {
+                        var17 = 0.0;
+                     }
+
+                     if (var17 > 1.0) {
+                        var17 = 1.0;
+                     }
+
+                     var0.throttle = var0.throttle + (float)((var17 - (double)var0.throttle) * 0.5);
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   public static void apply(DroneFlight var0, ServerLevel var1) {
+      if (!AcroNet.post(var0)) {
+         apply$orig(var0, var1);
+      }
+   }
 }
-

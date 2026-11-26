@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.math.Axis
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.blockentity.BlockEntityRenderer
- *  net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider$Context
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.core.Direction
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.level.block.state.properties.Property
- */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -28,54 +13,47 @@ import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.state.properties.Property;
 
-public class DroneBlockRenderer
-implements BlockEntityRenderer<DroneBlockEntity> {
-    private final BlockEntityRendererProvider.Context context;
-    private final Map<DroneKind, DroneModel> models = new EnumMap<DroneKind, DroneModel>(DroneKind.class);
+public class DroneBlockRenderer implements BlockEntityRenderer<DroneBlockEntity> {
+   private final Context context;
+   private final Map<DroneKind, DroneModel> models = new EnumMap<>(DroneKind.class);
 
-    public DroneBlockRenderer(BlockEntityRendererProvider.Context context) {
-        this.context = context;
-    }
+   public DroneBlockRenderer(Context var1) {
+      this.context = var1;
+   }
 
-    private DroneModel model(DroneKind droneKind2) {
-        return this.models.computeIfAbsent(droneKind2, droneKind -> new DroneModel(this.context.bakeLayer(ModModelLayers.drone(droneKind)), (DroneKind)((Object)droneKind)));
-    }
+   private DroneModel model(DroneKind var1) {
+      return this.models.computeIfAbsent(var1, var1x -> new DroneModel(this.context.bakeLayer(ModModelLayers.drone(var1x)), var1x));
+   }
 
-    public void render(DroneBlockEntity droneBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int n, int n2) {
-        poseStack.pushPose();
-        poseStack.translate(0.5, 0.05, 0.5);
-        if (droneBlockEntity.getKind() == DroneKind.STRIZH) {
-            poseStack.translate(0.0, 0.26, 0.0);
-        }
-        boolean onLauncher = false;
-        if (droneBlockEntity.getLevel() != null && droneBlockEntity.getBlockPos() != null) {
-            onLauncher = com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(droneBlockEntity.getLevel(), droneBlockEntity.getBlockPos());
-        }
-        float f2 = ((Direction)droneBlockEntity.getBlockState().getValue((Property)DroneBlock.FACING)).toYRot();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - f2));
-        if (onLauncher) {
-            poseStack.translate(0.0, 0.65, -0.2);
-            poseStack.mulPose(Axis.XP.rotationDegrees(15.0f));
-        }
-        poseStack.scale(-1.0f, -1.0f, 1.0f);
-        DroneModel droneModel = this.model(droneBlockEntity.getKind());
-        droneModel.setup(DroneState.IDLE, false, 0.0f, 0.0f);
-        droneModel.render(poseStack, multiBufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)droneBlockEntity.getKind().texture())), n, OverlayTexture.NO_OVERLAY, -1);
-        poseStack.popPose();
-    }
+   public void render(DroneBlockEntity var1, float var2, PoseStack var3, MultiBufferSource var4, int var5, int var6) {
+      var3.pushPose();
+      var3.translate(0.5, 0.05, 0.5);
+      if (var1.getKind() == DroneKind.STRIZH) {
+         var3.translate(0.0, 0.26, 0.0);
+      }
 
-    public int getViewDistance() {
-        return 128;
-    }
+      float var7 = ((Direction)var1.getBlockState().getValue(DroneBlock.FACING)).toYRot();
+      var3.mulPose(Axis.YP.rotationDegrees(180.0F - var7));
+      if (var1.getLevel() != null && var1.getBlockPos() != null && com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var1.getLevel(), var1.getBlockPos())) {
+         var3.translate(0.0, 0.65, -0.2);
+         var3.mulPose(Axis.XP.rotationDegrees(15.0F));
+      }
+      var3.scale(-1.0F, -1.0F, 1.0F);
+      DroneModel var8 = this.model(var1.getKind());
+      var8.setup(DroneState.IDLE, false, 0.0F, 0.0F);
+      var8.render(var3, var4.getBuffer(RenderType.entityCutoutNoCull(var1.getKind().texture())), var5, OverlayTexture.NO_OVERLAY, -1);
+      var3.popPose();
+   }
 
-    public boolean shouldRenderOffScreen(DroneBlockEntity droneBlockEntity) {
-        return true;
-    }
+   public int getViewDistance() {
+      return 128;
+   }
+
+   public boolean shouldRenderOffScreen(DroneBlockEntity var1) {
+      return true;
+   }
 }
-

@@ -1,36 +1,25 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.AirSystemClientConfig;
-import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.content.drone.QuadSpec;
 
 public final class KeyboardAcroClient {
-    private KeyboardAcroClient() {
-    }
+   private KeyboardAcroClient() {
+   }
 
-    public static int tag(int n, ClientDroneStore.ClientDrone clientDrone) {
-        try {
-            if ((n & 0xC0000000) != 0 || (n & 0x300) != 0) {
-                return n;
-            }
-            if ((n & 0x3FF) == 0) {
-                return n;
-            }
-            if (clientDrone == null || QuadSpec.of(clientDrone.kind()) == null) {
-                return n;
-            }
-            int n2 = Math.round(AirSystemClientConfig.keyboardAcro() * 100.0f);
-            if (n2 < 10 || n2 > 300 || n2 == 100) {
-                return n;
-            }
-            return n & 0xFFF803FF | n2 << 10;
-        }
-        catch (Throwable throwable) {
-            return n;
-        }
-    }
+   public static int tag(int var0, ClientDroneStore.ClientDrone var1) {
+      try {
+         if ((var0 & -1073741824) != 0 || (var0 & 768) != 0) {
+            return var0;
+         } else if ((var0 & 1023) == 0) {
+            return var0;
+         } else if (var1 != null && QuadSpec.of(var1.kind()) != null) {
+            int var2 = Math.round(AirSystemClientConfig.keyboardAcro() * 100.0F);
+            return var2 >= 10 && var2 <= 300 && var2 != 100 ? var0 & -523265 | var2 << 10 : var0;
+         } else {
+            return var0;
+         }
+      } catch (Throwable var3) {
+         return var0;
+      }
+   }
 }
-

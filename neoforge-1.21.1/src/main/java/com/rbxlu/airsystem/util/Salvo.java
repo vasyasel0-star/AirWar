@@ -1,33 +1,23 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- */
 package com.rbxlu.airsystem.util;
 
-import com.rbxlu.airsystem.util.AirSystemConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public final class Salvo {
-    public static double spreadFor(double d) {
-        return Math.min(AirSystemConfig.groupScatter(), Math.max(4.0, d * 0.02));
-    }
+   public static double spreadFor(double var0) {
+      return Math.min(AirSystemConfig.groupScatter(), Math.max(4.0, var0 * 0.02));
+   }
 
-    public static BlockPos scatter(RandomSource randomSource, BlockPos blockPos, double d) {
-        double d2 = Salvo.spreadFor(d);
-        return blockPos.offset(Salvo.offset(randomSource, d2), 0, Salvo.offset(randomSource, d2));
-    }
+   public static BlockPos scatter(RandomSource var0, BlockPos var1, double var2) {
+      double var4 = spreadFor(var2);
+      return var1.offset(offset(var0, var4), 0, offset(var0, var4));
+   }
 
-    private static int offset(RandomSource randomSource, double d) {
-        return (int)Math.round(Mth.clamp((double)(randomSource.nextGaussian() * d * 0.5), (double)(-d), (double)d));
-    }
+   private static int offset(RandomSource var0, double var1) {
+      return (int)Math.round(Mth.clamp(var0.nextGaussian() * var1 * 0.5, -var1, var1));
+   }
 
-    private Salvo() {
-    }
+   private Salvo() {
+   }
 }
-

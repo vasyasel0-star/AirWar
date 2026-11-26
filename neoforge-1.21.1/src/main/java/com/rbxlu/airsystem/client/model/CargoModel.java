@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.rbxlu.airsystem.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
@@ -17,119 +7,133 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public final class CargoModel {
-    private static final int[] BODY = new int[]{0, 0};
-    private static final int[] CARGO = new int[]{64, 0};
-    private static final int[] LIGHT = new int[]{128, 0};
-    private static final int[] MID = new int[]{192, 0};
-    private static final int[] DARKG = new int[]{0, 32};
-    private static final int[] DARKER = new int[]{64, 32};
-    private static final int[] BLACK = new int[]{128, 32};
-    private static final int[] RUBBER = new int[]{192, 32};
-    private static final int[] METAL = new int[]{0, 64};
-    private static final int[] GLASS = new int[]{64, 64};
-    private static final int[] LEDG = new int[]{128, 64};
-    private static final int[] LEDR = new int[]{192, 64};
-    private static final int[] ORANGE = new int[]{0, 96};
-    private static final int[] WHITE = new int[]{64, 96};
-    private static final float GROUND = 11.0f;
-    private static final float ARM = 9.0f;
-    private static final float PI = (float)Math.PI;
-    private static int uid;
+   private static final int[] BODY = new int[]{0, 0};
+   private static final int[] CARGO = new int[]{64, 0};
+   private static final int[] LIGHT = new int[]{128, 0};
+   private static final int[] MID = new int[]{192, 0};
+   private static final int[] DARKG = new int[]{0, 32};
+   private static final int[] DARKER = new int[]{64, 32};
+   private static final int[] BLACK = new int[]{128, 32};
+   private static final int[] RUBBER = new int[]{192, 32};
+   private static final int[] METAL = new int[]{0, 64};
+   private static final int[] GLASS = new int[]{64, 64};
+   private static final int[] LEDG = new int[]{128, 64};
+   private static final int[] LEDR = new int[]{192, 64};
+   private static final int[] ORANGE = new int[]{0, 96};
+   private static final int[] WHITE = new int[]{64, 96};
+   private static final float GROUND = 11.0F;
+   private static final float ARM = 9.0F;
+   private static final float PI = (float) Math.PI;
+   private static int uid;
 
-    private CargoModel() {
-    }
+   private CargoModel() {
+   }
 
-    private static CubeListBuilder box(CubeListBuilder cubeListBuilder, int[] nArray, float f, float f2, float f3, float f4, float f5, float f6) {
-        return cubeListBuilder.texOffs(nArray[0], nArray[1]).addBox(f, f2, f3, f4, f5, f6);
-    }
+   private static CubeListBuilder box(CubeListBuilder var0, int[] var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+      return var0.texOffs(var1[0], var1[1]).addBox(var2, var3, var4, var5, var6, var7);
+   }
 
-    private static void octa(PartDefinition partDefinition, int[] nArray, float f, float f2, float f3, float f4, float f5) {
-        partDefinition.addOrReplaceChild("oa" + uid++, CargoModel.box(CubeListBuilder.create(), nArray, -f4, f2, -f4, 2.0f * f4, f5, 2.0f * f4), PartPose.offset((float)f, (float)0.0f, (float)f3));
-        partDefinition.addOrReplaceChild("ob" + uid++, CargoModel.box(CubeListBuilder.create(), nArray, -f4, f2 + 0.02f, -f4, 2.0f * f4, f5 - 0.04f, 2.0f * f4), PartPose.offsetAndRotation((float)f, (float)0.0f, (float)f3, (float)0.0f, (float)0.7853982f, (float)0.0f));
-    }
+   private static void octa(PartDefinition var0, int[] var1, float var2, float var3, float var4, float var5, float var6) {
+      var0.addOrReplaceChild(
+         "oa" + uid++, box(CubeListBuilder.create(), var1, -var5, var3, -var5, 2.0F * var5, var6, 2.0F * var5), PartPose.offset(var2, 0.0F, var4)
+      );
+      var0.addOrReplaceChild(
+         "ob" + uid++,
+         box(CubeListBuilder.create(), var1, -var5, var3 + 0.02F, -var5, 2.0F * var5, var6 - 0.04F, 2.0F * var5),
+         PartPose.offsetAndRotation(var2, 0.0F, var4, 0.0F, (float) (Math.PI / 4), 0.0F)
+      );
+   }
 
-    private static void blade(PartDefinition partDefinition, String string, float f) {
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        CargoModel.box(cubeListBuilder, BLACK, 0.7f, -0.12f, -0.5f, 1.2f, 0.24f, 1.0f);
-        CargoModel.box(cubeListBuilder, BLACK, 1.9f, -0.11f, -0.45f, 1.5f, 0.22f, 0.9f);
-        CargoModel.box(cubeListBuilder, BLACK, 3.4f, -0.1f, -0.38f, 1.2f, 0.2f, 0.76f);
-        CargoModel.box(cubeListBuilder, WHITE, 4.5f, -0.105f, -0.39f, 0.35f, 0.21f, 0.78f);
-        partDefinition.addOrReplaceChild(string, cubeListBuilder, PartPose.offsetAndRotation((float)0.0f, (float)0.0f, (float)0.0f, (float)0.17f, (float)f, (float)0.0f));
-    }
+   private static void blade(PartDefinition var0, String var1, float var2) {
+      CubeListBuilder var3 = CubeListBuilder.create();
+      box(var3, BLACK, 0.7F, -0.12F, -0.5F, 1.2F, 0.24F, 1.0F);
+      box(var3, BLACK, 1.9F, -0.11F, -0.45F, 1.5F, 0.22F, 0.9F);
+      box(var3, BLACK, 3.4F, -0.1F, -0.38F, 1.2F, 0.2F, 0.76F);
+      box(var3, WHITE, 4.5F, -0.105F, -0.39F, 0.35F, 0.21F, 0.78F);
+      var0.addOrReplaceChild(var1, var3, PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.17F, var2, 0.0F));
+   }
 
-    public static LayerDefinition create() {
-        float f;
-        uid = 0;
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        CargoModel.box(cubeListBuilder, BODY, -3.5f, -2.2f, -5.5f, 7.0f, 4.4f, 11.0f);
-        CargoModel.box(cubeListBuilder, MID, -2.8f, -3.4f, -4.6f, 5.6f, 1.3f, 9.2f);
-        CargoModel.box(cubeListBuilder, DARKG, -3.1f, -2.25f, -4.9f, 6.2f, 0.28f, 9.8f);
-        CargoModel.box(cubeListBuilder, DARKG, -2.8f, -1.4f, -6.5f, 5.6f, 2.8f, 1.0f);
-        CargoModel.box(cubeListBuilder, BLACK, -2.0f, 0.1f, -7.4f, 4.0f, 2.6f, 1.0f);
-        CargoModel.box(cubeListBuilder, GLASS, -1.1f, 0.7f, -8.0f, 2.2f, 1.4f, 0.6f);
-        CargoModel.box(cubeListBuilder, METAL, -0.45f, 1.15f, -8.15f, 0.9f, 0.5f, 0.2f);
-        CargoModel.box(cubeListBuilder, LEDR, -2.6f, -0.9f, -6.62f, 0.9f, 0.6f, 0.2f);
-        CargoModel.box(cubeListBuilder, LEDG, 1.7f, -0.9f, -6.62f, 0.9f, 0.6f, 0.2f);
-        for (float f2 : new float[]{-1.0f, 1.0f}) {
-            f = f2 < 0.0f ? -4.4f : 3.5f;
-            CargoModel.box(cubeListBuilder, DARKG, f, -2.0f, -4.2f, 0.9f, 4.0f, 8.4f);
-            for (int i = 0; i < 4; ++i) {
-                CargoModel.box(cubeListBuilder, BLACK, f2 < 0.0f ? f - 0.08f : f + 0.88f, -1.2f, -3.4f + (float)i * 1.9f, 0.2f, 2.4f, 0.7f);
-            }
-            CargoModel.box(cubeListBuilder, LIGHT, f + (f2 < 0.0f ? 0.15f : 0.0f), -2.35f, -4.6f, 0.75f, 0.35f, 9.2f);
-        }
-        CargoModel.box(cubeListBuilder, DARKG, -4.0f, 2.5f, -4.2f, 8.0f, 0.8f, 8.4f);
-        CargoModel.box(cubeListBuilder, CARGO, -4.5f, 3.3f, -5.0f, 9.0f, 7.1f, 10.0f);
-        CargoModel.box(cubeListBuilder, DARKG, -4.65f, 10.4f, -5.15f, 9.3f, 0.55f, 10.3f);
-        float[] fArray = new float[]{-1.0f, 1.0f};
-        int n = fArray.length;
-        for (int i = 0; i < n; ++i) {
-            float f2;
-            f2 = fArray[i];
-            f = f2 * 6.0f;
-            for (float f3 : new float[]{-4.3f, 3.5f}) {
-                CargoModel.box(cubeListBuilder, DARKG, f - 0.5f, 3.0f, f3, 1.0f, 7.4f, 0.8f);
-            }
-            CargoModel.box(cubeListBuilder, DARKG, f - 0.5f, 2.6f, -4.6f, 1.0f, 0.9f, 9.6f);
-            CargoModel.box(cubeListBuilder, METAL, f - 0.6f, 9.9f, -6.0f, 1.2f, 1.1f, 12.0f);
-            CargoModel.box(cubeListBuilder, DARKER, f - 0.7f, 9.7f, -6.2f, 1.4f, 1.5f, 0.6f);
-            CargoModel.box(cubeListBuilder, DARKER, f - 0.7f, 9.7f, 5.6f, 1.4f, 1.5f, 0.6f);
-            CargoModel.box(cubeListBuilder, DARKG, f2 < 0.0f ? -5.5f : 4.5f, 6.4f, -2.0f, 1.0f, 1.0f, 4.0f);
-            CargoModel.box(cubeListBuilder, DARKG, f2 < 0.0f ? -5.6f : 4.65f, 9.5f, -5.0f, 0.95f, 1.3f, 10.0f);
-            CargoModel.box(cubeListBuilder, DARKG, f2 < 0.0f ? -5.5f : 4.5f, 2.6f, -1.0f, 1.0f, 0.7f, 2.0f);
-        }
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", cubeListBuilder, PartPose.offset((float)0.0f, (float)-11.0f, (float)0.0f));
-        for (n = 0; n < 2; ++n) {
-            float f4 = n == 0 ? 0.7853982f : -0.7853982f;
-            CubeListBuilder cubeListBuilder2 = CubeListBuilder.create();
-            CargoModel.box(cubeListBuilder2, DARKG, -3.0f, -1.9f, -1.3f, 6.0f, 2.6f, 2.6f);
-            CargoModel.box(cubeListBuilder2, MID, -13.5f, -1.4f, -0.75f, 27.0f, 1.5f, 1.5f);
-            CargoModel.box(cubeListBuilder2, DARKER, -10.2f, -1.7f, -1.05f, 1.0f, 2.1f, 2.1f);
-            CargoModel.box(cubeListBuilder2, DARKER, 9.2f, -1.7f, -1.05f, 1.0f, 2.1f, 2.1f);
-            partDefinition2.addOrReplaceChild("arm" + n, cubeListBuilder2, PartPose.offsetAndRotation((float)0.0f, (float)-0.4f, (float)0.0f, (float)0.0f, (float)f4, (float)0.0f));
-        }
-        n = 0;
-        for (float f5 : new float[]{-1.0f, 1.0f}) {
-            for (float f6 : new float[]{-1.0f, 1.0f}) {
-                float f7 = f5 * 9.0f;
-                float f8 = f6 * 9.0f;
-                CargoModel.octa(partDefinition2, DARKG, f7, -4.3f, f8, 1.5f, 2.2f);
-                CargoModel.octa(partDefinition2, RUBBER, f7, -4.8f, f8, 1.2f, 0.5f);
-                CargoModel.octa(partDefinition2, METAL, f7, -5.2f, f8, 0.7f, 0.4f);
-                CargoModel.box_part(partDefinition2, "led" + n, f6 < 0.0f ? (f5 < 0.0f ? LEDR : LEDG) : WHITE, f7 - 0.5f, -2.7f, f8 - 0.5f, 1.0f, 0.5f, 1.0f);
-                PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("rotor" + n, CargoModel.box(CubeListBuilder.create(), BLACK, -0.6f, -0.35f, -0.6f, 1.2f, 0.7f, 1.2f), PartPose.offset((float)f7, (float)-5.5f, (float)f8));
-                CargoModel.blade(partDefinition3, "bl" + n + "a", 0.0f);
-                CargoModel.blade(partDefinition3, "bl" + n + "b", (float)Math.PI);
-                ++n;
-            }
-        }
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition create() {
+      uid = 0;
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      CubeListBuilder var2 = CubeListBuilder.create();
+      box(var2, BODY, -3.5F, -2.2F, -5.5F, 7.0F, 4.4F, 11.0F);
+      box(var2, MID, -2.8F, -3.4F, -4.6F, 5.6F, 1.3F, 9.2F);
+      box(var2, DARKG, -3.1F, -2.25F, -4.9F, 6.2F, 0.28F, 9.8F);
+      box(var2, DARKG, -2.8F, -1.4F, -6.5F, 5.6F, 2.8F, 1.0F);
+      box(var2, BLACK, -2.0F, 0.1F, -7.4F, 4.0F, 2.6F, 1.0F);
+      box(var2, GLASS, -1.1F, 0.7F, -8.0F, 2.2F, 1.4F, 0.6F);
+      box(var2, METAL, -0.45F, 1.15F, -8.15F, 0.9F, 0.5F, 0.2F);
+      box(var2, LEDR, -2.6F, -0.9F, -6.62F, 0.9F, 0.6F, 0.2F);
+      box(var2, LEDG, 1.7F, -0.9F, -6.62F, 0.9F, 0.6F, 0.2F);
 
-    private static void box_part(PartDefinition partDefinition, String string, int[] nArray, float f, float f2, float f3, float f4, float f5, float f6) {
-        partDefinition.addOrReplaceChild(string, CargoModel.box(CubeListBuilder.create(), nArray, f, f2, f3, f4, f5, f6), PartPose.offset((float)0.0f, (float)0.0f, (float)0.0f));
-    }
+      for (float var6 : new float[]{-1.0F, 1.0F}) {
+         float var7 = var6 < 0.0F ? -4.4F : 3.5F;
+         box(var2, DARKG, var7, -2.0F, -4.2F, 0.9F, 4.0F, 8.4F);
+
+         for (int var8 = 0; var8 < 4; var8++) {
+            box(var2, BLACK, var6 < 0.0F ? var7 - 0.08F : var7 + 0.88F, -1.2F, -3.4F + (float)var8 * 1.9F, 0.2F, 2.4F, 0.7F);
+         }
+
+         box(var2, LIGHT, var7 + (var6 < 0.0F ? 0.15F : 0.0F), -2.35F, -4.6F, 0.75F, 0.35F, 9.2F);
+      }
+
+      box(var2, DARKG, -4.0F, 2.5F, -4.2F, 8.0F, 0.8F, 8.4F);
+      box(var2, CARGO, -4.5F, 3.3F, -5.0F, 9.0F, 7.1F, 10.0F);
+      box(var2, DARKG, -4.65F, 10.4F, -5.15F, 9.3F, 0.55F, 10.3F);
+
+      for (float var24 : new float[]{-1.0F, 1.0F}) {
+         float var27 = var24 * 6.0F;
+
+         for (float var11 : new float[]{-4.3F, 3.5F}) {
+            box(var2, DARKG, var27 - 0.5F, 3.0F, var11, 1.0F, 7.4F, 0.8F);
+         }
+
+         box(var2, DARKG, var27 - 0.5F, 2.6F, -4.6F, 1.0F, 0.9F, 9.6F);
+         box(var2, METAL, var27 - 0.6F, 9.9F, -6.0F, 1.2F, 1.1F, 12.0F);
+         box(var2, DARKER, var27 - 0.7F, 9.7F, -6.2F, 1.4F, 1.5F, 0.6F);
+         box(var2, DARKER, var27 - 0.7F, 9.7F, 5.6F, 1.4F, 1.5F, 0.6F);
+         box(var2, DARKG, var24 < 0.0F ? -5.5F : 4.5F, 6.4F, -2.0F, 1.0F, 1.0F, 4.0F);
+         box(var2, DARKG, var24 < 0.0F ? -5.6F : 4.65F, 9.5F, -5.0F, 0.95F, 1.3F, 10.0F);
+         box(var2, DARKG, var24 < 0.0F ? -5.5F : 4.5F, 2.6F, -1.0F, 1.0F, 0.7F, 2.0F);
+      }
+
+      PartDefinition var17 = var1.addOrReplaceChild("body", var2, PartPose.offset(0.0F, -11.0F, 0.0F));
+
+      for (int var19 = 0; var19 < 2; var19++) {
+         float var22 = var19 == 0 ? (float) (Math.PI / 4) : (float) (-Math.PI / 4);
+         CubeListBuilder var25 = CubeListBuilder.create();
+         box(var25, DARKG, -3.0F, -1.9F, -1.3F, 6.0F, 2.6F, 2.6F);
+         box(var25, MID, -13.5F, -1.4F, -0.75F, 27.0F, 1.5F, 1.5F);
+         box(var25, DARKER, -10.2F, -1.7F, -1.05F, 1.0F, 2.1F, 2.1F);
+         box(var25, DARKER, 9.2F, -1.7F, -1.05F, 1.0F, 2.1F, 2.1F);
+         var17.addOrReplaceChild("arm" + var19, var25, PartPose.offsetAndRotation(0.0F, -0.4F, 0.0F, 0.0F, var22, 0.0F));
+      }
+
+      int var20 = 0;
+
+      for (float var30 : new float[]{-1.0F, 1.0F}) {
+         for (float var12 : new float[]{-1.0F, 1.0F}) {
+            float var13 = var30 * 9.0F;
+            float var14 = var12 * 9.0F;
+            octa(var17, DARKG, var13, -4.3F, var14, 1.5F, 2.2F);
+            octa(var17, RUBBER, var13, -4.8F, var14, 1.2F, 0.5F);
+            octa(var17, METAL, var13, -5.2F, var14, 0.7F, 0.4F);
+            box_part(var17, "led" + var20, var12 < 0.0F ? (var30 < 0.0F ? LEDR : LEDG) : WHITE, var13 - 0.5F, -2.7F, var14 - 0.5F, 1.0F, 0.5F, 1.0F);
+            PartDefinition var15 = var17.addOrReplaceChild(
+               "rotor" + var20, box(CubeListBuilder.create(), BLACK, -0.6F, -0.35F, -0.6F, 1.2F, 0.7F, 1.2F), PartPose.offset(var13, -5.5F, var14)
+            );
+            blade(var15, "bl" + var20 + "a", 0.0F);
+            blade(var15, "bl" + var20 + "b", (float) Math.PI);
+            var20++;
+         }
+      }
+
+      return LayerDefinition.create(var0, 256, 256);
+   }
+
+   private static void box_part(PartDefinition var0, String var1, int[] var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+      var0.addOrReplaceChild(var1, box(CubeListBuilder.create(), var2, var3, var4, var5, var6, var7, var8), PartPose.offset(0.0F, 0.0F, 0.0F));
+   }
 }
-

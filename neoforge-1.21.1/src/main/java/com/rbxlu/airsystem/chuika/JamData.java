@@ -1,68 +1,59 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.HolderLookup$Provider
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.level.saveddata.SavedData
- *  net.minecraft.world.level.saveddata.SavedData$Factory
- */
 package com.rbxlu.airsystem.chuika;
 
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedData.Factory;
 
-public class JamData
-extends SavedData {
-    private static final String NAME = "airwar_jammers";
-    public final Set<Long> positions = new HashSet<Long>();
+public class JamData extends SavedData {
+   private static final String NAME = "airwar_jammers";
+   public final Set<Long> positions = new HashSet<>();
 
-    public static SavedData.Factory<JamData> factory() {
-        return new SavedData.Factory(JamData::new, (compoundTag, provider) -> JamData.load(compoundTag), null);
-    }
+   public static Factory<JamData> factory() {
+      return new Factory<>(JamData::new, (var0, var1) -> load(var0), null);
+   }
 
-    public static JamData get(ServerLevel serverLevel) {
-        return (JamData)serverLevel.getDataStorage().computeIfAbsent(JamData.factory(), NAME);
-    }
+   public static JamData get(ServerLevel var0) {
+      return (JamData)var0.getDataStorage().computeIfAbsent(factory(), "airwar_jammers");
+   }
 
-    private static JamData load(CompoundTag compoundTag) {
-        JamData jamData = new JamData();
-        long[] lArray = compoundTag.getLongArray("p");
-        if (lArray != null) {
-            for (long l : lArray) {
-                jamData.positions.add(l);
-            }
-        }
-        return jamData;
-    }
+   private static JamData load(CompoundTag var0) {
+      JamData var1 = new JamData();
+      long[] var2 = var0.getLongArray("p");
+      if (var2 != null) {
+         for (long var6 : var2) {
+            var1.positions.add(var6);
+         }
+      }
 
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        long[] lArray = new long[this.positions.size()];
-        int n = 0;
-        for (Long l : this.positions) {
-            lArray[n++] = l;
-        }
-        compoundTag.putLongArray("p", lArray);
-        return compoundTag;
-    }
+      return var1;
+   }
 
-    public void add(BlockPos blockPos) {
-        if (this.positions.add(blockPos.asLong())) {
-            this.setDirty();
-        }
-    }
+   public CompoundTag save(CompoundTag var1, Provider var2) {
+      long[] var3 = new long[this.positions.size()];
+      int var4 = 0;
 
-    public void remove(BlockPos blockPos) {
-        if (this.positions.remove(blockPos.asLong())) {
-            this.setDirty();
-        }
-    }
+      for (Long var6 : this.positions) {
+         var3[var4++] = var6;
+      }
+
+      var1.putLongArray("p", var3);
+      return var1;
+   }
+
+   public void add(BlockPos var1) {
+      if (this.positions.add(var1.asLong())) {
+         this.setDirty();
+      }
+   }
+
+   public void remove(BlockPos var1) {
+      if (this.positions.remove(var1.asLong())) {
+         this.setDirty();
+      }
+   }
 }
-

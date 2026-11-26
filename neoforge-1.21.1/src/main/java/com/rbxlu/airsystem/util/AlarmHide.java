@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.world.entity.ai.memory.MemoryModuleType
- *  net.minecraft.world.entity.npc.Villager
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.phys.AABB
- */
 package com.rbxlu.airsystem.util;
 
 import java.util.Objects;
@@ -18,29 +8,27 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 public final class AlarmHide {
-    private static final double RADIUS = 64.0;
+   private static final double RADIUS = 64.0;
 
-    private AlarmHide() {
-    }
+   private AlarmHide() {
+   }
 
-    public static void apply(Level level, BlockPos blockPos, boolean bl) {
-        try {
-            block6: {
-                block5: {
-                    if (level == null) break block5;
-                    Objects.requireNonNull(level);
-                    if (!bl) break block6;
-                }
-                return;
+   public static void apply(Level var0, BlockPos var1, boolean var2) {
+      try {
+         if (var0 != null) {
+            Objects.requireNonNull(var0);
+            if (!var2) {
+               long var3 = var0.getGameTime();
+
+               for (Villager var6 : var0.getEntitiesOfClass(Villager.class, new AABB(var1).inflate(64.0))) {
+                  var6.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, var3);
+               }
+
+               return;
             }
-            long l = level.getGameTime();
-            for (Villager villager : level.getEntitiesOfClass(Villager.class, new AABB(blockPos).inflate(64.0))) {
-                villager.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, (Object)l);
-            }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+         }
+      } catch (Throwable var7) {
+         var7.printStackTrace();
+      }
+   }
 }
-

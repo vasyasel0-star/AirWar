@@ -1,19 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.math.Axis
- *  net.minecraft.client.model.geom.ModelPart
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.blockentity.BlockEntityRenderer
- *  net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider$Context
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.core.Direction
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.level.block.state.properties.Property
- */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -25,42 +9,38 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.state.properties.Property;
 
-public class RadarRenderer
-implements BlockEntityRenderer<RadarBlockEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/entity/radar.png");
-    private static final float DEGREES_PER_TICK = 3.0f;
-    private final ModelPart root;
-    private final ModelPart dish;
+public class RadarRenderer implements BlockEntityRenderer<RadarBlockEntity> {
+   private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("airwar", "textures/entity/radar.png");
+   private static final float DEGREES_PER_TICK = 3.0F;
+   private final ModelPart root;
+   private final ModelPart dish;
 
-    public RadarRenderer(BlockEntityRendererProvider.Context context) {
-        this.root = context.bakeLayer(ModModelLayers.RADAR);
-        this.dish = this.root.getChild("dish");
-    }
+   public RadarRenderer(Context var1) {
+      this.root = var1.bakeLayer(ModModelLayers.RADAR);
+      this.dish = this.root.getChild("dish");
+   }
 
-    public void render(RadarBlockEntity radarBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int n, int n2) {
-        if (radarBlockEntity.getLevel() == null) {
-            return;
-        }
-        float f2 = (float)radarBlockEntity.getLevel().getGameTime() + f;
-        this.dish.yRot = f2 * 3.0f % 360.0f * ((float)Math.PI / 180);
-        poseStack.pushPose();
-        poseStack.translate(0.5, 0.0, 0.5);
-        float f3 = ((Direction)radarBlockEntity.getBlockState().getValue((Property)RadarBlock.FACING)).toYRot();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - f3));
-        poseStack.scale(-1.0f, -1.0f, 1.0f);
-        poseStack.scale(1.2f, 1.2f, 1.2f);
-        this.root.render(poseStack, multiBufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)TEXTURE)), n, OverlayTexture.NO_OVERLAY, -1);
-        poseStack.popPose();
-    }
+   public void render(RadarBlockEntity var1, float var2, PoseStack var3, MultiBufferSource var4, int var5, int var6) {
+      if (var1.getLevel() != null) {
+         float var7 = (float)var1.getLevel().getGameTime() + var2;
+         this.dish.yRot = var7 * 3.0F % 360.0F * (float) (Math.PI / 180.0);
+         var3.pushPose();
+         var3.translate(0.5, 0.0, 0.5);
+         float var8 = ((Direction)var1.getBlockState().getValue(RadarBlock.FACING)).toYRot();
+         var3.mulPose(Axis.YP.rotationDegrees(180.0F - var8));
+         var3.scale(-1.0F, -1.0F, 1.0F);
+         var3.scale(1.2F, 1.2F, 1.2F);
+         this.root.render(var3, var4.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), var5, OverlayTexture.NO_OVERLAY, -1);
+         var3.popPose();
+      }
+   }
 
-    public int getViewDistance() {
-        return 128;
-    }
+   public int getViewDistance() {
+      return 128;
+   }
 }
-

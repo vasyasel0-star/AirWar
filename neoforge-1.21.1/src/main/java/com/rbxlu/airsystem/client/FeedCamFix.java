@@ -1,9 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.content.drone.DroneState;
 import com.rbxlu.airsystem.util.RC;
 import java.lang.reflect.Field;
@@ -12,508 +8,492 @@ import java.util.IdentityHashMap;
 import java.util.function.Consumer;
 
 public final class FeedCamFix {
-    private static final IdentityHashMap<Object, St> ST = new IdentityHashMap();
-    private static long frameNs;
-    private static boolean reg;
-    private static float[] last;
-    private static Method freshM;
-    private static final String FEED = "com.rbxlu.airsystem.client.screen.DroneFeedScreen";
+   private static final IdentityHashMap<Object, FeedCamFix.St> ST = new IdentityHashMap<>();
+   private static long frameNs;
+   private static boolean reg;
+   private static float[] last;
+   private static Method freshM;
+   private static final String FEED = "com.rbxlu.airsystem.client.screen.DroneFeedScreen";
 
-    private FeedCamFix() {
-    }
+   private FeedCamFix() {
+   }
 
-    private static float wrap(float f) {
-        if ((f %= 360.0f) >= 180.0f) {
-            f -= 360.0f;
-        }
-        if (f < -180.0f) {
-            f += 360.0f;
-        }
-        return f;
-    }
+   private static float wrap(float var0) {
+      var0 %= 360.0F;
+      if (var0 >= 180.0F) {
+         var0 -= 360.0F;
+      }
 
-    private static St upd(ClientDroneStore.ClientDrone clientDrone, float f) {
-        float f2;
-        Object object;
-        Object object2;
-        float f3;
-        float f4;
-        long l;
-        St st = ST.get(clientDrone);
-        if (st == null) {
-            if (ST.size() > 64) {
-                ST.clear();
-            }
-            st = new St();
-            ST.put(clientDrone, st);
-        }
-        if (st.cacheNs == (l = FeedCamFix.now())) {
-            return st;
-        }
-        float f5 = clientDrone.lerpYaw(f);
-        float f6 = clientDrone.lerpPitch(f);
-        float f7 = clientDrone.lerpRoll(f);
-        if (!st.init || l - st.ns > 300000000L) {
-            st.y = st.y1 = f5;
-            st.p = st.p1 = f6;
-            st.r = st.r1 = f7;
-            st.init = true;
-        } else {
-            f4 = Math.max(0.001f, Math.min(0.1f, (float)(l - st.ns) / 1.0E9f));
-            f3 = 1.0f - (float)Math.exp(-f4 / 0.07f);
-            st.y1 += FeedCamFix.wrap(f5 - st.y1) * f3;
-            st.p1 += FeedCamFix.wrap(f6 - st.p1) * f3;
-            st.r1 += FeedCamFix.wrap(f7 - st.r1) * f3;
-            st.y += FeedCamFix.wrap(st.y1 - st.y) * f3;
-            st.p += FeedCamFix.wrap(st.p1 - st.p) * f3;
-            st.r += FeedCamFix.wrap(st.r1 - st.r) * f3;
-        }
-        st.ns = l;
-        st.cacheNs = l;
-        f4 = st.y;
-        f3 = st.p;
-        try {
-            object2 = FeedCamFix.mc();
-            object = RC.getField(object2.getClass(), "screen").get(object2);
-            if (object != null && object.getClass().getName().equals(FEED) && RC.getMethod(object.getClass(), "drone", new Class[0]).invoke(object, new Object[0]) == clientDrone && FeedCamFix.headFresh()) {
-                float[] fArray = FeedCamFix.head();
-                if (fArray != null) {
-                    f2 = Math.max(0.001f, Math.min(0.1f, (float)(l - st.ns2) / 1.0E9f));
-                    if (!st.vinit || l - st.ns2 > 300000000L) {
-                        st.vy = st.y;
-                        st.vp = st.p;
-                        st.vinit = true;
-                        f2 = 0.016f;
-                    }
-                    float f8 = 1.0f - (float)Math.exp(-f2 / 0.14f);
-                    float f9 = FeedCamFix.wrap(fArray[0] - st.vy);
-                    float f10 = FeedCamFix.wrap(fArray[1] - st.vp);
-                    st.vy += Math.max(-150.0f * f2, Math.min(150.0f * f2, f9 * f8));
-                    st.vp += Math.max(-110.0f * f2, Math.min(110.0f * f2, f10 * f8));
-                    float f11 = 1.0f - (float)Math.exp(-f2 / 1.0f);
-                    st.vy += FeedCamFix.wrap(st.y - st.vy) * f11 * 0.5f;
-                    st.vp += FeedCamFix.wrap(st.p - st.vp) * f11 * 0.5f;
-                    st.ns2 = l;
-                    f4 = st.vy;
-                    f3 = st.vp;
-                }
+      if (var0 < -180.0F) {
+         var0 += 360.0F;
+      }
+
+      return var0;
+   }
+
+   private static FeedCamFix.St upd(ClientDroneStore.ClientDrone var0, float var1) {
+      FeedCamFix.St var2 = ST.get(var0);
+      if (var2 == null) {
+         if (ST.size() > 64) {
+            ST.clear();
+         }
+
+         var2 = new FeedCamFix.St();
+         ST.put(var0, var2);
+      }
+
+      long var3 = now();
+      if (var2.cacheNs == var3) {
+         return var2;
+      } else {
+         float var5 = var0.lerpYaw(var1);
+         float var6 = var0.lerpPitch(var1);
+         float var7 = var0.lerpRoll(var1);
+         if (var2.init && var3 - var2.ns <= 300000000L) {
+            float var8 = Math.max(0.001F, Math.min(0.1F, (float)(var3 - var2.ns) / 1.0E9F));
+            float var9 = 1.0F - (float)Math.exp((double)(-var8 / 0.07F));
+            var2.y1 = var2.y1 + wrap(var5 - var2.y1) * var9;
+            var2.p1 = var2.p1 + wrap(var6 - var2.p1) * var9;
+            var2.r1 = var2.r1 + wrap(var7 - var2.r1) * var9;
+            var2.y = var2.y + wrap(var2.y1 - var2.y) * var9;
+            var2.p = var2.p + wrap(var2.p1 - var2.p) * var9;
+            var2.r = var2.r + wrap(var2.r1 - var2.r) * var9;
+         } else {
+            var2.y = var2.y1 = var5;
+            var2.p = var2.p1 = var6;
+            var2.r = var2.r1 = var7;
+            var2.init = true;
+         }
+
+         var2.ns = var3;
+         var2.cacheNs = var3;
+         float var20 = var2.y;
+         float var21 = var2.p;
+
+         try {
+            Object var10 = mc();
+            Object var11 = RC.getField(var10.getClass(), "screen").get(var10);
+            if (var11 != null
+               && var11.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")
+               && RC.getMethod(var11.getClass(), "drone", new Class[0]).invoke(var11) == var0
+               && headFresh()) {
+               float[] var12 = head();
+               if (var12 != null) {
+                  float var13 = Math.max(0.001F, Math.min(0.1F, (float)(var3 - var2.ns2) / 1.0E9F));
+                  if (!var2.vinit || var3 - var2.ns2 > 300000000L) {
+                     var2.vy = var2.y;
+                     var2.vp = var2.p;
+                     var2.vinit = true;
+                     var13 = 0.016F;
+                  }
+
+                  float var14 = 1.0F - (float)Math.exp((double)(-var13 / 0.14F));
+                  float var15 = wrap(var12[0] - var2.vy);
+                  float var16 = wrap(var12[1] - var2.vp);
+                  var2.vy = var2.vy + Math.max(-150.0F * var13, Math.min(150.0F * var13, var15 * var14));
+                  var2.vp = var2.vp + Math.max(-110.0F * var13, Math.min(110.0F * var13, var16 * var14));
+                  float var17 = 1.0F - (float)Math.exp((double)(-var13 / 1.0F));
+                  var2.vy = var2.vy + wrap(var2.y - var2.vy) * var17 * 0.5F;
+                  var2.vp = var2.vp + wrap(var2.p - var2.vp) * var17 * 0.5F;
+                  var2.ns2 = var3;
+                  var20 = var2.vy;
+                  var21 = var2.vp;
+               }
             } else {
-                st.vinit = false;
+               var2.vinit = false;
             }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            object2 = throwable;
-        }
-        float f12 = 0.0f;
-        try {
-            if (clientDrone.state() == DroneState.FALLING) {
-                if (st.fall == 0L) {
-                    st.fall = l;
-                }
-                float f13 = (float)(l - st.fall) / 1.0E9f;
-                float f14 = Math.min(f13, 1.6f);
-                f2 = 90.0f * f14 + 150.0f * f14 * f14 * 0.5f;
-                if (f13 > 1.6f) {
-                    f2 += 330.0f * (f13 - 1.6f);
-                }
-                f12 = ((clientDrone.netId() & 1) == 0 ? 1.0f : -1.0f) * f2;
+         } catch (Throwable var19) {
+            RC.log(var19);
+         }
+
+         float var22 = 0.0F;
+
+         try {
+            if (var0.state() == DroneState.FALLING) {
+               if (var2.fall == 0L) {
+                  var2.fall = var3;
+               }
+
+               float var23 = (float)(var3 - var2.fall) / 1.0E9F;
+               float var24 = Math.min(var23, 1.6F);
+               float var25 = 90.0F * var24 + 150.0F * var24 * var24 * 0.5F;
+               if (var23 > 1.6F) {
+                  var25 += 330.0F * (var23 - 1.6F);
+               }
+
+               var22 = ((var0.netId() & 1) == 0 ? 1.0F : -1.0F) * var25;
             } else {
-                st.fall = 0L;
+               var2.fall = 0L;
             }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            object = throwable;
-        }
-        st.cy = f4;
-        st.cp = f3;
-        st.cr = st.r + f12;
-        return st;
-    }
+         } catch (Throwable var18) {
+            RC.log(var18);
+         }
 
-    public static float sy(ClientDroneStore.ClientDrone clientDrone, float f) {
-        return FeedCamFix.upd((ClientDroneStore.ClientDrone)clientDrone, (float)f).cy;
-    }
+         var2.cy = var20;
+         var2.cp = var21;
+         var2.cr = var2.r + var22;
+         return var2;
+      }
+   }
 
-    public static float sp(ClientDroneStore.ClientDrone clientDrone, float f) {
-        return FeedCamFix.upd((ClientDroneStore.ClientDrone)clientDrone, (float)f).cp;
-    }
+   public static float sy(ClientDroneStore.ClientDrone var0, float var1) {
+      return upd(var0, var1).cy;
+   }
 
-    public static float sr(ClientDroneStore.ClientDrone clientDrone, float f) {
-        return FeedCamFix.upd((ClientDroneStore.ClientDrone)clientDrone, (float)f).cr;
-    }
+   public static float sp(ClientDroneStore.ClientDrone var0, float var1) {
+      return upd(var0, var1).cp;
+   }
 
-    public static void frame() {
-        frameNs = System.nanoTime();
-    }
+   public static float sr(ClientDroneStore.ClientDrone var0, float var1) {
+      return upd(var0, var1).cr;
+   }
 
-    public static long now() {
-        long l = System.nanoTime();
-        return frameNs != 0L && l - frameNs < 250000000L ? frameNs : l;
-    }
+   public static void frame() {
+      frameNs = System.nanoTime();
+   }
 
-    private static Object mc() throws Throwable {
-        return RC.getMethod(Class.forName("net.minecraft.client.Minecraft"), "getInstance", new Class[0]).invoke(null, new Object[0]);
-    }
+   public static long now() {
+      long var0 = System.nanoTime();
+      return frameNs != 0L && var0 - frameNs < 250000000L ? frameNs : var0;
+   }
 
-    private static float partial(Object object) throws Throwable {
-        Object object2 = null;
-        for (String string : new String[]{"getTimer", "getDeltaTracker"}) {
-            try {
-                object2 = RC.getMethod(object.getClass(), string, new Class[0]).invoke(object, new Object[0]);
-                if (object2 == null) continue;
-                break;
+   private static Object mc() throws Throwable {
+      return RC.getMethod(Class.forName("net.minecraft.client.Minecraft"), "getInstance", new Class[0]).invoke(null);
+   }
+
+   private static float partial(Object var0) throws Throwable {
+      Object var1 = null;
+
+      for (String var5 : new String[]{"getTimer", "getDeltaTracker"}) {
+         try {
+            var1 = RC.getMethod(var0.getClass(), var5, new Class[0]).invoke(var0);
+            if (var1 != null) {
+               break;
             }
-            catch (NoSuchMethodException noSuchMethodException) {
-                // empty catch block
-            }
-        }
-        Class<?> clazz = Class.forName("net.minecraft.client.DeltaTracker");
-        if (object2 == null) {
-            Method method;
-            Method[] methodArray = object.getClass().getMethods();
-            int n = methodArray.length;
-            for (int i = 0; !(i >= n || (method = methodArray[i]).getParameterCount() == 0 && clazz.isAssignableFrom(method.getReturnType()) && (object2 = method.invoke(object, new Object[0])) != null); ++i) {
-            }
-        }
-        return ((Float)RC.getMethod(clazz, "getGameTimeDeltaPartialTick", new Class[]{Boolean.TYPE}).invoke(object2, Boolean.FALSE)).floatValue();
-    }
+         } catch (NoSuchMethodException var7) {
+         }
+      }
 
-    private static float lerp(String string, float f) {
-        try {
-            Object object = FeedCamFix.mc();
-            Object object2 = RC.getField(object.getClass(), "player").get(object);
-            if (object2 == null) {
-                return f;
+      Class var8 = Class.forName("net.minecraft.client.DeltaTracker");
+      if (var1 == null) {
+         for (Method var6 : var0.getClass().getMethods()) {
+            if (var6.getParameterCount() == 0 && var8.isAssignableFrom(var6.getReturnType())) {
+               var1 = var6.invoke(var0);
+               if (var1 != null) {
+                  break;
+               }
             }
-            float f2 = ((Float)RC.getField(object2.getClass(), string).get(object2)).floatValue();
-            return f2 + (f - f2) * FeedCamFix.partial(object);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return f;
-        }
-    }
+         }
+      }
 
-    private static float[] camAngles() {
-        try {
-            Object object = FeedCamFix.mc();
-            Object object2 = RC.getField(object.getClass(), "screen").get(object);
-            if (object2 == null || !object2.getClass().getName().equals(FEED)) {
-                return null;
-            }
-            if (FeedCamFix.headFresh()) {
-                Class<?> clazz = Class.forName("com.rbxlu.airsystem.client.FlightMode");
-                Field field = RC.getDeclaredField(clazz, "headYaw");
-                Field field2 = RC.getDeclaredField(clazz, "headPitch");
-                field.setAccessible(true);
-                field2.setAccessible(true);
-                return new float[]{field.getFloat(null), field2.getFloat(null)};
-            }
-            Object object3 = RC.getMethod(object2.getClass(), "drone", new Class[0]).invoke(object2, new Object[0]);
-            if (object3 == null) {
-                return null;
-            }
-            float f = FeedCamFix.partial(object);
-            return new float[]{FeedCamFix.sy((ClientDroneStore.ClientDrone)object3, f), FeedCamFix.sp((ClientDroneStore.ClientDrone)object3, f)};
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
+      return (Float)RC.getMethod(var8, "getGameTimeDeltaPartialTick", new Class[]{boolean.class}).invoke(var1, Boolean.FALSE);
+   }
+
+   private static float lerp(String var0, float var1) {
+      try {
+         Object var2 = mc();
+         Object var3 = RC.getField(var2.getClass(), "player").get(var2);
+         if (var3 == null) {
+            return var1;
+         } else {
+            float var4 = (Float)RC.getField(var3.getClass(), var0).get(var3);
+            return var4 + (var1 - var4) * partial(var2);
+         }
+      } catch (Throwable var5) {
+         RC.log(var5);
+         return var1;
+      }
+   }
+
+   private static float[] camAngles() {
+      try {
+         Object var0 = mc();
+         Object var1 = RC.getField(var0.getClass(), "screen").get(var0);
+         if (var1 == null || !var1.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")) {
             return null;
-        }
-    }
-
-    private static void syncPlayer(float f, float f2) {
-        try {
-            Object object = FeedCamFix.mc();
-            Object object2 = RC.getField(object.getClass(), "player").get(object);
-            if (object2 == null) {
-                return;
+         } else if (headFresh()) {
+            Class var6 = Class.forName("com.rbxlu.airsystem.client.FlightMode");
+            Field var7 = RC.getDeclaredField(var6, "headYaw");
+            Field var4 = RC.getDeclaredField(var6, "headPitch");
+            var7.setAccessible(true);
+            var4.setAccessible(true);
+            return new float[]{var7.getFloat(null), var4.getFloat(null)};
+         } else {
+            Object var2 = RC.getMethod(var1.getClass(), "drone", new Class[0]).invoke(var1);
+            if (var2 == null) {
+               return null;
+            } else {
+               float var3 = partial(var0);
+               return new float[]{sy((ClientDroneStore.ClientDrone)var2, var3), sp((ClientDroneStore.ClientDrone)var2, var3)};
             }
-            Class<?> clazz = object2.getClass();
-            RC.getMethod(clazz, "setYRot", new Class[]{Float.TYPE}).invoke(object2, Float.valueOf(f));
-            RC.getMethod(clazz, "setXRot", new Class[]{Float.TYPE}).invoke(object2, Float.valueOf(f2));
-            RC.getField(clazz, "yRotO").setFloat(object2, f);
-            RC.getField(clazz, "xRotO").setFloat(object2, f2);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+         }
+      } catch (Throwable var5) {
+         RC.log(var5);
+         return null;
+      }
+   }
 
-    public static float yaw(float f) {
-        float[] fArray = FeedCamFix.camAngles();
-        last = fArray;
-        if (fArray != null) {
-            FeedCamFix.syncPlayer(fArray[0], fArray[1]);
-            return fArray[0];
-        }
-        return FeedCamFix.lerp("yRotO", f);
-    }
+   private static void syncPlayer(float var0, float var1) {
+      try {
+         Object var2 = mc();
+         Object var3 = RC.getField(var2.getClass(), "player").get(var2);
+         if (var3 == null) {
+            return;
+         }
 
-    public static float pitch(float f) {
-        return last != null ? last[1] : FeedCamFix.lerp("xRotO", f);
-    }
+         Class var4 = var3.getClass();
+         RC.getMethod(var4, "setYRot", new Class[]{float.class}).invoke(var3, var0);
+         RC.getMethod(var4, "setXRot", new Class[]{float.class}).invoke(var3, var1);
+         RC.getField(var4, "yRotO").setFloat(var3, var0);
+         RC.getField(var4, "xRotO").setFloat(var3, var1);
+      } catch (Throwable var5) {
+         RC.log(var5);
+      }
+   }
 
-    public static boolean heal(Object object) {
-        try {
-            Class<?> clazz = object.getClass();
-            if (((Boolean)RC.getMethod(clazz, "isDeadOrDying", new Class[0]).invoke(object, new Object[0])).booleanValue()) {
-                return false;
-            }
-            float f = ((Float)RC.getMethod(clazz, "getMaxHealth", new Class[0]).invoke(object, new Object[0])).floatValue();
-            RC.getMethod(clazz, "setHealth", new Class[]{Float.TYPE}).invoke(object, Float.valueOf(f));
+   public static float yaw(float var0) {
+      float[] var1 = camAngles();
+      last = var1;
+      if (var1 != null) {
+         syncPlayer(var1[0], var1[1]);
+         return var1[0];
+      } else {
+         return lerp("yRotO", var0);
+      }
+   }
+
+   public static float pitch(float var0) {
+      return last != null ? last[1] : lerp("xRotO", var0);
+   }
+
+   public static boolean heal(Object var0) {
+      try {
+         Class var1 = var0.getClass();
+         if ((Boolean)RC.getMethod(var1, "isDeadOrDying", new Class[0]).invoke(var0)) {
+            return false;
+         } else {
+            float var2 = (Float)RC.getMethod(var1, "getMaxHealth", new Class[0]).invoke(var0);
+            RC.getMethod(var1, "setHealth", new Class[]{float.class}).invoke(var0, var2);
             return true;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return false;
-        }
-    }
+         }
+      } catch (Throwable var3) {
+         RC.log(var3);
+         return false;
+      }
+   }
 
-    private static boolean headFresh() {
-        try {
-            if (freshM == null) {
-                freshM = RC.getDeclaredMethod(Class.forName("com.rbxlu.airsystem.client.FlightMode"), "fresh", new Class[0]);
-                freshM.setAccessible(true);
+   private static boolean headFresh() {
+      try {
+         if (freshM == null) {
+            freshM = RC.getDeclaredMethod(Class.forName("com.rbxlu.airsystem.client.FlightMode"), "fresh", new Class[0]);
+            freshM.setAccessible(true);
+         }
+
+         return (Boolean)freshM.invoke(null);
+      } catch (Throwable var1) {
+         RC.log(var1);
+         return false;
+      }
+   }
+
+   private static float[] head() {
+      try {
+         Class var0 = Class.forName("com.rbxlu.airsystem.client.FlightMode");
+         Field var1 = RC.getDeclaredField(var0, "headYaw");
+         Field var2 = RC.getDeclaredField(var0, "headPitch");
+         var1.setAccessible(true);
+         var2.setAccessible(true);
+         return new float[]{var1.getFloat(null), var2.getFloat(null)};
+      } catch (Throwable var3) {
+         RC.log(var3);
+         return null;
+      }
+   }
+
+   private static void applyCam() throws Throwable {
+      Object var0 = mc();
+      Object var1 = RC.getField(var0.getClass(), "player").get(var0);
+      Object var2 = RC.getField(var0.getClass(), "screen").get(var0);
+      if (var1 != null && var2 != null && var2.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")) {
+         Object var3 = RC.getField(var0.getClass(), "options").get(var0);
+         Object var4 = RC.getMethod(var3.getClass(), "getCameraType", new Class[0]).invoke(var3);
+         if (!(Boolean)RC.getMethod(var4.getClass(), "isFirstPerson", new Class[0]).invoke(var4)) {
+            Class var5 = Class.forName("com.rbxlu.airsystem.client.FeedCam");
+            Method var6 = RC.getDeclaredMethod(var5, "isQuad", new Class[]{Object.class});
+            var6.setAccessible(true);
+            if (!(Boolean)var6.invoke(null, var2)) {
+               Object var7 = RC.getMethod(var2.getClass(), "drone", new Class[0]).invoke(var2);
+               if (var7 != null) {
+                  float var8 = partial(var0);
+                  float[] var9 = camAngles();
+                  if (var9 != null) {
+                     syncPlayer(var9[0], var9[1]);
+                     ClientDroneStore.ClientDrone var10 = (ClientDroneStore.ClientDrone)var7;
+                     Object var11 = RC.getMethod(var10.getClass(), "lerpPosition", new Class[]{float.class}).invoke(var10, var8);
+                     Class var13 = var11.getClass();
+                     double var14 = RC.getField(var13, "x").getDouble(var11);
+                     double var16 = RC.getField(var13, "y").getDouble(var11);
+                     double var18 = RC.getField(var13, "z").getDouble(var11);
+                     var16 -= (double)((Float)RC.getMethod(var1.getClass(), "getEyeHeight", new Class[0]).invoke(var1)).floatValue();
+                     Field var20 = RC.getDeclaredField(var5, "BACK");
+                     Field var21 = RC.getDeclaredField(var5, "UP");
+                     var20.setAccessible(true);
+                     var21.setAccessible(true);
+                     double var22 = var20.getDouble(null);
+                     double var24 = var21.getDouble(null);
+                     double var26 = Math.toRadians((double)var9[0]);
+                     double var28 = Math.toRadians((double)var9[1]);
+                     double var30 = var14 + Math.sin(var26) * Math.cos(var28) * var22;
+                     double var32 = var16 + Math.sin(var28) * var22 + var24;
+                     double var34 = var18 - Math.cos(var26) * Math.cos(var28) * var22;
+                     Class var36 = var1.getClass();
+                     RC.getMethod(var36, "setPos", new Class[]{double.class, double.class, double.class}).invoke(var1, var30, var32, var34);
+
+                     for (String var40 : new String[]{"xo", "xOld"}) {
+                        RC.getField(var36, var40).setDouble(var1, var30);
+                     }
+
+                     for (String var48 : new String[]{"yo", "yOld"}) {
+                        RC.getField(var36, var48).setDouble(var1, var32);
+                     }
+
+                     for (String var49 : new String[]{"zo", "zOld"}) {
+                        RC.getField(var36, var49).setDouble(var1, var34);
+                     }
+                  }
+               }
             }
-            return (Boolean)freshM.invoke(null, new Object[0]);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return false;
-        }
-    }
+         }
+      }
+   }
 
-    private static float[] head() {
-        try {
-            Class<?> clazz = Class.forName("com.rbxlu.airsystem.client.FlightMode");
-            Field field = RC.getDeclaredField(clazz, "headYaw");
-            Field field2 = RC.getDeclaredField(clazz, "headPitch");
-            field.setAccessible(true);
-            field2.setAccessible(true);
-            return new float[]{field.getFloat(null), field2.getFloat(null)};
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return null;
-        }
-    }
+   private static void unclip(Object var0) throws Throwable {
+      Object var1 = mc();
+      Object var2 = RC.getField(var1.getClass(), "player").get(var1);
+      Object var3 = RC.getField(var1.getClass(), "screen").get(var1);
+      if (var2 != null && var3 != null && var3.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")) {
+         Object var4 = RC.getField(var1.getClass(), "options").get(var1);
+         Object var5 = RC.getMethod(var4.getClass(), "getCameraType", new Class[0]).invoke(var4);
+         if (!(Boolean)RC.getMethod(var5.getClass(), "isFirstPerson", new Class[0]).invoke(var5)) {
+            Class var6 = Class.forName("com.rbxlu.airsystem.client.FeedCam");
+            Method var7 = RC.getDeclaredMethod(var6, "isQuad", new Class[]{Object.class});
+            var7.setAccessible(true);
+            if (!(Boolean)var7.invoke(null, var3)) {
+               if (RC.getMethod(var3.getClass(), "drone", new Class[0]).invoke(var3) != null) {
+                  float[] var8 = camAngles();
+                  if (var8 != null) {
+                     Class var9 = var2.getClass();
+                     double var10 = (Double)RC.getMethod(var9, "getX", new Class[0]).invoke(var2);
+                     double var12 = (Double)RC.getMethod(var9, "getY", new Class[0]).invoke(var2)
+                        + (double)((Float)RC.getMethod(var9, "getEyeHeight", new Class[0]).invoke(var2)).floatValue();
+                     double var14 = (Double)RC.getMethod(var9, "getZ", new Class[0]).invoke(var2);
+                     double var16 = Math.toRadians((double)var8[0]);
+                     double var18 = Math.toRadians((double)var8[1]);
+                     double var20 = 4.0;
+                     double var22 = var10 + Math.sin(var16) * Math.cos(var18) * var20;
+                     double var24 = var12 + Math.sin(var18) * var20;
+                     double var26 = var14 - Math.cos(var16) * Math.cos(var18) * var20;
+                     Object var28 = RC.getMethod(var0.getClass(), "getCamera", new Class[0]).invoke(var0);
+                     Method var29 = null;
 
-    private static void applyCam() throws Throwable {
-        Object object;
-        Object object2 = FeedCamFix.mc();
-        Object object3 = RC.getField(object2.getClass(), "player").get(object2);
-        Object object4 = RC.getField(object2.getClass(), "screen").get(object2);
-        if (object3 == null || object4 == null || !object4.getClass().getName().equals(FEED)) {
-            return;
-        }
-        Object object5 = RC.getField(object2.getClass(), "options").get(object2);
-        Object object6 = RC.getMethod(object5.getClass(), "getCameraType", new Class[0]).invoke(object5, new Object[0]);
-        if (((Boolean)RC.getMethod(object6.getClass(), "isFirstPerson", new Class[0]).invoke(object6, new Object[0])).booleanValue()) {
-            return;
-        }
-        Class<?> clazz = Class.forName("com.rbxlu.airsystem.client.FeedCam");
-        Method method = RC.getDeclaredMethod(clazz, "isQuad", new Class[]{Object.class});
-        method.setAccessible(true);
-        if (((Boolean)method.invoke(null, object4)).booleanValue()) {
-            return;
-        }
-        Object object7 = RC.getMethod(object4.getClass(), "drone", new Class[0]).invoke(object4, new Object[0]);
-        if (object7 == null) {
-            return;
-        }
-        float f = FeedCamFix.partial(object2);
-        float[] fArray = FeedCamFix.camAngles();
-        if (fArray == null) {
-            return;
-        }
-        FeedCamFix.syncPlayer(fArray[0], fArray[1]);
-        ClientDroneStore.ClientDrone clientDrone = (ClientDroneStore.ClientDrone)object7;
-        Object object8 = object = RC.getMethod(clientDrone.getClass(), "lerpPosition", new Class[]{Float.TYPE}).invoke(clientDrone, Float.valueOf(f));
-        Class<?> clazz2 = object8.getClass();
-        double d = RC.getField(clazz2, "x").getDouble(object8);
-        double d2 = RC.getField(clazz2, "y").getDouble(object8);
-        double d3 = RC.getField(clazz2, "z").getDouble(object8);
-        d2 -= (double)((Float)RC.getMethod(object3.getClass(), "getEyeHeight", new Class[0]).invoke(object3, new Object[0])).floatValue();
-        Field field = RC.getDeclaredField(clazz, "BACK");
-        Field field2 = RC.getDeclaredField(clazz, "UP");
-        field.setAccessible(true);
-        field2.setAccessible(true);
-        double d4 = field.getDouble(null);
-        double d5 = field2.getDouble(null);
-        double d6 = Math.toRadians(fArray[0]);
-        double d7 = Math.toRadians(fArray[1]);
-        double d8 = d + Math.sin(d6) * Math.cos(d7) * d4;
-        double d9 = d2 + Math.sin(d7) * d4 + d5;
-        double d10 = d3 - Math.cos(d6) * Math.cos(d7) * d4;
-        Class<?> clazz3 = object3.getClass();
-        RC.getMethod(clazz3, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object3, d8, d9, d10);
-        for (String string : new String[]{"xo", "xOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d8);
-        }
-        for (String string : new String[]{"yo", "yOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d9);
-        }
-        for (String string : new String[]{"zo", "zOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d10);
-        }
-    }
+                     for (Class var30 = var28.getClass(); var30 != null && var29 == null; var30 = var30.getSuperclass()) {
+                        try {
+                           var29 = RC.getDeclaredMethod(var30, "setPosition", new Class[]{double.class, double.class, double.class});
+                        } catch (NoSuchMethodException var32) {
+                        }
+                     }
 
-    private static void unclip(Object object) throws Throwable {
-        Object object2 = FeedCamFix.mc();
-        Object object3 = RC.getField(object2.getClass(), "player").get(object2);
-        Object object4 = RC.getField(object2.getClass(), "screen").get(object2);
-        if (object3 == null || object4 == null || !object4.getClass().getName().equals(FEED)) {
-            return;
-        }
-        Object object5 = RC.getField(object2.getClass(), "options").get(object2);
-        Object object6 = RC.getMethod(object5.getClass(), "getCameraType", new Class[0]).invoke(object5, new Object[0]);
-        if (((Boolean)RC.getMethod(object6.getClass(), "isFirstPerson", new Class[0]).invoke(object6, new Object[0])).booleanValue()) {
-            return;
-        }
-        Class<?> clazz = Class.forName("com.rbxlu.airsystem.client.FeedCam");
-        Method method = RC.getDeclaredMethod(clazz, "isQuad", new Class[]{Object.class});
-        method.setAccessible(true);
-        if (((Boolean)method.invoke(null, object4)).booleanValue()) {
-            return;
-        }
-        if (RC.getMethod(object4.getClass(), "drone", new Class[0]).invoke(object4, new Object[0]) == null) {
-            return;
-        }
-        float[] fArray = FeedCamFix.camAngles();
-        if (fArray == null) {
-            return;
-        }
-        Class<?> clazz2 = object3.getClass();
-        double d = (Double)RC.getMethod(clazz2, "getX", new Class[0]).invoke(object3, new Object[0]);
-        double d2 = (Double)RC.getMethod(clazz2, "getY", new Class[0]).invoke(object3, new Object[0]) + (double)((Float)RC.getMethod(clazz2, "getEyeHeight", new Class[0]).invoke(object3, new Object[0])).floatValue();
-        double d3 = (Double)RC.getMethod(clazz2, "getZ", new Class[0]).invoke(object3, new Object[0]);
-        double d4 = Math.toRadians(fArray[0]);
-        double d5 = Math.toRadians(fArray[1]);
-        double d6 = 4.0;
-        double d7 = d + Math.sin(d4) * Math.cos(d5) * d6;
-        double d8 = d2 + Math.sin(d5) * d6;
-        double d9 = d3 - Math.cos(d4) * Math.cos(d5) * d6;
-        Object object7 = RC.getMethod(object.getClass(), "getCamera", new Class[0]).invoke(object, new Object[0]);
-        Method method2 = null;
-        for (Class<?> clazz3 = object7.getClass(); clazz3 != null && method2 == null; clazz3 = clazz3.getSuperclass()) {
-            try {
-                method2 = RC.getDeclaredMethod(clazz3, "setPosition", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE});
-                continue;
+                     if (var29 != null) {
+                        var29.setAccessible(true);
+                        var29.invoke(var28, var22, var24, var26);
+                     }
+                  }
+               }
             }
-            catch (NoSuchMethodException noSuchMethodException) {
-                // empty catch block
-            }
-        }
-        if (method2 == null) {
-            return;
-        }
-        method2.setAccessible(true);
-        method2.invoke(object7, d7, d8, d9);
-    }
+         }
+      }
+   }
 
-    private static boolean feedOpen() {
-        try {
-            Object object = FeedCamFix.mc();
-            Object object2 = RC.getField(object.getClass(), "screen").get(object);
-            return object2 != null && object2.getClass().getName().equals(FEED);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return false;
-        }
-    }
+   private static boolean feedOpen() {
+      try {
+         Object var0 = mc();
+         Object var1 = RC.getField(var0.getClass(), "screen").get(var0);
+         return var1 != null && var1.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen");
+      } catch (Throwable var2) {
+         RC.log(var2);
+         return false;
+      }
+   }
 
-    public static void reg() {
-        if (reg) {
-            return;
-        }
-        reg = true;
-        try {
-            Class<?> clazz = Class.forName("net.neoforged.neoforge.common.NeoForge");
-            Object object2 = RC.getField(clazz, "EVENT_BUS").get(null);
-            Class<?> clazz2 = Class.forName("net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre");
-            Class<?> clazz3 = Class.forName("net.neoforged.bus.api.EventPriority");
-            Object object3 = RC.getField(clazz3, "HIGH").get(null);
-            Consumer<Object> consumer = object -> {
-                try {
-                    Object object2 = RC.getMethod(clazz2, "getEntity", new Class[0]).invoke(object, new Object[0]);
-                    boolean bl = (Boolean)RC.getMethod(object2.getClass(), "isSpectator", new Class[0]).invoke(object2, new Object[0]);
-                    Object object3 = FeedCamFix.mc();
-                    Object object4 = RC.getField(object3.getClass(), "player").get(object3);
-                    if (bl || object2 == object4 && FeedCamFix.feedOpen()) {
-                        RC.getMethod(object.getClass(), "setCanceled", new Class[]{Boolean.TYPE}).invoke(object, Boolean.TRUE);
-                    }
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
+   public static void reg() {
+      if (!reg) {
+         reg = true;
+
+         try {
+            Class var0 = Class.forName("net.neoforged.neoforge.common.NeoForge");
+            Object var1 = RC.getField(var0, "EVENT_BUS").get(null);
+            Class var2 = Class.forName("net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre");
+            Class var3 = Class.forName("net.neoforged.bus.api.EventPriority");
+            Object var4 = RC.getField(var3, "HIGH").get(null);
+            Consumer var5 = var1x -> {
+               try {
+                  Object var2x = RC.getMethod(var2, "getEntity", new Class[0]).invoke(var1x);
+                  boolean var3x = (Boolean)RC.getMethod(var2x.getClass(), "isSpectator", new Class[0]).invoke(var2x);
+                  Object var4x = mc();
+                  Object var5x = RC.getField(var4x.getClass(), "player").get(var4x);
+                  if (var3x || var2x == var5x && feedOpen()) {
+                     RC.getMethod(var1x.getClass(), "setCanceled", new Class[]{boolean.class}).invoke(var1x, Boolean.TRUE);
+                  }
+               } catch (Throwable var6x) {
+                  RC.log(var6x);
+               }
             };
-            Method method = RC.getMethod(object2.getClass(), "addListener", new Class[]{clazz3, Boolean.TYPE, Class.class, Consumer.class});
-            method.setAccessible(true);
-            method.invoke(object2, object3, Boolean.FALSE, clazz2, consumer);
-            Class<?> clazz4 = Class.forName("net.neoforged.neoforge.client.event.RenderFrameEvent$Pre");
-            Object object4 = RC.getField(clazz3, "LOWEST").get(null);
-            Consumer<Object> consumer2 = object -> {
-                try {
-                    FeedCamFix.applyCam();
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
+            Method var6 = RC.getMethod(var1.getClass(), "addListener", new Class[]{var3, boolean.class, Class.class, Consumer.class});
+            var6.setAccessible(true);
+            var6.invoke(var1, var4, Boolean.FALSE, var2, var5);
+            Class var7 = Class.forName("net.neoforged.neoforge.client.event.RenderFrameEvent$Pre");
+            Object var8 = RC.getField(var3, "LOWEST").get(null);
+            Consumer var9 = var0x -> {
+               try {
+                  applyCam();
+               } catch (Throwable var2x) {
+                  RC.log(var2x);
+               }
             };
-            method.invoke(object2, object4, Boolean.FALSE, clazz4, consumer2);
-            Class<?> clazz5 = Class.forName("net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles");
-            Consumer<Object> consumer3 = object -> {
-                try {
-                    FeedCamFix.unclip(object);
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
+            var6.invoke(var1, var8, Boolean.FALSE, var7, var9);
+            Class var10 = Class.forName("net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles");
+            Consumer var11 = var0x -> {
+               try {
+                  unclip(var0x);
+               } catch (Throwable var2x) {
+                  RC.log(var2x);
+               }
             };
-            method.invoke(object2, object4, Boolean.FALSE, clazz5, consumer3);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
+            var6.invoke(var1, var8, Boolean.FALSE, var10, var11);
+         } catch (Throwable var12) {
+            RC.log(var12);
             reg = false;
-        }
-    }
+         }
+      }
+   }
 
-    private static final class St {
-        float vy;
-        float vp;
-        boolean vinit;
-        float y;
-        float p;
-        float r;
-        float y1;
-        float p1;
-        float r1;
-        long ns;
-        long ns2;
-        boolean init;
-        long fall;
-        long cacheNs = -1L;
-        float cy;
-        float cp;
-        float cr;
-
-        private St() {
-        }
-    }
+   private static final class St {
+      float vy;
+      float vp;
+      boolean vinit;
+      float y;
+      float p;
+      float r;
+      float y1;
+      float p1;
+      float r1;
+      long ns;
+      long ns2;
+      boolean init;
+      long fall;
+      long cacheNs = -1L;
+      float cy;
+      float cp;
+      float cr;
+   }
 }
-

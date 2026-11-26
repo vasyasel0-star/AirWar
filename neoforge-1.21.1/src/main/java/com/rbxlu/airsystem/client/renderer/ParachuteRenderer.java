@@ -1,23 +1,8 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.blaze3d.vertex.PoseStack$Pose
- *  com.mojang.blaze3d.vertex.VertexConsumer
- *  com.mojang.math.Axis
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  org.joml.Vector3f
- *  org.joml.Vector3fc
- */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,66 +11,92 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
 public final class ParachuteRenderer {
-    private static final ResourceLocation CANOPY = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/effect/canopy.png");
-    private static final int GORES = 12;
-    private static final int RINGS = 4;
-    private static final double SKIRT = Math.toRadians(72.0);
+   private static final ResourceLocation CANOPY = ResourceLocation.fromNamespaceAndPath("airwar", "textures/effect/canopy.png");
+   private static final int GORES = 12;
+   private static final int RINGS = 4;
+   private static final double SKIRT = Math.toRadians(72.0);
 
-    public static void render(PoseStack poseStack, MultiBufferSource multiBufferSource, ClientDroneStore.ClientDrone clientDrone, float f, int n) {
-        float f2 = Math.max(1.1f, clientDrone.kind().getWingspan() * 0.6f);
-        float f3 = f2 * 1.7f;
-        float f4 = (float)clientDrone.age() + f;
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin((float)(f4 * 0.09f)) * 6.0f));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.cos((float)(f4 * 0.07f)) * 5.0f));
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)CANOPY));
-        for (int i = 0; i < 4; ++i) {
-            double d = SKIRT * (double)i / 4.0;
-            double d2 = SKIRT * (double)(i + 1) / 4.0;
-            for (int j = 0; j < 12; ++j) {
-                double d3 = Math.PI * 2 * (double)j / 12.0;
-                double d4 = Math.PI * 2 * (double)(j + 1) / 12.0;
-                int n2 = j % 2 == 0 ? -2070998 : -1184797;
-                Vector3f vector3f = ParachuteRenderer.dome(f2, f3, d, d3);
-                Vector3f vector3f2 = ParachuteRenderer.dome(f2, f3, d, d4);
-                Vector3f vector3f3 = ParachuteRenderer.dome(f2, f3, d2, d4);
-                Vector3f vector3f4 = ParachuteRenderer.dome(f2, f3, d2, d3);
-                ParachuteRenderer.quad(vertexConsumer, pose, vector3f, vector3f2, vector3f3, vector3f4, n2, n);
-            }
-        }
-        float f5 = 0.025f;
-        for (int i = 0; i < 12; i += 2) {
-            Vector3f vector3f = ParachuteRenderer.dome(f2, f3, SKIRT, Math.PI * 2 * (double)i / 12.0);
-            Vector3f vector3f5 = new Vector3f(0.0f, 0.3f, 0.0f);
-            ParachuteRenderer.quad(vertexConsumer, pose, new Vector3f((Vector3fc)vector3f).add(-f5, 0.0f, 0.0f), new Vector3f((Vector3fc)vector3f).add(f5, 0.0f, 0.0f), new Vector3f((Vector3fc)vector3f5).add(f5, 0.0f, 0.0f), new Vector3f((Vector3fc)vector3f5).add(-f5, 0.0f, 0.0f), -12961226, n);
-            ParachuteRenderer.quad(vertexConsumer, pose, new Vector3f((Vector3fc)vector3f).add(0.0f, 0.0f, -f5), new Vector3f((Vector3fc)vector3f).add(0.0f, 0.0f, f5), new Vector3f((Vector3fc)vector3f5).add(0.0f, 0.0f, f5), new Vector3f((Vector3fc)vector3f5).add(0.0f, 0.0f, -f5), -12961226, n);
-        }
-        poseStack.popPose();
-    }
+   public static void render(PoseStack var0, MultiBufferSource var1, ClientDroneStore.ClientDrone var2, float var3, int var4) {
+      float var5 = Math.max(1.1F, var2.kind().getWingspan() * 0.6F);
+      float var6 = var5 * 1.7F;
+      float var7 = (float)var2.age() + var3;
+      var0.pushPose();
+      var0.mulPose(Axis.XP.rotationDegrees(Mth.sin(var7 * 0.09F) * 6.0F));
+      var0.mulPose(Axis.ZP.rotationDegrees(Mth.cos(var7 * 0.07F) * 5.0F));
+      Pose var8 = var0.last();
+      VertexConsumer var9 = var1.getBuffer(RenderType.entityCutoutNoCull(CANOPY));
 
-    private static Vector3f dome(float f, float f2, double d, double d2) {
-        float f3 = (float)((double)f * Math.sin(d));
-        float f4 = (float)((double)f2 + (double)f * 0.55 * Math.cos(d));
-        return new Vector3f(f3 * (float)Math.cos(d2), f4, f3 * (float)Math.sin(d2));
-    }
+      for (int var10 = 0; var10 < 4; var10++) {
+         double var11 = SKIRT * (double)var10 / 4.0;
+         double var13 = SKIRT * (double)(var10 + 1) / 4.0;
 
-    private static void quad(VertexConsumer vertexConsumer, PoseStack.Pose pose, Vector3f vector3f, Vector3f vector3f2, Vector3f vector3f3, Vector3f vector3f4, int n, int n2) {
-        Vector3f vector3f5 = new Vector3f((Vector3fc)vector3f3).sub((Vector3fc)vector3f).cross((Vector3fc)new Vector3f((Vector3fc)vector3f4).sub((Vector3fc)vector3f2)).normalize();
-        ParachuteRenderer.vertex(vertexConsumer, pose, vector3f, 0.0f, 0.0f, n, n2, vector3f5);
-        ParachuteRenderer.vertex(vertexConsumer, pose, vector3f2, 1.0f, 0.0f, n, n2, vector3f5);
-        ParachuteRenderer.vertex(vertexConsumer, pose, vector3f3, 1.0f, 1.0f, n, n2, vector3f5);
-        ParachuteRenderer.vertex(vertexConsumer, pose, vector3f4, 0.0f, 1.0f, n, n2, vector3f5);
-    }
+         for (int var15 = 0; var15 < 12; var15++) {
+            double var16 = (Math.PI * 2) * (double)var15 / 12.0;
+            double var18 = (Math.PI * 2) * (double)(var15 + 1) / 12.0;
+            int var20 = var15 % 2 == 0 ? -2070998 : -1184797;
+            Vector3f var21 = dome(var5, var6, var11, var16);
+            Vector3f var22 = dome(var5, var6, var11, var18);
+            Vector3f var23 = dome(var5, var6, var13, var18);
+            Vector3f var24 = dome(var5, var6, var13, var16);
+            quad(var9, var8, var21, var22, var23, var24, var20, var4);
+         }
+      }
 
-    private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, Vector3f vector3f, float f, float f2, int n, int n2, Vector3f vector3f2) {
-        vertexConsumer.addVertex(pose, vector3f.x, vector3f.y, vector3f.z).setColor(n).setUv(f, f2).setOverlay(OverlayTexture.NO_OVERLAY).setLight(n2).setNormal(pose, vector3f2.x, vector3f2.y, vector3f2.z);
-    }
+      float var25 = 0.025F;
 
-    private ParachuteRenderer() {
-    }
+      for (byte var26 = 0; var26 < 12; var26 += 2) {
+         Vector3f var12 = dome(var5, var6, SKIRT, (Math.PI * 2) * (double)var26 / 12.0);
+         Vector3f var27 = new Vector3f(0.0F, 0.3F, 0.0F);
+         quad(
+            var9,
+            var8,
+            new Vector3f(var12).add(-var25, 0.0F, 0.0F),
+            new Vector3f(var12).add(var25, 0.0F, 0.0F),
+            new Vector3f(var27).add(var25, 0.0F, 0.0F),
+            new Vector3f(var27).add(-var25, 0.0F, 0.0F),
+            -12961226,
+            var4
+         );
+         quad(
+            var9,
+            var8,
+            new Vector3f(var12).add(0.0F, 0.0F, -var25),
+            new Vector3f(var12).add(0.0F, 0.0F, var25),
+            new Vector3f(var27).add(0.0F, 0.0F, var25),
+            new Vector3f(var27).add(0.0F, 0.0F, -var25),
+            -12961226,
+            var4
+         );
+      }
+
+      var0.popPose();
+   }
+
+   private static Vector3f dome(float var0, float var1, double var2, double var4) {
+      float var6 = (float)((double)var0 * Math.sin(var2));
+      float var7 = (float)((double)var1 + (double)var0 * 0.55 * Math.cos(var2));
+      return new Vector3f(var6 * (float)Math.cos(var4), var7, var6 * (float)Math.sin(var4));
+   }
+
+   private static void quad(VertexConsumer var0, Pose var1, Vector3f var2, Vector3f var3, Vector3f var4, Vector3f var5, int var6, int var7) {
+      Vector3f var8 = new Vector3f(var4).sub(var2).cross(new Vector3f(var5).sub(var3)).normalize();
+      vertex(var0, var1, var2, 0.0F, 0.0F, var6, var7, var8);
+      vertex(var0, var1, var3, 1.0F, 0.0F, var6, var7, var8);
+      vertex(var0, var1, var4, 1.0F, 1.0F, var6, var7, var8);
+      vertex(var0, var1, var5, 0.0F, 1.0F, var6, var7, var8);
+   }
+
+   private static void vertex(VertexConsumer var0, Pose var1, Vector3f var2, float var3, float var4, int var5, int var6, Vector3f var7) {
+      var0.addVertex(var1, var2.x, var2.y, var2.z)
+         .setColor(var5)
+         .setUv(var3, var4)
+         .setOverlay(OverlayTexture.NO_OVERLAY)
+         .setLight(var6)
+         .setNormal(var1, var7.x, var7.y, var7.z);
+   }
+
+   private ParachuteRenderer() {
+   }
 }
-

@@ -1,49 +1,15 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.core.Vec3i
- *  net.minecraft.core.particles.BlockParticleOption
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.Level$ExplosionInteraction
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.LightBlock
- *  net.minecraft.world.level.block.StainedGlassPaneBlock
- *  net.minecraft.world.level.block.TransparentBlock
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.network.payload.ImpactPayload;
 import com.rbxlu.airsystem.registry.ModSounds;
 import com.rbxlu.airsystem.registry.ModTags;
-import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.rbxlu.airsystem.util.SbwCompat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
@@ -51,197 +17,269 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class ImpactEffects {
-    private static final List<Shockwave> ACTIVE_WAVES = new ArrayList<Shockwave>();
-    private static final List<Flare> FLARES = new ArrayList<Flare>();
+   private static final List<ImpactEffects.Shockwave> ACTIVE_WAVES = new ArrayList<>();
+   private static final List<ImpactEffects.Flare> FLARES = new ArrayList<>();
 
-    public static void detonateWarhead(ServerLevel serverLevel, Vec3 vec3, float f, boolean bl, int n, @Nullable Entity entity) {
-        SbwCompat.damageVehicles(serverLevel, vec3, f, entity);
-        serverLevel.explode(entity, serverLevel.damageSources().explosion(entity, null), null, vec3.x, vec3.y, vec3.z, f * AirSystemConfig.blastPower(), bl, Level.ExplosionInteraction.TNT, false, (ParticleOptions)ParticleTypes.EXPLOSION, (ParticleOptions)ParticleTypes.EXPLOSION_EMITTER, ModSounds.SILENCE);
-        ImpactEffects.throwEntities(serverLevel, vec3, f);
-        if (AirSystemConfig.startFires()) {
-            ImpactEffects.igniteArea(serverLevel, vec3, bl ? Math.max(3, (int)(f * 1.6f)) : 2);
-        }
-        ImpactEffects.flare(serverLevel, vec3, 15, 6);
-        if (n > 0 && AirSystemConfig.breakWindows()) {
-            ImpactEffects.queueShockwave(serverLevel, vec3, n);
-        }
-        ImpactEffects.broadcastImpact(serverLevel, vec3, f, bl, false);
-    }
+   public static void detonateWarhead(ServerLevel var0, Vec3 var1, float var2, boolean var3, int var4, @Nullable Entity var5) {
+      SbwCompat.damageVehicles(var0, var1, var2, var5);
+      var0.explode(
+         var5,
+         var0.damageSources().explosion(var5, null),
+         null,
+         var1.x,
+         var1.y,
+         var1.z,
+         var2 * AirSystemConfig.blastPower(),
+         var3,
+         ExplosionInteraction.TNT,
+         false,
+         ParticleTypes.EXPLOSION,
+         ParticleTypes.EXPLOSION_EMITTER,
+         ModSounds.SILENCE
+      );
+      throwEntities(var0, var1, var2);
+      if (AirSystemConfig.startFires()) {
+         igniteArea(var0, var1, var3 ? Math.max(3, (int)(var2 * 1.6F)) : 2);
+      }
 
-    public static void crashWreck(ServerLevel serverLevel, Vec3 vec3, @Nullable Entity entity) {
-        serverLevel.explode(entity, serverLevel.damageSources().explosion(entity, null), null, vec3.x, vec3.y, vec3.z, 1.6f, false, Level.ExplosionInteraction.TNT, false, (ParticleOptions)ParticleTypes.EXPLOSION, (ParticleOptions)ParticleTypes.EXPLOSION_EMITTER, ModSounds.SILENCE);
-        ImpactEffects.queueShockwave(serverLevel, vec3, 6);
-        if (AirSystemConfig.startFires() && serverLevel.random.nextBoolean()) {
-            ImpactEffects.igniteArea(serverLevel, vec3, 2);
-        }
-        ImpactEffects.flare(serverLevel, vec3, 11, 4);
-        ImpactEffects.broadcastImpact(serverLevel, vec3, 1.6f, false, true);
-    }
+      flare(var0, var1, 15, 6);
+      if (var4 > 0 && AirSystemConfig.breakWindows()) {
+         queueShockwave(var0, var1, var4);
+      }
 
-    private static void throwEntities(ServerLevel serverLevel, Vec3 vec3, float f) {
-        double d = (double)f * 3.0;
-        AABB aABB = new AABB(vec3.x - d, vec3.y - d, vec3.z - d, vec3.x + d, vec3.y + d, vec3.z + d);
-        for (Entity entity : serverLevel.getEntities((Entity)null, aABB, Entity::isPushable)) {
-            Vec3 vec32 = entity.position().add(0.0, (double)entity.getBbHeight() * 0.5, 0.0).subtract(vec3);
-            double d2 = vec32.length();
-            if (d2 > d || d2 < 1.0E-4) continue;
-            double d3 = 1.0 - d2 / d;
-            Vec3 vec33 = vec32.scale(1.0 / d2).scale(d3 * d3 * (double)f * 0.55);
-            entity.setDeltaMovement(entity.getDeltaMovement().add(vec33.x, vec33.y + d3 * 0.35, vec33.z));
-            entity.hurtMarked = true;
-        }
-    }
+      broadcastImpact(var0, var1, var2, var3, false);
+   }
 
-    private static void igniteArea(ServerLevel serverLevel, Vec3 vec3, int n) {
-        BlockPos blockPos = BlockPos.containing((Position)vec3);
-        int n2 = n * n;
-        for (int i = 0; i < n2; ++i) {
-            BlockPos blockPos2 = blockPos.offset(serverLevel.random.nextInt(n * 2 + 1) - n, serverLevel.random.nextInt(5) - 2, serverLevel.random.nextInt(n * 2 + 1) - n);
-            if (blockPos2.distSqr((Vec3i)blockPos) > (double)n * (double)n || !serverLevel.getBlockState(blockPos2).isAir() || !serverLevel.getBlockState(blockPos2.below()).isSolidRender((BlockGetter)serverLevel, blockPos2.below())) continue;
-            serverLevel.setBlockAndUpdate(blockPos2, Blocks.FIRE.defaultBlockState());
-        }
-    }
+   public static void crashWreck(ServerLevel var0, Vec3 var1, @Nullable Entity var2) {
+      var0.explode(
+         var2,
+         var0.damageSources().explosion(var2, null),
+         null,
+         var1.x,
+         var1.y,
+         var1.z,
+         1.6F,
+         false,
+         ExplosionInteraction.TNT,
+         false,
+         ParticleTypes.EXPLOSION,
+         ParticleTypes.EXPLOSION_EMITTER,
+         ModSounds.SILENCE
+      );
+      queueShockwave(var0, var1, 6);
+      if (AirSystemConfig.startFires() && var0.random.nextBoolean()) {
+         igniteArea(var0, var1, 2);
+      }
 
-    private static void flare(ServerLevel serverLevel, Vec3 vec3, int n, int n2) {
-        BlockPos blockPos = BlockPos.containing((Position)vec3);
-        for (int i = 0; i < 3; ++i) {
-            BlockPos blockPos2 = blockPos.above(i);
-            if (!serverLevel.isLoaded(blockPos2) || !serverLevel.getBlockState(blockPos2).isAir()) continue;
-            serverLevel.setBlock(blockPos2, (BlockState)Blocks.LIGHT.defaultBlockState().setValue((Property)LightBlock.LEVEL, (Comparable)Integer.valueOf(n)), 2);
-            FLARES.add(new Flare(serverLevel, blockPos2, serverLevel.getGameTime() + (long)n2));
+      flare(var0, var1, 11, 4);
+      broadcastImpact(var0, var1, 1.6F, false, true);
+   }
+
+   private static void throwEntities(ServerLevel var0, Vec3 var1, float var2) {
+      double var3 = (double)var2 * 3.0;
+      AABB var5 = new AABB(var1.x - var3, var1.y - var3, var1.z - var3, var1.x + var3, var1.y + var3, var1.z + var3);
+
+      for (Entity var7 : var0.getEntities((Entity)null, var5, Entity::isPushable)) {
+         Vec3 var8 = var7.position().add(0.0, (double)var7.getBbHeight() * 0.5, 0.0).subtract(var1);
+         double var9 = var8.length();
+         if (!(var9 > var3) && !(var9 < 1.0E-4)) {
+            double var11 = 1.0 - var9 / var3;
+            Vec3 var13 = var8.scale(1.0 / var9).scale(var11 * var11 * (double)var2 * 0.55);
+            var7.setDeltaMovement(var7.getDeltaMovement().add(var13.x, var13.y + var11 * 0.35, var13.z));
+            var7.hurtMarked = true;
+         }
+      }
+   }
+
+   private static void igniteArea(ServerLevel var0, Vec3 var1, int var2) {
+      BlockPos var3 = BlockPos.containing(var1);
+      int var4 = var2 * var2;
+
+      for (int var5 = 0; var5 < var4; var5++) {
+         BlockPos var6 = var3.offset(var0.random.nextInt(var2 * 2 + 1) - var2, var0.random.nextInt(5) - 2, var0.random.nextInt(var2 * 2 + 1) - var2);
+         if (!(var6.distSqr(var3) > (double)var2 * (double)var2)
+            && var0.getBlockState(var6).isAir()
+            && var0.getBlockState(var6.below()).isSolidRender(var0, var6.below())) {
+            var0.setBlockAndUpdate(var6, Blocks.FIRE.defaultBlockState());
+         }
+      }
+   }
+
+   private static void flare(ServerLevel var0, Vec3 var1, int var2, int var3) {
+      BlockPos var4 = BlockPos.containing(var1);
+
+      for (int var5 = 0; var5 < 3; var5++) {
+         BlockPos var6 = var4.above(var5);
+         if (var0.isLoaded(var6) && var0.getBlockState(var6).isAir()) {
+            var0.setBlock(var6, (BlockState)Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, var2), 2);
+            FLARES.add(new ImpactEffects.Flare(var0, var6, var0.getGameTime() + (long)var3));
             return;
-        }
-    }
+         }
+      }
+   }
 
-    private static void putOut(Flare flare) {
-        if (flare.level().isLoaded(flare.pos()) && flare.level().getBlockState(flare.pos()).is(Blocks.LIGHT)) {
-            flare.level().setBlock(flare.pos(), Blocks.AIR.defaultBlockState(), 2);
-        }
-    }
+   private static void putOut(ImpactEffects.Flare var0) {
+      if (var0.level().isLoaded(var0.pos()) && var0.level().getBlockState(var0.pos()).is(Blocks.LIGHT)) {
+         var0.level().setBlock(var0.pos(), Blocks.AIR.defaultBlockState(), 2);
+      }
+   }
 
-    private static void queueShockwave(ServerLevel serverLevel, Vec3 vec3, int n) {
-        BlockPos blockPos2 = BlockPos.containing((Position)vec3);
-        int n2 = Math.min(n, 16);
-        ArrayList<BlockPos> arrayList = new ArrayList<BlockPos>();
-        BlockPos.betweenClosedStream((BlockPos)blockPos2.offset(-n, -n2, -n), (BlockPos)blockPos2.offset(n, n2, n)).forEach(blockPos -> {
-            if (blockPos.distToCenterSqr((Position)vec3) > (double)n * (double)n) {
-                return;
+   private static void queueShockwave(ServerLevel var0, Vec3 var1, int var2) {
+      BlockPos var3 = BlockPos.containing(var1);
+      int var4 = Math.min(var2, 16);
+      ArrayList<BlockPos> var5 = new ArrayList<>();
+      BlockPos.betweenClosedStream(var3.offset(-var2, -var4, -var2), var3.offset(var2, var4, var2)).forEach(var4x -> {
+         if (!(var4x.distToCenterSqr(var1) > (double)var2 * (double)var2)) {
+            if (isFragile(var0.getBlockState(var4x))) {
+               var5.add(var4x.immutable());
             }
-            if (ImpactEffects.isFragile(serverLevel.getBlockState(blockPos))) {
-                arrayList.add(blockPos.immutable());
-            }
-        });
-        if (arrayList.isEmpty()) {
-            return;
-        }
-        arrayList.sort(Comparator.comparingDouble(blockPos -> blockPos.distToCenterSqr((Position)vec3)));
-        ACTIVE_WAVES.add(new Shockwave(serverLevel, vec3, n, arrayList));
-    }
+         }
+      });
+      if (!var5.isEmpty()) {
+         var5.sort(Comparator.comparingDouble(var1x -> var1x.distToCenterSqr(var1)));
+         ACTIVE_WAVES.add(new ImpactEffects.Shockwave(var0, var1, var2, var5));
+      }
+   }
 
-    public static boolean isFragile(BlockState blockState) {
-        if (blockState.isAir()) {
+   public static boolean isFragile(BlockState var0) {
+      if (var0.isAir()) {
+         return false;
+      } else {
+         return var0.is(ModTags.Blocks.SHOCKWAVE_FRAGILE)
+            ? true
+            : var0.getBlock() instanceof TransparentBlock
+               || var0.getBlock() instanceof StainedGlassPaneBlock
+               || var0.is(Blocks.GLASS_PANE)
+               || var0.is(Blocks.TINTED_GLASS);
+      }
+   }
+
+   private static void broadcastImpact(ServerLevel var0, Vec3 var1, float var2, boolean var3, boolean var4) {
+      ImpactPayload var5 = new ImpactPayload(var1.x, var1.y, var1.z, var2, var3, var4);
+      double var6 = AirSystemConfig.distantSoundRadius() * AirSystemConfig.distantSoundRadius();
+
+      for (ServerPlayer var9 : var0.players()) {
+         if (var9.position().distanceToSqr(var1) <= var6) {
+            PacketDistributor.sendToPlayer(var9, var5, new CustomPacketPayload[0]);
+         }
+      }
+   }
+
+   public static void hitSparks(ServerLevel var0, Vec3 var1) {
+      var0.sendParticles(ParticleTypes.CRIT, var1.x, var1.y, var1.z, 8, 0.15, 0.15, 0.15, 0.05);
+      var0.sendParticles(ParticleTypes.SMOKE, var1.x, var1.y, var1.z, 4, 0.1, 0.1, 0.1, 0.01);
+   }
+
+   public static void tick() {
+      FLARES.removeIf(var0x -> {
+         if (var0x.level().getGameTime() < var0x.until()) {
             return false;
-        }
-        if (blockState.is(ModTags.Blocks.SHOCKWAVE_FRAGILE)) {
+         } else {
+            putOut(var0x);
             return true;
-        }
-        return blockState.getBlock() instanceof TransparentBlock || blockState.getBlock() instanceof StainedGlassPaneBlock || blockState.is(Blocks.GLASS_PANE) || blockState.is(Blocks.TINTED_GLASS);
-    }
+         }
+      });
+      Iterator var0 = ACTIVE_WAVES.iterator();
 
-    private static void broadcastImpact(ServerLevel serverLevel, Vec3 vec3, float f, boolean bl, boolean bl2) {
-        ImpactPayload impactPayload = new ImpactPayload(vec3.x, vec3.y, vec3.z, f, bl, bl2);
-        double d = AirSystemConfig.distantSoundRadius() * AirSystemConfig.distantSoundRadius();
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            if (!(serverPlayer.position().distanceToSqr(vec3) <= d)) continue;
-            PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)impactPayload, (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+      while (var0.hasNext()) {
+         if (((ImpactEffects.Shockwave)var0.next()).tick()) {
+            var0.remove();
+         }
+      }
+   }
 
-    public static void hitSparks(ServerLevel serverLevel, Vec3 vec3) {
-        serverLevel.sendParticles((ParticleOptions)ParticleTypes.CRIT, vec3.x, vec3.y, vec3.z, 8, 0.15, 0.15, 0.15, 0.05);
-        serverLevel.sendParticles((ParticleOptions)ParticleTypes.SMOKE, vec3.x, vec3.y, vec3.z, 4, 0.1, 0.1, 0.1, 0.01);
-    }
+   public static void clear() {
+      FLARES.forEach(ImpactEffects::putOut);
+      FLARES.clear();
+      ACTIVE_WAVES.clear();
+   }
 
-    public static void tick() {
-        FLARES.removeIf(flare -> {
-            if (flare.level().getGameTime() < flare.until()) {
-                return false;
+   private ImpactEffects() {
+   }
+
+   private static record Flare(ServerLevel level, BlockPos pos, long until) {
+   }
+
+   private static final class Shockwave {
+      private final ServerLevel level;
+      private final Vec3 origin;
+      private final int maxRadius;
+      private final List<BlockPos> fragile;
+      private int tick;
+      private int cursor;
+      private int soundCooldown;
+
+      private Shockwave(ServerLevel var1, Vec3 var2, int var3, List<BlockPos> var4) {
+         this.level = var1;
+         this.origin = var2;
+         this.maxRadius = var3;
+         this.fragile = var4;
+      }
+
+      private boolean tick() {
+         this.tick++;
+         double var1 = (double)this.maxRadius * ((double)this.tick / (double)AirSystemConfig.shockwaveTicks());
+         boolean var3 = false;
+
+         while (this.cursor < this.fragile.size()) {
+            BlockPos var4 = this.fragile.get(this.cursor);
+            if (var4.distToCenterSqr(this.origin) > var1 * var1) {
+               break;
             }
-            ImpactEffects.putOut(flare);
-            return true;
-        });
-        Iterator<Shockwave> iterator = ACTIVE_WAVES.iterator();
-        while (iterator.hasNext()) {
-            if (!iterator.next().tick()) continue;
-            iterator.remove();
-        }
-    }
 
-    public static void clear() {
-        FLARES.forEach(ImpactEffects::putOut);
-        FLARES.clear();
-        ACTIVE_WAVES.clear();
-    }
-
-    private ImpactEffects() {
-    }
-
-    private record Flare(ServerLevel level, BlockPos pos, long until) {
-    }
-
-    private static final class Shockwave {
-        private final ServerLevel level;
-        private final Vec3 origin;
-        private final int maxRadius;
-        private final List<BlockPos> fragile;
-        private int tick;
-        private int cursor;
-        private int soundCooldown;
-
-        private Shockwave(ServerLevel serverLevel, Vec3 vec3, int n, List<BlockPos> list) {
-            this.level = serverLevel;
-            this.origin = vec3;
-            this.maxRadius = n;
-            this.fragile = list;
-        }
-
-        private boolean tick() {
-            BlockPos blockPos;
-            ++this.tick;
-            double d = (double)this.maxRadius * ((double)this.tick / (double)AirSystemConfig.shockwaveTicks());
-            boolean bl = false;
-            while (this.cursor < this.fragile.size() && !((blockPos = this.fragile.get(this.cursor)).distToCenterSqr((Position)this.origin) > d * d)) {
-                ++this.cursor;
-                BlockState blockState = this.level.getBlockState(blockPos);
-                if (!ImpactEffects.isFragile(blockState)) continue;
-                double d2 = Math.sqrt(blockPos.distToCenterSqr((Position)this.origin));
-                double d3 = 1.0 - d2 / ((double)this.maxRadius + 1.0) * 0.85;
-                if (this.level.random.nextDouble() > d3) continue;
-                this.level.destroyBlock(blockPos, false);
-                this.level.sendParticles((ParticleOptions)new BlockParticleOption(ParticleTypes.BLOCK, blockState), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 6, 0.25, 0.25, 0.25, 0.05);
-                bl = true;
+            this.cursor++;
+            BlockState var5 = this.level.getBlockState(var4);
+            if (ImpactEffects.isFragile(var5)) {
+               double var6 = Math.sqrt(var4.distToCenterSqr(this.origin));
+               double var8 = 1.0 - var6 / ((double)this.maxRadius + 1.0) * 0.85;
+               if (!(this.level.random.nextDouble() > var8)) {
+                  this.level.destroyBlock(var4, false);
+                  this.level
+                     .sendParticles(
+                        new BlockParticleOption(ParticleTypes.BLOCK, var5),
+                        (double)var4.getX() + 0.5,
+                        (double)var4.getY() + 0.5,
+                        (double)var4.getZ() + 0.5,
+                        6,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.05
+                     );
+                  var3 = true;
+               }
             }
-            if (bl && --this.soundCooldown <= 0) {
-                this.soundCooldown = 3;
-                double d4 = Math.max(4.0, d);
-                Vec3 vec3 = this.origin.add((this.level.random.nextDouble() - 0.5) * d4, 0.0, (this.level.random.nextDouble() - 0.5) * d4);
-                this.level.playSound(null, vec3.x, vec3.y, vec3.z, (SoundEvent)ModSounds.WINDOW_SHATTER.get(), SoundSource.BLOCKS, 1.1f, 0.9f + this.level.random.nextFloat() * 0.3f);
-            }
-            return this.cursor >= this.fragile.size() || this.tick > AirSystemConfig.shockwaveTicks() + 4;
-        }
-    }
+         }
+
+         if (var3 && --this.soundCooldown <= 0) {
+            this.soundCooldown = 3;
+            double var10 = Math.max(4.0, var1);
+            Vec3 var11 = this.origin.add((this.level.random.nextDouble() - 0.5) * var10, 0.0, (this.level.random.nextDouble() - 0.5) * var10);
+            this.level
+               .playSound(
+                  null,
+                  var11.x,
+                  var11.y,
+                  var11.z,
+                  (SoundEvent)ModSounds.WINDOW_SHATTER.get(),
+                  SoundSource.BLOCKS,
+                  1.1F,
+                  0.9F + this.level.random.nextFloat() * 0.3F
+               );
+         }
+
+         return this.cursor >= this.fragile.size() || this.tick > AirSystemConfig.shockwaveTicks() + 4;
+      }
+   }
 }
-

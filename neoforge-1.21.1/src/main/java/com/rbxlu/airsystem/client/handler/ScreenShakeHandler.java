@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles
- */
 package com.rbxlu.airsystem.client.handler;
 
 import com.rbxlu.airsystem.util.AirSystemConfig;
@@ -18,71 +8,75 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles;
 
 public final class ScreenShakeHandler {
-    private static final List<Shake> SHAKES = new ArrayList<Shake>();
-    private static final RandomSource RANDOM = RandomSource.create();
+   private static final List<ScreenShakeHandler.Shake> SHAKES = new ArrayList<>();
+   private static final RandomSource RANDOM = RandomSource.create();
 
-    public static void add(Vec3 vec3, float f) {
-        int n = Mth.clamp((int)((int)(f * 8.0f)), (int)14, (int)60);
-        SHAKES.add(new Shake(vec3, f, n));
-    }
+   public static void add(Vec3 var0, float var1) {
+      int var2 = Mth.clamp((int)(var1 * 8.0F), 14, 60);
+      SHAKES.add(new ScreenShakeHandler.Shake(var0, var1, var2));
+   }
 
-    public static void tick() {
-        Iterator<Shake> iterator = SHAKES.iterator();
-        while (iterator.hasNext()) {
-            Shake shake = iterator.next();
-            if (++shake.age <= shake.duration) continue;
-            iterator.remove();
-        }
-    }
+   public static void tick() {
+      Iterator var0 = SHAKES.iterator();
 
-    public static float currentIntensity() {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || SHAKES.isEmpty()) {
-            return 0.0f;
-        }
-        Vec3 vec3 = minecraft.player.position();
-        float f = 0.0f;
-        for (Shake shake : SHAKES) {
-            double d = vec3.distanceTo(shake.origin);
-            if (d > AirSystemConfig.shakeRadius()) continue;
-            float f2 = (float)(1.0 - d / AirSystemConfig.shakeRadius());
-            float f3 = 1.0f - (float)shake.age / (float)shake.duration;
-            f += shake.power * f2 * f2 * f3 * 0.9f;
-        }
-        return Math.min(f, 14.0f);
-    }
+      while (var0.hasNext()) {
+         ScreenShakeHandler.Shake var1 = (ScreenShakeHandler.Shake)var0.next();
+         if (++var1.age > var1.duration) {
+            var0.remove();
+         }
+      }
+   }
 
-    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles computeCameraAngles) {
-        float f = ScreenShakeHandler.currentIntensity();
-        if (f <= 0.001f) {
-            return;
-        }
-        computeCameraAngles.setYaw(computeCameraAngles.getYaw() + (RANDOM.nextFloat() - 0.5f) * f);
-        computeCameraAngles.setPitch(computeCameraAngles.getPitch() + (RANDOM.nextFloat() - 0.5f) * f);
-        computeCameraAngles.setRoll(computeCameraAngles.getRoll() + (RANDOM.nextFloat() - 0.5f) * f * 0.6f);
-    }
+   public static float currentIntensity() {
+      Minecraft var0 = Minecraft.getInstance();
+      if (var0.player != null && !SHAKES.isEmpty()) {
+         Vec3 var1 = var0.player.position();
+         float var2 = 0.0F;
 
-    public static void clear() {
-        SHAKES.clear();
-    }
+         for (ScreenShakeHandler.Shake var4 : SHAKES) {
+            double var5 = var1.distanceTo(var4.origin);
+            if (!(var5 > AirSystemConfig.shakeRadius())) {
+               float var7 = (float)(1.0 - var5 / AirSystemConfig.shakeRadius());
+               float var8 = 1.0F - (float)var4.age / (float)var4.duration;
+               var2 += var4.power * var7 * var7 * var8 * 0.9F;
+            }
+         }
 
-    private ScreenShakeHandler() {
-    }
+         return Math.min(var2, 14.0F);
+      } else {
+         return 0.0F;
+      }
+   }
 
-    private static final class Shake {
-        private final Vec3 origin;
-        private final float power;
-        private final int duration;
-        private int age;
+   public static void onCameraAngles(ComputeCameraAngles var0) {
+      float var1 = currentIntensity();
+      if (!(var1 <= 0.001F)) {
+         var0.setYaw(var0.getYaw() + (RANDOM.nextFloat() - 0.5F) * var1);
+         var0.setPitch(var0.getPitch() + (RANDOM.nextFloat() - 0.5F) * var1);
+         var0.setRoll(var0.getRoll() + (RANDOM.nextFloat() - 0.5F) * var1 * 0.6F);
+      }
+   }
 
-        private Shake(Vec3 vec3, float f, int n) {
-            this.origin = vec3;
-            this.power = f;
-            this.duration = n;
-        }
-    }
+   public static void clear() {
+      SHAKES.clear();
+   }
+
+   private ScreenShakeHandler() {
+   }
+
+   private static final class Shake {
+      private final Vec3 origin;
+      private final float power;
+      private final int duration;
+      private int age;
+
+      private Shake(Vec3 var1, float var2, int var3) {
+         this.origin = var1;
+         this.power = var2;
+         this.duration = var3;
+      }
+   }
 }
-

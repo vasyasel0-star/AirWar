@@ -1,9 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.content.drone.DroneFlight;
@@ -15,154 +9,161 @@ import java.util.WeakHashMap;
 import net.minecraft.world.phys.Vec3;
 
 public final class AcroNet {
-    public static final int TAG = 0x40000000;
-    private static final long FRESH_NS = 500000000L;
-    private static final float INV = 0.70710677f;
-    private static final Map<DroneFlight, Q> M = Collections.synchronizedMap(new WeakHashMap());
+   public static final int TAG = 1073741824;
+   private static final long FRESH_NS = 500000000L;
+   private static final float INV = 0.70710677F;
+   private static final Map<DroneFlight, AcroNet.Q> M = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private AcroNet() {
-    }
+   private AcroNet() {
+   }
 
-    public static void deliver(DroneFlight droneFlight, DroneInputPayload droneInputPayload) {
-        int n = droneInputPayload.entityId();
-        if ((n & 0x40000000) == 0) {
-            droneFlight.setInput(droneInputPayload.inputMask());
-            Q q = M.get(droneFlight);
-            if (q == null) {
-                q = new Q();
-                M.put(droneFlight, q);
+   public static void deliver(DroneFlight var0, DroneInputPayload var1) {
+      int var2 = var1.entityId();
+      if ((var2 & 1073741824) == 0) {
+         var0.setInput(var1.inputMask());
+         AcroNet.Q var13 = M.get(var0);
+         if (var13 == null) {
+            var13 = new AcroNet.Q();
+            M.put(var0, var13);
+         }
+
+         var13.seq++;
+      } else {
+         int var3 = var1.inputMask();
+         int var4 = var3 >>> 30;
+         double[] var5 = new double[4];
+         double var6 = 0.0;
+         byte var8 = 20;
+
+         for (int var9 = 0; var9 < 4; var9++) {
+            if (var9 != var4) {
+               int var10 = var3 >>> var8 & 1023;
+               var8 -= 10;
+               double var11 = ((double)var10 / 1023.0 - 0.5) * 2.0 * 0.70710677F;
+               var5[var9] = var11;
+               var6 += var11 * var11;
             }
-            ++q.seq;
-            return;
-        }
-        int n2 = droneInputPayload.inputMask();
-        int n3 = n2 >>> 30;
-        double[] dArray = new double[4];
-        double d = 0.0;
-        int n4 = 20;
-        for (int i = 0; i < 4; ++i) {
-            double d2;
-            if (i == n3) continue;
-            int n5 = n2 >>> n4 & 0x3FF;
-            n4 -= 10;
-            dArray[i] = d2 = ((double)n5 / 1023.0 - 0.5) * 2.0 * 0.7071067690849304;
-            d += d2 * d2;
-        }
-        dArray[n3] = Math.sqrt(Math.max(0.0, 1.0 - d));
-        Q q = M.get(droneFlight);
-        if (q == null) {
-            q = new Q();
-            M.put(droneFlight, q);
-        }
-        q.x = dArray[0];
-        q.y = dArray[1];
-        q.z = dArray[2];
-        q.w = dArray[3];
-        q.ns = System.nanoTime();
-    }
+         }
 
-    public static void pre(DroneFlight droneFlight) {
-        double d;
-        double d2;
-        int n = droneFlight.input;
-        if ((n & ~(n >>> 1) & 0x40000000) == 0) {
-            return;
-        }
-        Q q = M.get(droneFlight);
-        if (q != null) {
-            q.active = false;
-        }
-        if (q == null || System.nanoTime() - q.ns > 500000000L) {
-            return;
-        }
-        if (q.seq != q.lastSeq) {
-            q.lastSeq = q.seq;
-            int n2 = droneFlight.input;
-            q.up = (n2 & 0x10) != 0;
-            q.down = !q.up && (n2 & 0x20) != 0;
-            q.brake = (n2 & 4) != 0;
-            int n3 = n2 >> 26 & 0xF;
-            q.mag = n3 == 0 ? 15 : n3;
-        }
-        droneFlight.input &= 0xFFFFFFCB;
-        q.active = true;
-        double d3 = Math.sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
-        if (!(d3 > 1.0E-6)) {
-            return;
-        }
-        double d4 = q.w / d3;
-        double d5 = q.x / d3;
-        double d6 = q.y / d3;
-        double d7 = q.z / d3;
-        double d8 = 2.0 * (d6 * d7 - d4 * d5);
-        double d9 = Math.asin(Math.max(-1.0, Math.min(1.0, -d8)));
-        if (Math.abs(d8) > 0.999999999) {
-            double d10 = 1.0 - 2.0 * (d6 * d6 + d7 * d7);
-            double d11 = 2.0 * (d5 * d7 - d4 * d6);
-            d2 = -Math.atan2(-d11, d10);
-            d = 0.0;
-        } else {
-            d2 = -Math.atan2(2.0 * (d5 * d7 + d4 * d6), 1.0 - 2.0 * (d5 * d5 + d6 * d6));
-            d = Math.atan2(2.0 * (d5 * d6 + d4 * d7), 1.0 - 2.0 * (d5 * d5 + d7 * d7));
-        }
-        droneFlight.yaw = (float)Math.toDegrees(d2);
-        droneFlight.pitch = (float)Math.toDegrees(d9);
-        droneFlight.roll = (float)Math.toDegrees(d);
-        droneFlight.yawRate = 0.0f;
-        droneFlight.pitchRate = 0.0f;
-        droneFlight.rollRate = 0.0f;
-    }
+         var5[var4] = Math.sqrt(Math.max(0.0, 1.0 - var6));
+         AcroNet.Q var14 = M.get(var0);
+         if (var14 == null) {
+            var14 = new AcroNet.Q();
+            M.put(var0, var14);
+         }
 
-    public static boolean post(DroneFlight droneFlight) {
-        Q q = M.get(droneFlight);
-        if (q == null || !q.active) {
+         var14.x = var5[0];
+         var14.y = var5[1];
+         var14.z = var5[2];
+         var14.w = var5[3];
+         var14.ns = System.nanoTime();
+      }
+   }
+
+   public static void pre(DroneFlight var0) {
+      int var1 = var0.input;
+      if ((var1 & ~(var1 >>> 1) & 1073741824) != 0) {
+         AcroNet.Q var2 = M.get(var0);
+         if (var2 != null) {
+            var2.active = false;
+         }
+
+         if (var2 != null && System.nanoTime() - var2.ns <= 500000000L) {
+            if (var2.seq != var2.lastSeq) {
+               var2.lastSeq = var2.seq;
+               int var3 = var0.input;
+               var2.up = (var3 & 16) != 0;
+               var2.down = !var2.up && (var3 & 32) != 0;
+               var2.brake = (var3 & 4) != 0;
+               int var4 = var3 >> 26 & 15;
+               var2.mag = var4 == 0 ? 15 : var4;
+            }
+
+            var0.input &= -53;
+            var2.active = true;
+            double var25 = Math.sqrt(var2.w * var2.w + var2.x * var2.x + var2.y * var2.y + var2.z * var2.z);
+            if (var25 > 1.0E-6) {
+               double var5 = var2.w / var25;
+               double var7 = var2.x / var25;
+               double var9 = var2.y / var25;
+               double var11 = var2.z / var25;
+               double var13 = 2.0 * (var9 * var11 - var5 * var7);
+               double var15 = Math.asin(Math.max(-1.0, Math.min(1.0, -var13)));
+               double var17;
+               double var19;
+               if (Math.abs(var13) > 0.999999999) {
+                  double var21 = 1.0 - 2.0 * (var9 * var9 + var11 * var11);
+                  double var23 = 2.0 * (var7 * var11 - var5 * var9);
+                  var17 = -Math.atan2(-var23, var21);
+                  var19 = 0.0;
+               } else {
+                  var17 = -Math.atan2(2.0 * (var7 * var11 + var5 * var9), 1.0 - 2.0 * (var7 * var7 + var9 * var9));
+                  var19 = Math.atan2(2.0 * (var7 * var9 + var5 * var11), 1.0 - 2.0 * (var7 * var7 + var11 * var11));
+               }
+
+               var0.yaw = (float)Math.toDegrees(var17);
+               var0.pitch = (float)Math.toDegrees(var15);
+               var0.roll = (float)Math.toDegrees(var19);
+               var0.yawRate = 0.0F;
+               var0.pitchRate = 0.0F;
+               var0.rollRate = 0.0F;
+            }
+         }
+      }
+   }
+
+   public static boolean post(DroneFlight var0) {
+      AcroNet.Q var1 = M.get(var0);
+      if (var1 != null && var1.active) {
+         var1.active = false;
+         QuadSpec var2 = QuadSpec.of(var0.kind());
+         if (var2 == null) {
             return false;
-        }
-        q.active = false;
-        QuadSpec quadSpec = QuadSpec.of(droneFlight.kind());
-        if (quadSpec == null) {
-            return false;
-        }
-        float f = quadSpec.thrustToWeight();
-        if (f <= 0.01f) {
-            return false;
-        }
-        Vec3 vec3 = droneFlight.velocity;
-        if (q.brake) {
-            droneFlight.velocity = vec3 = new Vec3(vec3.x * 0.8, vec3.y, vec3.z * 0.8);
-        }
-        double d = q.up ? 1.0 : (q.down ? -1.0 : 0.0);
-        double d2 = d * ((double)q.mag / 15.0) * (d > 0.0 ? 0.3 : 0.22);
-        q.vt += (d2 - q.vt) * 0.25;
-        double d3 = Math.cos(Math.toRadians(droneFlight.pitch)) * Math.cos(Math.toRadians(droneFlight.roll));
-        if (d3 < 0.3) {
-            return true;
-        }
-        double d4 = 0.2 / ((double)f * 0.024525);
-        double d5 = 1.0 / (double)f / d3 + (q.vt - vec3.y) * d4;
-        d5 = Math.max(0.0, Math.min(1.0, d5));
-        droneFlight.throttle = (float)d5;
-        droneFlight.thrust = (float)d5;
-        return true;
-    }
+         } else {
+            float var3 = var2.thrustToWeight();
+            if (var3 <= 0.01F) {
+               return false;
+            } else {
+               Vec3 var4 = var0.velocity;
+               if (var1.brake) {
+                  var4 = new Vec3(var4.x * 0.8, var4.y, var4.z * 0.8);
+                  var0.velocity = var4;
+               }
 
-    private static final class Q {
-        double w = 1.0;
-        double x;
-        double y;
-        double z;
-        long ns;
-        int seq;
-        int lastSeq;
-        boolean up;
-        boolean down;
-        boolean brake;
-        boolean active;
-        int mag = 15;
-        double vt;
+               double var5 = var1.up ? 1.0 : (var1.down ? -1.0 : 0.0);
+               double var7 = var5 * ((double)var1.mag / 15.0) * (var5 > 0.0 ? 0.3 : 0.22);
+               var1.vt = var1.vt + (var7 - var1.vt) * 0.25;
+               double var9 = Math.cos(Math.toRadians((double)var0.pitch)) * Math.cos(Math.toRadians((double)var0.roll));
+               if (var9 < 0.3) {
+                  return true;
+               } else {
+                  double var11 = 0.2 / ((double)var3 * 0.024525);
+                  double var13 = 1.0 / (double)var3 / var9 + (var1.vt - var4.y) * var11;
+                  var13 = Math.max(0.0, Math.min(1.0, var13));
+                  var0.throttle = (float)var13;
+                  var0.thrust = (float)var13;
+                  return true;
+               }
+            }
+         }
+      } else {
+         return false;
+      }
+   }
 
-        private Q() {
-        }
-    }
+   private static final class Q {
+      double w = 1.0;
+      double x;
+      double y;
+      double z;
+      long ns;
+      int seq;
+      int lastSeq;
+      boolean up;
+      boolean down;
+      boolean brake;
+      boolean active;
+      int mag = 15;
+      double vt;
+   }
 }
-

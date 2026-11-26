@@ -1,27 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.systems.RenderSystem
- *  javax.annotation.Nullable
- *  net.minecraft.ChatFormatting
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.components.Button
- *  net.minecraft.client.gui.components.events.GuiEventListener
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Vec3i
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.network.PacketDistributor
- *  org.lwjgl.glfw.GLFW
- */
 package com.rbxlu.airsystem.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -50,10 +26,8 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -65,396 +39,472 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-public class DroneFeedScreen
-extends Screen {
-    private static final int HUD_COLOR = -9444753;
-    private static final int HUD_DIM = -12809156;
-    private static final int WARN_COLOR = -43691;
-    private final int netId;
-    private Button manualButton;
-    private Button lookButton;
-    private Button landButton;
-    @Nullable
-    private Button groupButton;
-    private int lastInputMask = -1;
-    private boolean freeLook;
-    @Nullable
-    private Boolean angleMode;
-    private int missingTicks;
-    private Button destructButton;
-    private long destructArmed;
+public class DroneFeedScreen extends Screen {
+   private static final int HUD_COLOR = -9444753;
+   private static final int HUD_DIM = -12809156;
+   private static final int WARN_COLOR = -43691;
+   private final int netId;
+   private Button manualButton;
+   private Button lookButton;
+   private Button landButton;
+   @Nullable
+   private Button groupButton;
+   private int lastInputMask = -1;
+   private boolean freeLook;
+   @Nullable
+   private Boolean angleMode;
+   private int missingTicks;
+   private Button destructButton;
+   private long destructArmed;
 
-    public DroneFeedScreen(int n) {
-        super((Component)Component.translatable((String)"screen.airwar.drone_feed"));
-        this.netId = n;
-    }
+   public DroneFeedScreen(int var1) {
+      super(Component.translatable("screen.airwar.drone_feed"));
+      this.netId = var1;
+   }
 
-    public boolean freeLook() {
-        return this.freeLook;
-    }
+   public boolean freeLook() {
+      return this.freeLook;
+   }
 
-    private boolean angleMode(ClientDroneStore.ClientDrone clientDrone) {
-        if (this.angleMode == null) {
-            QuadSpec quadSpec = QuadSpec.of(clientDrone.kind());
-            this.angleMode = quadSpec != null && quadSpec.selfLevel();
-        }
-        return this.angleMode;
-    }
+   private boolean angleMode(ClientDroneStore.ClientDrone var1) {
+      if (this.angleMode == null) {
+         QuadSpec var2 = QuadSpec.of(var1.kind());
+         this.angleMode = var2 != null && var2.selfLevel();
+      }
 
-    @Nullable
-    public ClientDroneStore.ClientDrone drone() {
-        return ClientDroneStore.byNetId(this.netId);
-    }
+      return this.angleMode;
+   }
 
-    protected void init() {
-        boolean bl;
-        int n = this.width / 2;
-        this.manualButton = Button.builder((Component)this.manualLabel(), button -> this.command(0)).bounds(n - 80, 8, 160, 20).build();
-        this.addRenderableWidget((GuiEventListener)this.manualButton);
-        ClientDroneStore.ClientDrone clientDrone = this.drone();
-        boolean bl2 = bl = clientDrone != null && (clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE);
-        if (bl) {
-            this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"screen.airwar.feed.strike"), button -> this.command(1)).bounds(n + 84, 8, 70, 20).build());
-        }
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"screen.airwar.feed.disconnect"), button -> this.onClose()).bounds(n - 154, 8, 70, 20).build());
-        if (clientDrone != null && clientDrone.kind().canRecover()) {
-            this.landButton = Button.builder((Component)Component.translatable((String)"screen.airwar.feed.land"), button -> this.command(4)).bounds(n - 154, 32, 70, 20).build();
-            this.addRenderableWidget((GuiEventListener)this.landButton);
-        }
-        this.lookButton = Button.builder((Component)this.lookLabel(), button -> {
-            this.freeLook = !this.freeLook;
-            button.setMessage(this.lookLabel());
-        }).bounds(n + 84, 32, 70, 20).build();
-        this.addRenderableWidget((GuiEventListener)this.lookButton);
-        if (this.groupSize() >= 30000) {
-            this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)"<"), button -> this.command(6)).bounds(n - 100, 32, 20, 20).build());
-            this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)">"), button -> this.command(5)).bounds(n + 80, 32, 20, 20).build());
-            this.groupButton = Button.builder((Component)this.groupLabel(), button -> this.command(7)).bounds(n - 76, 32, 152, 20).build();
-            this.addRenderableWidget((GuiEventListener)this.groupButton);
-        }
-        this.destructButton = Button.builder((Component)Component.translatable((String)"screen.airwar.feed.self_destruct"), button -> {
-            long l = System.currentTimeMillis();
-            if (this.destructArmed != 0L && l - this.destructArmed < 3000L) {
-                this.destructArmed = 0L;
-                button.setMessage((Component)Component.translatable((String)"screen.airwar.feed.self_destruct"));
-                this.command(3);
-                return;
-            }
-            this.destructArmed = l;
-            button.setMessage((Component)Component.translatable((String)"screen.airwar.feed.self_destruct_confirm"));
-        }).bounds(n - 154, 56, 70, 20).build();
-        this.addRenderableWidget((GuiEventListener)this.destructButton);
-        FeedUi.arrange(this, this.font, this.width);
-    }
+   @Nullable
+   public ClientDroneStore.ClientDrone drone() {
+      return ClientDroneStore.byNetId(this.netId);
+   }
 
-    private Component groupLabel() {
-        return Component.translatable((String)(ClientTelemetry.isFor(this.netId) && ClientTelemetry.followers() > 0 ? "screen.airwar.feed.release_group" : "screen.airwar.feed.lead_group"));
-    }
+   protected void init() {
+      int var1 = this.width / 2;
+      this.manualButton = Button.builder(this.manualLabel(), var1x -> this.command(0)).bounds(var1 - 80, 8, 160, 20).build();
+      this.addRenderableWidget(this.manualButton);
+      ClientDroneStore.ClientDrone var2 = this.drone();
+      boolean var3 = var2 != null && (var2.kind().hasWarhead() || var2.kind().getRole() == DroneKind.Role.STRIKE);
+      if (var3) {
+         this.addRenderableWidget(
+            Button.builder(Component.translatable("screen.airwar.feed.strike"), var1x -> this.command(1)).bounds(var1 + 84, 8, 70, 20).build()
+         );
+      }
 
-    private int groupSize() {
-        if (this.minecraft == null || this.minecraft.player == null) {
-            return 0;
-        }
-        for (InteractionHand interactionHand : InteractionHand.values()) {
-            ItemStack itemStack = this.minecraft.player.getItemInHand(interactionHand);
-            if (!(itemStack.getItem() instanceof RemoteControlItem)) continue;
-            return ((List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of())).size();
-        }
-        return 0;
-    }
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.onClose()).bounds(var1 - 154, 8, 70, 20).build()
+      );
+      if (var2 != null && var2.kind().canRecover()) {
+         this.landButton = Button.builder(Component.translatable("screen.airwar.feed.land"), var1x -> this.command(4)).bounds(var1 - 154, 32, 70, 20).build();
+         this.addRenderableWidget(this.landButton);
+      }
 
-    private Component manualLabel() {
-        ClientDroneStore.ClientDrone clientDrone = this.drone();
-        return Component.translatable((String)(clientDrone != null && clientDrone.manual() ? "screen.airwar.feed.manual_on" : "screen.airwar.feed.manual_off"));
-    }
+      this.lookButton = Button.builder(this.lookLabel(), var1x -> {
+         this.freeLook = !this.freeLook;
+         var1x.setMessage(this.lookLabel());
+      }).bounds(var1 + 84, 32, 70, 20).build();
+      this.addRenderableWidget(this.lookButton);
+      if (this.groupSize() >= 30000) {
+         this.addRenderableWidget(Button.builder(Component.literal("<"), var1x -> this.command(6)).bounds(var1 - 100, 32, 20, 20).build());
+         this.addRenderableWidget(Button.builder(Component.literal(">"), var1x -> this.command(5)).bounds(var1 + 80, 32, 20, 20).build());
+         this.groupButton = Button.builder(this.groupLabel(), var1x -> this.command(7)).bounds(var1 - 76, 32, 152, 20).build();
+         this.addRenderableWidget(this.groupButton);
+      }
 
-    private Component lookLabel() {
-        return Component.translatable((String)(this.freeLook ? "screen.airwar.feed.look_free" : "screen.airwar.feed.look_locked"));
-    }
-
-    private void command(int n) {
-        PacketDistributor.sendToServer((CustomPacketPayload)new DroneCommandPayload(this.netId, n), (CustomPacketPayload[])new CustomPacketPayload[0]);
-    }
-
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    public void renderBackground(GuiGraphics guiGraphics, int n, int n2, float f) {
-    }
-
-    public void tick() {
-        ClientDroneStore.ClientDrone clientDrone;
-        HornetClient.tick(this.drone());
-        FlightMode.screenTick();
-        if (this.destructArmed != 0L && System.currentTimeMillis() - this.destructArmed >= 3000L) {
+      this.destructButton = Button.builder(Component.translatable("screen.airwar.feed.self_destruct"), var1x -> {
+         long var2x = System.currentTimeMillis();
+         if (this.destructArmed != 0L && var2x - this.destructArmed < 3000L) {
             this.destructArmed = 0L;
-            this.destructButton.setMessage((Component)Component.translatable((String)"screen.airwar.feed.self_destruct"));
-        }
-        if ((clientDrone = this.drone()) == null) {
-            if (++this.missingTicks > 40) {
-                this.onClose();
+            var1x.setMessage(Component.translatable("screen.airwar.feed.self_destruct"));
+            this.command(3);
+         } else {
+            this.destructArmed = var2x;
+            var1x.setMessage(Component.translatable("screen.airwar.feed.self_destruct_confirm"));
+         }
+      }).bounds(var1 - 154, 56, 70, 20).build();
+      this.addRenderableWidget(this.destructButton);
+      FeedUi.arrange(this, super.font, super.width);
+   }
+
+   private Component groupLabel() {
+      return Component.translatable(
+         ClientTelemetry.isFor(this.netId) && ClientTelemetry.followers() > 0 ? "screen.airwar.feed.release_group" : "screen.airwar.feed.lead_group"
+      );
+   }
+
+   private int groupSize() {
+      if (this.minecraft != null && this.minecraft.player != null) {
+         for (InteractionHand var4 : InteractionHand.values()) {
+            ItemStack var5 = this.minecraft.player.getItemInHand(var4);
+            if (var5.getItem() instanceof RemoteControlItem) {
+               return ((List)var5.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of())).size();
             }
-            FeedUi.arrange(this, this.font, this.width);
-            return;
-        }
-        this.missingTicks = 0;
-        if (this.manualButton != null) {
+         }
+
+         return 0;
+      } else {
+         return 0;
+      }
+   }
+
+   private Component manualLabel() {
+      ClientDroneStore.ClientDrone var1 = this.drone();
+      return Component.translatable(var1 != null && var1.manual() ? "screen.airwar.feed.manual_on" : "screen.airwar.feed.manual_off");
+   }
+
+   private Component lookLabel() {
+      return Component.translatable(this.freeLook ? "screen.airwar.feed.look_free" : "screen.airwar.feed.look_locked");
+   }
+
+   private void command(int var1) {
+      PacketDistributor.sendToServer(new DroneCommandPayload(this.netId, var1), new CustomPacketPayload[0]);
+   }
+
+   public boolean isPauseScreen() {
+      return false;
+   }
+
+   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
+   }
+
+   public void tick() {
+      HornetClient.tick(this.drone());
+      FlightMode.screenTick();
+      if (this.destructArmed != 0L && System.currentTimeMillis() - this.destructArmed >= 3000L) {
+         this.destructArmed = 0L;
+         this.destructButton.setMessage(Component.translatable("screen.airwar.feed.self_destruct"));
+      }
+
+      ClientDroneStore.ClientDrone var1 = this.drone();
+      if (var1 == null) {
+         if (++this.missingTicks > 40) {
+            this.onClose();
+         }
+
+         FeedUi.arrange(this, super.font, super.width);
+      } else {
+         this.missingTicks = 0;
+         if (this.manualButton != null) {
             this.manualButton.setMessage(this.manualLabel());
-            boolean bl = this.manualButton.active = !clientDrone.state().isRecovering();
-        }
-        if (this.groupButton != null) {
+            this.manualButton.active = !var1.state().isRecovering();
+         }
+
+         if (this.groupButton != null) {
             this.groupButton.setMessage(this.groupLabel());
-        }
-        if (this.landButton != null) {
-            boolean bl = this.landButton.active = !clientDrone.state().isRecovering() && !clientDrone.engineDead();
-        }
-        if (!this.freeLook && this.minecraft != null && this.minecraft.player != null) {
-            this.minecraft.player.setYRot(clientDrone.lerpYaw(1.0f));
-            this.minecraft.player.setXRot(clientDrone.lerpPitch(1.0f));
-        }
-        this.sendInput(clientDrone);
-        FeedUi.arrange(this, this.font, this.width);
-    }
+         }
 
-    private void sendInput(ClientDroneStore.ClientDrone clientDrone) {
-        if (ChuikaClient.isChuika(this)) {
-            return;
-        }
-        if (!clientDrone.manual() || this.minecraft == null) {
+         if (this.landButton != null) {
+            this.landButton.active = !var1.state().isRecovering() && !var1.engineDead();
+         }
+
+         if (!this.freeLook && this.minecraft != null && this.minecraft.player != null) {
+            this.minecraft.player.setYRot(var1.lerpYaw(1.0F));
+            this.minecraft.player.setXRot(var1.lerpPitch(1.0F));
+         }
+
+         this.sendInput(var1);
+         FeedUi.arrange(this, super.font, super.width);
+      }
+   }
+
+   private void sendInput(ClientDroneStore.ClientDrone var1) {
+      if (!ChuikaClient.isChuika(this)) {
+         if (var1.manual() && this.minecraft != null) {
+            long var2 = this.minecraft.getWindow().getWindow();
+            int var4 = 0;
+            if (PadInput.keyDown(var2, 87)) {
+               var4 |= 1;
+            }
+
+            if (PadInput.keyDown(var2, 83)) {
+               var4 |= 4;
+            }
+
+            if (PadInput.keyDown(var2, 65)) {
+               var4 |= 2;
+            }
+
+            if (PadInput.keyDown(var2, 68)) {
+               var4 |= 8;
+            }
+
+            if (PadInput.keyDown(var2, 32)) {
+               var4 |= 16;
+            }
+
+            if (PadInput.keyDown(var2, 340)) {
+               var4 |= 32;
+            }
+
+            if (PadInput.keyDown(var2, 81)) {
+               var4 |= 64;
+            }
+
+            if (PadInput.keyDown(var2, 69)) {
+               var4 |= 128;
+            }
+
+            if (this.angleMode(var1)) {
+               var4 |= 256;
+            }
+
+            var4 = KeyboardAcroClient.tag(FlightMode.apply(var4, var1.lerpYaw(1.0F), var1.lerpPitch(1.0F), var1.kind(), this.netId), var1);
+            if (var4 != AcroQuat.force(this.lastInputMask, var4)) {
+               this.lastInputMask = var4;
+               PacketDistributor.sendToServer(new DroneInputPayload(this.netId, var4), new CustomPacketPayload[0]);
+            }
+         } else {
             if (this.lastInputMask != 0) {
-                this.lastInputMask = 0;
-                PacketDistributor.sendToServer((CustomPacketPayload)new DroneInputPayload(this.netId, 0), (CustomPacketPayload[])new CustomPacketPayload[0]);
+               this.lastInputMask = 0;
+               PacketDistributor.sendToServer(new DroneInputPayload(this.netId, 0), new CustomPacketPayload[0]);
             }
-            return;
-        }
-        long l = this.minecraft.getWindow().getWindow();
-        int n = 0;
-        if (PadInput.keyDown(l, 87)) {
-            n |= 1;
-        }
-        if (PadInput.keyDown(l, 83)) {
-            n |= 4;
-        }
-        if (PadInput.keyDown(l, 65)) {
-            n |= 2;
-        }
-        if (PadInput.keyDown(l, 68)) {
-            n |= 8;
-        }
-        if (PadInput.keyDown(l, 32)) {
-            n |= 0x10;
-        }
-        if (PadInput.keyDown(l, 340)) {
-            n |= 0x20;
-        }
-        if (PadInput.keyDown(l, 81)) {
-            n |= 0x40;
-        }
-        if (PadInput.keyDown(l, 69)) {
-            n |= 0x80;
-        }
-        if (this.angleMode(clientDrone)) {
-            n |= 0x100;
-        }
-        if ((n = KeyboardAcroClient.tag(FlightMode.apply(n, clientDrone.lerpYaw(1.0f), clientDrone.lerpPitch(1.0f), (Object)clientDrone.kind(), this.netId), clientDrone)) != AcroQuat.force(this.lastInputMask, n)) {
-            this.lastInputMask = n;
-            PacketDistributor.sendToServer((CustomPacketPayload)new DroneInputPayload(this.netId, n), (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+         }
+      }
+   }
 
-    private static boolean isKeyDown(long l, int n) {
-        return GLFW.glfwGetKey((long)l, (int)n) == 1;
-    }
+   private static boolean isKeyDown(long var0, int var2) {
+      return GLFW.glfwGetKey(var0, var2) == 1;
+   }
 
-    public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
-        super.render(guiGraphics, n, n2, f);
-        ClientDroneStore.ClientDrone clientDrone = this.drone();
-        if (clientDrone == null) {
-            FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)"screen.airwar.feed.no_signal").withStyle(ChatFormatting.BOLD), this.width / 2, this.height / 2, Theme.map(-43691));
-            return;
-        }
-        FlightMode.drawOverlay(guiGraphics, this.width, this.height, clientDrone);
-        this.renderFrame(guiGraphics, clientDrone);
-        this.renderTelemetry(guiGraphics, clientDrone);
-        this.renderHeading(guiGraphics, clientDrone);
-        this.renderReticle(guiGraphics);
-        if (clientDrone.manual()) {
-            boolean bl = QuadSpec.of(clientDrone.kind()) != null;
-            FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)(bl ? "screen.airwar.feed.controls_fpv" : "screen.airwar.feed.controls")), this.width / 2, this.height - 40, Theme.map(-1184275));
-            if (bl) {
-                this.renderSticks(guiGraphics, clientDrone);
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      super.render(var1, var2, var3, var4);
+      ClientDroneStore.ClientDrone var5 = this.drone();
+      if (var5 == null) {
+         FeedUi.hint(
+            var1,
+            this.font,
+            Component.translatable("screen.airwar.feed.no_signal").withStyle(ChatFormatting.BOLD),
+            this.width / 2,
+            this.height / 2,
+            Theme.map(-43691)
+         );
+      } else {
+         FlightMode.drawOverlay(var1, super.width, super.height, var5);
+         this.renderFrame(var1, var5);
+         this.renderTelemetry(var1, var5);
+         this.renderHeading(var1, var5);
+         this.renderReticle(var1);
+         if (var5.manual()) {
+            boolean var6 = QuadSpec.of(var5.kind()) != null;
+            FeedUi.hint(
+               var1,
+               this.font,
+               Component.translatable(var6 ? "screen.airwar.feed.controls_fpv" : "screen.airwar.feed.controls"),
+               this.width / 2,
+               this.height - 40,
+               Theme.map(-1184275)
+            );
+            if (var6) {
+               this.renderSticks(var1, var5);
             }
-        }
-    }
+         }
+      }
+   }
 
-    private void renderSticks(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
-        if (ChuikaClient.isChuika(this)) {
-            return;
-        }
-        int n = this.width - 30 - 127;
-        int n2 = 84;
-        this.line(guiGraphics, n, n2, "screen.airwar.feed.throttle", Math.round(Mth.clamp((float)clientDrone.throttle(), (float)0.0f, (float)1.0f) * 100.0f) + " %");
-        this.line(guiGraphics, n, n2 + 11, "screen.airwar.feed.flight_mode", Component.translatable((String)(this.angleMode(clientDrone) ? FlightMode.angleKey() : MouseAcro.acroKey())).getString());
-        int n3 = this.width - 30;
-        int n4 = n2 + 26;
-        int n5 = n4 + 60;
-        guiGraphics.fill(n3 - 4, n4, n3, n5, Theme.map(-4934476));
-        int n6 = n5 - Math.round(Mth.clamp((float)clientDrone.throttle(), (float)0.0f, (float)1.0f) * (float)(n5 - n4));
-        guiGraphics.fill(n3 - 4, n6, n3, n5, Theme.map(-1184275));
-    }
+   private void renderSticks(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
+      if (!ChuikaClient.isChuika(this)) {
+         int var3 = this.width - 30 - 127;
+         byte var4 = 84;
+         this.line(var1, var3, var4, "screen.airwar.feed.throttle", Math.round(Mth.clamp(var2.throttle(), 0.0F, 1.0F) * 100.0F) + " %");
+         this.line(
+            var1,
+            var3,
+            var4 + 11,
+            "screen.airwar.feed.flight_mode",
+            Component.translatable(this.angleMode(var2) ? FlightMode.angleKey() : MouseAcro.acroKey()).getString()
+         );
+         int var5 = this.width - 30;
+         int var6 = var4 + 26;
+         int var7 = var6 + 60;
+         var1.fill(var5 - 4, var6, var5, var7, Theme.map(-4934476));
+         int var8 = var7 - Math.round(Mth.clamp(var2.throttle(), 0.0F, 1.0F) * (float)(var7 - var6));
+         var1.fill(var5 - 4, var8, var5, var7, Theme.map(-1184275));
+      }
+   }
 
-    private void renderFrame(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        guiGraphics.blit(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/gui/feed_vignette.png"), 0, 0, this.width, this.height, 0.0f, 0.0f, 512, 512, 512, 512);
-        if (JamClient.locked()) {
-            return;
-        }
-        int n = 24;
-        int n2 = this.width - n;
-        int n3 = this.height - n;
-        int n4 = 22;
-        this.drawCorner(guiGraphics, n, n, n4, 1, 1);
-        this.drawCorner(guiGraphics, n2, n, n4, -1, 1);
-        this.drawCorner(guiGraphics, n, n3, n4, 1, -1);
-        this.drawCorner(guiGraphics, n2, n3, n4, -1, -1);
-        if (clientDrone.age() / 10 % 2 == 0) {
-            guiGraphics.fill(n + 4, n - -4, n + 10, n - -10, Theme.map(-43691));
-        }
-        guiGraphics.drawString(this.font, (Component)Component.literal((String)"REC"), n + 14, n - -3, Theme.map(-43691), false);
-        guiGraphics.drawString(this.font, (Component)Component.translatable((String)clientDrone.kind().getTranslationKey()).withStyle(ChatFormatting.BOLD), n, n3 + 6, Theme.map(-1184275), false);
-    }
+   private void renderFrame(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
+      RenderSystem.enableBlend();
+      RenderSystem.defaultBlendFunc();
+      var1.blit(
+         ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/feed_vignette.png"), 0, 0, this.width, this.height, 0.0F, 0.0F, 512, 512, 512, 512
+      );
+      if (!JamClient.locked()) {
+         byte var3 = 24;
+         int var4 = this.width - var3;
+         int var5 = this.height - var3;
+         byte var6 = 22;
+         this.drawCorner(var1, var3, var3, var6, 1, 1);
+         this.drawCorner(var1, var4, var3, var6, -1, 1);
+         this.drawCorner(var1, var3, var5, var6, 1, -1);
+         this.drawCorner(var1, var4, var5, var6, -1, -1);
+         if (var2.age() / 10 % 2 == 0) {
+            var1.fill(var3 + 4, var3 - -4, var3 + 10, var3 - -10, Theme.map(-43691));
+         }
 
-    private void drawCorner(GuiGraphics guiGraphics, int n, int n2, int n3, int n4, int n5) {
-        int n6 = 2;
-        int n7 = n4 > 0 ? n : n - n3;
-        int n8 = n4 > 0 ? n + n3 : n;
-        guiGraphics.fill(n7, n2, n8, n2 + n6, Theme.map(-1184275));
-        int n9 = n5 > 0 ? n2 : n2 - n3;
-        int n10 = n5 > 0 ? n2 + n3 : n2;
-        guiGraphics.fill(n, n9, n + n6, n10, Theme.map(-1184275));
-    }
+         var1.drawString(this.font, Component.literal("REC"), var3 + 14, var3 - -3, Theme.map(-43691), false);
+         var1.drawString(
+            this.font, Component.translatable(var2.kind().getTranslationKey()).withStyle(ChatFormatting.BOLD), var3, var5 + 6, Theme.map(-1184275), false
+         );
+      }
+   }
 
-    private void renderTelemetry(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
-        if (JamClient.locked()) {
-            return;
-        }
-        int n = 30;
-        int n2 = 46;
-        int n3 = 11;
-        Vec3 vec3 = clientDrone.position();
-        double d = clientDrone.speed() * 20.0 * 3.6;
-        boolean bl = ClientTelemetry.isFor(this.netId);
-        BlockPos blockPos = ClientTelemetry.target();
-        double d2 = vec3.distanceTo(Vec3.atCenterOf((Vec3i)blockPos));
-        String string = Component.translatable((String)"screen.airwar.feed.unit.metre").getString();
-        String string2 = Component.translatable((String)"screen.airwar.feed.unit.speed").getString();
-        int n4 = bl ? Mth.clamp((int)(ClientTelemetry.fuel() * 100 / AirSystemConfig.droneFlightTicks()), (int)0, (int)100) : 0;
-        this.line(guiGraphics, n, n2, "screen.airwar.feed.state", Component.translatable((String)("state.airwar." + clientDrone.state().name().toLowerCase())).getString());
-        this.line(guiGraphics, n, n2 + n3, "screen.airwar.feed.altitude", "%.0f %s".formatted(vec3.y, string));
-        this.line(guiGraphics, n, n2 + n3 * 2, "screen.airwar.feed.speed", "%.0f %s".formatted(d, string2));
-        this.line(guiGraphics, n, n2 + n3 * 3, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(vec3.x, vec3.y, vec3.z));
-        this.line(guiGraphics, n, n2 + n3 * 4, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
-        this.line(guiGraphics, n, n2 + n3 * 5, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(d2, string) : "\u2014");
-        this.line(guiGraphics, n, n2 + n3 * 6, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
-        if (bl && clientDrone.kind().getRole() == DroneKind.Role.STRIKE) {
-            this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
-        } else if (bl && ClientTelemetry.followers() > 0) {
-            this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
-        }
-        if (clientDrone.state().isRecovering()) {
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)CargoStore.feedKey("screen.airwar.feed.returning", clientDrone)).withStyle(ChatFormatting.BOLD), n, n2 + n3 * 8, Theme.map(-1184275), true);
-        }
-        if (clientDrone.engineDead()) {
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.engine_lost").withStyle(ChatFormatting.BOLD), n, n2 + n3 * 9, Theme.map(-43691), true);
-        }
-        if (bl && ClientTelemetry.hitsLeft() < clientDrone.kind().getCoreHits()) {
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.damage", (Object[])new Object[]{ClientTelemetry.hitsLeft()}), n, n2 + n3 * 10, Theme.map(-43691), true);
-        }
-    }
+   private void drawCorner(GuiGraphics var1, int var2, int var3, int var4, int var5, int var6) {
+      byte var7 = 2;
+      int var8 = var5 > 0 ? var2 : var2 - var4;
+      int var9 = var5 > 0 ? var2 + var4 : var2;
+      var1.fill(var8, var3, var9, var3 + var7, Theme.map(-1184275));
+      int var10 = var6 > 0 ? var3 : var3 - var4;
+      int var11 = var6 > 0 ? var3 + var4 : var3;
+      var1.fill(var2, var10, var2 + var7, var11, Theme.map(-1184275));
+   }
 
-    private void line(GuiGraphics guiGraphics, int n, int n2, String string, String string2) {
-        guiGraphics.drawString(this.font, (Component)Component.translatable((String)string), n, n2, Theme.map(-4934476), false);
-        guiGraphics.drawString(this.font, (Component)Component.literal((String)string2), n + 92, n2, Theme.map(-1184275), false);
-    }
+   private void renderTelemetry(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
+      if (!JamClient.locked()) {
+         byte var3 = 30;
+         byte var4 = 46;
+         byte var5 = 11;
+         Vec3 var6 = var2.position();
+         double var7 = var2.speed() * 20.0 * 3.6;
+         boolean var9 = ClientTelemetry.isFor(this.netId);
+         BlockPos var10 = ClientTelemetry.target();
+         double var11 = var6.distanceTo(Vec3.atCenterOf(var10));
+         String var13 = Component.translatable("screen.airwar.feed.unit.metre").getString();
+         String var14 = Component.translatable("screen.airwar.feed.unit.speed").getString();
+         int var15 = var9 ? Mth.clamp(ClientTelemetry.fuel() * 100 / AirSystemConfig.droneFlightTicks(), 0, 100) : 0;
+         this.line(var1, var3, var4, "screen.airwar.feed.state", Component.translatable("state.airwar." + var2.state().name().toLowerCase()).getString());
+         this.line(var1, var3, var4 + var5, "screen.airwar.feed.altitude", "%.0f %s".formatted(var6.y, var13));
+         this.line(var1, var3, var4 + var5 * 2, "screen.airwar.feed.speed", "%.0f %s".formatted(var7, var14));
+         this.line(var1, var3, var4 + var5 * 3, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(var6.x, var6.y, var6.z));
+         this.line(
+            var1,
+            var3,
+            var4 + var5 * 4,
+            "screen.airwar.feed.target",
+            var9 && ClientTelemetry.hasTarget() ? var10.getX() + " " + var10.getY() + " " + var10.getZ() : "—"
+         );
+         this.line(var1, var3, var4 + var5 * 5, "screen.airwar.feed.distance", var9 && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(var11, var13) : "—");
+         this.line(var1, var3, var4 + var5 * 6, "screen.airwar.feed.fuel", var9 ? var15 + " %" : "—");
+         if (var9 && var2.kind().getRole() == DroneKind.Role.STRIKE) {
+            this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
+         } else if (var9 && ClientTelemetry.followers() > 0) {
+            this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
+         }
 
-    private void renderHeading(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
-        if (JamClient.locked()) {
-            return;
-        }
-        int n = this.width / 2;
-        int n2 = 34;
-        int n3 = 90;
-        guiGraphics.fill(n - n3, n2, n + n3, n2 + 1, Theme.map(-4934476));
-        float f = Mth.wrapDegrees((float)FlightMode.hudYaw(clientDrone.lerpYaw(1.0f)));
-        for (int i = -180; i < 180; i += 15) {
-            float f2 = Mth.degreesDifference((float)f, (float)i);
-            if (Math.abs(f2) > 60.0f) continue;
-            int n4 = n + (int)(f2 / 60.0f * (float)n3);
-            boolean bl = i % 45 == 0;
-            guiGraphics.fill(n4, n2 - (bl ? 5 : 3), n4 + 1, n2, bl ? Theme.map(-1184275) : Theme.map(-4934476));
-            if (!bl) continue;
-            guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)String.valueOf((i + 360) % 360)), n4, n2 + 3, Theme.map(-4934476));
-        }
-        guiGraphics.fill(n - 1, n2 - 8, n + 1, n2 + 1, Theme.map(-43691));
-    }
+         if (var2.state().isRecovering()) {
+            var1.drawString(
+               this.font,
+               Component.translatable(CargoStore.feedKey("screen.airwar.feed.returning", var2)).withStyle(ChatFormatting.BOLD),
+               var3,
+               var4 + var5 * 8,
+               Theme.map(-1184275),
+               true
+            );
+         }
 
-    private void renderReticle(GuiGraphics guiGraphics) {
-        if (JamClient.locked()) {
-            return;
-        }
-        int n = this.width / 2;
-        int n2 = this.height / 2;
-        int n3 = 6;
-        int n4 = 10;
-        guiGraphics.fill(n - n3 - n4, n2, n - n3, n2 + 1, Theme.map(-1184275));
-        guiGraphics.fill(n + n3, n2, n + n3 + n4, n2 + 1, Theme.map(-1184275));
-        guiGraphics.fill(n, n2 - n3 - n4, n + 1, n2 - n3, Theme.map(-1184275));
-        guiGraphics.fill(n, n2 + n3, n + 1, n2 + n3 + n4, Theme.map(-1184275));
-        guiGraphics.fill(n, n2, n + 1, n2 + 1, Theme.map(-43691));
-    }
+         if (var2.engineDead()) {
+            var1.drawString(
+               this.font,
+               Component.translatable("screen.airwar.feed.engine_lost").withStyle(ChatFormatting.BOLD),
+               var3,
+               var4 + var5 * 9,
+               Theme.map(-43691),
+               true
+            );
+         }
 
-    public boolean keyPressed(int n, int n2, int n3) {
-        ClientDroneStore.ClientDrone clientDrone = this.drone();
-        if (n == 82 && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
-            this.angleMode = FlightMode.next();
-            return true;
-        }
-        if (n == 71 && this.groupButton != null) {
-            this.command(7);
-            return true;
-        }
-        return DroneFeedScreen.isControlKey(n) || super.keyPressed(n, n2, n3);
-    }
+         if (var9 && ClientTelemetry.hitsLeft() < var2.kind().getCoreHits()) {
+            var1.drawString(
+               this.font,
+               Component.translatable("screen.airwar.feed.damage", new Object[]{ClientTelemetry.hitsLeft()}),
+               var3,
+               var4 + var5 * 10,
+               Theme.map(-43691),
+               true
+            );
+         }
+      }
+   }
 
-    public boolean keyReleased(int n, int n2, int n3) {
-        return DroneFeedScreen.isControlKey(n) || super.keyReleased(n, n2, n3);
-    }
+   private void line(GuiGraphics var1, int var2, int var3, String var4, String var5) {
+      var1.drawString(this.font, Component.translatable(var4), var2, var3, Theme.map(-4934476), false);
+      var1.drawString(this.font, Component.literal(var5), var2 + 92, var3, Theme.map(-1184275), false);
+   }
 
-    private static boolean isControlKey(int n) {
-        return n == 87 || n == 65 || n == 83 || n == 68 || n == 32 || n == 340 || n == 81 || n == 69;
-    }
+   private void renderHeading(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
+      if (!JamClient.locked()) {
+         int var3 = this.width / 2;
+         byte var4 = 34;
+         byte var5 = 90;
+         var1.fill(var3 - var5, var4, var3 + var5, var4 + 1, Theme.map(-4934476));
+         float var6 = Mth.wrapDegrees(FlightMode.hudYaw(var2.lerpYaw(1.0F)));
 
-    public void onClose() {
-        FlightMode.onClose();
-        this.command(2);
-        super.onClose();
-    }
+         for (short var7 = -180; var7 < 180; var7 += 15) {
+            float var8 = Mth.degreesDifference(var6, (float)var7);
+            if (!(Math.abs(var8) > 60.0F)) {
+               int var9 = var3 + (int)(var8 / 60.0F * (float)var5);
+               boolean var10 = var7 % 45 == 0;
+               var1.fill(var9, var4 - (var10 ? 5 : 3), var9 + 1, var4, var10 ? Theme.map(-1184275) : Theme.map(-4934476));
+               if (var10) {
+                  var1.drawCenteredString(this.font, Component.literal(String.valueOf((var7 + 360) % 360)), var9, var4 + 3, Theme.map(-4934476));
+               }
+            }
+         }
 
-    public boolean mouseClicked(double d, double d2, int n) {
-        if (FlightMode.swallowClicks()) {
-            return true;
-        }
-        return super.mouseClicked(d, d2, n);
-    }
+         var1.fill(var3 - 1, var4 - 8, var3 + 1, var4 + 1, Theme.map(-43691));
+      }
+   }
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (com.rbxlu.airsystem.client.FeedCamExt.scrolled(scrollY)) {
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-    }
+   private void renderReticle(GuiGraphics var1) {
+      if (!JamClient.locked()) {
+         int var2 = this.width / 2;
+         int var3 = this.height / 2;
+         byte var4 = 6;
+         byte var5 = 10;
+         var1.fill(var2 - var4 - var5, var3, var2 - var4, var3 + 1, Theme.map(-1184275));
+         var1.fill(var2 + var4, var3, var2 + var4 + var5, var3 + 1, Theme.map(-1184275));
+         var1.fill(var2, var3 - var4 - var5, var2 + 1, var3 - var4, Theme.map(-1184275));
+         var1.fill(var2, var3 + var4, var2 + 1, var3 + var4 + var5, Theme.map(-1184275));
+         var1.fill(var2, var3, var2 + 1, var3 + 1, Theme.map(-43691));
+      }
+   }
+
+   public boolean keyPressed(int var1, int var2, int var3) {
+      ClientDroneStore.ClientDrone var4 = this.drone();
+      if (var1 == 82 && var4 != null && QuadSpec.of(var4.kind()) != null) {
+         this.angleMode = FlightMode.next();
+         return true;
+      } else if (var1 == 71 && this.groupButton != null) {
+         this.command(7);
+         return true;
+      } else {
+         return isControlKey(var1) || super.keyPressed(var1, var2, var3);
+      }
+   }
+
+   public boolean keyReleased(int var1, int var2, int var3) {
+      return isControlKey(var1) || super.keyReleased(var1, var2, var3);
+   }
+
+   private static boolean isControlKey(int var0) {
+      return var0 == 87 || var0 == 65 || var0 == 83 || var0 == 68 || var0 == 32 || var0 == 340 || var0 == 81 || var0 == 69;
+   }
+
+   public void onClose() {
+      FlightMode.onClose();
+      this.command(2);
+      super.onClose();
+   }
+
+   public boolean mouseClicked(double var1, double var3, int var5) {
+      return FlightMode.swallowClicks() ? true : super.mouseClicked(var1, var3, var5);
+   }
+
+   @Override
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+      if (com.rbxlu.airsystem.client.FeedCamExt.scrolled(scrollY)) {
+         return true;
+      }
+      return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+   }
 }
-

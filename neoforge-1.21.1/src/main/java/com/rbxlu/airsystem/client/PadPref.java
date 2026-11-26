@@ -1,201 +1,177 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.PadAxis;
-import com.rbxlu.airsystem.client.PadButton;
-import com.rbxlu.airsystem.client.Theme;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Properties;
 
 public final class PadPref {
-    private static final Properties PROPS = new Properties();
-    private static boolean loaded;
-    private final String key;
-    private final Object def;
-    private final int min;
-    private final int max;
-    private final int kind;
-    private final Class<? extends Enum> et;
-    public static final PadPref ROLL;
-    public static final PadPref PITCH;
-    public static final PadPref YAW;
-    public static final PadPref THROTTLE;
-    public static final PadPref FORWARD;
-    public static final PadPref BRAKE;
-    public static final PadPref SENS;
-    public static final PadPref DEADZONE;
-    public static final PadPref CURVE;
-    public static final PadPref INVERT;
-    public static final PadPref LAYOUT;
-    public static final PadPref HUE;
+   private static final Properties PROPS = new Properties();
+   private static boolean loaded;
+   private final String key;
+   private final Object def;
+   private final int min;
+   private final int max;
+   private final int kind;
+   private final Class<? extends Enum> et;
+   public static final PadPref ROLL = axis("padBindRoll", PadAxis.RIGHT_STICK_X);
+   public static final PadPref PITCH = axis("padBindPitch", PadAxis.RIGHT_STICK_Y);
+   public static final PadPref YAW = axis("padBindYaw", PadAxis.LEFT_STICK_X);
+   public static final PadPref THROTTLE = axis("padBindThrottle", PadAxis.LEFT_STICK_Y);
+   public static final PadPref FORWARD = btn("padBindForward", PadButton.RT);
+   public static final PadPref BRAKE = btn("padBindBrake", PadButton.LT);
+   public static final PadPref SENS = num("padSensitivity", 60, 10, 200);
+   public static final PadPref DEADZONE = num("padDeadzone", 10, 0, 40);
+   public static final PadPref CURVE = num("padCurve", 40, 0, 100);
+   public static final PadPref INVERT = new PadPref("padInvertPitch", Boolean.FALSE, 0, 0, 1, null);
+   public static final PadPref LAYOUT = num("padLayout", 0, 0, 3);
+   public static final PadPref HUE = num("uiHue", 215, 0, 420);
 
-    private static File file() {
-        return new File("config", "airwar-pad.properties");
-    }
+   private static File file() {
+      return new File("config", "airwar-pad.properties");
+   }
 
-    private static synchronized void load() {
-        if (loaded) {
-            return;
-        }
-        loaded = true;
-        try (FileInputStream fileInputStream = new FileInputStream(PadPref.file());){
-            PROPS.load(fileInputStream);
-        }
-        catch (Throwable throwable) {
-            // empty catch block
-        }
-    }
+   private static synchronized void load() {
+      if (!loaded) {
+         loaded = true;
 
-    public static synchronized void flush() {
-        try {
-            File file = PadPref.file();
-            if (file.getParentFile() != null) {
-                file.getParentFile().mkdirs();
-            }
-            try (FileOutputStream fileOutputStream = new FileOutputStream(file);){
-                PROPS.store(fileOutputStream, "AirWar gamepad and UI settings");
-            }
-        }
-        catch (Throwable throwable) {
-            System.err.println("[AirWar] cannot save pad settings: " + String.valueOf(throwable));
-        }
-    }
+         try (FileInputStream var0 = new FileInputStream(file())) {
+            PROPS.load(var0);
+         } catch (Throwable var5) {
+         }
+      }
+   }
 
-    private PadPref(String string, Object object, int n, int n2, int n3, Class<? extends Enum> clazz) {
-        this.key = string;
-        this.def = object;
-        this.min = n;
-        this.max = n2;
-        this.kind = n3;
-        this.et = clazz;
-    }
+   public static synchronized void flush() {
+      try {
+         File var0 = file();
+         if (var0.getParentFile() != null) {
+            var0.getParentFile().mkdirs();
+         }
 
-    private static PadPref num(String string, int n, int n2, int n3) {
-        return new PadPref(string, n, n2, n3, 0, null);
-    }
+         try (FileOutputStream var1 = new FileOutputStream(var0)) {
+            PROPS.store(var1, "AirWar gamepad and UI settings");
+         }
+      } catch (Throwable var6) {
+         System.err.println("[AirWar] cannot save pad settings: " + var6);
+      }
+   }
 
-    private static PadPref axis(String string, PadAxis padAxis) {
-        return new PadPref(string, (Object)padAxis, 0, 0, 2, PadAxis.class);
-    }
+   private PadPref(String var1, Object var2, int var3, int var4, int var5, Class<? extends Enum> var6) {
+      this.key = var1;
+      this.def = var2;
+      this.min = var3;
+      this.max = var4;
+      this.kind = var5;
+      this.et = var6;
+   }
 
-    private static PadPref btn(String string, PadButton padButton) {
-        return new PadPref(string, (Object)padButton, 0, 0, 2, PadButton.class);
-    }
+   private static PadPref num(String var0, int var1, int var2, int var3) {
+      return new PadPref(var0, var1, var2, var3, 0, null);
+   }
 
-    public int min() {
-        return this.min;
-    }
+   private static PadPref axis(String var0, PadAxis var1) {
+      return new PadPref(var0, var1, 0, 0, 2, PadAxis.class);
+   }
 
-    public int max() {
-        return this.max;
-    }
+   private static PadPref btn(String var0, PadButton var1) {
+      return new PadPref(var0, var1, 0, 0, 2, PadButton.class);
+   }
 
-    public Object get() {
-        PadPref.load();
-        String string = PROPS.getProperty(this.key);
-        if (string == null) {
-            return this.def;
-        }
-        try {
+   public int min() {
+      return this.min;
+   }
+
+   public int max() {
+      return this.max;
+   }
+
+   public Object get() {
+      load();
+      String var1 = PROPS.getProperty(this.key);
+      if (var1 == null) {
+         return this.def;
+      } else {
+         try {
             switch (this.kind) {
-                case 0: {
-                    return Math.max(this.min, Math.min(this.max, Integer.parseInt(string.trim())));
-                }
-                case 1: {
-                    return Boolean.parseBoolean(string.trim());
-                }
+               case 0:
+                  return Math.max(this.min, Math.min(this.max, Integer.parseInt(var1.trim())));
+               case 1:
+                  return Boolean.parseBoolean(var1.trim());
+               default:
+                  return Enum.valueOf(this.et, var1.trim());
             }
-            return Enum.valueOf(this.et, string.trim());
-        }
-        catch (Throwable throwable) {
+         } catch (Throwable var3) {
             return this.def;
-        }
-    }
+         }
+      }
+   }
 
-    public int intValue() {
-        return (Integer)this.get();
-    }
+   public int intValue() {
+      return (Integer)this.get();
+   }
 
-    public boolean bool() {
-        return (Boolean)this.get();
-    }
+   public boolean bool() {
+      return (Boolean)this.get();
+   }
 
-    public void set(Object object) {
-        PadPref.load();
-        if (this.kind == 0 && object instanceof Number) {
-            object = Math.max(this.min, Math.min(this.max, ((Number)object).intValue()));
-        }
-        PROPS.setProperty(this.key, object instanceof Enum ? ((Enum)object).name() : String.valueOf(object));
-        if (this == HUE) {
-            Theme.invalidate();
-        }
-    }
+   public void set(Object var1) {
+      load();
+      if (this.kind == 0 && var1 instanceof Number) {
+         var1 = Math.max(this.min, Math.min(this.max, ((Number)var1).intValue()));
+      }
 
-    public void save() {
-        PadPref.flush();
-    }
+      PROPS.setProperty(this.key, var1 instanceof Enum ? ((Enum)var1).name() : String.valueOf(var1));
+      if (this == HUE) {
+         Theme.invalidate();
+      }
+   }
 
-    public static double sens() {
-        return (double)SENS.intValue() / 100.0;
-    }
+   public void save() {
+      flush();
+   }
 
-    public static double deadzone() {
-        return (double)DEADZONE.intValue() / 100.0;
-    }
+   public static double sens() {
+      return (double)SENS.intValue() / 100.0;
+   }
 
-    public static double curve() {
-        return (double)CURVE.intValue() / 100.0;
-    }
+   public static double deadzone() {
+      return (double)DEADZONE.intValue() / 100.0;
+   }
 
-    public static boolean invert() {
-        return INVERT.bool();
-    }
+   public static double curve() {
+      return (double)CURVE.intValue() / 100.0;
+   }
 
-    public static int layout() {
-        return LAYOUT.intValue();
-    }
+   public static boolean invert() {
+      return INVERT.bool();
+   }
 
-    public static PadAxis roll() {
-        return (PadAxis)((Object)ROLL.get());
-    }
+   public static int layout() {
+      return LAYOUT.intValue();
+   }
 
-    public static PadAxis pitch() {
-        return (PadAxis)((Object)PITCH.get());
-    }
+   public static PadAxis roll() {
+      return (PadAxis)ROLL.get();
+   }
 
-    public static PadAxis yaw() {
-        return (PadAxis)((Object)YAW.get());
-    }
+   public static PadAxis pitch() {
+      return (PadAxis)PITCH.get();
+   }
 
-    public static PadAxis throttle() {
-        return (PadAxis)((Object)THROTTLE.get());
-    }
+   public static PadAxis yaw() {
+      return (PadAxis)YAW.get();
+   }
 
-    public static PadButton forward() {
-        return (PadButton)((Object)FORWARD.get());
-    }
+   public static PadAxis throttle() {
+      return (PadAxis)THROTTLE.get();
+   }
 
-    public static PadButton brake() {
-        return (PadButton)((Object)BRAKE.get());
-    }
+   public static PadButton forward() {
+      return (PadButton)FORWARD.get();
+   }
 
-    static {
-        ROLL = PadPref.axis("padBindRoll", PadAxis.RIGHT_STICK_X);
-        PITCH = PadPref.axis("padBindPitch", PadAxis.RIGHT_STICK_Y);
-        YAW = PadPref.axis("padBindYaw", PadAxis.LEFT_STICK_X);
-        THROTTLE = PadPref.axis("padBindThrottle", PadAxis.LEFT_STICK_Y);
-        FORWARD = PadPref.btn("padBindForward", PadButton.RT);
-        BRAKE = PadPref.btn("padBindBrake", PadButton.LT);
-        SENS = PadPref.num("padSensitivity", 60, 10, 200);
-        DEADZONE = PadPref.num("padDeadzone", 10, 0, 40);
-        CURVE = PadPref.num("padCurve", 40, 0, 100);
-        INVERT = new PadPref("padInvertPitch", Boolean.FALSE, 0, 0, 1, null);
-        LAYOUT = PadPref.num("padLayout", 0, 0, 3);
-        HUE = PadPref.num("uiHue", 215, 0, 420);
-    }
+   public static PadButton brake() {
+      return (PadButton)BRAKE.get();
+   }
 }
-

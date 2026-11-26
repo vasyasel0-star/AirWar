@@ -1,19 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  it.unimi.dsi.fastutil.longs.LongIterator
- *  it.unimi.dsi.fastutil.longs.LongOpenHashSet
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.util.Mth
- *  net.minecraft.world.level.ChunkPos
- *  net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent
- *  net.neoforged.neoforge.common.world.chunk.TicketController
- */
 package com.rbxlu.airsystem.util;
 
-import com.rbxlu.airsystem.util.AirSystemConfig;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.HashMap;
@@ -27,80 +13,83 @@ import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
 public final class ChunkForcing {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"drone_flight");
-    public static final TicketController CONTROLLER = new TicketController(ID);
-    private static final Map<UUID, Held> FORCED = new HashMap<UUID, Held>();
+   private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("airwar", "drone_flight");
+   public static final TicketController CONTROLLER = new TicketController(ID);
+   private static final Map<UUID, ChunkForcing.Held> FORCED = new HashMap<>();
 
-    public static void register(RegisterTicketControllersEvent registerTicketControllersEvent) {
-        registerTicketControllersEvent.register(CONTROLLER);
-    }
+   public static void register(RegisterTicketControllersEvent var0) {
+      var0.register(CONTROLLER);
+   }
 
-    public static void follow(ServerLevel serverLevel, UUID uUID2, double d, double d2, double d3, double d4) {
-        int n;
-        int n2 = AirSystemConfig.chunkLoadRadius();
-        n2 = Math.min(n2, 1);
-        long l = ChunkPos.asLong((int)(Mth.floor((double)d) >> 4), (int)(Mth.floor((double)d2) >> 4));
-        Held held = FORCED.computeIfAbsent(uUID2, uUID -> new Held());
-        if (held.center == l && held.radius == n2) {
-            return;
-        }
-        held.center = l;
-        held.radius = n2;
-        int n3 = d3 > 0.05 ? 1 : (n = d3 < -0.05 ? -1 : 0);
-        int n4 = d4 > 0.05 ? 1 : (d4 < -0.05 ? -1 : 0);
-        int n5 = -1;
-        int n6 = 2 * n2 + 1;
-        LongOpenHashSet longOpenHashSet = new LongOpenHashSet(n6 * n6);
-        int n7 = ChunkPos.getX((long)l);
-        int n8 = ChunkPos.getZ((long)l);
-        for (int i = -n2; i <= n2; ++i) {
-            if (n != 0 && i * n < n5) continue;
-            for (int j = -n2; j <= n2; ++j) {
-                if (n4 != 0 && j * n4 < n5) continue;
-                longOpenHashSet.add(ChunkPos.asLong((int)(n7 + i), (int)(n8 + j)));
+   public static void follow(ServerLevel var0, UUID var1, double var2, double var4, double var6, double var8) {
+      int var10 = AirSystemConfig.chunkLoadRadius();
+      var10 = Math.min(var10, 1);
+      long var11 = ChunkPos.asLong(Mth.floor(var2) >> 4, Mth.floor(var4) >> 4);
+      ChunkForcing.Held var13 = FORCED.computeIfAbsent(var1, var0x -> new ChunkForcing.Held());
+      if (var13.center != var11 || var13.radius != var10) {
+         var13.center = var11;
+         var13.radius = var10;
+         int var14 = var6 > 0.05 ? 1 : (var6 < -0.05 ? -1 : 0);
+         int var15 = var8 > 0.05 ? 1 : (var8 < -0.05 ? -1 : 0);
+         byte var16 = -1;
+         int var17 = 2 * var10 + 1;
+         LongOpenHashSet var18 = new LongOpenHashSet(var17 * var17);
+         int var19 = ChunkPos.getX(var11);
+         int var20 = ChunkPos.getZ(var11);
+
+         for (int var21 = -var10; var21 <= var10; var21++) {
+            if (var14 == 0 || var21 * var14 >= var16) {
+               for (int var22 = -var10; var22 <= var10; var22++) {
+                  if (var15 == 0 || var22 * var15 >= var16) {
+                     var18.add(ChunkPos.asLong(var19 + var21, var20 + var22));
+                  }
+               }
             }
-        }
-        LongIterator longIterator = longOpenHashSet.iterator();
-        while (longIterator.hasNext()) {
-            long l2 = longIterator.nextLong();
-            if (!held.chunks.add(l2)) continue;
-            CONTROLLER.forceChunk(serverLevel, uUID2, ChunkPos.getX((long)l2), ChunkPos.getZ((long)l2), true, false);
-        }
-        longIterator = held.chunks.iterator();
-        while (longIterator.hasNext()) {
-            long l3 = longIterator.nextLong();
-            if (longOpenHashSet.contains(l3)) continue;
-            CONTROLLER.forceChunk(serverLevel, uUID2, ChunkPos.getX((long)l3), ChunkPos.getZ((long)l3), false, false);
-            longIterator.remove();
-        }
-    }
+         }
 
-    public static void release(ServerLevel serverLevel, UUID uUID) {
-        Held held = FORCED.remove(uUID);
-        if (held == null) {
-            return;
-        }
-        LongIterator longIterator = held.chunks.iterator();
-        while (longIterator.hasNext()) {
-            long l = longIterator.nextLong();
-            CONTROLLER.forceChunk(serverLevel, uUID, ChunkPos.getX((long)l), ChunkPos.getZ((long)l), false, false);
-        }
-    }
+         LongIterator var25 = var18.iterator();
 
-    public static void clear() {
-        FORCED.clear();
-    }
+         while (var25.hasNext()) {
+            long var27 = var25.nextLong();
+            if (var13.chunks.add(var27)) {
+               CONTROLLER.forceChunk(var0, var1, ChunkPos.getX(var27), ChunkPos.getZ(var27), true, false);
+            }
+         }
 
-    private ChunkForcing() {
-    }
+         var25 = var13.chunks.iterator();
 
-    private static final class Held {
-        private final LongOpenHashSet chunks = new LongOpenHashSet();
-        private long center = Long.MIN_VALUE;
-        private int radius = -1;
+         while (var25.hasNext()) {
+            long var28 = var25.nextLong();
+            if (!var18.contains(var28)) {
+               CONTROLLER.forceChunk(var0, var1, ChunkPos.getX(var28), ChunkPos.getZ(var28), false, false);
+               var25.remove();
+            }
+         }
+      }
+   }
 
-        private Held() {
-        }
-    }
+   public static void release(ServerLevel var0, UUID var1) {
+      ChunkForcing.Held var2 = FORCED.remove(var1);
+      if (var2 != null) {
+         LongIterator var3 = var2.chunks.iterator();
+
+         while (var3.hasNext()) {
+            long var4 = var3.nextLong();
+            CONTROLLER.forceChunk(var0, var1, ChunkPos.getX(var4), ChunkPos.getZ(var4), false, false);
+         }
+      }
+   }
+
+   public static void clear() {
+      FORCED.clear();
+   }
+
+   private ChunkForcing() {
+   }
+
+   private static final class Held {
+      private final LongOpenHashSet chunks = new LongOpenHashSet();
+      private long center = Long.MIN_VALUE;
+      private int radius = -1;
+   }
 }
-

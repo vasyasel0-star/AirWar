@@ -1,54 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.serialization.DynamicOps
- *  java.lang.MatchException
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Position
- *  net.minecraft.core.Vec3i
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.nbt.NbtOps
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundEvents
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.Mth
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.level.ClipContext
- *  net.minecraft.world.level.ClipContext$Block
- *  net.minecraft.world.level.ClipContext$Fluid
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.BlockHitResult
- *  net.minecraft.world.phys.HitResult$Type
- *  net.minecraft.world.phys.Vec3
- *  net.minecraft.world.phys.shapes.CollisionContext
- *  net.neoforged.neoforge.network.PacketDistributor
- *  org.joml.Quaternionf
- *  org.joml.Vector3f
- */
 package com.rbxlu.airsystem.content.drone;
 
-import com.mojang.serialization.DynamicOps;
 import com.rbxlu.airsystem.client.Spin;
-import com.rbxlu.airsystem.content.drone.CargoStore;
-import com.rbxlu.airsystem.content.drone.DroneBlock;
-import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
-import com.rbxlu.airsystem.content.drone.DroneFit;
-import com.rbxlu.airsystem.content.drone.DroneFlightManager;
-import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.DroneState;
-import com.rbxlu.airsystem.content.drone.HitZone;
-import com.rbxlu.airsystem.content.drone.Munition;
-import com.rbxlu.airsystem.content.drone.QuadSpec;
 import com.rbxlu.airsystem.content.net.DroneNetBlock;
 import com.rbxlu.airsystem.network.payload.DebrisPayload;
 import com.rbxlu.airsystem.registry.ModBlocks;
@@ -66,8 +18,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Position;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -79,1046 +29,1103 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class DroneFlight {
-    public static final int INPUT_FORWARD = 1;
-    public static final int INPUT_LEFT = 2;
-    public static final int INPUT_BACK = 4;
-    public static final int INPUT_RIGHT = 8;
-    public static final int INPUT_BOOST = 16;
-    public static final int INPUT_BRAKE = 32;
-    public static final int INPUT_YAW_LEFT = 64;
-    public static final int INPUT_YAW_RIGHT = 128;
-    public static final int INPUT_ANGLE = 256;
-    private static final double GRAVITY = 0.024525;
-    private static final double SOFT_CONTACT = 0.3;
-    private final UUID id;
-    private final DroneKind kind;
-    private final int netId;
-    public Vec3 position;
-    public Vec3 velocity = Vec3.ZERO;
-    public float yaw;
-    public float pitch;
-    public float roll;
-    private static final int BOOST_TICKS = 42;
-    private static final int ROLL_TICKS = 40;
-    private static final float NET_STOPS_SPAN = 2.4f;
-    private static final float STALL_THROTTLE = 0.45f;
-    private DroneState state = DroneState.LAUNCH;
-    private BlockPos target = BlockPos.ZERO;
-    private int cruiseAltitude;
-    private int fuel;
-    private int coreHits;
-    private int wingHits;
-    private boolean engineDead;
-    private boolean manual;
-    public int input;
-    public float throttle = 1.0f;
-    private int munitions;
-    private DroneFit fit;
-    private int fallTicks;
-    private int age;
-    private BlockPos home = BlockPos.ZERO;
-    @Nullable
-    private BlockPos landingPad;
-    private boolean landingRequested;
-    private boolean chute;
-    @Nullable
-    private UUID operator;
-    @Nullable
-    private UUID leader;
-    private int slot;
-    public float pitchRate;
-    public float rollRate;
-    public float yawRate;
-    public float thrust;
-    private double glideDecay;
-    private double glideK;
+   public static final int INPUT_FORWARD = 1;
+   public static final int INPUT_LEFT = 2;
+   public static final int INPUT_BACK = 4;
+   public static final int INPUT_RIGHT = 8;
+   public static final int INPUT_BOOST = 16;
+   public static final int INPUT_BRAKE = 32;
+   public static final int INPUT_YAW_LEFT = 64;
+   public static final int INPUT_YAW_RIGHT = 128;
+   public static final int INPUT_ANGLE = 256;
+   private static final double GRAVITY = 0.024525;
+   private static final double SOFT_CONTACT = 0.3;
+   private final UUID id;
+   private final DroneKind kind;
+   private final int netId;
+   public Vec3 position;
+   public Vec3 velocity = Vec3.ZERO;
+   public float yaw;
+   public float pitch;
+   public float roll;
+   private static final int BOOST_TICKS = 42;
+   private static final int ROLL_TICKS = 40;
+   private static final float NET_STOPS_SPAN = 2.4F;
+   private static final float STALL_THROTTLE = 0.45F;
+   private DroneState state = DroneState.LAUNCH;
+   private BlockPos target = BlockPos.ZERO;
+   private int cruiseAltitude;
+   private int fuel;
+   private int coreHits;
+   private int wingHits;
+   private boolean engineDead;
+   private boolean manual;
+   public int input;
+   public float throttle = 1.0F;
+   private int munitions;
+   private DroneFit fit;
+   private int fallTicks;
+   private int age;
+   private BlockPos home = BlockPos.ZERO;
+   @Nullable
+   private BlockPos landingPad;
+   private boolean landingRequested;
+   private boolean chute;
+   @Nullable
+   private UUID operator;
+   @Nullable
+   private UUID leader;
+   private int slot;
+   public float pitchRate;
+   public float rollRate;
+   public float yawRate;
+   public float thrust;
+   private double glideDecay;
+   private double glideK;
 
-    public DroneFlight(UUID uUID, int n, DroneKind droneKind, Vec3 vec3, float f) {
-        this.id = uUID;
-        this.netId = n;
-        this.kind = droneKind;
-        this.position = vec3;
-        this.yaw = f;
-        this.fuel = AirSystemConfig.droneFlightTicks();
-        this.munitions = droneKind.getMunitions();
-        this.fit = DroneFit.complete(droneKind);
-        CargoStore.onFlightCreated(this);
-    }
+   public DroneFlight(UUID var1, int var2, DroneKind var3, Vec3 var4, float var5) {
+      this.id = var1;
+      this.netId = var2;
+      this.kind = var3;
+      this.position = var4;
+      this.yaw = var5;
+      this.fuel = AirSystemConfig.droneFlightTicks();
+      this.munitions = var3.getMunitions();
+      this.fit = DroneFit.complete(var3);
+      CargoStore.onFlightCreated(this);
+   }
 
-    public DroneFit fit() {
-        return this.fit;
-    }
+   public DroneFit fit() {
+      return this.fit;
+   }
 
-    public void setFit(DroneFit droneFit) {
-        this.fit = droneFit;
-        this.fuel = droneFit.fuel();
-        if (!droneFit.guidance()) {
-            this.setManual(true);
-        }
-    }
+   public void setFit(DroneFit var1) {
+      this.fit = var1;
+      this.fuel = var1.fuel();
+      if (!var1.guidance()) {
+         this.setManual(true);
+      }
+   }
 
-    public UUID id() {
-        return this.id;
-    }
+   public UUID id() {
+      return this.id;
+   }
 
-    public int netId() {
-        return this.netId;
-    }
+   public int netId() {
+      return this.netId;
+   }
 
-    public DroneKind kind() {
-        return this.kind;
-    }
+   public DroneKind kind() {
+      return this.kind;
+   }
 
-    public Vec3 position() {
-        return this.position;
-    }
+   public Vec3 position() {
+      return this.position;
+   }
 
-    public Vec3 velocity() {
-        return this.velocity;
-    }
+   public Vec3 velocity() {
+      return this.velocity;
+   }
 
-    public float yaw() {
-        return this.yaw;
-    }
+   public float yaw() {
+      return this.yaw;
+   }
 
-    public float pitch() {
-        return this.pitch;
-    }
+   public float pitch() {
+      return this.pitch;
+   }
 
-    public float roll() {
-        return this.roll;
-    }
+   public float roll() {
+      return this.roll;
+   }
 
-    public DroneState state() {
-        return this.state;
-    }
+   public DroneState state() {
+      return this.state;
+   }
 
-    public BlockPos target() {
-        return this.target;
-    }
+   public BlockPos target() {
+      return this.target;
+   }
 
-    public boolean hasTarget() {
-        return !BlockPos.ZERO.equals((Object)this.target);
-    }
+   public boolean hasTarget() {
+      return !BlockPos.ZERO.equals(this.target);
+   }
 
-    public int fuel() {
-        return this.fuel;
-    }
+   public int fuel() {
+      return this.fuel;
+   }
 
-    public int coreHits() {
-        return this.coreHits;
-    }
+   public int coreHits() {
+      return this.coreHits;
+   }
 
-    public boolean engineDead() {
-        return this.engineDead;
-    }
+   public boolean engineDead() {
+      return this.engineDead;
+   }
 
-    public boolean manual() {
-        return this.manual;
-    }
+   public boolean manual() {
+      return this.manual;
+   }
 
-    public boolean chute() {
-        return this.chute;
-    }
+   public boolean chute() {
+      return this.chute;
+   }
 
-    public int munitions() {
-        return this.munitions;
-    }
+   public int munitions() {
+      return this.munitions;
+   }
 
-    public float throttle() {
-        return this.throttle;
-    }
+   public float throttle() {
+      return this.throttle;
+   }
 
-    @Nullable
-    public UUID operator() {
-        return this.operator;
-    }
+   @Nullable
+   public UUID operator() {
+      return this.operator;
+   }
 
-    public void setOperator(@Nullable UUID uUID) {
-        this.operator = uUID;
-    }
+   public void setOperator(@Nullable UUID var1) {
+      this.operator = var1;
+   }
 
-    public void setManual(boolean bl) {
-        QuadSpec quadSpec = QuadSpec.of(this.kind);
-        if (bl && !this.manual && quadSpec != null) {
-            float f;
-            this.throttle = f = this.state == DroneState.LAUNCH && this.age < 2 ? 0.0f : quadSpec.hoverThrottle();
-            this.thrust = f;
-            this.pitchRate = 0.0f;
-            this.rollRate = 0.0f;
-            this.yawRate = 0.0f;
-        }
-        this.manual = bl;
-        this.input = 0;
-    }
+   public void setManual(boolean var1) {
+      QuadSpec var2 = QuadSpec.of(this.kind);
+      if (var1 && !this.manual && var2 != null) {
+         float var3 = this.state == DroneState.LAUNCH && this.age < 2 ? 0.0F : var2.hoverThrottle();
+         this.throttle = var3;
+         this.thrust = var3;
+         this.pitchRate = 0.0F;
+         this.rollRate = 0.0F;
+         this.yawRate = 0.0F;
+      }
 
-    @Nullable
-    public UUID leader() {
-        return this.leader;
-    }
+      this.manual = var1;
+      this.input = 0;
+   }
 
-    public void follow(@Nullable UUID uUID, int n) {
-        this.leader = uUID;
-        this.slot = n;
-        if (uUID != null) {
-            this.manual = false;
-            this.input = 0;
-            if (this.state == DroneState.ORBIT || this.state == DroneState.DIVE) {
-                this.state = DroneState.CRUISE;
-            }
-        }
-    }
+   @Nullable
+   public UUID leader() {
+      return this.leader;
+   }
 
-    public void setInput(int n) {
-        AcroQuat.queue(this, n);
-        this.input = n;
-    }
-
-    public void setTarget(BlockPos blockPos) {
-        this.target = blockPos;
-        this.cruiseAltitude = 0;
-    }
-
-    public void setState(DroneState droneState) {
-        this.state = droneState;
-    }
-
-    public BlockPos home() {
-        return this.home;
-    }
-
-    public void setHome(BlockPos blockPos) {
-        this.home = blockPos;
-    }
-
-    public boolean hasHome() {
-        return !BlockPos.ZERO.equals((Object)this.home);
-    }
-
-    public boolean recovering() {
-        return this.state.isRecovering();
-    }
-
-    public boolean canLand() {
-        return this.kind.canRecover() && !this.engineDead && AutoPilot.homeOk(this) && this.state.isControllable();
-    }
-
-    public boolean isAlive() {
-        return !this.state.isFinished();
-    }
-
-    public AABB box() {
-        double d = (double)Math.max(this.kind.getLength(), this.kind.getWingspan()) * 0.36;
-        double d2 = Math.max(0.4, (double)this.kind.getLength() * 0.14);
-        return new AABB(this.position.x - d, this.position.y - d2, this.position.z - d, this.position.x + d, this.position.y + d2, this.position.z + d);
-    }
-
-    public Vec3 forward() {
-        float f = (float)Math.toRadians(this.yaw);
-        float f2 = (float)Math.toRadians(this.pitch);
-        double d = Math.cos(f2);
-        return new Vec3(-Math.sin(f) * d, -Math.sin(f2), Math.cos(f) * d);
-    }
-
-    public boolean tick(ServerLevel serverLevel, DroneFlightManager droneFlightManager) {
-        DroneFlight droneFlight;
-        ++this.age;
-        if (this.leader != null && (!this.state.isControllable() || this.state.isRecovering())) {
-            this.leader = null;
-        }
-        DroneFlight droneFlight2 = droneFlight = this.leader != null ? droneFlightManager.byId(this.leader) : null;
-        if (!(this.leader == null || droneFlight != null && droneFlight.isAlive() && droneFlight.state.isAirborne() && droneFlight.state != DroneState.FALLING && !droneFlight.state.isRecovering())) {
-            this.loseLeader(serverLevel);
-        }
-        if (this.leader != null && droneFlight != null) {
-            this.tickFollow(serverLevel, droneFlight);
-        } else if (this.flownLikeAQuad()) {
-            this.tickQuad(serverLevel);
-        } else {
-            switch (this.state) {
-                case LAUNCH: {
-                    this.tickLaunch(serverLevel);
-                    break;
-                }
-                case CRUISE: {
-                    this.tickCruise(serverLevel);
-                    break;
-                }
-                case ORBIT: {
-                    this.tickOrbit(serverLevel);
-                    break;
-                }
-                case DIVE: {
-                    this.tickDive(serverLevel);
-                    break;
-                }
-                case RTB: {
-                    this.tickReturn(serverLevel);
-                    break;
-                }
-                case LANDING: {
-                    this.tickLanding(serverLevel);
-                    break;
-                }
-                case FALLING: {
-                    this.tickFalling(serverLevel);
-                    break;
-                }
-            }
-        }
-        if (this.state.isControllable()) {
-            --this.fuel;
-            if (this.fuel <= 0 && !this.state.isRecovering()) {
-                if (this.canLand()) {
-                    this.beginReturn(serverLevel);
-                } else {
-                    this.failEngine(serverLevel, null);
-                }
-            } else if (this.fuel > 0 && !this.state.isRecovering() && (this.landingRequested || this.needsReturn())) {
-                this.beginReturn(serverLevel);
-            }
-        }
-        if (this.age % 40 == 0 && this.state.isAirborne()) {
-            this.emitEngineSound(serverLevel);
-        }
-        return this.state.isFinished();
-    }
-
-    private boolean needsReturn() {
-        if (!this.kind.canRecover() || !this.hasHome() || this.engineDead) {
-            return false;
-        }
-        double d = Math.sqrt(this.home.distToCenterSqr((Position)this.position));
-        int n = (int)(d / Math.max(0.2, (double)this.kind.getCruiseSpeed())) + 220;
-        return this.fuel <= n;
-    }
-
-    private void tickLaunch(ServerLevel serverLevel) {
-        switch (this.kind.getLaunch()) {
-            case VERTICAL: {
-                this.pitch = DroneFlight.approach(this.pitch, 0.0f, 3.0f);
-                this.roll = Mth.lerp((float)0.3f, (float)this.roll, (float)0.0f);
-                this.velocity = new Vec3(0.0, Math.min(0.3, 0.04 + (double)this.age * 0.01), 0.0);
-                if (!this.move(serverLevel, this.velocity)) break;
-                return;
-            }
-            case RUNWAY: {
-                if (this.age <= 40 && !this.runwayBlocked(serverLevel)) {
-                    this.pitch = DroneFlight.approach(this.pitch, 0.0f, 2.0f);
-                    this.position = new Vec3(this.position.x, DroneFlight.terrainUnder(serverLevel, this.position) + 0.45, this.position.z);
-                    float f = this.kind.getCruiseSpeed() * 0.7f * (float)this.age / 40.0f;
-                    double d = Math.toRadians(this.yaw);
-                    this.velocity = new Vec3(-Math.sin(d) * (double)f, 0.0, Math.cos(d) * (double)f);
-                    this.move(serverLevel, this.velocity);
-                    return;
-                }
-                this.pitch = DroneFlight.approach(this.pitch, -12.0f, 1.5f);
-                this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.8f * this.throttle);
-                break;
-            }
-            case ROCKET: {
-                boolean bl = this.age < 42;
-                this.pitch = DroneFlight.approach(this.pitch, bl ? -28.0f : -12.0f, 3.0f);
-                this.advance(serverLevel, this.kind.getCruiseSpeed() * (bl ? 1.5f : 0.9f) * this.throttle);
-                break;
-            }
-            case CATAPULT: {
-                this.pitch = DroneFlight.approach(this.pitch, -16.0f, 2.0f);
-                this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle);
-            }
-        }
-        if (this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) || this.manual && this.age >= 50) {
+   public void follow(@Nullable UUID var1, int var2) {
+      this.leader = var1;
+      this.slot = var2;
+      if (var1 != null) {
+         this.manual = false;
+         this.input = 0;
+         if (this.state == DroneState.ORBIT || this.state == DroneState.DIVE) {
             this.state = DroneState.CRUISE;
-        }
-    }
+         }
+      }
+   }
 
-    private void tickCruise(ServerLevel serverLevel) {
-        boolean bl;
-        if (this.manual) {
-            this.applyManualInput();
-            if (!this.kind.isMultirotor() && this.throttle <= 0.45009997f) {
-                this.position = this.position.subtract(0.0, 0.12, 0.0);
+   public void setInput(int var1) {
+      AcroQuat.queue(this, var1);
+      this.input = var1;
+   }
+
+   public void setTarget(BlockPos var1) {
+      this.target = var1;
+      this.cruiseAltitude = 0;
+   }
+
+   public void setState(DroneState var1) {
+      this.state = var1;
+   }
+
+   public BlockPos home() {
+      return this.home;
+   }
+
+   public void setHome(BlockPos var1) {
+      this.home = var1;
+   }
+
+   public boolean hasHome() {
+      return !BlockPos.ZERO.equals(this.home);
+   }
+
+   public boolean recovering() {
+      return this.state.isRecovering();
+   }
+
+   public boolean canLand() {
+      return this.kind.canRecover() && !this.engineDead && AutoPilot.homeOk(this) && this.state.isControllable();
+   }
+
+   public boolean isAlive() {
+      return !this.state.isFinished();
+   }
+
+   public AABB box() {
+      double var1 = (double)Math.max(this.kind.getLength(), this.kind.getWingspan()) * 0.36;
+      double var3 = Math.max(0.4, (double)this.kind.getLength() * 0.14);
+      return new AABB(
+         this.position.x - var1, this.position.y - var3, this.position.z - var1, this.position.x + var1, this.position.y + var3, this.position.z + var1
+      );
+   }
+
+   public Vec3 forward() {
+      float var1 = (float)Math.toRadians((double)this.yaw);
+      float var2 = (float)Math.toRadians((double)this.pitch);
+      double var3 = Math.cos((double)var2);
+      return new Vec3(-Math.sin((double)var1) * var3, -Math.sin((double)var2), Math.cos((double)var1) * var3);
+   }
+
+   public boolean tick(ServerLevel var1, DroneFlightManager var2) {
+      this.age++;
+      if (this.leader != null && (!this.state.isControllable() || this.state.isRecovering())) {
+         this.leader = null;
+      }
+
+      DroneFlight var3 = this.leader != null ? var2.byId(this.leader) : null;
+      if (this.leader != null && (var3 == null || !var3.isAlive() || !var3.state.isAirborne() || var3.state == DroneState.FALLING || var3.state.isRecovering())
+         )
+       {
+         this.loseLeader(var1);
+      }
+
+      if (this.leader != null && var3 != null) {
+         this.tickFollow(var1, var3);
+      } else if (this.flownLikeAQuad()) {
+         this.tickQuad(var1);
+      } else {
+         switch (this.state) {
+            case LAUNCH:
+               this.tickLaunch(var1);
+               break;
+            case CRUISE:
+               this.tickCruise(var1);
+               break;
+            case ORBIT:
+               this.tickOrbit(var1);
+               break;
+            case DIVE:
+               this.tickDive(var1);
+               break;
+            case RTB:
+               this.tickReturn(var1);
+               break;
+            case LANDING:
+               this.tickLanding(var1);
+               break;
+            case FALLING:
+               this.tickFalling(var1);
+         }
+      }
+
+      if (this.state.isControllable()) {
+         this.fuel--;
+         if (this.fuel <= 0 && !this.state.isRecovering()) {
+            if (this.canLand()) {
+               this.beginReturn(var1);
+            } else {
+               this.failEngine(var1, null);
             }
-            this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle);
-            return;
-        }
-        if (!this.hasTarget()) {
-            this.pitch = DroneFlight.approach(this.pitch, 0.0f, 1.0f);
-            this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle);
-            return;
-        }
-        double d = (double)this.target.getX() + 0.5 - this.position.x;
-        double d2 = (double)this.target.getZ() + 0.5 - this.position.z;
-        double d3 = Math.sqrt(d * d + d2 * d2);
-        this.steer((float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f, this.turnRate());
-        double d4 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
-        this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d4 * 1.4), (double)-25.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle);
-        double d5 = this.position.y - (double)this.target.getY();
-        boolean bl2 = bl = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
-        if (bl && d3 < d5 * 1.8 + 12.0) {
+         } else if (this.fuel > 0 && !this.state.isRecovering() && (this.landingRequested || this.needsReturn())) {
+            this.beginReturn(var1);
+         }
+      }
+
+      if (this.age % 40 == 0 && this.state.isAirborne()) {
+         this.emitEngineSound(var1);
+      }
+
+      return this.state.isFinished();
+   }
+
+   private boolean needsReturn() {
+      if (this.kind.canRecover() && this.hasHome() && !this.engineDead) {
+         double var1 = Math.sqrt(this.home.distToCenterSqr(this.position));
+         int var3 = (int)(var1 / Math.max(0.2, (double)this.kind.getCruiseSpeed())) + 220;
+         return this.fuel <= var3;
+      } else {
+         return false;
+      }
+   }
+
+   private void tickLaunch(ServerLevel var1) {
+      switch (this.kind.getLaunch()) {
+         case VERTICAL:
+            this.pitch = approach(this.pitch, 0.0F, 3.0F);
+            this.roll = Mth.lerp(0.3F, this.roll, 0.0F);
+            this.velocity = new Vec3(0.0, Math.min(0.3, 0.04 + (double)this.age * 0.01), 0.0);
+            if (this.move(var1, this.velocity)) {
+               return;
+            }
+            break;
+         case RUNWAY:
+            if (this.age <= 40 && !this.runwayBlocked(var1)) {
+               this.pitch = approach(this.pitch, 0.0F, 2.0F);
+               this.position = new Vec3(this.position.x, terrainUnder(var1, this.position) + 0.45, this.position.z);
+               float var5 = this.kind.getCruiseSpeed() * 0.7F * (float)this.age / 40.0F;
+               double var3 = Math.toRadians((double)this.yaw);
+               this.velocity = new Vec3(-Math.sin(var3) * (double)var5, 0.0, Math.cos(var3) * (double)var5);
+               this.move(var1, this.velocity);
+               return;
+            }
+
+            this.pitch = approach(this.pitch, -12.0F, 1.5F);
+            this.advance(var1, this.kind.getCruiseSpeed() * 0.8F * this.throttle);
+            break;
+         case ROCKET:
+            boolean var2 = this.age < 42;
+            this.pitch = approach(this.pitch, var2 ? -28.0F : -12.0F, 3.0F);
+            this.advance(var1, this.kind.getCruiseSpeed() * (var2 ? 1.5F : 0.9F) * this.throttle);
+            break;
+         case CATAPULT:
+            this.pitch = approach(this.pitch, -16.0F, 2.0F);
+            this.advance(var1, this.kind.getCruiseSpeed() * 0.85F * this.throttle);
+      }
+
+      if (this.position.y >= (double)(this.cruiseAltitude(var1) - 2) || this.manual && this.age >= 50) {
+         this.state = DroneState.CRUISE;
+      }
+   }
+
+   private void tickCruise(ServerLevel var1) {
+      if (this.manual) {
+         this.applyManualInput();
+         if (!this.kind.isMultirotor() && this.throttle <= 0.45009997F) {
+            this.position = this.position.subtract(0.0, 0.12, 0.0);
+         }
+
+         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle);
+      } else if (!this.hasTarget()) {
+         this.pitch = approach(this.pitch, 0.0F, 1.0F);
+         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle);
+      } else {
+         double var2 = (double)this.target.getX() + 0.5 - this.position.x;
+         double var4 = (double)this.target.getZ() + 0.5 - this.position.z;
+         double var6 = Math.sqrt(var2 * var2 + var4 * var4);
+         this.steer((float)(Mth.atan2(var4, var2) * (180.0 / Math.PI)) - 90.0F, this.turnRate());
+         double var8 = (double)this.cruiseAltitude(var1) - this.position.y;
+         this.pitch = approach(this.pitch, (float)Mth.clamp(-var8 * 1.4, -25.0, 20.0), 1.5F);
+         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle);
+         double var10 = this.position.y - (double)this.target.getY();
+         boolean var12 = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
+         if (var12 && var6 < var10 * 1.8 + 12.0) {
             this.state = DroneState.DIVE;
-            serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
-        } else if (!bl && this.hasTarget() && d3 < 30.0) {
+            var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0F, 1.0F);
+         } else if (!var12 && this.hasTarget() && var6 < 30.0) {
             this.state = DroneState.ORBIT;
-        }
-    }
+         }
+      }
+   }
 
-    private void tickFollow(ServerLevel serverLevel, DroneFlight droneFlight) {
-        Vec3 vec3 = droneFlight.velocity.add(this.station(droneFlight).subtract(this.position).scale(0.08));
-        double d = Mth.clamp((double)vec3.length(), (double)((double)this.kind.getCruiseSpeed() * 0.4), (double)((double)this.kind.getCruiseSpeed() * 1.7));
-        double d2 = Math.sqrt(vec3.x * vec3.x + vec3.z * vec3.z);
-        if (vec3.lengthSqr() > 1.0E-4) {
-            this.steer((float)Math.toDegrees(Math.atan2(-vec3.x, vec3.z)), this.turnRate() * 2.0f);
-            this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-Math.toDegrees(Math.atan2(vec3.y, d2))), (double)-60.0, (double)75.0), 4.0f);
-        }
-        this.throttle = droneFlight.throttle;
-        if (this.state == DroneState.LAUNCH) {
-            this.state = DroneState.CRUISE;
-        }
-        this.advance(serverLevel, (float)d);
-    }
+   private void tickFollow(ServerLevel var1, DroneFlight var2) {
+      Vec3 var3 = var2.velocity.add(this.station(var2).subtract(this.position).scale(0.08));
+      double var4 = Mth.clamp(var3.length(), (double)this.kind.getCruiseSpeed() * 0.4, (double)this.kind.getCruiseSpeed() * 1.7);
+      double var6 = Math.sqrt(var3.x * var3.x + var3.z * var3.z);
+      if (var3.lengthSqr() > 1.0E-4) {
+         this.steer((float)Math.toDegrees(Math.atan2(-var3.x, var3.z)), this.turnRate() * 2.0F);
+         this.pitch = approach(this.pitch, (float)Mth.clamp(-Math.toDegrees(Math.atan2(var3.y, var6)), -60.0, 75.0), 4.0F);
+      }
 
-    private boolean flownLikeAQuad() {
-        return this.manual && !this.engineDead && QuadSpec.of(this.kind) != null && (this.state == DroneState.LAUNCH || this.state == DroneState.CRUISE || this.state == DroneState.ORBIT || this.state == DroneState.DIVE);
-    }
+      this.throttle = var2.throttle;
+      if (this.state == DroneState.LAUNCH) {
+         this.state = DroneState.CRUISE;
+      }
 
-    private void tickQuad(ServerLevel serverLevel) {
-        float f;
-        float f2;
-        int n;
-        int n2;
-        int n3;
-        if (CargoStore.groundCheck(this, serverLevel)) {
-            return;
-        }
-        AcroQuat.pop(this);
-        QuadSpec quadSpec = QuadSpec.of(this.kind);
-        this.state = DroneState.CRUISE;
-        int n4 = (this.input & 1) != 0 ? 1 : (n3 = (this.input & 4) != 0 ? -1 : 0);
-        int n5 = (this.input & 8) != 0 ? 1 : (n2 = (this.input & 2) != 0 ? -1 : 0);
-        int n6 = (this.input & 0x80) != 0 ? 1 : (n = (this.input & 0x40) != 0 ? -1 : 0);
-        if ((this.input & 0x100) != 0) {
-            f2 = Mth.clamp((float)(Mth.degreesDifference((float)this.pitch, (float)((float)n3 * 35.0f)) * 0.3f), (float)(-quadSpec.rate()), (float)quadSpec.rate());
-            f = Mth.clamp((float)(Mth.degreesDifference((float)this.roll, (float)((float)n2 * 35.0f)) * 0.3f), (float)(-quadSpec.rate()), (float)quadSpec.rate());
-        } else {
-            f2 = (float)n3 * quadSpec.rate() * KeyboardAcro.k(this);
-            f = (float)n2 * quadSpec.rate() * KeyboardAcro.k(this);
-        }
-        int n7 = this.input;
-        if ((n7 & ~(n7 >>> 1) & 0x40000000) != 0) {
-            f2 = (float)((this.input >> 10 & 0xFF) - 128) / 127.0f * quadSpec.rate();
-        }
-        float f3 = (float)n * KeyboardAcro.k(this);
-        int n8 = this.input;
-        if ((n8 & ~(n8 >>> 1) & 0x40000000) != 0) {
-            f = (float)((this.input >> 18 & 0xFF) - 128) / 127.0f * quadSpec.rate();
-            f3 *= (float)(this.input >> 26 & 0xF) / 15.0f;
-        }
-        this.pitchRate += (f2 - this.pitchRate) * 1.0f;
-        this.rollRate += (f - this.rollRate) * 1.0f;
-        this.yawRate += (f3 * quadSpec.yawRate() - this.yawRate) * 1.0f;
-        Quaternionf quaternionf = AcroQuat.step(this);
-        Vector3f vector3f = new Vector3f();
-        if ((this.input & 0x10) != 0) {
-            this.throttle += 0.22f;
-        }
-        if ((this.input & 0x20) != 0) {
-            this.throttle -= 0.06f;
-        }
-        this.throttle = Mth.clamp((float)this.throttle, (float)0.0f, (float)1.0f);
-        this.thrust += (this.throttle - this.thrust) * 0.3f;
-        Vector3f vector3f2 = quaternionf.transform(new Vector3f(0.0f, 1.0f, 0.0f));
-        double d = (double)(this.thrust * quadSpec.thrustToWeight()) * 0.024525;
-        double d2 = (double)this.kind.getCruiseSpeed() * 1.3;
-        double d3 = (double)quadSpec.thrustToWeight() * 0.024525 / (d2 * d2) * Lift.dragScale();
-        this.velocity = this.velocity.add((double)vector3f2.x * (d *= Lift.thrustScale()), (double)vector3f2.y * d + Lift.extra(d, vector3f2.y, this.input) - 0.024525 * Lift.gravityScale(), (double)vector3f2.z * d).subtract(this.velocity.scale(d3 * this.velocity.length()));
-        double d4 = this.velocity.y;
-        WAssist.assist(this, quaternionf, quadSpec.thrustToWeight());
-        this.velocity = Lift.fixVy(this.velocity, d4, this.input);
-        AcroQuat.vehicleHit(this, serverLevel);
-        FlightAssist.apply(this, serverLevel);
-        if (this.velocity.length() >= 0.625) {
-            this.move(serverLevel, this.velocity);
-            return;
-        }
-        Vec3 vec3 = this.position.add(this.velocity);
-        BlockHitResult blockHitResult = serverLevel.clip(new ClipContext(this.position, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        if (blockHitResult.getType() == HitResult.Type.MISS) {
-            this.position = vec3;
-            return;
-        }
-        this.position = blockHitResult.getLocation().add(Vec3.atLowerCornerOf((Vec3i)blockHitResult.getDirection().getNormal()).scale(0.05));
-        this.velocity = Vec3.ZERO;
-        if (blockHitResult.getDirection() == Direction.UP) {
-            this.pitch = DroneFlight.approach(this.pitch, 0.0f, 6.0f);
-            this.roll = DroneFlight.approach(this.roll, 0.0f, 6.0f);
-        }
-    }
+      this.advance(var1, (float)var4);
+   }
 
-    public Vec3 station(DroneFlight droneFlight) {
-        int n = (this.slot + 1) / 2;
-        int n2 = this.slot % 2 == 1 ? 1 : -1;
-        double d = Math.max(7.0, (double)Math.max(droneFlight.kind.getWingspan(), this.kind.getWingspan()) * 2.6);
-        double d2 = Math.toRadians(droneFlight.yaw);
-        Vec3 vec3 = new Vec3(-Math.cos(d2), 0.0, -Math.sin(d2));
-        return droneFlight.position.add(vec3.scale((double)(n2 * n) * d)).subtract(droneFlight.forward().scale((double)n * d * 0.85));
-    }
+   private boolean flownLikeAQuad() {
+      return this.manual
+         && !this.engineDead
+         && QuadSpec.of(this.kind) != null
+         && (this.state == DroneState.LAUNCH || this.state == DroneState.CRUISE || this.state == DroneState.ORBIT || this.state == DroneState.DIVE);
+   }
 
-    private void loseLeader(ServerLevel serverLevel) {
-        this.leader = null;
-        if (!this.kind.hasWarhead() || this.pitch < 20.0f) {
-            return;
-        }
-        BlockHitResult blockHitResult = serverLevel.clip(new ClipContext(this.position, this.position.add(this.forward().scale(200.0)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        if (blockHitResult.getType() != HitResult.Type.MISS) {
-            this.setTarget(blockHitResult.getBlockPos());
+   private void tickQuad(ServerLevel var1) {
+      if (!CargoStore.groundCheck(this, var1)) {
+         AcroQuat.pop(this);
+         QuadSpec var2 = QuadSpec.of(this.kind);
+         this.state = DroneState.CRUISE;
+         int var3 = (this.input & 1) != 0 ? 1 : ((this.input & 4) != 0 ? -1 : 0);
+         int var4 = (this.input & 8) != 0 ? 1 : ((this.input & 2) != 0 ? -1 : 0);
+         int var5 = (this.input & 128) != 0 ? 1 : ((this.input & 64) != 0 ? -1 : 0);
+         float var6;
+         float var7;
+         if ((this.input & 256) != 0) {
+            var6 = Mth.clamp(Mth.degreesDifference(this.pitch, (float)var3 * 35.0F) * 0.3F, -var2.rate(), var2.rate());
+            var7 = Mth.clamp(Mth.degreesDifference(this.roll, (float)var4 * 35.0F) * 0.3F, -var2.rate(), var2.rate());
+         } else {
+            var6 = (float)var3 * var2.rate() * KeyboardAcro.k(this);
+            var7 = (float)var4 * var2.rate() * KeyboardAcro.k(this);
+         }
+
+         if ((this.input & ~(this.input >>> 1) & 1073741824) != 0) {
+            var6 = (float)((this.input >> 10 & 0xFF) - 128) / 127.0F * var2.rate();
+         }
+
+         float var40 = (float)var5 * KeyboardAcro.k(this);
+         if ((this.input & ~(this.input >>> 1) & 1073741824) != 0) {
+            var7 = (float)((this.input >> 18 & 0xFF) - 128) / 127.0F * var2.rate();
+            var40 *= (float)(this.input >> 26 & 15) / 15.0F;
+         }
+
+         this.pitchRate = this.pitchRate + (var6 - this.pitchRate) * 1.0F;
+         this.rollRate = this.rollRate + (var7 - this.rollRate) * 1.0F;
+         this.yawRate = this.yawRate + (var40 * var2.yawRate() - this.yawRate) * 1.0F;
+         Quaternionf var8 = AcroQuat.step(this);
+         new Vector3f();
+         if ((this.input & 16) != 0) {
+            this.throttle += 0.22F;
+         }
+
+         if ((this.input & 32) != 0) {
+            this.throttle -= 0.06F;
+         }
+
+         this.throttle = Mth.clamp(this.throttle, 0.0F, 1.0F);
+         this.thrust = this.thrust + (this.throttle - this.thrust) * 0.3F;
+         Vector3f var10 = var8.transform(new Vector3f(0.0F, 1.0F, 0.0F));
+         double var11 = (double)(this.thrust * var2.thrustToWeight()) * 0.024525;
+         var11 *= Lift.thrustScale();
+         double var13 = (double)this.kind.getCruiseSpeed() * 1.3;
+         double var15 = (double)var2.thrustToWeight() * 0.024525 / (var13 * var13) * Lift.dragScale();
+         this.velocity = this.velocity
+            .add(
+               (double)var10.x * var11,
+               (double)var10.y * var11 + Lift.extra(var11, var10.y, this.input) - 0.024525 * Lift.gravityScale(),
+               (double)var10.z * var11
+            )
+            .subtract(this.velocity.scale(var15 * this.velocity.length()));
+         double var45 = this.velocity.y;
+         WAssist.assist(this, var8, var2.thrustToWeight());
+         this.velocity = Lift.fixVy(this.velocity, var45, this.input);
+         AcroQuat.vehicleHit(this, var1);
+         FlightAssist.apply(this, var1);
+         if (this.velocity.length() >= 0.625) {
+            this.move(var1, this.velocity);
+         } else {
+            Vec3 var17 = this.position.add(this.velocity);
+            BlockHitResult var18 = var1.clip(new ClipContext(this.position, var17, Block.COLLIDER, Fluid.NONE, CollisionContext.empty()));
+            if (var18.getType() == Type.MISS) {
+               this.position = var17;
+            } else {
+               this.position = var18.getLocation().add(Vec3.atLowerCornerOf(var18.getDirection().getNormal()).scale(0.05));
+               this.velocity = Vec3.ZERO;
+               if (var18.getDirection() == Direction.UP) {
+                  this.pitch = approach(this.pitch, 0.0F, 6.0F);
+                  this.roll = approach(this.roll, 0.0F, 6.0F);
+               }
+            }
+         }
+      }
+   }
+
+   public Vec3 station(DroneFlight var1) {
+      int var2 = (this.slot + 1) / 2;
+      int var3 = this.slot % 2 == 1 ? 1 : -1;
+      double var4 = Math.max(7.0, (double)Math.max(var1.kind.getWingspan(), this.kind.getWingspan()) * 2.6);
+      double var6 = Math.toRadians((double)var1.yaw);
+      Vec3 var8 = new Vec3(-Math.cos(var6), 0.0, -Math.sin(var6));
+      return var1.position.add(var8.scale((double)(var3 * var2) * var4)).subtract(var1.forward().scale((double)var2 * var4 * 0.85));
+   }
+
+   private void loseLeader(ServerLevel var1) {
+      this.leader = null;
+      if (this.kind.hasWarhead() && !(this.pitch < 20.0F)) {
+         BlockHitResult var2 = var1.clip(
+            new ClipContext(this.position, this.position.add(this.forward().scale(200.0)), Block.COLLIDER, Fluid.NONE, CollisionContext.empty())
+         );
+         if (var2.getType() != Type.MISS) {
+            this.setTarget(var2.getBlockPos());
             this.state = DroneState.DIVE;
-        }
-    }
+         }
+      }
+   }
 
-    private void tickOrbit(ServerLevel serverLevel) {
-        if (CargoStore.autoLand(this, serverLevel)) {
-            return;
-        }
-        if (this.manual) {
+   private void tickOrbit(ServerLevel var1) {
+      if (!CargoStore.autoLand(this, var1)) {
+         if (this.manual) {
             this.applyManualInput();
-            this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle);
-            return;
-        }
-        double d = this.position.x - ((double)this.target.getX() + 0.5);
-        double d2 = this.position.z - ((double)this.target.getZ() + 0.5);
-        double d3 = Math.sqrt(d * d + d2 * d2);
-        double d4 = Mth.atan2((double)d2, (double)d) + 1.5707963267948966 - (d3 - 26.0) * 0.02;
-        this.steer((float)(d4 * 57.29577951308232) - 90.0f, this.turnRate());
-        double d5 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
-        this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d5 * 1.4), (double)-20.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.8f * this.throttle);
-    }
+            this.advance(var1, this.kind.getCruiseSpeed() * this.throttle);
+         } else {
+            double var2 = this.position.x - ((double)this.target.getX() + 0.5);
+            double var4 = this.position.z - ((double)this.target.getZ() + 0.5);
+            double var6 = Math.sqrt(var2 * var2 + var4 * var4);
+            double var8 = Mth.atan2(var4, var2) + (Math.PI / 2) - (var6 - 26.0) * 0.02;
+            this.steer((float)(var8 * (180.0 / Math.PI)) - 90.0F, this.turnRate());
+            double var10 = (double)this.cruiseAltitude(var1) - this.position.y;
+            this.pitch = approach(this.pitch, (float)Mth.clamp(-var10 * 1.4, -20.0, 20.0), 1.5F);
+            this.advance(var1, this.kind.getCruiseSpeed() * 0.8F * this.throttle);
+         }
+      }
+   }
 
-    private void tickDive(ServerLevel serverLevel) {
-        Vec3 vec3 = Vec3.atCenterOf((Vec3i)this.target);
-        Vec3 vec32 = vec3.subtract(this.position);
-        if (this.manual) {
-            this.applyManualInput();
-        } else {
-            double d = Math.sqrt(vec32.x * vec32.x + vec32.z * vec32.z);
-            this.steer((float)(Mth.atan2((double)vec32.z, (double)vec32.x) * 57.29577951308232) - 90.0f, 6.0f);
-            this.pitch = DroneFlight.approach(this.pitch, (float)(-Mth.atan2((double)vec32.y, (double)d) * 57.29577951308232), 5.0f);
-        }
-        if (this.advance(serverLevel, this.kind.getCruiseSpeed() * 1.45f * this.throttle)) {
-            return;
-        }
-        if (vec32.lengthSqr() < 2.25) {
-            this.detonate(serverLevel, this.position);
-        }
-    }
+   private void tickDive(ServerLevel var1) {
+      Vec3 var2 = Vec3.atCenterOf(this.target);
+      Vec3 var3 = var2.subtract(this.position);
+      if (this.manual) {
+         this.applyManualInput();
+      } else {
+         double var4 = Math.sqrt(var3.x * var3.x + var3.z * var3.z);
+         this.steer((float)(Mth.atan2(var3.z, var3.x) * (180.0 / Math.PI)) - 90.0F, 6.0F);
+         this.pitch = approach(this.pitch, (float)(-Mth.atan2(var3.y, var4) * (180.0 / Math.PI)), 5.0F);
+      }
 
-    private void tickReturn(ServerLevel serverLevel) {
-        BlockPos blockPos = this.landingPad != null ? this.landingPad : this.home;
-        double d = (double)blockPos.getX() + 0.5 - this.position.x;
-        double d2 = (double)blockPos.getZ() + 0.5 - this.position.z;
-        double d3 = Math.sqrt(d * d + d2 * d2);
-        this.steer((float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f, this.turnRate());
-        double d4 = (double)blockPos.getY() + 24.0;
-        double d5 = d4 - this.position.y;
-        this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d5 * 1.2), (double)-22.0, (double)18.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle);
-        if (d3 < AutoPilot.captureRadius(this) && Math.abs(d5) < AutoPilot.captureAlt(this)) {
-            this.landingPad = this.findLandingPad(serverLevel);
-            this.state = DroneState.LANDING;
-            serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.NEUTRAL, 2.0f, 0.8f);
-        }
-    }
+      if (!this.advance(var1, this.kind.getCruiseSpeed() * 1.45F * this.throttle)) {
+         if (var3.lengthSqr() < 2.25) {
+            this.detonate(var1, this.position);
+         }
+      }
+   }
 
-    private void tickLanding(ServerLevel serverLevel) {
-        boolean bl;
-        BlockPos blockPos = this.landingPad != null ? this.landingPad : this.home;
-        double d = (double)blockPos.getX() + 0.5 - this.position.x;
-        double d2 = (double)blockPos.getZ() + 0.5 - this.position.z;
-        double d3 = Math.sqrt(d * d + d2 * d2);
-        double d4 = this.position.y - ((double)blockPos.getY() + 0.6);
-        boolean bl2 = bl = this.kind.getRecovery() == DroneKind.Recovery.PARACHUTE;
-        if (bl && (this.chute || d3 < 8.0)) {
-            this.descendUnderCanopy(serverLevel, blockPos, d, d2, d4);
-            return;
-        }
-        if (d3 > AutoPilot.landRadius(this)) {
-            this.steer((float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f, this.turnRate() * 1.4f);
-            float f = bl ? 0.0f : (float)Mth.clamp((double)Math.toDegrees(Math.atan2(d4, Math.max(2.5, d3))), (double)0.0, (double)26.0);
-            double d5 = this.position.y - DroneFlight.terrainUnder(serverLevel, this.position) - 4.0;
-            if (d5 < 0.0 && d3 > 8.0) {
-                f = Math.min(f, -6.0f);
+   private void tickReturn(ServerLevel var1) {
+      BlockPos var2 = this.landingPad != null ? this.landingPad : this.home;
+      double var3 = (double)var2.getX() + 0.5 - this.position.x;
+      double var5 = (double)var2.getZ() + 0.5 - this.position.z;
+      double var7 = Math.sqrt(var3 * var3 + var5 * var5);
+      this.steer((float)(Mth.atan2(var5, var3) * (180.0 / Math.PI)) - 90.0F, this.turnRate());
+      double var9 = (double)var2.getY() + 24.0;
+      double var11 = var9 - this.position.y;
+      this.pitch = approach(this.pitch, (float)Mth.clamp(-var11 * 1.2, -22.0, 18.0), 1.5F);
+      this.advance(var1, this.kind.getCruiseSpeed() * 0.85F * this.throttle);
+      if (var7 < AutoPilot.captureRadius(this) && Math.abs(var11) < AutoPilot.captureAlt(this)) {
+         this.landingPad = this.findLandingPad(var1);
+         this.state = DroneState.LANDING;
+         var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.NEUTRAL, 2.0F, 0.8F);
+      }
+   }
+
+   private void tickLanding(ServerLevel var1) {
+      BlockPos var2 = this.landingPad != null ? this.landingPad : this.home;
+      double var3 = (double)var2.getX() + 0.5 - this.position.x;
+      double var5 = (double)var2.getZ() + 0.5 - this.position.z;
+      double var7 = Math.sqrt(var3 * var3 + var5 * var5);
+      double var9 = this.position.y - ((double)var2.getY() + 0.6);
+      boolean var11 = this.kind.getRecovery() == DroneKind.Recovery.PARACHUTE;
+      if (!var11 || !this.chute && !(var7 < 8.0)) {
+         if (var7 > AutoPilot.landRadius(this)) {
+            this.steer((float)(Mth.atan2(var5, var3) * (180.0 / Math.PI)) - 90.0F, this.turnRate() * 1.4F);
+            float var16 = var11 ? 0.0F : (float)Mth.clamp(Math.toDegrees(Math.atan2(var9, Math.max(2.5, var7))), 0.0, 26.0);
+            double var13 = this.position.y - terrainUnder(var1, this.position) - 4.0;
+            if (var13 < 0.0 && var7 > 8.0) {
+               var16 = Math.min(var16, -6.0F);
             }
-            this.pitch = DroneFlight.approach(this.pitch, f, 3.0f);
-            this.roll = Mth.lerp((float)0.25f, (float)this.roll, (float)0.0f);
-            this.advance(serverLevel, this.kind.getApproachSpeed());
-            return;
-        }
-        if (this.kind.isMultirotor()) {
-            Vec3 vec3;
-            this.pitch = DroneFlight.approach(this.pitch, 0.0f, 4.0f);
-            this.roll = Mth.lerp((float)0.3f, (float)this.roll, (float)0.0f);
-            this.velocity = vec3 = new Vec3(d * 0.18, -Math.min(0.28, Math.max(0.08, d4 * 0.35)), d2 * 0.18);
-            if (this.move(serverLevel, vec3)) {
-                return;
-            }
-            if (this.position.y - ((double)blockPos.getY() + 0.6) <= 0.35) {
-                this.touchDown(serverLevel, blockPos);
-            }
-            return;
-        }
-        if (d4 <= 0.6) {
-            this.touchDown(serverLevel, blockPos);
-            return;
-        }
-        this.pitch = DroneFlight.approach(this.pitch, d4 > 1.5 ? 6.0f : -1.0f, 4.0f);
-        this.roll = Mth.lerp((float)0.3f, (float)this.roll, (float)0.0f);
-        double d6 = Math.min(0.22, Math.max(0.07, d4 * 0.3));
-        Vec3 vec3 = this.forward().scale((double)(this.kind.getApproachSpeed() * 0.55f)).add(0.0, 0.0, 0.0);
-        this.velocity = vec3 = new Vec3(vec3.x, -d6, vec3.z);
-        this.move(serverLevel, vec3);
-    }
 
-    private boolean meetNet(ServerLevel serverLevel, BlockPos blockPos, Vec3 vec3, Vec3 vec32) {
-        if (this.kind.isMultirotor() || this.kind.getWingspan() <= 2.4f) {
-            this.position = vec3;
+            this.pitch = approach(this.pitch, var16, 3.0F);
+            this.roll = Mth.lerp(0.25F, this.roll, 0.0F);
+            this.advance(var1, this.kind.getApproachSpeed());
+         } else if (this.kind.isMultirotor()) {
+            this.pitch = approach(this.pitch, 0.0F, 4.0F);
+            this.roll = Mth.lerp(0.3F, this.roll, 0.0F);
+            Vec3 var15 = new Vec3(var3 * 0.18, -Math.min(0.28, Math.max(0.08, var9 * 0.35)), var5 * 0.18);
+            this.velocity = var15;
+            if (!this.move(var1, var15)) {
+               if (this.position.y - ((double)var2.getY() + 0.6) <= 0.35) {
+                  this.touchDown(var1, var2);
+               }
+            }
+         } else if (var9 <= 0.6) {
+            this.touchDown(var1, var2);
+         } else {
+            this.pitch = approach(this.pitch, var9 > 1.5 ? 6.0F : -1.0F, 4.0F);
+            this.roll = Mth.lerp(0.3F, this.roll, 0.0F);
+            double var12 = Math.min(0.22, Math.max(0.07, var9 * 0.3));
+            Vec3 var14 = this.forward().scale((double)(this.kind.getApproachSpeed() * 0.55F)).add(0.0, 0.0, 0.0);
+            var14 = new Vec3(var14.x, -var12, var14.z);
+            this.velocity = var14;
+            this.move(var1, var14);
+         }
+      } else {
+         this.descendUnderCanopy(var1, var2, var3, var5, var9);
+      }
+   }
+
+   private boolean meetNet(ServerLevel var1, BlockPos var2, Vec3 var3, Vec3 var4) {
+      if (!this.kind.isMultirotor() && !(this.kind.getWingspan() <= 2.4F)) {
+         var1.destroyBlock(var2, false);
+         var1.playSound(null, var2, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.6F, 0.5F);
+         this.position = var4;
+         return false;
+      } else {
+         this.position = var3;
+         this.state = DroneState.DESTROYED;
+         ImpactEffects.hitSparks(var1, var3);
+         var1.playSound(null, var2, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.2F, 0.7F);
+         return true;
+      }
+   }
+
+   private boolean runwayBlocked(ServerLevel var1) {
+      double var2 = Math.toRadians((double)this.yaw);
+      Vec3 var4 = this.position.add(-Math.sin(var2) * 4.0, 0.6, Math.cos(var2) * 4.0);
+      return var1.clip(new ClipContext(this.position.add(0.0, 0.6, 0.0), var4, Block.COLLIDER, Fluid.NONE, CollisionContext.empty())).getType() != Type.MISS
+         || Math.abs(terrainUnder(var1, var4) - terrainUnder(var1, this.position)) > 1.0;
+   }
+
+   private static double terrainUnder(ServerLevel var0, Vec3 var1) {
+      return (double)var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(var1.x), Mth.floor(var1.z));
+   }
+
+   private BlockPos findLandingPad(ServerLevel var1) {
+      if (isPadFree(var1, this.home)) {
+         return this.home;
+      } else {
+         for (int var2 = 1; var2 <= 3; var2++) {
+            for (int var3 = -var2; var3 <= var2; var3++) {
+               for (int var4 = -var2; var4 <= var2; var4++) {
+                  if (Math.max(Math.abs(var3), Math.abs(var4)) == var2) {
+                     BlockPos var5 = var1.getHeightmapPos(Types.MOTION_BLOCKING_NO_LEAVES, this.home.offset(var3, 0, var4));
+                     if (isPadFree(var1, var5)) {
+                        return var5;
+                     }
+                  }
+               }
+            }
+         }
+
+         return this.home;
+      }
+   }
+
+   private static boolean isPadFree(ServerLevel var0, BlockPos var1) {
+      return var0.getBlockState(var1).canBeReplaced() && var0.getBlockState(var1.below()).isSolid();
+   }
+
+   private void descendUnderCanopy(ServerLevel var1, BlockPos var2, double var3, double var5, double var7) {
+      if (!this.chute) {
+         this.chute = true;
+         this.throttle = 0.0F;
+         var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.LAND_PARACHUTE.get(), SoundSource.NEUTRAL, 3.0F, 1.0F);
+      }
+
+      this.pitch = approach(this.pitch, 14.0F, 2.0F);
+      this.roll = Mth.lerp(0.2F, this.roll, 0.0F);
+      if (var7 <= 0.35) {
+         this.touchDown(var1, var2);
+      } else {
+         Vec3 var9 = new Vec3(Mth.clamp(var3 * 0.05, -0.1, 0.1), -Math.min(0.22, 0.06 + var7 * 0.05), Mth.clamp(var5 * 0.05, -0.1, 0.1));
+         this.velocity = var9;
+         this.move(var1, var9);
+      }
+   }
+
+   public void touchDown(ServerLevel var1, BlockPos var2) {
+      if (!this.state.isFinished()) {
+         BlockPos var3 = isPadFree(var1, var2) ? var2 : var1.getHeightmapPos(Types.MOTION_BLOCKING_NO_LEAVES, var2);
+         if (!isPadFree(var1, var3)) {
             this.state = DroneState.DESTROYED;
-            ImpactEffects.hitSparks(serverLevel, vec3);
-            serverLevel.playSound(null, blockPos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.2f, 0.7f);
-            return true;
-        }
-        serverLevel.destroyBlock(blockPos, false);
-        serverLevel.playSound(null, blockPos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.6f, 0.5f);
-        this.position = vec32;
-        return false;
-    }
-
-    private boolean runwayBlocked(ServerLevel serverLevel) {
-        double d = Math.toRadians(this.yaw);
-        Vec3 vec3 = this.position.add(-Math.sin(d) * 4.0, 0.6, Math.cos(d) * 4.0);
-        return serverLevel.clip(new ClipContext(this.position.add(0.0, 0.6, 0.0), vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS || Math.abs(DroneFlight.terrainUnder(serverLevel, vec3) - DroneFlight.terrainUnder(serverLevel, this.position)) > 1.0;
-    }
-
-    private static double terrainUnder(ServerLevel serverLevel, Vec3 vec3) {
-        return serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor((double)vec3.x), Mth.floor((double)vec3.z));
-    }
-
-    private BlockPos findLandingPad(ServerLevel serverLevel) {
-        if (DroneFlight.isPadFree(serverLevel, this.home)) {
-            return this.home;
-        }
-        for (int i = 1; i <= 3; ++i) {
-            for (int j = -i; j <= i; ++j) {
-                for (int k = -i; k <= i; ++k) {
-                    BlockPos blockPos;
-                    if (Math.max(Math.abs(j), Math.abs(k)) != i || !DroneFlight.isPadFree(serverLevel, blockPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.home.offset(j, 0, k)))) continue;
-                    return blockPos;
-                }
+            ImpactEffects.crashWreck(var1, this.position, null);
+         } else {
+            this.state = DroneState.LANDED;
+            this.position = Vec3.atBottomCenterOf(var3);
+            Direction var4 = Direction.fromYRot((double)this.yaw);
+            var1.setBlock(var3, (BlockState)((DroneBlock)ModBlocks.DRONE.get()).defaultBlockState().setValue(DroneBlock.FACING, var4), 3);
+            if (var1.getBlockEntity(var3) instanceof DroneBlockEntity var5) {
+               var5.setKind(this.kind);
+               CargoStore.onLanded(this, var5);
+               var5.setTarget(this.target);
             }
-        }
-        return this.home;
-    }
 
-    private static boolean isPadFree(ServerLevel serverLevel, BlockPos blockPos) {
-        return serverLevel.getBlockState(blockPos).canBeReplaced() && serverLevel.getBlockState(blockPos.below()).isSolid();
-    }
+            var1.playSound(null, var3, ModSounds.touchdown(this.kind), SoundSource.NEUTRAL, 3.0F, 1.0F);
+         }
+      }
+   }
 
-    private void descendUnderCanopy(ServerLevel serverLevel, BlockPos blockPos, double d, double d2, double d3) {
-        Vec3 vec3;
-        if (!this.chute) {
-            this.chute = true;
-            this.throttle = 0.0f;
-            serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.LAND_PARACHUTE.get(), SoundSource.NEUTRAL, 3.0f, 1.0f);
-        }
-        this.pitch = DroneFlight.approach(this.pitch, 14.0f, 2.0f);
-        this.roll = Mth.lerp((float)0.2f, (float)this.roll, (float)0.0f);
-        if (d3 <= 0.35) {
-            this.touchDown(serverLevel, blockPos);
-            return;
-        }
-        this.velocity = vec3 = new Vec3(Mth.clamp((double)(d * 0.05), (double)-0.1, (double)0.1), -Math.min(0.22, 0.06 + d3 * 0.05), Mth.clamp((double)(d2 * 0.05), (double)-0.1, (double)0.1));
-        this.move(serverLevel, vec3);
-    }
+   public boolean beginReturn(ServerLevel var1) {
+      AutoPilot.ensureHome(this, var1);
+      if (!this.canLand()) {
+         return false;
+      } else {
+         this.landingRequested = true;
+         this.manual = false;
+         this.input = 0;
+         this.landingPad = null;
+         this.state = DroneState.RTB;
+         var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.NEUTRAL, 2.0F, 1.2F);
+         return true;
+      }
+   }
 
-    public void touchDown(ServerLevel serverLevel, BlockPos blockPos) {
-        BlockPos blockPos2;
-        if (this.state.isFinished()) {
-            return;
-        }
-        BlockPos blockPos3 = blockPos2 = DroneFlight.isPadFree(serverLevel, blockPos) ? blockPos : serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos);
-        if (!DroneFlight.isPadFree(serverLevel, blockPos2)) {
-            this.state = DroneState.DESTROYED;
-            ImpactEffects.crashWreck(serverLevel, this.position, null);
-            return;
-        }
-        this.state = DroneState.LANDED;
-        this.position = Vec3.atBottomCenterOf((Vec3i)blockPos2);
-        Direction direction = Direction.fromYRot((double)this.yaw);
-        serverLevel.setBlock(blockPos2, (BlockState)((DroneBlock)((Object)ModBlocks.DRONE.get())).defaultBlockState().setValue((Property)DroneBlock.FACING, (Comparable)direction), 3);
-        BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos2);
-        if (blockEntity instanceof DroneBlockEntity) {
-            DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
-            droneBlockEntity.setKind(this.kind);
-            CargoStore.onLanded(this, droneBlockEntity);
-            droneBlockEntity.setTarget(this.target);
-        }
-        serverLevel.playSound(null, blockPos2, ModSounds.touchdown(this.kind), SoundSource.NEUTRAL, 3.0f, 1.0f);
-    }
+   private void tickFalling(ServerLevel var1) {
+      double var2 = Tweaks.decay(this.glideDecay);
+      this.fallTicks++;
+      this.yaw = this.yaw + 3.0F + Math.min((float)this.fallTicks * 0.12F, 5.0F);
+      this.roll = (this.roll + Spin.step(this)) % 360.0F;
+      this.pitch = approach(this.pitch, 60.0F, 1.8F);
+      this.velocity = this.velocity.multiply(var2, 0.0, var2).add(0.0, Tweaks.sinkAt(this.glideK, this.fallTicks), 0.0);
+      this.move(var1, this.velocity);
+   }
 
-    public boolean beginReturn(ServerLevel serverLevel) {
-        AutoPilot.ensureHome(this, serverLevel);
-        if (!this.canLand()) {
+   private float turnRate() {
+      return KeyboardAcro.turn(this.kind.getTurnRate());
+   }
+
+   private boolean advance(ServerLevel var1, float var2) {
+      var2 = AcroQuat.smooth(this, var2);
+      this.velocity = this.forward().scale((double)var2);
+      return this.move(var1, this.velocity);
+   }
+
+   private boolean move(ServerLevel var1, Vec3 var2) {
+      Vec3 var3 = this.position.add(var2);
+      BlockHitResult var4 = var1.clip(new ClipContext(this.position, var3, Block.COLLIDER, Fluid.NONE, CollisionContext.empty()));
+      if (var4.getType() != Type.MISS) {
+         if (var1.getBlockState(var4.getBlockPos()).getBlock() instanceof DroneNetBlock) {
+            return this.meetNet(var1, var4.getBlockPos(), var4.getLocation(), var3);
+         } else {
+            this.position = var4.getLocation();
+            if (this.state == DroneState.LANDING && var2.y > -0.35 && this.canLand()) {
+               this.touchDown(var1, this.landingPad != null ? this.landingPad : this.home);
+               return true;
+            } else if (AutoPilot.softTouch(this, var1)) {
+               return true;
+            } else {
+               if (this.state == DroneState.FALLING) {
+                  this.shatter(var1, false);
+               }
+
+               this.detonate(var1, this.position);
+               return true;
+            }
+         }
+      } else {
+         this.position = var3;
+         if (!(this.position.y < (double)(var1.getMinBuildHeight() - 8)) && !(this.position.y > (double)(var1.getMaxBuildHeight() + 256))) {
             return false;
-        }
-        this.landingRequested = true;
-        this.manual = false;
-        this.input = 0;
-        this.landingPad = null;
-        this.state = DroneState.RTB;
-        serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.NEUTRAL, 2.0f, 1.2f);
-        return true;
-    }
-
-    private void tickFalling(ServerLevel serverLevel) {
-        double d = Tweaks.decay(this.glideDecay);
-        ++this.fallTicks;
-        this.yaw += 3.0f + Math.min((float)this.fallTicks * 0.12f, 5.0f);
-        this.roll = (this.roll + Spin.step(this)) % 360.0f;
-        this.pitch = DroneFlight.approach(this.pitch, 60.0f, 1.8f);
-        this.velocity = this.velocity.multiply(d, 0.0, d).add(0.0, Tweaks.sinkAt(this.glideK, this.fallTicks), 0.0);
-        this.move(serverLevel, this.velocity);
-    }
-
-    private float turnRate() {
-        return KeyboardAcro.turn(this.kind.getTurnRate());
-    }
-
-    private boolean advance(ServerLevel serverLevel, float f) {
-        f = AcroQuat.smooth(this, f);
-        this.velocity = this.forward().scale((double)f);
-        return this.move(serverLevel, this.velocity);
-    }
-
-    private boolean move(ServerLevel serverLevel, Vec3 vec3) {
-        Vec3 vec32 = this.position.add(vec3);
-        BlockHitResult blockHitResult = serverLevel.clip(new ClipContext(this.position, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
-        if (blockHitResult.getType() != HitResult.Type.MISS) {
-            if (serverLevel.getBlockState(blockHitResult.getBlockPos()).getBlock() instanceof DroneNetBlock) {
-                return this.meetNet(serverLevel, blockHitResult.getBlockPos(), blockHitResult.getLocation(), vec32);
-            }
-            this.position = blockHitResult.getLocation();
-            if (this.state == DroneState.LANDING && vec3.y > -0.35 && this.canLand()) {
-                this.touchDown(serverLevel, this.landingPad != null ? this.landingPad : this.home);
-                return true;
-            }
-            if (AutoPilot.softTouch(this, serverLevel)) {
-                return true;
-            }
-            if (this.state == DroneState.FALLING) {
-                this.shatter(serverLevel, false);
-            }
-            this.detonate(serverLevel, this.position);
+         } else {
+            this.detonate(var1, this.position);
             return true;
-        }
-        this.position = vec32;
-        if (this.position.y < (double)(serverLevel.getMinBuildHeight() - 8) || this.position.y > (double)(serverLevel.getMaxBuildHeight() + 256)) {
-            this.detonate(serverLevel, this.position);
-            return true;
-        }
-        return false;
-    }
+         }
+      }
+   }
 
-    private void applyManualInput() {
-        float f = this.turnRate();
-        if ((this.input & 2) != 0) {
-            this.yaw -= f;
-        }
-        if ((this.input & 8) != 0) {
-            this.yaw += f;
-        }
-        if ((this.input & 1) != 0) {
-            this.pitch = Mth.clamp((float)KeyboardAcro.pitchUp(this), (float)-60.0f, (float)75.0f);
-        }
-        if ((this.input & 4) != 0) {
-            this.pitch = Mth.clamp((float)KeyboardAcro.pitchDown(this), (float)-60.0f, (float)75.0f);
-        }
-        if ((this.input & 0x10) != 0) {
-            this.throttle += 0.05f;
-        }
-        if ((this.input & 0x20) != 0) {
-            this.throttle -= 0.05f;
-        }
-        this.throttle = Mth.clamp((float)this.throttle, (float)(this.kind.isMultirotor() ? 0.0f : 0.45f), (float)1.6f);
-        if ((this.input & 5) == 0) {
-            this.pitch = DroneFlight.approach(this.pitch, 0.0f, 0.8f);
-        }
-        this.roll = Mth.lerp((float)0.25f, (float)this.roll, (float)((this.input & 2) != 0 ? -28.0f : ((this.input & 8) != 0 ? 28.0f : 0.0f)));
-    }
+   private void applyManualInput() {
+      float var1 = this.turnRate();
+      if ((this.input & 2) != 0) {
+         this.yaw -= var1;
+      }
 
-    private void steer(float f, float f2) {
-        float f3 = Mth.degreesDifference((float)this.yaw, (float)f);
-        float f4 = Mth.clamp((float)f3, (float)(-f2), (float)f2);
-        this.yaw += f4;
-        this.roll = Mth.lerp((float)0.2f, (float)this.roll, (float)Mth.clamp((float)(-f4 * 4.0f), (float)-45.0f, (float)45.0f));
-    }
+      if ((this.input & 8) != 0) {
+         this.yaw += var1;
+      }
 
-    private static float approach(float f, float f2, float f3) {
-        float f4 = Mth.degreesDifference((float)f, (float)f2);
-        return f + Mth.clamp((float)f4, (float)(-f3), (float)f3);
-    }
+      if ((this.input & 1) != 0) {
+         this.pitch = Mth.clamp(KeyboardAcro.pitchUp(this), -60.0F, 75.0F);
+      }
 
-    private int cruiseAltitude(ServerLevel serverLevel) {
-        if (this.cruiseAltitude == 0) {
-            int n = this.hasTarget() ? this.target.getY() : (int)this.position.y;
-            this.cruiseAltitude = Math.min(this.kind.getCeiling(), n + AirSystemConfig.cruiseAltitude());
-        }
-        return this.cruiseAltitude;
-    }
+      if ((this.input & 4) != 0) {
+         this.pitch = Mth.clamp(KeyboardAcro.pitchDown(this), -60.0F, 75.0F);
+      }
 
-    public void setCruiseAltitude(int n) {
-        this.cruiseAltitude = n;
-    }
+      if ((this.input & 16) != 0) {
+         this.throttle += 0.05F;
+      }
 
-    private void emitEngineSound(ServerLevel serverLevel) {
-        if (this.age % 200 != 0) {
-            return;
-        }
-        if (this.chute) {
-            return;
-        }
-        serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, ModSounds.engine(this.kind), SoundSource.NEUTRAL, 3.0f, 1.0f);
-    }
+      if ((this.input & 32) != 0) {
+         this.throttle -= 0.05F;
+      }
 
-    public HitZone classifyHit(Vec3 vec3) {
-        Vec3 vec32 = vec3.subtract(this.position);
-        float f = (float)Math.toRadians(-this.yaw);
-        double d = Math.cos(f);
-        double d2 = Math.sin(f);
-        double d3 = vec32.x * d - vec32.z * d2;
-        double d4 = vec32.x * d2 + vec32.z * d;
-        double d5 = (double)this.kind.getLength() * 0.5;
-        double d6 = (double)this.kind.getWingspan() * 0.5;
-        if (Math.abs(d4) > d5 * 1.35 || Math.abs(d3) > d6 * 1.35) {
-            return HitZone.GRAZE;
-        }
-        if (d4 < -d5 * 0.35) {
-            return HitZone.ENGINE;
-        }
-        if (Math.abs(d3) > d6 * 0.35) {
-            return HitZone.WING;
-        }
-        return HitZone.CORE;
-    }
+      this.throttle = Mth.clamp(this.throttle, this.kind.isMultirotor() ? 0.0F : 0.45F, 1.6F);
+      if ((this.input & 5) == 0) {
+         this.pitch = approach(this.pitch, 0.0F, 0.8F);
+      }
 
-    public boolean hit(ServerLevel serverLevel, Vec3 vec3, boolean bl, @Nullable Entity entity) {
-        float f;
-        block16: {
-            block17: {
-                block18: {
-                    if (this.state.isFinished()) {
-                        return false;
-                    }
-                    HitZone hitZone = this.classifyHit(vec3);
-                    if (hitZone == HitZone.GRAZE && !bl) {
-                        return false;
-                    }
-                    ImpactEffects.hitSparks(serverLevel, vec3);
-                    switch (hitZone) {
-                        default: {
-                            throw new MatchException(null, null);
-                        }
-                        case CORE: {
-                            float f2 = AirSystemConfig.engineFailureChance();
-                            break;
-                        }
-                        case ENGINE: {
-                            float f2 = AirSystemConfig.engineFailureChance() * 2.0f;
-                            break;
-                        }
-                        case WING: {
-                            float f2 = AirSystemConfig.engineFailureChance() * 0.4f;
-                            break;
-                        }
-                        case GRAZE: {
-                            float f2 = 0.0f;
-                        }
-                    }
-                    f = 0.0f;
-                    switch (hitZone) {
-                        default: 
-                    }
-                    if (++this.coreHits < this.kind.getCoreHits()) break block16;
-                    if (this.kind.isMultirotor()) break block17;
-                    if (this.engineDead) break block18;
-                    if (!this.state.isAirborne()) break block17;
-                    this.failEngine(serverLevel, entity);
-                }
-                return true;
+      this.roll = Mth.lerp(0.25F, this.roll, (this.input & 2) != 0 ? -28.0F : ((this.input & 8) != 0 ? 28.0F : 0.0F));
+   }
+
+   private void steer(float var1, float var2) {
+      float var3 = Mth.degreesDifference(this.yaw, var1);
+      float var4 = Mth.clamp(var3, -var2, var2);
+      this.yaw += var4;
+      this.roll = Mth.lerp(0.2F, this.roll, Mth.clamp(-var4 * 4.0F, -45.0F, 45.0F));
+   }
+
+   private static float approach(float var0, float var1, float var2) {
+      float var3 = Mth.degreesDifference(var0, var1);
+      return var0 + Mth.clamp(var3, -var2, var2);
+   }
+
+   private int cruiseAltitude(ServerLevel var1) {
+      if (this.cruiseAltitude == 0) {
+         int var2 = this.hasTarget() ? this.target.getY() : (int)this.position.y;
+         this.cruiseAltitude = Math.min(this.kind.getCeiling(), var2 + AirSystemConfig.cruiseAltitude());
+      }
+
+      return this.cruiseAltitude;
+   }
+
+   public void setCruiseAltitude(int var1) {
+      this.cruiseAltitude = var1;
+   }
+
+   private void emitEngineSound(ServerLevel var1) {
+      if (this.age % 200 == 0) {
+         if (!this.chute) {
+            var1.playSound(null, this.position.x, this.position.y, this.position.z, ModSounds.engine(this.kind), SoundSource.NEUTRAL, 3.0F, 1.0F);
+         }
+      }
+   }
+
+   public HitZone classifyHit(Vec3 var1) {
+      Vec3 var2 = var1.subtract(this.position);
+      float var3 = (float)Math.toRadians((double)(-this.yaw));
+      double var4 = Math.cos((double)var3);
+      double var6 = Math.sin((double)var3);
+      double var8 = var2.x * var4 - var2.z * var6;
+      double var10 = var2.x * var6 + var2.z * var4;
+      double var12 = (double)this.kind.getLength() * 0.5;
+      double var14 = (double)this.kind.getWingspan() * 0.5;
+      if (Math.abs(var10) > var12 * 1.35 || Math.abs(var8) > var14 * 1.35) {
+         return HitZone.GRAZE;
+      } else if (var10 < -var12 * 0.35) {
+         return HitZone.ENGINE;
+      } else {
+         return Math.abs(var8) > var14 * 0.35 ? HitZone.WING : HitZone.CORE;
+      }
+   }
+
+   public boolean hit(ServerLevel var1, Vec3 var2, boolean var3, @Nullable Entity var4) {
+      if (this.state.isFinished()) {
+         return false;
+      } else {
+         HitZone var5 = this.classifyHit(var2);
+         if (var5 == HitZone.GRAZE && !var3) {
+            return false;
+         } else {
+            ImpactEffects.hitSparks(var1, var2);
+            switch (var5) {
+               case CORE:
+                  AirSystemConfig.engineFailureChance();
+                  break;
+               case ENGINE:
+                  float var8 = AirSystemConfig.engineFailureChance() * 2.0F;
+                  break;
+               case WING:
+                  float var7 = AirSystemConfig.engineFailureChance() * 0.4F;
+                  break;
+               case GRAZE:
+                  float var10000 = 0.0F;
+                  break;
+               default:
+                  throw new MatchException(null, null);
             }
-            this.shatter(serverLevel, true);
-            this.detonate(serverLevel, this.position);
-            return true;
-        }
-        if (!this.engineDead && this.state.isAirborne() && serverLevel.random.nextFloat() < f) {
-            this.failEngine(serverLevel, entity);
-        } else if (this.wingHits >= 4 && this.state.isAirborne() && serverLevel.random.nextFloat() < 0.5f) {
-            this.failEngine(serverLevel, entity);
-        }
-        return true;
-    }
 
-    public void failEngine(ServerLevel serverLevel, @Nullable Entity entity) {
-        if (this.engineDead) {
-            return;
-        }
-        this.engineDead = true;
-        this.manual = false;
-        this.state = DroneState.FALLING;
-        this.fallTicks = 0;
-        this.glideDecay = Tweaks.glideDecay(this.velocity.x, this.velocity.z);
-        this.glideK = Tweaks.sinkK(this.position.y - DroneFlight.terrainUnder(serverLevel, new Vec3(this.position.x + Tweaks.aheadX(this.velocity.x, this.velocity.z), this.position.y, this.position.z + Tweaks.aheadZ(this.velocity.x, this.velocity.z))), this.velocity.x, this.velocity.z);
-        serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.ENGINE_FAILURE.get(), SoundSource.NEUTRAL, 5.0f, 1.0f);
-    }
+            float var6 = 0.0F;
+            switch (var5) {
+               case CORE:
+               case WING:
+               default:
+                  if (++this.coreHits >= this.kind.getCoreHits()) {
+                     if (!this.kind.isMultirotor()) {
+                        if (this.engineDead) {
+                           return true;
+                        }
 
-    private void shatter(ServerLevel serverLevel, boolean bl) {
-        DebrisPayload debrisPayload = new DebrisPayload(this.kind.ordinal(), this.position.x, this.position.y, this.position.z, new Vector3f((float)this.velocity.x, (float)this.velocity.y, (float)this.velocity.z), bl);
-        double d = AirSystemConfig.syncRange() * AirSystemConfig.syncRange();
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            if (!(serverPlayer.position().distanceToSqr(this.position) <= d)) continue;
-            PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)debrisPayload, (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+                        if (this.state.isAirborne()) {
+                           this.failEngine(var1, var4);
+                           return true;
+                        }
+                     }
 
-    public void detonate(ServerLevel serverLevel, Vec3 vec3) {
-        if (this.state.isFinished()) {
-            return;
-        }
-        this.state = DroneState.DESTROYED;
-        if (this.kind.hasWarhead() && this.fit.warhead()) {
-            ImpactEffects.detonateWarhead(serverLevel, vec3, this.kind.getWarheadPower(), this.kind.isIncendiary(), this.kind.getWindowBreakRadius(), null);
-        } else {
-            ImpactEffects.crashWreck(serverLevel, vec3, null);
-        }
-    }
+                     this.shatter(var1, true);
+                     this.detonate(var1, this.position);
+                     return true;
+                  } else {
+                     if (!this.engineDead && this.state.isAirborne() && var1.random.nextFloat() < var6) {
+                        this.failEngine(var1, var4);
+                     } else if (this.wingHits >= 4 && this.state.isAirborne() && var1.random.nextFloat() < 0.5F) {
+                        this.failEngine(var1, var4);
+                     }
 
-    @Nullable
-    public Munition releaseMunition(int n) {
-        if (this.kind.getRole() != DroneKind.Role.STRIKE || this.munitions <= 0 || !this.state.isAirborne()) {
-            return null;
-        }
-        --this.munitions;
-        Vec3 vec3 = this.hasTarget() ? Vec3.atCenterOf((Vec3i)this.target) : null;
-        return new Munition(n, this.position.subtract(0.0, 0.6, 0.0), this.velocity.scale(0.9), this.yaw, this.pitch, vec3);
-    }
+                     return true;
+                  }
+            }
+         }
+      }
+   }
 
-    public boolean isOperator(ServerPlayer serverPlayer) {
-        return this.operator == null || this.operator.equals(serverPlayer.getUUID()) || serverPlayer.hasPermissions(2);
-    }
+   public void failEngine(ServerLevel var1, @Nullable Entity var2) {
+      if (!this.engineDead) {
+         this.engineDead = true;
+         this.manual = false;
+         this.state = DroneState.FALLING;
+         this.fallTicks = 0;
+         this.glideDecay = Tweaks.glideDecay(this.velocity.x, this.velocity.z);
+         this.glideK = Tweaks.sinkK(
+            this.position.y
+               - terrainUnder(
+                  var1,
+                  new Vec3(
+                     this.position.x + Tweaks.aheadX(this.velocity.x, this.velocity.z),
+                     this.position.y,
+                     this.position.z + Tweaks.aheadZ(this.velocity.x, this.velocity.z)
+                  )
+               ),
+            this.velocity.x,
+            this.velocity.z
+         );
+         var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.ENGINE_FAILURE.get(), SoundSource.NEUTRAL, 5.0F, 1.0F);
+      }
+   }
 
-    public CompoundTag save() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putUUID("Id", this.id);
-        compoundTag.putString("Kind", this.kind.getId());
-        compoundTag.putDouble("X", this.position.x);
-        compoundTag.putDouble("Y", this.position.y);
-        compoundTag.putDouble("Z", this.position.z);
-        compoundTag.putDouble("VX", this.velocity.x);
-        compoundTag.putDouble("VY", this.velocity.y);
-        compoundTag.putDouble("VZ", this.velocity.z);
-        compoundTag.putFloat("Yaw", this.yaw);
-        compoundTag.putFloat("Pitch", this.pitch);
-        compoundTag.putFloat("Roll", this.roll);
-        compoundTag.putInt("State", this.state.ordinal());
-        compoundTag.putInt("TargetX", this.target.getX());
-        compoundTag.putInt("TargetY", this.target.getY());
-        compoundTag.putInt("TargetZ", this.target.getZ());
-        compoundTag.putInt("CruiseAltitude", this.cruiseAltitude);
-        compoundTag.putInt("Fuel", this.fuel);
-        compoundTag.putInt("CoreHits", this.coreHits);
-        compoundTag.putInt("WingHits", this.wingHits);
-        compoundTag.putBoolean("EngineDead", this.engineDead);
-        compoundTag.putBoolean("Manual", this.manual);
-        compoundTag.putFloat("Throttle", this.throttle);
-        compoundTag.putInt("Munitions", this.munitions);
-        DroneFit.CODEC.encodeStart((DynamicOps)NbtOps.INSTANCE, (Object)this.fit).result().ifPresent(tag -> compoundTag.put("Fit", tag));
-        compoundTag.putInt("HomeX", this.home.getX());
-        compoundTag.putInt("HomeY", this.home.getY());
-        compoundTag.putInt("HomeZ", this.home.getZ());
-        compoundTag.putBoolean("LandingRequested", this.landingRequested);
-        compoundTag.putBoolean("Chute", this.chute);
-        if (this.landingPad != null) {
-            compoundTag.putInt("PadX", this.landingPad.getX());
-            compoundTag.putInt("PadY", this.landingPad.getY());
-            compoundTag.putInt("PadZ", this.landingPad.getZ());
-        }
-        if (this.operator != null) {
-            compoundTag.putUUID("Operator", this.operator);
-        }
-        if (this.leader != null) {
-            compoundTag.putUUID("Leader", this.leader);
-            compoundTag.putInt("Slot", this.slot);
-        }
-        return compoundTag;
-    }
+   private void shatter(ServerLevel var1, boolean var2) {
+      DebrisPayload var3 = new DebrisPayload(
+         this.kind.ordinal(),
+         this.position.x,
+         this.position.y,
+         this.position.z,
+         new Vector3f((float)this.velocity.x, (float)this.velocity.y, (float)this.velocity.z),
+         var2
+      );
+      double var4 = AirSystemConfig.syncRange() * AirSystemConfig.syncRange();
 
-    public static DroneFlight load(CompoundTag compoundTag, int n) {
-        DroneFlight droneFlight = new DroneFlight(compoundTag.hasUUID("Id") ? compoundTag.getUUID("Id") : UUID.randomUUID(), n, DroneKind.byId(compoundTag.getString("Kind")), new Vec3(compoundTag.getDouble("X"), compoundTag.getDouble("Y"), compoundTag.getDouble("Z")), compoundTag.getFloat("Yaw"));
-        droneFlight.velocity = new Vec3(compoundTag.getDouble("VX"), compoundTag.getDouble("VY"), compoundTag.getDouble("VZ"));
-        droneFlight.pitch = compoundTag.getFloat("Pitch");
-        droneFlight.roll = compoundTag.getFloat("Roll");
-        droneFlight.state = DroneState.byOrdinal(compoundTag.getInt("State"));
-        droneFlight.target = new BlockPos(compoundTag.getInt("TargetX"), compoundTag.getInt("TargetY"), compoundTag.getInt("TargetZ"));
-        droneFlight.cruiseAltitude = compoundTag.getInt("CruiseAltitude");
-        droneFlight.fuel = compoundTag.getInt("Fuel");
-        droneFlight.coreHits = compoundTag.getInt("CoreHits");
-        droneFlight.wingHits = compoundTag.getInt("WingHits");
-        droneFlight.engineDead = compoundTag.getBoolean("EngineDead");
-        droneFlight.manual = compoundTag.getBoolean("Manual");
-        droneFlight.throttle = compoundTag.contains("Throttle") ? compoundTag.getFloat("Throttle") : 1.0f;
-        droneFlight.munitions = compoundTag.contains("Munitions") ? compoundTag.getInt("Munitions") : droneFlight.kind.getMunitions();
-        droneFlight.fit = compoundTag.contains("Fit") ? DroneFit.CODEC.parse((DynamicOps)NbtOps.INSTANCE, (Object)compoundTag.get("Fit")).result().orElseGet(() -> DroneFit.complete(droneFlight.kind)) : DroneFit.complete(droneFlight.kind);
-        droneFlight.home = new BlockPos(compoundTag.getInt("HomeX"), compoundTag.getInt("HomeY"), compoundTag.getInt("HomeZ"));
-        droneFlight.landingRequested = compoundTag.getBoolean("LandingRequested");
-        droneFlight.chute = compoundTag.getBoolean("Chute");
-        if (compoundTag.contains("PadX")) {
-            droneFlight.landingPad = new BlockPos(compoundTag.getInt("PadX"), compoundTag.getInt("PadY"), compoundTag.getInt("PadZ"));
-        }
-        if (compoundTag.hasUUID("Operator")) {
-            droneFlight.operator = compoundTag.getUUID("Operator");
-        }
-        if (compoundTag.hasUUID("Leader")) {
-            droneFlight.leader = compoundTag.getUUID("Leader");
-            droneFlight.slot = compoundTag.getInt("Slot");
-        }
-        return droneFlight;
-    }
+      for (ServerPlayer var7 : var1.players()) {
+         if (var7.position().distanceToSqr(this.position) <= var4) {
+            PacketDistributor.sendToPlayer(var7, var3, new CustomPacketPayload[0]);
+         }
+      }
+   }
 
-    public void blowUpRaw(ServerLevel serverLevel) {
-        this.shatter(serverLevel, true);
-        this.detonate(serverLevel, this.position);
-    }
+   public void detonate(ServerLevel var1, Vec3 var2) {
+      if (!this.state.isFinished()) {
+         this.state = DroneState.DESTROYED;
+         if (this.kind.hasWarhead() && this.fit.warhead()) {
+            ImpactEffects.detonateWarhead(var1, var2, this.kind.getWarheadPower(), this.kind.isIncendiary(), this.kind.getWindowBreakRadius(), null);
+         } else {
+            ImpactEffects.crashWreck(var1, var2, null);
+         }
+      }
+   }
 
-    public boolean spend() {
-        if (this.munitions > 0) {
-            --this.munitions;
-            return true;
-        }
-        return false;
-    }
+   @Nullable
+   public Munition releaseMunition(int var1) {
+      if (this.kind.getRole() == DroneKind.Role.STRIKE && this.munitions > 0 && this.state.isAirborne()) {
+         this.munitions--;
+         Vec3 var2 = this.hasTarget() ? Vec3.atCenterOf(this.target) : null;
+         return new Munition(var1, this.position.subtract(0.0, 0.6, 0.0), this.velocity.scale(0.9), this.yaw, this.pitch, var2);
+      } else {
+         return null;
+      }
+   }
+
+   public boolean isOperator(ServerPlayer var1) {
+      return this.operator == null || this.operator.equals(var1.getUUID()) || var1.hasPermissions(2);
+   }
+
+   public CompoundTag save() {
+      CompoundTag var1 = new CompoundTag();
+      var1.putUUID("Id", this.id);
+      var1.putString("Kind", this.kind.getId());
+      var1.putDouble("X", this.position.x);
+      var1.putDouble("Y", this.position.y);
+      var1.putDouble("Z", this.position.z);
+      var1.putDouble("VX", this.velocity.x);
+      var1.putDouble("VY", this.velocity.y);
+      var1.putDouble("VZ", this.velocity.z);
+      var1.putFloat("Yaw", this.yaw);
+      var1.putFloat("Pitch", this.pitch);
+      var1.putFloat("Roll", this.roll);
+      var1.putInt("State", this.state.ordinal());
+      var1.putInt("TargetX", this.target.getX());
+      var1.putInt("TargetY", this.target.getY());
+      var1.putInt("TargetZ", this.target.getZ());
+      var1.putInt("CruiseAltitude", this.cruiseAltitude);
+      var1.putInt("Fuel", this.fuel);
+      var1.putInt("CoreHits", this.coreHits);
+      var1.putInt("WingHits", this.wingHits);
+      var1.putBoolean("EngineDead", this.engineDead);
+      var1.putBoolean("Manual", this.manual);
+      var1.putFloat("Throttle", this.throttle);
+      var1.putInt("Munitions", this.munitions);
+      DroneFit.CODEC.encodeStart(NbtOps.INSTANCE, this.fit).result().ifPresent(var1x -> var1.put("Fit", var1x));
+      var1.putInt("HomeX", this.home.getX());
+      var1.putInt("HomeY", this.home.getY());
+      var1.putInt("HomeZ", this.home.getZ());
+      var1.putBoolean("LandingRequested", this.landingRequested);
+      var1.putBoolean("Chute", this.chute);
+      if (this.landingPad != null) {
+         var1.putInt("PadX", this.landingPad.getX());
+         var1.putInt("PadY", this.landingPad.getY());
+         var1.putInt("PadZ", this.landingPad.getZ());
+      }
+
+      if (this.operator != null) {
+         var1.putUUID("Operator", this.operator);
+      }
+
+      if (this.leader != null) {
+         var1.putUUID("Leader", this.leader);
+         var1.putInt("Slot", this.slot);
+      }
+
+      return var1;
+   }
+
+   public static DroneFlight load(CompoundTag var0, int var1) {
+      DroneFlight var2 = new DroneFlight(
+         var0.hasUUID("Id") ? var0.getUUID("Id") : UUID.randomUUID(),
+         var1,
+         DroneKind.byId(var0.getString("Kind")),
+         new Vec3(var0.getDouble("X"), var0.getDouble("Y"), var0.getDouble("Z")),
+         var0.getFloat("Yaw")
+      );
+      var2.velocity = new Vec3(var0.getDouble("VX"), var0.getDouble("VY"), var0.getDouble("VZ"));
+      var2.pitch = var0.getFloat("Pitch");
+      var2.roll = var0.getFloat("Roll");
+      var2.state = DroneState.byOrdinal(var0.getInt("State"));
+      var2.target = new BlockPos(var0.getInt("TargetX"), var0.getInt("TargetY"), var0.getInt("TargetZ"));
+      var2.cruiseAltitude = var0.getInt("CruiseAltitude");
+      var2.fuel = var0.getInt("Fuel");
+      var2.coreHits = var0.getInt("CoreHits");
+      var2.wingHits = var0.getInt("WingHits");
+      var2.engineDead = var0.getBoolean("EngineDead");
+      var2.manual = var0.getBoolean("Manual");
+      var2.throttle = var0.contains("Throttle") ? var0.getFloat("Throttle") : 1.0F;
+      var2.munitions = var0.contains("Munitions") ? var0.getInt("Munitions") : var2.kind.getMunitions();
+      var2.fit = var0.contains("Fit")
+         ? DroneFit.CODEC.parse(NbtOps.INSTANCE, var0.get("Fit")).result().orElseGet(() -> DroneFit.complete(var2.kind))
+         : DroneFit.complete(var2.kind);
+      var2.home = new BlockPos(var0.getInt("HomeX"), var0.getInt("HomeY"), var0.getInt("HomeZ"));
+      var2.landingRequested = var0.getBoolean("LandingRequested");
+      var2.chute = var0.getBoolean("Chute");
+      if (var0.contains("PadX")) {
+         var2.landingPad = new BlockPos(var0.getInt("PadX"), var0.getInt("PadY"), var0.getInt("PadZ"));
+      }
+
+      if (var0.hasUUID("Operator")) {
+         var2.operator = var0.getUUID("Operator");
+      }
+
+      if (var0.hasUUID("Leader")) {
+         var2.leader = var0.getUUID("Leader");
+         var2.slot = var0.getInt("Slot");
+      }
+
+      return var2;
+   }
+
+   public void blowUpRaw(ServerLevel var1) {
+      this.shatter(var1, true);
+      this.detonate(var1, this.position);
+   }
+
+   public boolean spend() {
+      if (this.munitions > 0) {
+         this.munitions--;
+         return true;
+      } else {
+         return false;
+      }
+   }
 }
-

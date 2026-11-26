@@ -1,33 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.HolderLookup$Provider
- *  net.minecraft.core.Vec3i
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.Packet
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.network.protocol.game.ClientGamePacketListener
- *  net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.entity.BlockEntityType
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.content.alarm;
 
-import com.rbxlu.airsystem.content.alarm.AirRaidSirenBlock;
 import com.rbxlu.airsystem.network.payload.AlarmPayload;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.registry.ModSounds;
@@ -39,8 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Vec3i;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -57,184 +28,188 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class AirRaidSirenBlockEntity
-extends BlockEntity {
-    private static final int ALERT_PERIOD = 200;
-    private static final int ALL_CLEAR_PERIOD = 140;
-    private static final int ALL_CLEAR_DURATION = 420;
-    private static final Map<ResourceKey<Level>, Set<BlockPos>> REGISTRY = new HashMap<ResourceKey<Level>, Set<BlockPos>>();
-    private boolean active;
-    private boolean allClear;
-    private int timer;
-    private int remaining;
-    public boolean virtualFlag;
+public class AirRaidSirenBlockEntity extends BlockEntity {
+   private static final int ALERT_PERIOD = 200;
+   private static final int ALL_CLEAR_PERIOD = 140;
+   private static final int ALL_CLEAR_DURATION = 420;
+   private static final Map<ResourceKey<Level>, Set<BlockPos>> REGISTRY = new HashMap<>();
+   private boolean active;
+   private boolean allClear;
+   private int timer;
+   private int remaining;
+   public boolean virtualFlag;
 
-    public AirRaidSirenBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super((BlockEntityType)ModBlockEntities.AIR_RAID_SIREN.get(), blockPos, blockState);
-    }
+   public AirRaidSirenBlockEntity(BlockPos var1, BlockState var2) {
+      super((BlockEntityType)ModBlockEntities.AIR_RAID_SIREN.get(), var1, var2);
+   }
 
-    public static Set<BlockPos> registered(Level level) {
-        return REGISTRY.getOrDefault(level.dimension(), Set.of());
-    }
+   public static Set<BlockPos> registered(Level var0) {
+      return REGISTRY.getOrDefault(var0.dimension(), Set.of());
+   }
 
-    public void onLoad() {
-        super.onLoad();
-        if (this.level != null && !this.level.isClientSide) {
-            REGISTRY.computeIfAbsent((ResourceKey<Level>)this.level.dimension(), resourceKey -> new HashSet()).add(this.worldPosition.immutable());
-        }
-    }
+   public void onLoad() {
+      super.onLoad();
+      if (this.level != null && !this.level.isClientSide) {
+         REGISTRY.computeIfAbsent(this.level.dimension(), var0 -> new HashSet<>()).add(this.worldPosition.immutable());
+      }
+   }
 
-    public void setRemoved() {
-        Set<BlockPos> set;
-        if (this.level != null && !this.level.isClientSide && (set = REGISTRY.get(this.level.dimension())) != null) {
-            set.remove(this.worldPosition);
-        }
-        super.setRemoved();
-    }
+   public void setRemoved() {
+      if (this.level != null && !this.level.isClientSide) {
+         Set var1 = REGISTRY.get(this.level.dimension());
+         if (var1 != null) {
+            var1.remove(this.worldPosition);
+         }
+      }
 
-    public boolean isActive() {
-        return this.active;
-    }
+      super.setRemoved();
+   }
 
-    public boolean isAllClear() {
-        return this.allClear;
-    }
+   public boolean isActive() {
+      return this.active;
+   }
 
-    public void toggle(@Nullable Player player) {
-        if (this.active) {
-            this.sound(false, player);
-        } else {
-            this.sound(true, player);
-        }
-    }
+   public boolean isAllClear() {
+      return this.allClear;
+   }
 
-    public void sound(boolean bl, @Nullable Player player) {
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-        this.active = true;
-        this.allClear = !bl;
-        this.timer = 0;
-        this.remaining = bl ? AirRaidSirenBlockEntity.wholeSignals(AirSystemConfig.alertDurationTicks(), 200) : 420;
-        this.updateBlockState(true);
-        this.broadcast(bl);
-        this.playSignal();
-        if (player != null) {
-            player.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.alarm.on" : "message.airwar.alarm.off")), true);
-        }
-        this.setChanged();
-    }
+   public void toggle(@Nullable Player var1) {
+      if (this.active) {
+         this.sound(false, var1);
+      } else {
+         this.sound(true, var1);
+      }
+   }
 
-    public void silence() {
-        this.stop(true);
-    }
+   public void sound(boolean var1, @Nullable Player var2) {
+      if (this.level != null && !this.level.isClientSide) {
+         this.active = true;
+         this.allClear = !var1;
+         this.timer = 0;
+         this.remaining = var1 ? wholeSignals(AirSystemConfig.alertDurationTicks(), 200) : 420;
+         this.updateBlockState(true);
+         this.broadcast(var1);
+         this.playSignal();
+         if (var2 != null) {
+            var2.displayClientMessage(Component.translatable(var1 ? "message.airwar.alarm.on" : "message.airwar.alarm.off"), true);
+         }
 
-    private void stop(boolean bl) {
-        if (this.level == null || this.level.isClientSide || !this.active) {
-            return;
-        }
-        this.active = false;
-        this.allClear = false;
-        this.timer = 0;
-        this.remaining = 0;
-        this.updateBlockState(false);
-        if (bl) {
+         this.setChanged();
+      }
+   }
+
+   public void silence() {
+      this.stop(true);
+   }
+
+   private void stop(boolean var1) {
+      if (this.level != null && !this.level.isClientSide && this.active) {
+         this.active = false;
+         this.allClear = false;
+         this.timer = 0;
+         this.remaining = 0;
+         this.updateBlockState(false);
+         if (var1) {
             this.send(2);
-        }
-        this.setChanged();
-    }
+         }
 
-    private static int wholeSignals(int n, int n2) {
-        return n <= 0 ? 0 : Math.max(1, Math.round((float)n / (float)n2)) * n2;
-    }
+         this.setChanged();
+      }
+   }
 
-    public void serverTick() {
-        int n;
-        if (!this.active || this.level == null) {
-            return;
-        }
-        if (this.remaining > 0 && --this.remaining == 0) {
+   private static int wholeSignals(int var0, int var1) {
+      return var0 <= 0 ? 0 : Math.max(1, Math.round((float)var0 / (float)var1)) * var1;
+   }
+
+   public void serverTick() {
+      if (this.active && this.level != null) {
+         if (this.remaining > 0 && --this.remaining == 0) {
             this.stop(false);
-            return;
-        }
-        ++this.timer;
-        int n2 = n = this.allClear ? 140 : 200;
-        if (this.timer >= n) {
-            this.timer = 0;
-            this.playSignal();
-            this.broadcast(!this.allClear);
-        }
-    }
+         } else {
+            this.timer++;
+            int var1 = this.allClear ? 140 : 200;
+            if (this.timer >= var1) {
+               this.timer = 0;
+               this.playSignal();
+               this.broadcast(!this.allClear);
+            }
+         }
+      }
+   }
 
-    private void playSignal() {
-        AlarmHide.apply(this.level, this.worldPosition, this.allClear);
-        if (this.level == null) {
-            return;
-        }
-        SoundEvent soundEvent = this.allClear ? (SoundEvent)ModSounds.SIREN_ALL_CLEAR.get() : (SoundEvent)ModSounds.SIREN_ALERT.get();
-        float f = (float)AirSystemConfig.sirenRadius() / 16.0f;
-        this.level.playSound(null, (double)this.worldPosition.getX() + 0.5, (double)this.worldPosition.getY() + 0.5, (double)this.worldPosition.getZ() + 0.5, soundEvent, SoundSource.BLOCKS, f, 1.0f);
-    }
+   private void playSignal() {
+      AlarmHide.apply(this.level, this.worldPosition, this.allClear);
+      if (this.level != null) {
+         SoundEvent var1 = this.allClear ? (SoundEvent)ModSounds.SIREN_ALL_CLEAR.get() : (SoundEvent)ModSounds.SIREN_ALERT.get();
+         float var2 = (float)AirSystemConfig.sirenRadius() / 16.0F;
+         this.level
+            .playSound(
+               null,
+               (double)this.worldPosition.getX() + 0.5,
+               (double)this.worldPosition.getY() + 0.5,
+               (double)this.worldPosition.getZ() + 0.5,
+               var1,
+               SoundSource.BLOCKS,
+               var2,
+               1.0F
+            );
+      }
+   }
 
-    private void broadcast(boolean bl) {
-        this.send(bl ? 0 : 1);
-    }
+   private void broadcast(boolean var1) {
+      this.send(var1 ? 0 : 1);
+   }
 
-    private void send(int n) {
-        Object object = this.level;
-        if (!(object instanceof ServerLevel)) {
-            return;
-        }
-        ServerLevel serverLevel = (ServerLevel)object;
-        object = new AlarmPayload(n, this.worldPosition);
-        double d = (double)AirSystemConfig.sirenRadius() * (double)AirSystemConfig.sirenRadius();
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            if (!(serverPlayer.blockPosition().distSqr((Vec3i)this.worldPosition) <= d)) continue;
-            PacketDistributor.sendToPlayer((ServerPlayer)serverPlayer, (CustomPacketPayload)object, (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+   private void send(int var1) {
+      if (this.level instanceof ServerLevel var2) {
+         AlarmPayload var8 = new AlarmPayload(var1, this.worldPosition);
+         double var4 = (double)AirSystemConfig.sirenRadius() * (double)AirSystemConfig.sirenRadius();
 
-    private void updateBlockState(boolean bl) {
-        if (this.virtualFlag) {
-            return;
-        }
-        if (this.level == null) {
-            return;
-        }
-        BlockState blockState = this.getBlockState();
-        if (blockState.hasProperty((Property)AirRaidSirenBlock.ACTIVE) && (Boolean)blockState.getValue((Property)AirRaidSirenBlock.ACTIVE) != bl) {
-            this.level.setBlock(this.worldPosition, (BlockState)blockState.setValue((Property)AirRaidSirenBlock.ACTIVE, (Comparable)Boolean.valueOf(bl)), 3);
-        }
-    }
+         for (ServerPlayer var7 : var2.players()) {
+            if (var7.blockPosition().distSqr(this.worldPosition) <= var4) {
+               PacketDistributor.sendToPlayer(var7, var8, new CustomPacketPayload[0]);
+            }
+         }
+      }
+   }
 
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.active = compoundTag.getBoolean("Active");
-        this.allClear = compoundTag.getBoolean("AllClear");
-        this.timer = compoundTag.getInt("Timer");
-        this.remaining = compoundTag.contains("Remaining") ? compoundTag.getInt("Remaining") : AirSystemConfig.alertDurationTicks();
-    }
+   private void updateBlockState(boolean var1) {
+      if (!this.virtualFlag) {
+         if (this.level != null) {
+            BlockState var2 = this.getBlockState();
+            if (var2.hasProperty(AirRaidSirenBlock.ACTIVE) && (Boolean)var2.getValue(AirRaidSirenBlock.ACTIVE) != var1) {
+               this.level.setBlock(this.worldPosition, (BlockState)var2.setValue(AirRaidSirenBlock.ACTIVE, var1), 3);
+            }
+         }
+      }
+   }
 
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putBoolean("Active", this.active);
-        compoundTag.putBoolean("AllClear", this.allClear);
-        compoundTag.putInt("Timer", this.timer);
-        compoundTag.putInt("Remaining", this.remaining);
-    }
+   protected void loadAdditional(CompoundTag var1, Provider var2) {
+      super.loadAdditional(var1, var2);
+      this.active = var1.getBoolean("Active");
+      this.allClear = var1.getBoolean("AllClear");
+      this.timer = var1.getInt("Timer");
+      this.remaining = var1.contains("Remaining") ? var1.getInt("Remaining") : AirSystemConfig.alertDurationTicks();
+   }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = super.getUpdateTag(provider);
-        this.saveAdditional(compoundTag, provider);
-        return compoundTag;
-    }
+   protected void saveAdditional(CompoundTag var1, Provider var2) {
+      super.saveAdditional(var1, var2);
+      var1.putBoolean("Active", this.active);
+      var1.putBoolean("AllClear", this.allClear);
+      var1.putInt("Timer", this.timer);
+      var1.putInt("Remaining", this.remaining);
+   }
 
-    @Nullable
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create((BlockEntity)this);
-    }
+   public CompoundTag getUpdateTag(Provider var1) {
+      CompoundTag var2 = super.getUpdateTag(var1);
+      this.saveAdditional(var2, var1);
+      return var2;
+   }
+
+   @Nullable
+   public Packet<ClientGamePacketListener> getUpdatePacket() {
+      return ClientboundBlockEntityDataPacket.create(this);
+   }
 }
-

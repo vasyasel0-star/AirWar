@@ -1,28 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.registries.Registries
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.npc.Villager
- *  net.minecraft.world.level.ChunkPos
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.LevelAccessor
- *  net.minecraft.world.level.dimension.DimensionType
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.neoforged.neoforge.event.level.ChunkEvent$Load
- */
 package com.rbxlu.airsystem.worldgen;
 
-import com.rbxlu.airsystem.worldgen.Settlement;
-import com.rbxlu.airsystem.worldgen.SettlementBuilder;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -30,76 +7,74 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.neoforged.neoforge.event.level.ChunkEvent.Load;
 
 public final class RuinedWorld {
-    private static final ResourceKey<DimensionType> RUINED_OVERWORLD = ResourceKey.create((ResourceKey)Registries.DIMENSION_TYPE, (ResourceLocation)ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"ruined_overworld"));
+   private static final ResourceKey<DimensionType> RUINED_OVERWORLD = ResourceKey.create(
+      Registries.DIMENSION_TYPE, ResourceLocation.fromNamespaceAndPath("airwar", "ruined_overworld")
+   );
 
-    public static boolean isRuined(Level level) {
-        return level.dimensionTypeRegistration().is(RUINED_OVERWORLD);
-    }
+   public static boolean isRuined(Level var0) {
+      return var0.dimensionTypeRegistration().is(RUINED_OVERWORLD);
+   }
 
-    public static void onChunkLoad(ChunkEvent.Load load) {
-        ServerLevel serverLevel;
-        LevelAccessor levelAccessor;
-        if (!(load.isNewChunk() && (levelAccessor = load.getLevel()) instanceof ServerLevel && RuinedWorld.isRuined((Level)(serverLevel = (ServerLevel)levelAccessor)))) {
+   public static void onChunkLoad(Load var0) {
+      if (var0.isNewChunk() && var0.getLevel() instanceof ServerLevel var1 && isRuined(var1)) {
+         ChunkAccess var4 = var0.getChunk();
+         Settlement var3 = Settlement.covering(var1.getSeed(), var4.getPos());
+         if (var3 != null) {
+            raise(var1, var3, var4.getPos());
+         }
+      }
+   }
+
+   private static void raise(ServerLevel var0, Settlement var1, ChunkPos var2) {
+      RandomSource var3 = var1.plotRandom(var2);
+      if (!(var3.nextFloat() < 0.22F) || var1.isCentre(var2)) {
+         int var4 = 7 + var3.nextInt(5);
+         int var5 = 7 + var3.nextInt(5);
+         int var6 = var1.kind() == Settlement.Kind.CITY ? 1 + var3.nextInt(3) : 1 + var3.nextInt(2);
+         BlockPos var7 = var2.getWorldPosition().offset(2 + var3.nextInt(Math.max(1, 13 - var4)), 0, 2 + var3.nextInt(Math.max(1, 13 - var5)));
+         int var8 = var0.getHeight(Types.WORLD_SURFACE, var7.getX() + var4 / 2, var7.getZ() + var5 / 2);
+         SettlementBuilder.house(var0, var7.atY(var8 - 1), var4, var5, var6, var1.ruin(), var3);
+         if (var1.intact()) {
+            populate(var0, var7.offset(var4 / 2, 0, var5 / 2), var3);
+         }
+      }
+   }
+
+   private static void populate(ServerLevel var0, BlockPos var1, RandomSource var2) {
+      int var3 = 1 + var2.nextInt(2);
+
+      for (int var4 = 0; var4 < var3; var4++) {
+         BlockPos var5 = surface(var0, var1.offset(var2.nextInt(7) - 3, 0, var2.nextInt(7) - 3));
+         Villager var6 = (Villager)EntityType.VILLAGER.create(var0);
+         if (var6 == null) {
             return;
-        }
-        levelAccessor = load.getChunk();
-        Settlement settlement = Settlement.covering(serverLevel.getSeed(), levelAccessor.getPos());
-        if (settlement != null) {
-            RuinedWorld.raise(serverLevel, settlement, levelAccessor.getPos());
-        }
-    }
+         }
 
-    private static void raise(ServerLevel serverLevel, Settlement settlement, ChunkPos chunkPos) {
-        RandomSource randomSource = settlement.plotRandom(chunkPos);
-        if (randomSource.nextFloat() < 0.22f && !settlement.isCentre(chunkPos)) {
-            return;
-        }
-        int n = 7 + randomSource.nextInt(5);
-        int n2 = 7 + randomSource.nextInt(5);
-        int n3 = settlement.kind() == Settlement.Kind.CITY ? 1 + randomSource.nextInt(3) : 1 + randomSource.nextInt(2);
-        BlockPos blockPos = chunkPos.getWorldPosition().offset(2 + randomSource.nextInt(Math.max(1, 13 - n)), 0, 2 + randomSource.nextInt(Math.max(1, 13 - n2)));
-        int n4 = serverLevel.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX() + n / 2, blockPos.getZ() + n2 / 2);
-        SettlementBuilder.house(serverLevel, blockPos.atY(n4 - 1), n, n2, n3, settlement.ruin(), randomSource);
-        if (settlement.intact()) {
-            RuinedWorld.populate(serverLevel, blockPos.offset(n / 2, 0, n2 / 2), randomSource);
-        }
-    }
+         var6.moveTo((double)var5.getX() + 0.5, (double)var5.getY(), (double)var5.getZ() + 0.5, var2.nextFloat() * 360.0F, 0.0F);
+         var6.setPersistenceRequired();
+         var0.addFreshEntity(var6);
+      }
+   }
 
-    private static void populate(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int n = 1 + randomSource.nextInt(2);
-        for (int i = 0; i < n; ++i) {
-            BlockPos blockPos2 = RuinedWorld.surface(serverLevel, blockPos.offset(randomSource.nextInt(7) - 3, 0, randomSource.nextInt(7) - 3));
-            Villager villager = (Villager)EntityType.VILLAGER.create((Level)serverLevel);
-            if (villager == null) {
-                return;
-            }
-            villager.moveTo((double)blockPos2.getX() + 0.5, (double)blockPos2.getY(), (double)blockPos2.getZ() + 0.5, randomSource.nextFloat() * 360.0f, 0.0f);
-            villager.setPersistenceRequired();
-            serverLevel.addFreshEntity((Entity)villager);
-        }
-    }
+   private static BlockPos surface(ServerLevel var0, BlockPos var1) {
+      return new BlockPos(var1.getX(), var0.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, var1.getX(), var1.getZ()), var1.getZ());
+   }
 
-    private static BlockPos surface(ServerLevel serverLevel, BlockPos blockPos) {
-        return new BlockPos(blockPos.getX(), serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
-    }
+   @Nullable
+   public static Settlement settlementAt(ServerLevel var0, BlockPos var1) {
+      return isRuined(var0) ? Settlement.covering(var0.getSeed(), new ChunkPos(var1)) : null;
+   }
 
-    @Nullable
-    public static Settlement settlementAt(ServerLevel serverLevel, BlockPos blockPos) {
-        return RuinedWorld.isRuined((Level)serverLevel) ? Settlement.covering(serverLevel.getSeed(), new ChunkPos(blockPos)) : null;
-    }
-
-    private RuinedWorld() {
-    }
+   private RuinedWorld() {
+   }
 }
-

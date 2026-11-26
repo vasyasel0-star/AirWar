@@ -1,27 +1,16 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  io.netty.buffer.ByteBuf
- *  net.minecraft.network.codec.StreamCodec
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload$Type
- *  net.minecraft.resources.ResourceLocation
- */
 package com.rbxlu.airsystem.chuika;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.ResourceLocation;
 
-public record ChuikaExitPayload() implements CustomPacketPayload
-{
-    public static final CustomPacketPayload.Type<ChuikaExitPayload> TYPE = new CustomPacketPayload.Type(ResourceLocation.fromNamespaceAndPath((String)"airwar_chuika", (String)"exit"));
-    public static final StreamCodec<ByteBuf, ChuikaExitPayload> CODEC = StreamCodec.unit((Object)new ChuikaExitPayload());
+public record ChuikaExitPayload() implements CustomPacketPayload {
+   public static final Type<ChuikaExitPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("airwar_chuika", "exit"));
+   public static final StreamCodec<ByteBuf, ChuikaExitPayload> CODEC = StreamCodec.unit(new ChuikaExitPayload());
 
-    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
+   public Type<? extends CustomPacketPayload> type() {
+      return TYPE;
+   }
 }
-

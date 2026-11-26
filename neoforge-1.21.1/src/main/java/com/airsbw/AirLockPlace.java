@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.world.entity.animal.Bee
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- */
 package com.airsbw;
 
 import com.rbxlu.airsystem.util.RC;
@@ -14,42 +6,42 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class AirLockPlace {
-    private AirLockPlace() {
-    }
+   private AirLockPlace() {
+   }
 
-    static void place(Bee bee, Vec3 vec3, Vec3 vec32, AABB aABB) {
-        double d = vec3.x;
-        double d2 = vec3.y;
-        double d3 = vec3.z;
-        try {
-            double d4;
-            double d5;
-            double d6;
-            double d7 = aABB.getXsize();
-            double d8 = aABB.getYsize();
-            double d9 = aABB.getZsize();
-            double d10 = 0.5 * Math.sqrt(d7 * d7 + d8 * d8 + d9 * d9);
-            double d11 = d10 + 0.57 + 0.2 + 0.4;
-            double d12 = Math.sqrt(vec32.x * vec32.x + vec32.y * vec32.y + vec32.z * vec32.z);
-            if (d12 > 1.0E-4) {
-                d6 = -vec32.x / d12;
-                d5 = -vec32.y / d12;
-                d4 = -vec32.z / d12;
-            } else {
-                d6 = 0.0;
-                d5 = -1.0;
-                d4 = 0.0;
-            }
-            d = vec3.x + d6 * d11;
-            d2 = vec3.y + d5 * d11 - 0.3;
-            d3 = vec3.z + d4 * d11;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            d2 = vec3.y - 4.0;
-        }
-        bee.setPos(d, d2, d3);
-    }
+   static void place(Bee var0, Vec3 var1, Vec3 var2, AABB var3) {
+      double var4 = var1.x;
+      double var6 = var1.y;
+      double var8 = var1.z;
+
+      try {
+         double var10 = var3.getXsize();
+         double var12 = var3.getYsize();
+         double var14 = var3.getZsize();
+         double var16 = 0.5 * Math.sqrt(var10 * var10 + var12 * var12 + var14 * var14);
+         double var18 = var16 + 0.57 + 0.2 + 0.4;
+         double var20 = Math.sqrt(var2.x * var2.x + var2.y * var2.y + var2.z * var2.z);
+         double var22;
+         double var24;
+         double var26;
+         if (var20 > 1.0E-4) {
+            var22 = -var2.x / var20;
+            var24 = -var2.y / var20;
+            var26 = -var2.z / var20;
+         } else {
+            var22 = 0.0;
+            var24 = -1.0;
+            var26 = 0.0;
+         }
+
+         var4 = var1.x + var22 * var18;
+         var6 = var1.y + var24 * var18 - 0.3;
+         var8 = var1.z + var26 * var18;
+      } catch (Throwable var28) {
+         RC.log(var28);
+         var6 = var1.y - 4.0;
+      }
+
+      var0.setPos(var4, var6, var8);
+   }
 }
-

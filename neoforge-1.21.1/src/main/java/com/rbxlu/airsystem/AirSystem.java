@@ -1,33 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.fml.ModContainer
- *  net.neoforged.fml.common.Mod
- *  net.neoforged.fml.config.IConfigSpec
- *  net.neoforged.fml.config.ModConfig$Type
- *  net.neoforged.fml.event.config.ModConfigEvent$Loading
- *  net.neoforged.neoforge.common.NeoForge
- *  net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedOutEvent
- *  net.neoforged.neoforge.event.level.ExplosionEvent$Detonate
- *  net.neoforged.neoforge.event.server.ServerStoppingEvent
- *  net.neoforged.neoforge.event.tick.LevelTickEvent$Post
- *  net.neoforged.neoforge.event.tick.ServerTickEvent$Post
- *  org.slf4j.Logger
- *  org.slf4j.LoggerFactory
- */
 package com.rbxlu.airsystem;
 
-import com.rbxlu.airsystem.Merged;
 import com.rbxlu.airsystem.command.AirSystemCommands;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
@@ -51,107 +23,96 @@ import com.rbxlu.airsystem.worldgen.SettlementLife;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.config.ModConfig.Type;
+import net.neoforged.fml.event.config.ModConfigEvent.Loading;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent.Detonate;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent.Post;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Mod(value="airwar")
+@Mod("airwar")
 public class AirSystem {
-    public static final String MODID = "airwar";
-    public static final Logger LOGGER = LoggerFactory.getLogger((String)"AirSystem");
+   public static final String MODID = "airwar";
+   public static final Logger LOGGER = LoggerFactory.getLogger("AirSystem");
 
-    public AirSystem(IEventBus iEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, (IConfigSpec)AirSystemConfig.SPEC);
-        ModSounds.register(iEventBus);
-        ModDataComponents.register(iEventBus);
-        ModBlocks.register(iEventBus);
-        ModBlockEntities.register(iEventBus);
-        ModItems.register(iEventBus);
-        ModEntities.register(iEventBus);
-        ModMenus.register(iEventBus);
-        ModCreativeTabs.register(iEventBus);
-        iEventBus.addListener(ModNetwork::register);
-        iEventBus.addListener(ChunkForcing::register);
-        iEventBus.addListener(AirSystem::onConfigLoad);
-        iEventBus.addListener(AirSystem::onEntityAttributes);
-        NeoForge.EVENT_BUS.addListener(AirSystem::onLevelTick);
-        NeoForge.EVENT_BUS.addListener(AirSystem::onServerTick);
-        NeoForge.EVENT_BUS.addListener(AirSystem::onServerStopping);
-        NeoForge.EVENT_BUS.addListener(AirSystem::onPlayerLogout);
-        NeoForge.EVENT_BUS.addListener(AirSystem::onExplosion);
-        NeoForge.EVENT_BUS.addListener(RuinedWorld::onChunkLoad);
-        NeoForge.EVENT_BUS.addListener(AirSystemCommands::register);
-        DroneKill.register();
-        LOGGER.info("Project AirWar loaded: UAVs and air defence ready");
-        Merged.init(iEventBus);
-    }
+   public AirSystem(IEventBus var1, ModContainer var2) {
+      var2.registerConfig(Type.COMMON, AirSystemConfig.SPEC);
+      ModSounds.register(var1);
+      ModDataComponents.register(var1);
+      ModBlocks.register(var1);
+      ModBlockEntities.register(var1);
+      ModItems.register(var1);
+      ModEntities.register(var1);
+      ModMenus.register(var1);
+      ModCreativeTabs.register(var1);
+      var1.addListener(ModNetwork::register);
+      var1.addListener(ChunkForcing::register);
+      var1.addListener(AirSystem::onConfigLoad);
+      var1.addListener(AirSystem::onEntityAttributes);
+      NeoForge.EVENT_BUS.addListener(AirSystem::onLevelTick);
+      NeoForge.EVENT_BUS.addListener(AirSystem::onServerTick);
+      NeoForge.EVENT_BUS.addListener(AirSystem::onServerStopping);
+      NeoForge.EVENT_BUS.addListener(AirSystem::onPlayerLogout);
+      NeoForge.EVENT_BUS.addListener(AirSystem::onExplosion);
+      NeoForge.EVENT_BUS.addListener(RuinedWorld::onChunkLoad);
+      NeoForge.EVENT_BUS.addListener(AirSystemCommands::register);
+      DroneKill.register();
+      LOGGER.info("Project AirWar loaded: UAVs and air defence ready");
+      Merged.init(var1);
+   }
 
-    private static void onEntityAttributes(EntityAttributeCreationEvent entityAttributeCreationEvent) {
-        entityAttributeCreationEvent.put((EntityType)ModEntities.OPERATOR.get(), OperatorEntity.attributes().build());
-    }
+   private static void onEntityAttributes(EntityAttributeCreationEvent var0) {
+      var0.put((EntityType)ModEntities.OPERATOR.get(), OperatorEntity.attributes().build());
+   }
 
-    private static void onConfigLoad(ModConfigEvent.Loading loading) {
-        if (loading.getConfig().getSpec() == AirSystemConfig.SPEC) {
-            AirSystemConfig.markLoaded();
-        }
-    }
+   private static void onConfigLoad(Loading var0) {
+      if (var0.getConfig().getSpec() == AirSystemConfig.SPEC) {
+         AirSystemConfig.markLoaded();
+      }
+   }
 
-    private static void onLevelTick(LevelTickEvent.Post post) {
-        Level level = post.getLevel();
-        if (level instanceof ServerLevel) {
-            ServerLevel serverLevel = (ServerLevel)level;
-            DroneFlightManager.get(serverLevel).tick(serverLevel);
-        }
-    }
+   private static void onLevelTick(Post var0) {
+      if (var0.getLevel() instanceof ServerLevel var1) {
+         DroneFlightManager.get(var1).tick(var1);
+      }
+   }
 
-    private static void onServerTick(ServerTickEvent.Post post) {
-        ImpactEffects.tick();
-        DroneFeedSessions.tick(post.getServer());
-        SettlementLife.tick(post.getServer());
-    }
+   private static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post var0) {
+      ImpactEffects.tick();
+      DroneFeedSessions.tick(var0.getServer());
+      SettlementLife.tick(var0.getServer());
+   }
 
-    private static void onExplosion(ExplosionEvent.Detonate detonate) {
-        Level level = detonate.getLevel();
-        if (!(level instanceof ServerLevel)) {
-            return;
-        }
-        ServerLevel serverLevel = (ServerLevel)level;
-        level = detonate.getExplosion().center();
-        double d = 8.0;
-        AABB aABB = new AABB((Vec3)level, (Vec3)level).inflate(d);
-        for (DroneFlight droneFlight : DroneFlightManager.get(serverLevel).inBox(aABB)) {
-            DroneKill.destroy(droneFlight, serverLevel);
-        }
-    }
+   private static void onExplosion(Detonate var0) {
+      if (var0.getLevel() instanceof ServerLevel var1) {
+         Vec3 var8 = var0.getExplosion().center();
+         double var3 = 8.0;
+         AABB var5 = new AABB(var8, var8).inflate(var3);
 
-    private static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent playerLoggedOutEvent) {
-        Player player = playerLoggedOutEvent.getEntity();
-        if (player instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)player;
-            DroneFeedSessions.handleLogout(serverPlayer);
-        }
-    }
+         for (DroneFlight var7 : DroneFlightManager.get(var1).inBox(var5)) {
+            DroneKill.destroy(var7, var1);
+         }
+      }
+   }
 
-    private static void onServerStopping(ServerStoppingEvent serverStoppingEvent) {
-        ImpactEffects.clear();
-        DroneFeedSessions.clear();
-        ChunkForcing.clear();
-    }
+   private static void onPlayerLogout(PlayerLoggedOutEvent var0) {
+      if (var0.getEntity() instanceof ServerPlayer var1) {
+         DroneFeedSessions.handleLogout(var1);
+      }
+   }
+
+   private static void onServerStopping(ServerStoppingEvent var0) {
+      ImpactEffects.clear();
+      DroneFeedSessions.clear();
+      ChunkForcing.clear();
+   }
 }
-

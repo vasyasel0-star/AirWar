@@ -1,40 +1,41 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.content.drone;
 
 import com.rbxlu.airsystem.client.FlightMode;
-import com.rbxlu.airsystem.content.drone.DroneKind;
 
 public record QuadSpec(float thrustToWeight, float rate, float yawRate, float uptilt, boolean selfLevel) {
-    public static QuadSpec of(DroneKind droneKind) {
-        if (droneKind == DroneKind.CARGO) {
-            droneKind = DroneKind.VAMPIRE;
-        }
-        if (droneKind == DroneKind.QUEEN_HORNET) {
-            droneKind = DroneKind.FPV_10;
-        }
-        if (droneKind == DroneKind.STRIZH) {
-            droneKind = DroneKind.FPV_10;
-        }
-        if (droneKind == null) {
-            return null;
-        }
-        return switch (droneKind.name()) {
-            case "FPV_SCOUT" -> new QuadSpec(5.0f, 26.0f, 24.0f, 35.0f, false);
-            case "FPV_7" -> new QuadSpec(3.2f, 24.0f, 22.0f, 30.0f, false);
-            case "FPV_10" -> new QuadSpec(2.4f, 22.0f, 20.0f, 25.0f, false);
-            case "VAMPIRE" -> new QuadSpec(1.8f, 18.0f, 16.0f, 0.0f, true);
+   public static QuadSpec of(DroneKind var0) {
+      if (var0 == DroneKind.CARGO) {
+         var0 = DroneKind.VAMPIRE;
+      }
+
+      if (var0 == DroneKind.QUEEN_HORNET) {
+         var0 = DroneKind.FPV_10;
+      }
+
+      if (var0 == DroneKind.STRIZH) {
+         var0 = DroneKind.FPV_10;
+      }
+
+      if (var0 == null) {
+         return null;
+      } else {
+         String var1 = var0.name();
+
+         return switch (var1) {
+            case "FPV_SCOUT" -> new QuadSpec(5.0F, 26.0F, 24.0F, 35.0F, false);
+            case "FPV_7" -> new QuadSpec(3.2F, 24.0F, 22.0F, 30.0F, false);
+            case "FPV_10" -> new QuadSpec(2.4F, 22.0F, 20.0F, 25.0F, false);
+            case "VAMPIRE" -> new QuadSpec(1.8F, 18.0F, 16.0F, 0.0F, true);
             default -> null;
-        };
-    }
+         };
+      }
+   }
 
-    public float hoverThrottle() {
-        return 1.0f / this.thrustToWeight;
-    }
+   public float hoverThrottle() {
+      return 1.0F / this.thrustToWeight;
+   }
 
-    public float uptilt() {
-        return FlightMode.getCameraPitch(this.uptilt);
-    }
+   public float uptilt() {
+      return FlightMode.getCameraPitch(this.uptilt);
+   }
 }
-

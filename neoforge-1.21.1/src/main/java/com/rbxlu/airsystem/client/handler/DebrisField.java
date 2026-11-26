@@ -1,37 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.math.Axis
- *  javax.annotation.Nullable
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.multiplayer.ClientLevel
- *  net.minecraft.client.renderer.LevelRenderer
- *  net.minecraft.client.renderer.MultiBufferSource$BufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.BlockPos$MutableBlockPos
- *  net.minecraft.core.Direction$Axis
- *  net.minecraft.core.Position
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.level.BlockAndTintGetter
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent$Stage
- */
 package com.rbxlu.airsystem.client.handler;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.rbxlu.airsystem.client.model.DebrisModel;
 import com.rbxlu.airsystem.client.model.ModModelLayers;
 import com.rbxlu.airsystem.content.drone.DroneKind;
@@ -44,235 +13,257 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Position;
-import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 public final class DebrisField {
-    private static final int MAX_PIECES = 400;
-    private static final double GRAVITY = 0.045;
-    private static final int RESTING_TICKS = 600;
-    private static final int SINKING_TICKS = 40;
-    private static final List<Piece> PIECES = new ArrayList<Piece>();
-    @Nullable
-    private static DebrisModel model;
+   private static final int MAX_PIECES = 400;
+   private static final double GRAVITY = 0.045;
+   private static final int RESTING_TICKS = 600;
+   private static final int SINKING_TICKS = 40;
+   private static final List<DebrisField.Piece> PIECES = new ArrayList<>();
+   @Nullable
+   private static DebrisModel model;
 
-    public static void spawn(DebrisPayload debrisPayload) {
-        ClientLevel clientLevel = Minecraft.getInstance().level;
-        if (clientLevel == null || debrisPayload.kind() < 0 || debrisPayload.kind() >= DroneKind.values().length) {
-            return;
-        }
-        DroneKind droneKind = DroneKind.values()[debrisPayload.kind()];
-        RandomSource randomSource = clientLevel.getRandom();
-        Vec3 vec3 = new Vec3(debrisPayload.x(), debrisPayload.y(), debrisPayload.z());
-        Vec3 vec32 = new Vec3((double)debrisPayload.velocity().x(), (double)debrisPayload.velocity().y(), (double)debrisPayload.velocity().z());
-        float f = Mth.clamp((float)(droneKind.getLength() / 3.5f), (float)0.45f, (float)1.6f);
-        int n = Mth.clamp((int)Math.round(6.0f + droneKind.getLength() * 3.0f), (int)8, (int)26);
-        if (!debrisPayload.airburst()) {
-            n = Math.max(5, n / 2);
-        }
-        Burst burst = new Burst();
-        for (int i = 0; i < n; ++i) {
-            Vec3 vec33 = new Vec3(randomSource.nextGaussian(), randomSource.nextGaussian(), randomSource.nextGaussian()).normalize().scale(0.12 + randomSource.nextDouble() * 0.35);
-            Vec3 vec34 = debrisPayload.airburst() ? vec32.scale(0.55 + randomSource.nextDouble() * 0.3).add(vec33).add(0.0, 0.08, 0.0) : new Vec3(vec33.x * 1.3, 0.2 + randomSource.nextDouble() * 0.35, vec33.z * 1.3);
-            int n2 = randomSource.nextInt(DebrisModel.shapes());
-            float f2 = f * (0.6f + randomSource.nextFloat() * 0.8f);
-            boolean bl = randomSource.nextFloat() < (debrisPayload.airburst() ? 0.3f : 0.45f);
-            Vec3 vec35 = vec3.add((randomSource.nextDouble() - 0.5) * (double)droneKind.getWingspan() * 0.5, (randomSource.nextDouble() - 0.5) * 0.4, (randomSource.nextDouble() - 0.5) * (double)droneKind.getLength() * 0.5);
-            PIECES.add(new Piece(droneKind, n2, f2, bl, burst, vec35, vec34, randomSource));
-        }
-        while (PIECES.size() > 400) {
+   public static void spawn(DebrisPayload var0) {
+      ClientLevel var1 = Minecraft.getInstance().level;
+      if (var1 != null && var0.kind() >= 0 && var0.kind() < DroneKind.values().length) {
+         DroneKind var2 = DroneKind.values()[var0.kind()];
+         RandomSource var3 = var1.getRandom();
+         Vec3 var4 = new Vec3(var0.x(), var0.y(), var0.z());
+         Vec3 var5 = new Vec3((double)var0.velocity().x(), (double)var0.velocity().y(), (double)var0.velocity().z());
+         float var6 = Mth.clamp(var2.getLength() / 3.5F, 0.45F, 1.6F);
+         int var7 = Mth.clamp(Math.round(6.0F + var2.getLength() * 3.0F), 8, 26);
+         if (!var0.airburst()) {
+            var7 = Math.max(5, var7 / 2);
+         }
+
+         DebrisField.Burst var8 = new DebrisField.Burst();
+
+         for (int var9 = 0; var9 < var7; var9++) {
+            Vec3 var10 = new Vec3(var3.nextGaussian(), var3.nextGaussian(), var3.nextGaussian()).normalize().scale(0.12 + var3.nextDouble() * 0.35);
+            Vec3 var11 = var0.airburst()
+               ? var5.scale(0.55 + var3.nextDouble() * 0.3).add(var10).add(0.0, 0.08, 0.0)
+               : new Vec3(var10.x * 1.3, 0.2 + var3.nextDouble() * 0.35, var10.z * 1.3);
+            int var12 = var3.nextInt(DebrisModel.shapes());
+            float var13 = var6 * (0.6F + var3.nextFloat() * 0.8F);
+            boolean var14 = var3.nextFloat() < (var0.airburst() ? 0.3F : 0.45F);
+            Vec3 var15 = var4.add(
+               (var3.nextDouble() - 0.5) * (double)var2.getWingspan() * 0.5,
+               (var3.nextDouble() - 0.5) * 0.4,
+               (var3.nextDouble() - 0.5) * (double)var2.getLength() * 0.5
+            );
+            PIECES.add(new DebrisField.Piece(var2, var12, var13, var14, var8, var15, var11, var3));
+         }
+
+         while (PIECES.size() > 400) {
             PIECES.remove(0);
-        }
-    }
+         }
+      }
+   }
 
-    public static void tick() {
-        ClientLevel clientLevel = Minecraft.getInstance().level;
-        if (clientLevel == null) {
-            PIECES.clear();
-            return;
-        }
-        if (PIECES.isEmpty()) {
-            return;
-        }
-        RandomSource randomSource = clientLevel.getRandom();
-        Iterator<Piece> iterator = PIECES.iterator();
-        while (iterator.hasNext()) {
-            Piece piece = iterator.next();
-            ++piece.age;
-            piece.previous = piece.position;
-            if (piece.resting()) {
-                ++piece.rested;
-                if (piece.burning && piece.rested < 300 && randomSource.nextInt(4) == 0) {
-                    clientLevel.addParticle((ParticleOptions)ParticleTypes.SMOKE, piece.position.x, piece.position.y + 0.1, piece.position.z, 0.0, 0.04, 0.0);
-                }
-                if (piece.rested > 60) {
-                    piece.position = piece.position.subtract(0.0, 0.02, 0.0);
-                }
-                if (piece.rested <= 70) continue;
-                iterator.remove();
-                continue;
-            }
-            DebrisField.fly(clientLevel, piece, randomSource);
-            DebrisField.trail(clientLevel, piece, randomSource);
-            if (piece.age <= 1200 && !(piece.position.y < (double)(clientLevel.getMinBuildHeight() - 16))) continue;
-            iterator.remove();
-        }
-    }
+   public static void tick() {
+      ClientLevel var0 = Minecraft.getInstance().level;
+      if (var0 == null) {
+         PIECES.clear();
+      } else if (!PIECES.isEmpty()) {
+         RandomSource var1 = var0.getRandom();
+         Iterator var2 = PIECES.iterator();
 
-    private static void fly(ClientLevel clientLevel, Piece piece, RandomSource randomSource) {
-        Vec3 vec3;
-        BlockPos blockPos;
-        boolean bl = DebrisModel.isSheet(piece.shape);
-        double d = bl ? 0.94 : 0.985;
-        Vec3 vec32 = piece.velocity.scale(d).add(0.0, -0.045 * (bl ? 0.6 : 1.0), 0.0);
-        if (bl) {
-            vec32 = vec32.add((randomSource.nextDouble() - 0.5) * 0.03, 0.0, (randomSource.nextDouble() - 0.5) * 0.03);
-        }
-        if (!clientLevel.getBlockState(blockPos = BlockPos.containing((Position)(vec3 = piece.position.add(vec32)))).getCollisionShape((BlockGetter)clientLevel, blockPos).isEmpty()) {
-            float f = DebrisModel.halfHeight(piece.shape) * piece.scale;
-            double d2 = (double)blockPos.getY() + clientLevel.getBlockState(blockPos).getCollisionShape((BlockGetter)clientLevel, blockPos).max(Direction.Axis.Y);
-            vec3 = new Vec3(vec3.x, d2 + (double)f, vec3.z);
-            if (Math.abs(vec32.y) < 0.12) {
-                piece.rested = 0;
-                piece.velocity = Vec3.ZERO;
-                piece.pitch = (float)Math.round(piece.pitch / 180.0f) * 180.0f;
-                piece.roll = (float)Math.round(piece.roll / 180.0f) * 180.0f;
-                DebrisField.land(clientLevel, piece);
+         while (var2.hasNext()) {
+            DebrisField.Piece var3 = (DebrisField.Piece)var2.next();
+            var3.age++;
+            var3.previous = var3.position;
+            if (var3.resting()) {
+               var3.rested++;
+               if (var3.burning && var3.rested < 300 && var1.nextInt(4) == 0) {
+                  var0.addParticle(ParticleTypes.SMOKE, var3.position.x, var3.position.y + 0.1, var3.position.z, 0.0, 0.04, 0.0);
+               }
+
+               if (var3.rested > 60) {
+                  var3.position = var3.position.subtract(0.0, 0.02, 0.0);
+               }
+
+               if (var3.rested > 70) {
+                  var2.remove();
+               }
             } else {
-                vec32 = new Vec3(vec32.x * 0.55, -vec32.y * 0.3, vec32.z * 0.55);
-                piece.spinYaw *= 0.5f;
-                piece.spinPitch *= 0.5f;
-                piece.spinRoll *= 0.5f;
-                DebrisField.land(clientLevel, piece);
+               fly(var0, var3, var1);
+               trail(var0, var3, var1);
+               if (var3.age > 1200 || var3.position.y < (double)(var0.getMinBuildHeight() - 16)) {
+                  var2.remove();
+               }
             }
-        }
-        piece.position = vec3;
-        piece.velocity = vec32;
-        piece.yaw += piece.spinYaw;
-        piece.pitch += piece.spinPitch;
-        piece.roll += piece.spinRoll;
-    }
+         }
+      }
+   }
 
-    private static void land(ClientLevel clientLevel, Piece piece) {
-        if (piece.burst.heard) {
-            return;
-        }
-        piece.burst.heard = true;
-        clientLevel.playLocalSound(piece.position.x, piece.position.y, piece.position.z, (SoundEvent)ModSounds.DEBRIS_FALL.get(), SoundSource.BLOCKS, 1.4f, 0.85f + clientLevel.getRandom().nextFloat() * 0.3f, true);
-    }
+   private static void fly(ClientLevel var0, DebrisField.Piece var1, RandomSource var2) {
+      boolean var3 = DebrisModel.isSheet(var1.shape);
+      double var4 = var3 ? 0.94 : 0.985;
+      Vec3 var6 = var1.velocity.scale(var4).add(0.0, -0.045 * (var3 ? 0.6 : 1.0), 0.0);
+      if (var3) {
+         var6 = var6.add((var2.nextDouble() - 0.5) * 0.03, 0.0, (var2.nextDouble() - 0.5) * 0.03);
+      }
 
-    private static void trail(ClientLevel clientLevel, Piece piece, RandomSource randomSource) {
-        Vec3 vec3 = piece.position;
-        if (piece.burning) {
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y, vec3.z, 0.0, 0.01, 0.0);
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.LARGE_SMOKE, vec3.x, vec3.y, vec3.z, 0.0, 0.02, 0.0);
-        } else if (piece.age < 60 && randomSource.nextInt(3) == 0) {
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.SMOKE, vec3.x, vec3.y, vec3.z, 0.0, 0.01, 0.0);
-        }
-    }
+      Vec3 var7 = var1.position.add(var6);
+      BlockPos var8 = BlockPos.containing(var7);
+      if (!var0.getBlockState(var8).getCollisionShape(var0, var8).isEmpty()) {
+         float var9 = DebrisModel.halfHeight(var1.shape) * var1.scale;
+         double var10 = (double)var8.getY() + var0.getBlockState(var8).getCollisionShape(var0, var8).max(Axis.Y);
+         var7 = new Vec3(var7.x, var10 + (double)var9, var7.z);
+         if (Math.abs(var6.y) < 0.12) {
+            var1.rested = 0;
+            var1.velocity = Vec3.ZERO;
+            var1.pitch = (float)Math.round(var1.pitch / 180.0F) * 180.0F;
+            var1.roll = (float)Math.round(var1.roll / 180.0F) * 180.0F;
+            land(var0, var1);
+         } else {
+            var6 = new Vec3(var6.x * 0.55, -var6.y * 0.3, var6.z * 0.55);
+            var1.spinYaw *= 0.5F;
+            var1.spinPitch *= 0.5F;
+            var1.spinRoll *= 0.5F;
+            land(var0, var1);
+         }
+      }
 
-    public static void render(RenderLevelStageEvent renderLevelStageEvent) {
-        if (renderLevelStageEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || PIECES.isEmpty()) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
-        if (model == null) {
-            model = new DebrisModel(minecraft.getEntityModels().bakeLayer(ModModelLayers.DEBRIS));
-        }
-        float f = renderLevelStageEvent.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 vec3 = renderLevelStageEvent.getCamera().getPosition();
-        PoseStack poseStack = renderLevelStageEvent.getPoseStack();
-        MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        for (Piece piece : PIECES) {
-            Vec3 vec32 = piece.previous.lerp(piece.position, (double)f);
-            if (vec32.distanceToSqr(vec3) > 65536.0) continue;
-            float f2 = piece.resting() ? 0.0f : f;
-            poseStack.pushPose();
-            poseStack.translate(vec32.x - vec3.x, vec32.y - vec3.y, vec32.z - vec3.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(piece.yaw + piece.spinYaw * f2));
-            poseStack.mulPose(Axis.XP.rotationDegrees(piece.pitch + piece.spinPitch * f2));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(piece.roll + piece.spinRoll * f2));
-            poseStack.scale(piece.scale, piece.scale, piece.scale);
-            mutableBlockPos.set(Mth.floor((double)vec32.x), Mth.floor((double)(vec32.y + 0.5)), Mth.floor((double)vec32.z));
-            int n = piece.burning ? -9805222 : -1;
-            model.piece(piece.shape).render(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)piece.kind.texture())), LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos), OverlayTexture.NO_OVERLAY, n);
-            poseStack.popPose();
-        }
-        bufferSource.endBatch();
-    }
+      var1.position = var7;
+      var1.velocity = var6;
+      var1.yaw = var1.yaw + var1.spinYaw;
+      var1.pitch = var1.pitch + var1.spinPitch;
+      var1.roll = var1.roll + var1.spinRoll;
+   }
 
-    public static void clear() {
-        PIECES.clear();
-        model = null;
-    }
+   private static void land(ClientLevel var0, DebrisField.Piece var1) {
+      if (!var1.burst.heard) {
+         var1.burst.heard = true;
+         var0.playLocalSound(
+            var1.position.x,
+            var1.position.y,
+            var1.position.z,
+            (SoundEvent)ModSounds.DEBRIS_FALL.get(),
+            SoundSource.BLOCKS,
+            1.4F,
+            0.85F + var0.getRandom().nextFloat() * 0.3F,
+            true
+         );
+      }
+   }
 
-    private DebrisField() {
-    }
+   private static void trail(ClientLevel var0, DebrisField.Piece var1, RandomSource var2) {
+      Vec3 var3 = var1.position;
+      if (var1.burning) {
+         var0.addParticle(ParticleTypes.FLAME, var3.x, var3.y, var3.z, 0.0, 0.01, 0.0);
+         var0.addParticle(ParticleTypes.LARGE_SMOKE, var3.x, var3.y, var3.z, 0.0, 0.02, 0.0);
+      } else if (var1.age < 60 && var2.nextInt(3) == 0) {
+         var0.addParticle(ParticleTypes.SMOKE, var3.x, var3.y, var3.z, 0.0, 0.01, 0.0);
+      }
+   }
 
-    private static final class Burst {
-        boolean heard;
+   public static void render(RenderLevelStageEvent var0) {
+      if (var0.getStage() == Stage.AFTER_ENTITIES && !PIECES.isEmpty()) {
+         Minecraft var1 = Minecraft.getInstance();
+         if (var1.level != null) {
+            if (model == null) {
+               model = new DebrisModel(var1.getEntityModels().bakeLayer(ModModelLayers.DEBRIS));
+            }
 
-        private Burst() {
-        }
-    }
+            float var2 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
+            Vec3 var3 = var0.getCamera().getPosition();
+            PoseStack var4 = var0.getPoseStack();
+            BufferSource var5 = var1.renderBuffers().bufferSource();
+            MutableBlockPos var6 = new MutableBlockPos();
 
-    private static final class Piece {
-        final DroneKind kind;
-        final int shape;
-        final float scale;
-        final boolean burning;
-        final Burst burst;
-        Vec3 position;
-        Vec3 previous;
-        Vec3 velocity;
-        float yaw;
-        float pitch;
-        float roll;
-        float spinYaw;
-        float spinPitch;
-        float spinRoll;
-        int age;
-        int rested = -1;
+            for (DebrisField.Piece var8 : PIECES) {
+               Vec3 var9 = var8.previous.lerp(var8.position, (double)var2);
+               if (!(var9.distanceToSqr(var3) > 65536.0)) {
+                  float var10 = var8.resting() ? 0.0F : var2;
+                  var4.pushPose();
+                  var4.translate(var9.x - var3.x, var9.y - var3.y, var9.z - var3.z);
+                  var4.mulPose(com.mojang.math.Axis.YP.rotationDegrees(var8.yaw + var8.spinYaw * var10));
+                  var4.mulPose(com.mojang.math.Axis.XP.rotationDegrees(var8.pitch + var8.spinPitch * var10));
+                  var4.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(var8.roll + var8.spinRoll * var10));
+                  var4.scale(var8.scale, var8.scale, var8.scale);
+                  var6.set(Mth.floor(var9.x), Mth.floor(var9.y + 0.5), Mth.floor(var9.z));
+                  int var11 = var8.burning ? -9805222 : -1;
+                  model.piece(var8.shape)
+                     .render(
+                        var4,
+                        var5.getBuffer(RenderType.entityCutoutNoCull(var8.kind.texture())),
+                        LevelRenderer.getLightColor(var1.level, var6),
+                        OverlayTexture.NO_OVERLAY,
+                        var11
+                     );
+                  var4.popPose();
+               }
+            }
 
-        Piece(DroneKind droneKind, int n, float f, boolean bl, Burst burst, Vec3 vec3, Vec3 vec32, RandomSource randomSource) {
-            this.kind = droneKind;
-            this.shape = n;
-            this.scale = f;
-            this.burning = bl;
-            this.burst = burst;
-            this.position = vec3;
-            this.previous = vec3;
-            this.velocity = vec32;
-            this.yaw = randomSource.nextFloat() * 360.0f;
-            this.pitch = randomSource.nextFloat() * 360.0f;
-            this.roll = randomSource.nextFloat() * 360.0f;
-            this.spinYaw = (randomSource.nextFloat() - 0.5f) * 40.0f;
-            this.spinPitch = (randomSource.nextFloat() - 0.5f) * 40.0f;
-            this.spinRoll = (randomSource.nextFloat() - 0.5f) * 40.0f;
-        }
+            var5.endBatch();
+         }
+      }
+   }
 
-        boolean resting() {
-            return this.rested >= 0;
-        }
-    }
+   public static void clear() {
+      PIECES.clear();
+      model = null;
+   }
+
+   private DebrisField() {
+   }
+
+   private static final class Burst {
+      boolean heard;
+   }
+
+   private static final class Piece {
+      final DroneKind kind;
+      final int shape;
+      final float scale;
+      final boolean burning;
+      final DebrisField.Burst burst;
+      Vec3 position;
+      Vec3 previous;
+      Vec3 velocity;
+      float yaw;
+      float pitch;
+      float roll;
+      float spinYaw;
+      float spinPitch;
+      float spinRoll;
+      int age;
+      int rested = -1;
+
+      Piece(DroneKind var1, int var2, float var3, boolean var4, DebrisField.Burst var5, Vec3 var6, Vec3 var7, RandomSource var8) {
+         this.kind = var1;
+         this.shape = var2;
+         this.scale = var3;
+         this.burning = var4;
+         this.burst = var5;
+         this.position = var6;
+         this.previous = var6;
+         this.velocity = var7;
+         this.yaw = var8.nextFloat() * 360.0F;
+         this.pitch = var8.nextFloat() * 360.0F;
+         this.roll = var8.nextFloat() * 360.0F;
+         this.spinYaw = (var8.nextFloat() - 0.5F) * 40.0F;
+         this.spinPitch = (var8.nextFloat() - 0.5F) * 40.0F;
+         this.spinRoll = (var8.nextFloat() - 0.5F) * 40.0F;
+      }
+
+      boolean resting() {
+         return this.rested >= 0;
+      }
+   }
 }
-

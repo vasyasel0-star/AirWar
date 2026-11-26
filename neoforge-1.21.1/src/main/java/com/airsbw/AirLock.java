@@ -1,23 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.animal.Bee
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.phys.Vec3
- *  net.minecraft.world.scores.PlayerTeam
- *  net.minecraft.world.scores.Scoreboard
- *  net.neoforged.neoforge.common.NeoForge
- *  net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
- *  net.neoforged.neoforge.event.server.ServerStoppingEvent
- *  net.neoforged.neoforge.event.tick.LevelTickEvent$Post
- */
 package com.airsbw;
 
-import com.airsbw.AirLockPlace;
 import com.rbxlu.airsystem.client.FeedCamFix;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
@@ -28,146 +10,156 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map.Entry;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent.Post;
 
 public class AirLock {
-    static final String TAG = "airsbw_proxy";
-    static final String TEAM = "airsbw_drone";
-    static final Map<UUID, Bee> PROXY = new HashMap<UUID, Bee>();
-    static final Set<UUID> KNOWN = new HashSet<UUID>();
+   static final String TAG = "airsbw_proxy";
+   static final String TEAM = "airsbw_drone";
+   static final Map<UUID, Bee> PROXY = new HashMap<>();
+   static final Set<UUID> KNOWN = new HashSet<>();
 
-    static void register() {
-        NeoForge.EVENT_BUS.addListener(AirLock::onTick);
-        NeoForge.EVENT_BUS.addListener(AirLock::onJoin);
-        NeoForge.EVENT_BUS.addListener(AirLock::onStopping);
-    }
+   static void register() {
+      NeoForge.EVENT_BUS.addListener(AirLock::onTick);
+      NeoForge.EVENT_BUS.addListener(AirLock::onJoin);
+      NeoForge.EVENT_BUS.addListener(AirLock::onStopping);
+   }
 
-    private static void onTick(LevelTickEvent.Post post) {
-        Vec3 vec3;
-        Object object = post.getLevel();
-        if (!(object instanceof ServerLevel)) {
-            return;
-        }
-        ServerLevel serverLevel = (ServerLevel)object;
-        object = DroneFlightManager.get(serverLevel);
-        Scoreboard scoreboard = serverLevel.getScoreboard();
-        HashSet<UUID> hashSet = new HashSet<UUID>();
-        for (DroneFlight object2 : new ArrayList<DroneFlight>(((DroneFlightManager)((Object)object)).flights())) {
-            if (!object2.isAlive() || !object2.state().isAirborne()) continue;
-            vec3 = object2.box().getCenter();
-            int n = (int)Math.floor(vec3.x) >> 4;
-            int n2 = (int)Math.floor(vec3.z) >> 4;
-            if (serverLevel.getChunkSource().getChunkNow(n, n2) == null) continue;
-            UUID uUID = object2.id();
-            Bee bee = PROXY.get(uUID);
-            if (bee != null && (bee.isRemoved() || bee.level() != serverLevel)) {
-                AirLock.forget(scoreboard, (Entity)bee);
-                PROXY.remove(uUID);
-                bee = null;
-            }
-            if (bee != null && (bee.isDeadOrDying() || bee.getHealth() < bee.getMaxHealth())) {
-                if (FeedCamFix.heal(bee)) continue;
-                AirLock.forget(scoreboard, (Entity)bee);
-                PROXY.remove(uUID);
-                bee.discard();
-                continue;
-            }
-            if (bee == null) {
-                bee = AirLock.spawn(serverLevel, scoreboard, object2, vec3);
-                if (bee == null) continue;
-                PROXY.put(uUID, bee);
-            }
-            hashSet.add(uUID);
-            AirLockPlace.place(bee, vec3, object2.velocity(), object2.box());
-            bee.setDeltaMovement(object2.velocity());
-        }
-        Iterator<Map.Entry<UUID, Bee>> iterator = PROXY.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<UUID, Bee> entry = iterator.next();
-            Bee bee = entry.getValue();
-            if (bee.level() != serverLevel || hashSet.contains(entry.getKey())) continue;
-            AirLock.forget(scoreboard, (Entity)bee);
-            bee.discard();
-            iterator.remove();
-        }
-    }
+   private static void onTick(Post var0) {
+      if (var0.getLevel() instanceof ServerLevel var1) {
+         DroneFlightManager var12 = DroneFlightManager.get(var1);
+         Scoreboard var3 = var1.getScoreboard();
+         HashSet var4 = new HashSet();
 
-    private static Bee spawn(ServerLevel serverLevel, Scoreboard scoreboard, DroneFlight droneFlight, Vec3 vec3) {
-        PlayerTeam playerTeam;
-        Entity entity = EntityType.BEE.create((Level)serverLevel);
-        if (!(entity instanceof Bee)) {
+         for (DroneFlight var6 : new ArrayList<>(var12.flights())) {
+            if (var6.isAlive() && var6.state().isAirborne()) {
+               Vec3 var7 = var6.box().getCenter();
+               int var8 = (int)Math.floor(var7.x) >> 4;
+               int var9 = (int)Math.floor(var7.z) >> 4;
+               if (var1.getChunkSource().getChunkNow(var8, var9) != null) {
+                  UUID var10 = var6.id();
+                  Bee var11 = PROXY.get(var10);
+                  if (var11 != null && (var11.isRemoved() || var11.level() != var1)) {
+                     forget(var3, var11);
+                     PROXY.remove(var10);
+                     var11 = null;
+                  }
+
+                  if (var11 == null || !var11.isDeadOrDying() && !(var11.getHealth() < var11.getMaxHealth())) {
+                     if (var11 == null) {
+                        var11 = spawn(var1, var3, var6, var7);
+                        if (var11 == null) {
+                           continue;
+                        }
+
+                        PROXY.put(var10, var11);
+                     }
+
+                     var4.add(var10);
+                     AirLockPlace.place(var11, var7, var6.velocity(), var6.box());
+                     var11.setDeltaMovement(var6.velocity());
+                  } else if (!FeedCamFix.heal(var11)) {
+                     forget(var3, var11);
+                     PROXY.remove(var10);
+                     var11.discard();
+                  }
+               }
+            }
+         }
+
+         Iterator var13 = PROXY.entrySet().iterator();
+
+         while (var13.hasNext()) {
+            Entry var14 = (Entry)var13.next();
+            Bee var15 = (Bee)var14.getValue();
+            if (var15.level() == var1 && !var4.contains(var14.getKey())) {
+               forget(var3, var15);
+               var15.discard();
+               var13.remove();
+            }
+         }
+      }
+   }
+
+   private static Bee spawn(ServerLevel var0, Scoreboard var1, DroneFlight var2, Vec3 var3) {
+      if (EntityType.BEE.create(var0) instanceof Bee var5) {
+         var5.setNoAi(true);
+         var5.setNoGravity(true);
+         var5.setInvisible(true);
+         var5.setSilent(true);
+         var5.setPersistenceRequired();
+         var5.noPhysics = true;
+         var5.addTag("airsbw_proxy");
+         AirLockPlace.place(var5, var3, var2.velocity(), var2.box());
+         String var6 = "airsbw_drone";
+         UUID var7 = var2.operator();
+         if (var7 != null) {
+            ServerPlayer var8 = var0.getServer().getPlayerList().getPlayer(var7);
+            if (var8 != null && var8.getTeam() != null) {
+               var6 = var8.getTeam().getName();
+            }
+         }
+
+         PlayerTeam var9 = var1.getPlayerTeam(var6);
+         if (var9 == null) {
+            var9 = var1.addPlayerTeam(var6);
+         }
+
+         KNOWN.add(var5.getUUID());
+         if (!var0.addFreshEntity(var5)) {
+            KNOWN.remove(var5.getUUID());
             return null;
-        }
-        Bee bee = (Bee)entity;
-        bee.setNoAi(true);
-        bee.setNoGravity(true);
-        bee.setInvisible(true);
-        bee.setSilent(true);
-        bee.setPersistenceRequired();
-        bee.noPhysics = true;
-        bee.addTag(TAG);
-        AirLockPlace.place(bee, vec3, droneFlight.velocity(), droneFlight.box());
-        String string = TEAM;
-        UUID uUID = droneFlight.operator();
-        if (uUID != null && (playerTeam = serverLevel.getServer().getPlayerList().getPlayer(uUID)) != null && playerTeam.getTeam() != null) {
-            string = playerTeam.getTeam().getName();
-        }
-        if ((playerTeam = scoreboard.getPlayerTeam(string)) == null) {
-            playerTeam = scoreboard.addPlayerTeam(string);
-        }
-        KNOWN.add(bee.getUUID());
-        if (!serverLevel.addFreshEntity((Entity)bee)) {
-            KNOWN.remove(bee.getUUID());
-            return null;
-        }
-        scoreboard.addPlayerToTeam(bee.getScoreboardName(), playerTeam);
-        return bee;
-    }
+         } else {
+            var1.addPlayerToTeam(var5.getScoreboardName(), var9);
+            return var5;
+         }
+      } else {
+         return null;
+      }
+   }
 
-    private static void forget(Scoreboard scoreboard, Entity entity) {
-        KNOWN.remove(entity.getUUID());
-        String string = entity.getScoreboardName();
-        PlayerTeam playerTeam = scoreboard.getPlayersTeam(string);
-        if (playerTeam != null) {
-            scoreboard.removePlayerFromTeam(string, playerTeam);
-        }
-    }
+   private static void forget(Scoreboard var0, Entity var1) {
+      KNOWN.remove(var1.getUUID());
+      String var2 = var1.getScoreboardName();
+      PlayerTeam var3 = var0.getPlayersTeam(var2);
+      if (var3 != null) {
+         var0.removePlayerFromTeam(var2, var3);
+      }
+   }
 
-    private static void onJoin(EntityJoinLevelEvent entityJoinLevelEvent) {
-        Level level = entityJoinLevelEvent.getLevel();
-        if (!(level instanceof ServerLevel)) {
-            return;
-        }
-        ServerLevel serverLevel = (ServerLevel)level;
-        level = entityJoinLevelEvent.getEntity();
-        if (level.getTags().contains(TAG) && !KNOWN.contains(level.getUUID())) {
-            String string;
-            Scoreboard scoreboard = serverLevel.getScoreboard();
-            PlayerTeam playerTeam = scoreboard.getPlayersTeam(string = level.getScoreboardName());
-            if (playerTeam != null) {
-                scoreboard.removePlayerFromTeam(string, playerTeam);
+   private static void onJoin(EntityJoinLevelEvent var0) {
+      if (var0.getLevel() instanceof ServerLevel var1) {
+         Entity var6 = var0.getEntity();
+         if (var6.getTags().contains("airsbw_proxy") && !KNOWN.contains(var6.getUUID())) {
+            Scoreboard var3 = var1.getScoreboard();
+            String var4 = var6.getScoreboardName();
+            PlayerTeam var5 = var3.getPlayersTeam(var4);
+            if (var5 != null) {
+               var3.removePlayerFromTeam(var4, var5);
             }
-            entityJoinLevelEvent.setCanceled(true);
-        }
-    }
 
-    private static void onStopping(ServerStoppingEvent serverStoppingEvent) {
-        for (Bee bee : PROXY.values()) {
-            bee.discard();
-        }
-        PROXY.clear();
-        KNOWN.clear();
-    }
+            var0.setCanceled(true);
+         }
+      }
+   }
+
+   private static void onStopping(ServerStoppingEvent var0) {
+      for (Bee var2 : PROXY.values()) {
+         var2.discard();
+      }
+
+      PROXY.clear();
+      KNOWN.clear();
+   }
 }
-

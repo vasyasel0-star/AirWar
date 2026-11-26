@@ -1,70 +1,46 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.model.EntityModel
- *  net.minecraft.client.model.PlayerModel
- *  net.minecraft.client.model.geom.ModelLayers
- *  net.minecraft.client.multiplayer.PlayerInfo
- *  net.minecraft.client.renderer.entity.EntityRenderer
- *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
- *  net.minecraft.client.renderer.entity.LivingEntityRenderer
- *  net.minecraft.client.resources.DefaultPlayerSkin
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.level.ClipContext
- *  net.minecraft.world.level.ClipContext$Block
- *  net.minecraft.world.level.ClipContext$Fluid
- *  net.minecraft.world.phys.HitResult$Type
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.rbxlu.airsystem.content.drone.OperatorEntity;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult.Type;
 
-public class OperatorRenderer
-extends LivingEntityRenderer<OperatorEntity, PlayerModel<OperatorEntity>> {
-    public OperatorRenderer(EntityRendererProvider.Context context) {
-        super(context, (EntityModel)new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
-    }
+public class OperatorRenderer extends LivingEntityRenderer<OperatorEntity, PlayerModel<OperatorEntity>> {
+   public OperatorRenderer(Context var1) {
+      super(var1, new PlayerModel(var1.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+   }
 
-    public ResourceLocation getTextureLocation(OperatorEntity operatorEntity) {
-        UUID uUID = operatorEntity.owner();
-        if (uUID == null) {
-            return DefaultPlayerSkin.getDefaultTexture();
-        }
-        PlayerInfo playerInfo = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(uUID);
-        return playerInfo != null ? playerInfo.getSkin().texture() : DefaultPlayerSkin.get((UUID)uUID).texture();
-    }
+   public ResourceLocation getTextureLocation(OperatorEntity var1) {
+      UUID var2 = var1.owner();
+      if (var2 == null) {
+         return DefaultPlayerSkin.getDefaultTexture();
+      } else {
+         PlayerInfo var3 = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(var2);
+         return var3 != null ? var3.getSkin().texture() : DefaultPlayerSkin.get(var2).texture();
+      }
+   }
 
-    protected boolean shouldShowName(LivingEntity livingEntity) {
-        Vec3 vec3;
-        if (!super.shouldShowName(livingEntity)) {
-            return false;
-        }
-        Vec3 vec32 = ((EntityRenderer)this).entityRenderDispatcher.camera.getPosition();
-        if (!(vec32.distanceToSqr(vec3 = livingEntity.getEyePosition()) <= 25.0)) {
-            return false;
-        }
-        return livingEntity.level().clip(new ClipContext(vec32, vec3, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, (Entity)livingEntity)).getType() == HitResult.Type.MISS;
-    }
+   protected boolean shouldShowName(OperatorEntity var1) {
+      if (!super.shouldShowName(var1)) {
+         return false;
+      } else {
+         Vec3 var2 = super.entityRenderDispatcher.camera.getPosition();
+         Vec3 var3 = var1.getEyePosition();
+         return !(var2.distanceToSqr(var3) <= 25.0)
+            ? false
+            : var1.level().clip(new ClipContext(var2, var3, Block.VISUAL, Fluid.NONE, var1)).getType() == Type.MISS;
+      }
+   }
 }
-

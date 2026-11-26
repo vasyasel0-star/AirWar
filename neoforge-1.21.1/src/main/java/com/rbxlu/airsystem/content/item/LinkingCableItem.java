@@ -1,22 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.network.chat.Component
- *  net.minecraft.world.InteractionResult
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.Item$Properties
- *  net.minecraft.world.item.Item$TooltipContext
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.TooltipFlag
- *  net.minecraft.world.item.context.UseOnContext
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.entity.BlockEntity
- */
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.content.alarm.AirRaidSirenBlockEntity;
@@ -34,74 +15,91 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-public class LinkingCableItem
-extends Item {
-    public LinkingCableItem(Item.Properties properties) {
-        super(properties);
-    }
+public class LinkingCableItem extends Item {
+   public LinkingCableItem(Properties var1) {
+      super(var1);
+   }
 
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        Player player = useOnContext.getPlayer();
-        ItemStack itemStack = useOnContext.getItemInHand();
-        if (level.isClientSide || player == null) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity instanceof AirRaidSirenBlockEntity) {
-            itemStack.set((DataComponentType)ModDataComponents.LINK_SOURCE.get(), (Object)blockPos);
-            player.displayClientMessage((Component)Component.translatable((String)"message.airwar.cable.siren_selected", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.AQUA), true);
+   public InteractionResult useOn(UseOnContext var1) {
+      Level var2 = var1.getLevel();
+      BlockPos var3 = var1.getClickedPos();
+      Player var4 = var1.getPlayer();
+      ItemStack var5 = var1.getItemInHand();
+      if (!var2.isClientSide && var4 != null) {
+         BlockEntity var6 = var2.getBlockEntity(var3);
+         if (var6 instanceof AirRaidSirenBlockEntity) {
+            var5.set((DataComponentType)ModDataComponents.LINK_SOURCE.get(), var3);
+            var4.displayClientMessage(
+               Component.translatable("message.airwar.cable.siren_selected", new Object[]{var3.getX(), var3.getY(), var3.getZ()})
+                  .withStyle(ChatFormatting.AQUA),
+               true
+            );
             return InteractionResult.CONSUME;
-        }
-        if (blockEntity instanceof RadarBlockEntity) {
-            itemStack.set((DataComponentType)ModDataComponents.LINK_SOURCE.get(), (Object)blockPos);
-            player.displayClientMessage((Component)Component.translatable((String)"message.airwar.cable.radar_selected", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.AQUA), true);
+         } else if (var6 instanceof RadarBlockEntity) {
+            var5.set((DataComponentType)ModDataComponents.LINK_SOURCE.get(), var3);
+            var4.displayClientMessage(
+               Component.translatable("message.airwar.cable.radar_selected", new Object[]{var3.getX(), var3.getY(), var3.getZ()})
+                  .withStyle(ChatFormatting.AQUA),
+               true
+            );
             return InteractionResult.CONSUME;
-        }
-        if (blockEntity instanceof RadarScreenBlockEntity) {
-            RadarScreenBlockEntity radarScreenBlockEntity = (RadarScreenBlockEntity)blockEntity;
-            BlockPos blockPos2 = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-            if (blockPos2 == null || !(level.getBlockEntity(blockPos2) instanceof RadarBlockEntity)) {
-                player.displayClientMessage((Component)Component.translatable((String)"message.airwar.cable.no_radar").withStyle(ChatFormatting.RED), true);
-                itemStack.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-                return InteractionResult.CONSUME;
+         } else if (var6 instanceof RadarScreenBlockEntity var10) {
+            BlockPos var11 = (BlockPos)var5.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+            if (var11 != null && var2.getBlockEntity(var11) instanceof RadarBlockEntity) {
+               boolean var12 = var10.toggleStation(var11);
+               var5.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+               var4.displayClientMessage(
+                  Component.translatable(
+                        var12 ? "message.airwar.cable.radar_linked" : "message.airwar.cable.radar_unlinked", new Object[]{var10.stations().size()}
+                     )
+                     .withStyle(ChatFormatting.GREEN),
+                  true
+               );
+               return InteractionResult.CONSUME;
+            } else {
+               var4.displayClientMessage(Component.translatable("message.airwar.cable.no_radar").withStyle(ChatFormatting.RED), true);
+               var5.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+               return InteractionResult.CONSUME;
             }
-            boolean bl = radarScreenBlockEntity.toggleStation(blockPos2);
-            itemStack.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-            player.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.cable.radar_linked" : "message.airwar.cable.radar_unlinked"), (Object[])new Object[]{radarScreenBlockEntity.stations().size()}).withStyle(ChatFormatting.GREEN), true);
-            return InteractionResult.CONSUME;
-        }
-        if (blockEntity instanceof AlarmButtonBlockEntity) {
-            AlarmButtonBlockEntity alarmButtonBlockEntity = (AlarmButtonBlockEntity)blockEntity;
-            BlockPos blockPos3 = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-            if (blockPos3 == null) {
-                player.displayClientMessage((Component)Component.translatable((String)"message.airwar.cable.no_siren").withStyle(ChatFormatting.RED), true);
-                return InteractionResult.CONSUME;
+         } else if (var6 instanceof AlarmButtonBlockEntity var7) {
+            BlockPos var8 = (BlockPos)var5.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+            if (var8 == null) {
+               var4.displayClientMessage(Component.translatable("message.airwar.cable.no_siren").withStyle(ChatFormatting.RED), true);
+               return InteractionResult.CONSUME;
+            } else if (!(var2.getBlockEntity(var8) instanceof AirRaidSirenBlockEntity)) {
+               var4.displayClientMessage(Component.translatable("message.airwar.cable.siren_gone").withStyle(ChatFormatting.RED), true);
+               var5.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+               return InteractionResult.CONSUME;
+            } else {
+               boolean var9 = var7.toggleLink(var8);
+               var5.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+               var4.displayClientMessage(
+                  Component.translatable(var9 ? "message.airwar.cable.linked" : "message.airwar.cable.unlinked", new Object[]{var7.getLinkedSirens().size()})
+                     .withStyle(ChatFormatting.GREEN),
+                  true
+               );
+               return InteractionResult.CONSUME;
             }
-            if (!(level.getBlockEntity(blockPos3) instanceof AirRaidSirenBlockEntity)) {
-                player.displayClientMessage((Component)Component.translatable((String)"message.airwar.cable.siren_gone").withStyle(ChatFormatting.RED), true);
-                itemStack.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-                return InteractionResult.CONSUME;
-            }
-            boolean bl = alarmButtonBlockEntity.toggleLink(blockPos3);
-            itemStack.remove((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-            player.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.cable.linked" : "message.airwar.cable.unlinked"), (Object[])new Object[]{alarmButtonBlockEntity.getLinkedSirens().size()}).withStyle(ChatFormatting.GREEN), true);
-            return InteractionResult.CONSUME;
-        }
-        return InteractionResult.PASS;
-    }
+         } else {
+            return InteractionResult.PASS;
+         }
+      } else {
+         return InteractionResult.SUCCESS;
+      }
+   }
 
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        BlockPos blockPos = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
-        if (blockPos != null) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.cable.selected", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.AQUA));
-        }
-        list.add((Component)Component.translatable((String)"tooltip.airwar.cable.hint").withStyle(ChatFormatting.DARK_GRAY));
-    }
+   public void appendHoverText(ItemStack var1, TooltipContext var2, List<Component> var3, TooltipFlag var4) {
+      BlockPos var5 = (BlockPos)var1.get((DataComponentType)ModDataComponents.LINK_SOURCE.get());
+      if (var5 != null) {
+         var3.add(Component.translatable("tooltip.airwar.cable.selected", new Object[]{var5.getX(), var5.getY(), var5.getZ()}).withStyle(ChatFormatting.AQUA));
+      }
+
+      var3.add(Component.translatable("tooltip.airwar.cable.hint").withStyle(ChatFormatting.DARK_GRAY));
+   }
 }
-

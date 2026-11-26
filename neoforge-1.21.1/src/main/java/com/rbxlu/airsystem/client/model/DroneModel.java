@@ -1,84 +1,77 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.blaze3d.vertex.VertexConsumer
- *  net.minecraft.client.model.geom.ModelPart
- *  net.minecraft.util.Mth
- */
 package com.rbxlu.airsystem.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.rbxlu.airsystem.client.model.AxialSpin;
-import com.rbxlu.airsystem.client.model.ShahedScale;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.drone.DroneState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
 public class DroneModel {
-    private final ModelPart root;
-    private final ModelPart body;
-    private final ModelPart propeller;
-    private final ModelPart rotor;
-    private final ModelPart[] rotors;
-    private float scale = 1.0f;
+   private final ModelPart root;
+   private final ModelPart body;
+   private final ModelPart propeller;
+   private final ModelPart rotor;
+   private final ModelPart[] rotors;
+   private float scale = 1.0F;
 
-    public DroneModel(ModelPart modelPart) {
-        this.root = modelPart;
-        this.body = modelPart.getChild("body");
-        this.propeller = this.body.hasChild("propeller") ? this.body.getChild("propeller") : null;
-        this.rotor = this.body.hasChild("rotor") ? this.body.getChild("rotor") : null;
-        ModelPart[] modelPartArray = null;
-        if (this.body.hasChild("rotor0")) {
-            modelPartArray = new ModelPart[4];
-            for (int i = 0; i < 4; ++i) {
-                modelPartArray[i] = this.body.getChild("rotor" + i);
-            }
-        }
-        this.rotors = modelPartArray;
-    }
+   public DroneModel(ModelPart var1) {
+      this.root = var1;
+      this.body = var1.getChild("body");
+      this.propeller = this.body.hasChild("propeller") ? this.body.getChild("propeller") : null;
+      this.rotor = this.body.hasChild("rotor") ? this.body.getChild("rotor") : null;
+      ModelPart[] var2 = null;
+      if (this.body.hasChild("rotor0")) {
+         var2 = new ModelPart[4];
 
-    public void setup(DroneState droneState, boolean bl, float f, float f2) {
-        float f3 = f * ((float)Math.PI / 180);
-        if (this.propeller != null) {
-            this.propeller.zRot = f3;
-        }
-        if (this.rotor != null) {
-            this.rotor.yRot = f3;
-        }
-        if (this.rotors != null) {
-            for (int i = 0; i < 4; ++i) {
-                AxialSpin.spin(this.rotors[i], (i & 1) == 0 ? f3 : -f3);
-            }
-        }
-        if (droneState.isAirborne()) {
-            float f4 = bl ? 0.09f : 0.018f;
-            this.body.zRot = Mth.sin((float)(f2 * 0.13f)) * f4;
-            this.body.xRot = Mth.cos((float)(f2 * 0.09f)) * f4 * 0.6f;
-        } else {
-            this.body.zRot = 0.0f;
-            this.body.xRot = 0.0f;
-        }
-    }
+         for (int var3 = 0; var3 < 4; var3++) {
+            var2[var3] = this.body.getChild("rotor" + var3);
+         }
+      }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, int n, int n2, int n3) {
-        poseStack.pushPose();
-        float f = this.scale;
-        poseStack.scale(f, f, f);
-        this.root.render(poseStack, vertexConsumer, n, n2, n3);
-        poseStack.popPose();
-    }
+      this.rotors = var2;
+   }
 
-    public DroneModel(ModelPart modelPart, DroneKind droneKind) {
-        this(modelPart);
-        float f = ShahedScale.of(droneKind.getId());
-        if (droneKind == DroneKind.STRIZH) {
-            f = f * 0.7f;
-        }
-        this.scale = f;
-    }
+   public void setup(DroneState var1, boolean var2, float var3, float var4) {
+      float var5 = var3 * (float) (Math.PI / 180.0);
+      if (this.propeller != null) {
+         this.propeller.zRot = var5;
+      }
+
+      if (this.rotor != null) {
+         this.rotor.yRot = var5;
+      }
+
+      if (this.rotors != null) {
+         for (int var6 = 0; var6 < 4; var6++) {
+            AxialSpin.spin(this.rotors[var6], (var6 & 1) == 0 ? var5 : -var5);
+         }
+      }
+
+      if (var1.isAirborne()) {
+         float var7 = var2 ? 0.09F : 0.018F;
+         this.body.zRot = Mth.sin(var4 * 0.13F) * var7;
+         this.body.xRot = Mth.cos(var4 * 0.09F) * var7 * 0.6F;
+      } else {
+         this.body.zRot = 0.0F;
+         this.body.xRot = 0.0F;
+      }
+   }
+
+   public void render(PoseStack var1, VertexConsumer var2, int var3, int var4, int var5) {
+      var1.pushPose();
+      var1.scale(this.scale, this.scale, this.scale);
+      this.root.render(var1, var2, var3, var4, var5);
+      var1.popPose();
+   }
+
+   public DroneModel(ModelPart var1, DroneKind var2) {
+      this(var1);
+      float var10001 = ShahedScale.of(var2.getId());
+      if (var2 == DroneKind.STRIZH) {
+         var10001 *= 0.7F;
+      }
+
+      this.scale = var10001;
+   }
 }
-

@@ -1,35 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.serialization.MapCodec
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Direction$Axis
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.context.BlockPlaceContext
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.LevelAccessor
- *  net.minecraft.world.level.LevelReader
- *  net.minecraft.world.level.block.Block
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.state.BlockBehaviour$Properties
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.StateDefinition$Builder
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.BooleanProperty
- *  net.minecraft.world.level.block.state.properties.EnumProperty
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.shapes.CollisionContext
- *  net.minecraft.world.phys.shapes.Shapes
- *  net.minecraft.world.phys.shapes.VoxelShape
- */
 package com.rbxlu.airsystem.content.net;
 
 import com.mojang.serialization.MapCodec;
@@ -37,6 +5,7 @@ import com.rbxlu.airsystem.util.NetPlace;
 import com.rbxlu.airsystem.util.NetZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,9 +19,9 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -61,109 +30,120 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class DroneNetBlock
-extends Block {
-    public static final MapCodec<DroneNetBlock> CODEC = DroneNetBlock.simpleCodec(DroneNetBlock::new);
-    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
-    public static final BooleanProperty EAST = BlockStateProperties.EAST;
-    public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
-    public static final BooleanProperty WEST = BlockStateProperties.WEST;
-    static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-    static final BooleanProperty[] PROPS = new BooleanProperty[]{NORTH, EAST, SOUTH, WEST};
-    private static final VoxelShape X_SHAPE = Block.box((double)6.0, (double)0.0, (double)0.0, (double)10.0, (double)16.0, (double)16.0);
-    private static final VoxelShape Z_SHAPE = Block.box((double)0.0, (double)0.0, (double)6.0, (double)16.0, (double)16.0, (double)10.0);
-    private static final VoxelShape[] ARMS = new VoxelShape[]{Block.box((double)6.0, (double)0.0, (double)0.0, (double)10.0, (double)16.0, (double)6.0), Block.box((double)10.0, (double)0.0, (double)6.0, (double)16.0, (double)16.0, (double)10.0), Block.box((double)6.0, (double)0.0, (double)10.0, (double)10.0, (double)16.0, (double)16.0), Block.box((double)0.0, (double)0.0, (double)6.0, (double)6.0, (double)16.0, (double)10.0)};
-    private static final VoxelShape[][] SHAPES = new VoxelShape[2][16];
+public class DroneNetBlock extends Block {
+   public static final MapCodec<DroneNetBlock> CODEC = simpleCodec(DroneNetBlock::new);
+   public static final EnumProperty<Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+   public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+   public static final BooleanProperty EAST = BlockStateProperties.EAST;
+   public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+   public static final BooleanProperty WEST = BlockStateProperties.WEST;
+   static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+   static final BooleanProperty[] PROPS = new BooleanProperty[]{NORTH, EAST, SOUTH, WEST};
+   private static final VoxelShape X_SHAPE = Block.box(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
+   private static final VoxelShape Z_SHAPE = Block.box(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
+   private static final VoxelShape[] ARMS = new VoxelShape[]{
+      Block.box(6.0, 0.0, 0.0, 10.0, 16.0, 6.0),
+      Block.box(10.0, 0.0, 6.0, 16.0, 16.0, 10.0),
+      Block.box(6.0, 0.0, 10.0, 10.0, 16.0, 16.0),
+      Block.box(0.0, 0.0, 6.0, 6.0, 16.0, 10.0)
+   };
+   private static final VoxelShape[][] SHAPES = new VoxelShape[2][16];
 
-    public DroneNetBlock(BlockBehaviour.Properties properties) {
-        super(properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AXIS, (Comparable)Direction.Axis.X)).setValue((Property)NORTH, (Comparable)Boolean.FALSE)).setValue((Property)EAST, (Comparable)Boolean.FALSE)).setValue((Property)SOUTH, (Comparable)Boolean.FALSE)).setValue((Property)WEST, (Comparable)Boolean.FALSE));
-    }
+   public DroneNetBlock(Properties var1) {
+      super(var1);
+      this.registerDefaultState(
+         (BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AXIS, Axis.X))
+                     .setValue(NORTH, Boolean.FALSE))
+                  .setValue(EAST, Boolean.FALSE))
+               .setValue(SOUTH, Boolean.FALSE))
+            .setValue(WEST, Boolean.FALSE)
+      );
+   }
 
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
+   protected MapCodec<? extends Block> codec() {
+      return CODEC;
+   }
 
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        NetZone.props(builder);
-        builder.add(new Property[]{AXIS, NORTH, EAST, SOUTH, WEST});
-    }
+   protected void createBlockStateDefinition(Builder<Block, BlockState> var1) {
+      NetZone.props(var1);
+      var1.add(new Property[]{AXIS, NORTH, EAST, SOUTH, WEST});
+   }
 
-    public static BlockState connected(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        Direction.Axis axis = (Direction.Axis)blockState.getValue(AXIS);
-        BlockState blockState2 = blockState;
-        for (int i = 0; i < 4; ++i) {
-            boolean bl = DroneNetBlock.connects(blockGetter, blockPos, HORIZONTALS[i], axis);
-            blockState2 = (BlockState)blockState2.setValue((Property)PROPS[i], (Comparable)Boolean.valueOf(bl));
-        }
-        return blockState2;
-    }
+   public static BlockState connected(BlockGetter var0, BlockPos var1, BlockState var2) {
+      Axis var3 = (Axis)var2.getValue(AXIS);
+      BlockState var4 = var2;
 
-    static boolean connects(BlockGetter blockGetter, BlockPos blockPos, Direction direction, Direction.Axis axis) {
-        return NetZone.connects(blockGetter, blockPos, direction, axis);
-    }
+      for (int var5 = 0; var5 < 4; var5++) {
+         boolean var6 = connects(var0, var1, HORIZONTALS[var5], var3);
+         var4 = (BlockState)var4.setValue(PROPS[var5], var6);
+      }
 
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction.Axis axis = blockPlaceContext.getHorizontalDirection().getClockWise().getAxis();
-        BlockState blockState = (BlockState)this.defaultBlockState().setValue(AXIS, (Comparable)axis);
-        return DroneNetBlock.connected((BlockGetter)blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), blockState);
-    }
+      return var4;
+   }
 
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return NetZone.shape(blockState);
-    }
+   static boolean connects(BlockGetter var0, BlockPos var1, Direction var2, Axis var3) {
+      return NetZone.connects(var0, var1, var2, var3);
+   }
 
-    protected BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        if (!this.canSurvive(blockState, (LevelReader)levelAccessor, blockPos)) {
-            return Blocks.AIR.defaultBlockState();
-        }
-        if (direction.getAxis() != Direction.Axis.Y) {
-            return DroneNetBlock.connected((BlockGetter)levelAccessor, blockPos, blockState);
-        }
-        return blockState;
-    }
+   public BlockState getStateForPlacement(BlockPlaceContext var1) {
+      Axis var2 = var1.getHorizontalDirection().getClockWise().getAxis();
+      BlockState var3 = (BlockState)this.defaultBlockState().setValue(AXIS, var2);
+      return connected(var1.getLevel(), var1.getClickedPos(), var3);
+   }
 
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return true;
-    }
+   protected VoxelShape getShape(BlockState var1, BlockGetter var2, BlockPos var3, CollisionContext var4) {
+      return NetZone.shape(var1);
+   }
 
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
-        NetPlace.placed(level, blockPos, blockState, livingEntity);
-    }
+   protected BlockState updateShape(BlockState var1, Direction var2, BlockState var3, LevelAccessor var4, BlockPos var5, BlockPos var6) {
+      if (!this.canSurvive(var1, var4, var5)) {
+         return Blocks.AIR.defaultBlockState();
+      } else {
+         return var2.getAxis() != Axis.Y ? connected(var4, var5, var1) : var1;
+      }
+   }
 
-    static {
-        for (int i = 0; i < 2; ++i) {
-            for (int j = 0; j < 16; ++j) {
-                VoxelShape voxelShape = i == 0 ? Z_SHAPE : X_SHAPE;
-                for (int k = 0; k < 4; ++k) {
-                    if ((j & 1 << k) == 0) continue;
-                    voxelShape = Shapes.or((VoxelShape)voxelShape, (VoxelShape)ARMS[k]);
-                }
-                DroneNetBlock.SHAPES[i][j] = voxelShape;
+   protected boolean canSurvive(BlockState var1, LevelReader var2, BlockPos var3) {
+      return true;
+   }
+
+   public void setPlacedBy(Level var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
+      super.setPlacedBy(var1, var2, var3, var4, var5);
+      NetPlace.placed(var1, var2, var3, var4);
+   }
+
+   static {
+      for (int var0 = 0; var0 < 2; var0++) {
+         for (int var1 = 0; var1 < 16; var1++) {
+            VoxelShape var2 = var0 == 0 ? Z_SHAPE : X_SHAPE;
+
+            for (int var3 = 0; var3 < 4; var3++) {
+               if ((var1 & 1 << var3) != 0) {
+                  var2 = Shapes.or(var2, ARMS[var3]);
+               }
             }
-        }
-    }
 
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        NetZone.will(level, blockPos, blockState, player);
-        return super.playerWillDestroy(level, blockPos, blockState, player);
-    }
+            SHAPES[var0][var1] = var2;
+         }
+      }
+   }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack) {
-        if (NetZone.noDrop(player)) {
-            return;
-        }
-        super.playerDestroy(level, player, blockPos, blockState, blockEntity, itemStack);
-    }
+   public BlockState playerWillDestroy(Level var1, BlockPos var2, BlockState var3, Player var4) {
+      NetZone.will(var1, var2, var3, var4);
+      return super.playerWillDestroy(var1, var2, var3, var4);
+   }
 
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return true;
-    }
+   public void playerDestroy(Level var1, Player var2, BlockPos var3, BlockState var4, BlockEntity var5, ItemStack var6) {
+      if (!NetZone.noDrop(var2)) {
+         super.playerDestroy(var1, var2, var3, var4, var5, var6);
+      }
+   }
 
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        NetZone.heal((Level)serverLevel, blockPos, blockState);
-    }
+   protected boolean isRandomlyTicking(BlockState var1) {
+      return true;
+   }
+
+   protected void randomTick(BlockState var1, ServerLevel var2, BlockPos var3, RandomSource var4) {
+      NetZone.heal(var2, var3, var1);
+   }
 }
-

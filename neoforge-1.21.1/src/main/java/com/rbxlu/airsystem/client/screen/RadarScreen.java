@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.ChatFormatting
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.components.events.GuiEventListener
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.core.BlockPos
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.chat.MutableComponent
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.util.Mth
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.client.screen;
 
 import com.rbxlu.airsystem.client.Theme;
@@ -23,7 +8,6 @@ import com.rbxlu.airsystem.util.RadarStation;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -32,144 +16,178 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class RadarScreen
-extends Screen {
-    private static final int QUERY_INTERVAL = 10;
-    private static final int PANEL_WIDTH = 168;
-    private static final int BACKGROUND = -267776246;
-    private static final int GRID = -14792152;
-    private static final int GRID_BRIGHT = -13734340;
-    private static final int TEXT = -8593268;
-    private static final int HOSTILE = -2074042;
-    private static final int FRIENDLY = -9514753;
-    private final BlockPos screenPos;
-    private BlockPos origin = BlockPos.ZERO;
-    private int range = 320;
-    private int stations;
-    private List<RadarContact> contacts = List.of();
-    private int queryCooldown;
-    private float sweep;
+public class RadarScreen extends Screen {
+   private static final int QUERY_INTERVAL = 10;
+   private static final int PANEL_WIDTH = 168;
+   private static final int BACKGROUND = -267776246;
+   private static final int GRID = -14792152;
+   private static final int GRID_BRIGHT = -13734340;
+   private static final int TEXT = -8593268;
+   private static final int HOSTILE = -2074042;
+   private static final int FRIENDLY = -9514753;
+   private final BlockPos screenPos;
+   private BlockPos origin = BlockPos.ZERO;
+   private int range = 320;
+   private int stations;
+   private List<RadarContact> contacts = List.of();
+   private int queryCooldown;
+   private float sweep;
 
-    public RadarScreen(BlockPos blockPos) {
-        super((Component)Component.translatable((String)"screen.airwar.radar.title"));
-        this.screenPos = blockPos;
-    }
+   public RadarScreen(BlockPos var1) {
+      super(Component.translatable("screen.airwar.radar.title"));
+      this.screenPos = var1;
+   }
 
-    public void accept(RadarContactsPayload radarContactsPayload) {
-        this.origin = radarContactsPayload.origin();
-        this.range = radarContactsPayload.range();
-        this.stations = radarContactsPayload.stations();
-        this.contacts = radarContactsPayload.contacts();
-    }
+   public void accept(RadarContactsPayload var1) {
+      this.origin = var1.origin();
+      this.range = var1.range();
+      this.stations = var1.stations();
+      this.contacts = var1.contacts();
+   }
 
-    protected void init() {
-        this.queryCooldown = 0;
-        try {
-            this.addRenderableWidget((GuiEventListener)RadarStation.button(0, this.screenPos, this.width, this.height));
-            this.addRenderableWidget((GuiEventListener)RadarStation.button(1, this.screenPos, this.width, this.height));
-            this.addRenderableWidget((GuiEventListener)RadarStation.button(2, this.screenPos, this.width, this.height));
-        }
-        catch (Throwable throwable) {}
-    }
+   protected void init() {
+      this.queryCooldown = 0;
 
-    public void tick() {
-        if (--this.queryCooldown <= 0) {
-            this.queryCooldown = 10;
-            PacketDistributor.sendToServer((CustomPacketPayload)new RadarQueryPayload(this.screenPos), (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+      try {
+         this.addRenderableWidget(RadarStation.button(0, this.screenPos, this.width, this.height));
+         this.addRenderableWidget(RadarStation.button(1, this.screenPos, this.width, this.height));
+         this.addRenderableWidget(RadarStation.button(2, this.screenPos, this.width, this.height));
+      } catch (Throwable var1) {
+      }
+   }
 
-    public boolean isPauseScreen() {
-        return false;
-    }
+   public void tick() {
+      if (--this.queryCooldown <= 0) {
+         this.queryCooldown = 10;
+         PacketDistributor.sendToServer(new RadarQueryPayload(this.screenPos), new CustomPacketPayload[0]);
+      }
+   }
 
-    public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
-        super.render(guiGraphics, n, n2, f);
-        this.sweep += f * 1.8f;
-        if (this.sweep >= 360.0f) {
-            this.sweep -= 360.0f;
-        }
-        int n3 = Math.max(60, Math.min((this.width - 168 - 60) / 2, this.height / 2 - 30));
-        int n4 = 24 + n3;
-        int n5 = this.height / 2;
-        guiGraphics.fill(0, 0, this.width, this.height, Theme.map(-267776246));
-        this.scope(guiGraphics, n4, n5, n3);
-        this.blips(guiGraphics, n4, n5, n3);
-        this.panel(guiGraphics, this.width - 168 - 12, Math.max(16, n5 - n3));
-    }
+   public boolean isPauseScreen() {
+      return false;
+   }
 
-    private void scope(GuiGraphics guiGraphics, int n, int n2, int n3) {
-        for (int i = 1; i <= 4; ++i) {
-            RadarScreen.circle(guiGraphics, n, n2, n3 * i / 4, i == 4 ? Theme.map(-13734340) : Theme.map(-14792152));
-        }
-        guiGraphics.fill(n - n3, n2, n + n3, n2 + 1, Theme.map(-14792152));
-        guiGraphics.fill(n, n2 - n3, n + 1, n2 + n3, Theme.map(-14792152));
-        double d = Math.toRadians(this.sweep);
-        int n4 = n + (int)(Math.sin(d) * (double)n3);
-        int n5 = n2 - (int)(Math.cos(d) * (double)n3);
-        RadarScreen.line(guiGraphics, n, n2, n4, n5, Theme.map(-13734340));
-        guiGraphics.drawString(this.font, "N", n - 3, n2 - n3 - 11, Theme.map(-8593268), false);
-        guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.radar.range", (Object[])new Object[]{this.range}), n - n3, n2 + n3 + 6, Theme.map(-8593268), false);
-    }
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      super.render(var1, var2, var3, var4);
+      this.sweep += var4 * 1.8F;
+      if (this.sweep >= 360.0F) {
+         this.sweep -= 360.0F;
+      }
 
-    private void blips(GuiGraphics guiGraphics, int n, int n2, int n3) {
-        double d = (double)n3 / (double)this.range;
-        for (RadarContact radarContact : this.contacts) {
-            double d2 = (double)radarContact.x() - ((double)this.origin.getX() + 0.5);
-            double d3 = (double)radarContact.z() - ((double)this.origin.getZ() + 0.5);
-            int n4 = n + (int)(d2 * d);
-            int n5 = n2 + (int)(d3 * d);
-            if (Mth.square((int)(n4 - n)) + Mth.square((int)(n5 - n2)) > Mth.square((int)n3)) continue;
-            int n6 = radarContact.friendly() ? Theme.map(-9514753) : Theme.map(-2074042);
-            guiGraphics.fill(n4 - 2, n5 - 2, n4 + 3, n5 + 3, n6);
-            guiGraphics.fill(n4 - 1, n5 - 1, n4 + 2, n5 + 2, -1);
-            double d4 = Math.toRadians(radarContact.heading());
-            int n7 = n4 + (int)(-Math.sin(d4) * 8.0);
-            int n8 = n5 + (int)(Math.cos(d4) * 8.0);
-            RadarScreen.line(guiGraphics, n4, n5, n7, n8, n6);
-        }
-    }
+      int var5 = Math.max(60, Math.min((this.width - 168 - 60) / 2, this.height / 2 - 30));
+      int var6 = 24 + var5;
+      int var7 = this.height / 2;
+      var1.fill(0, 0, this.width, this.height, Theme.map(-267776246));
+      this.scope(var1, var6, var7, var5);
+      this.blips(var1, var6, var7, var5);
+      this.panel(var1, this.width - 168 - 12, Math.max(16, var7 - var5));
+   }
 
-    private void panel(GuiGraphics guiGraphics, int n, int n2) {
-        guiGraphics.drawString(this.font, (Component)this.title.copy().withStyle(ChatFormatting.BOLD), n, n2, Theme.map(-8593268), false);
-        guiGraphics.drawString(this.font, (Component)(this.stations == 0 ? Component.translatable((String)"message.airwar.radar.no_station") : Component.translatable((String)"screen.airwar.radar.stations", (Object[])new Object[]{this.stations})), n, n2 + 12, this.stations == 0 ? Theme.map(-2074042) : Theme.map(-13734340), false);
-        guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.radar.contacts", (Object[])new Object[]{this.contacts.size()}), n, n2 + 24, Theme.map(-8593268), false);
-        int n3 = n2 + 42;
-        for (RadarContact radarContact : this.contacts) {
-            if (n3 > this.height - 30) break;
-            double d = (double)radarContact.x() - ((double)this.origin.getX() + 0.5);
-            double d2 = (double)radarContact.z() - ((double)this.origin.getZ() + 0.5);
-            int n4 = Math.floorMod((int)Math.toDegrees(Math.atan2(d, -d2)), 360);
-            int n5 = (int)Math.sqrt(d * d + d2 * d2);
-            MutableComponent mutableComponent = radarContact.friendly() ? Component.translatable((String)radarContact.droneKind().getTranslationKey()) : Component.translatable((String)radarContact.sizeClass().key());
-            guiGraphics.drawString(this.font, (Component)mutableComponent, n, n3, radarContact.friendly() ? Theme.map(-9514753) : Theme.map(-2074042), false);
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.radar.track", (Object[])new Object[]{n4, n5}), n, n3 + 10, Theme.map(-8593268), false);
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.radar.altitude", (Object[])new Object[]{(int)radarContact.y(), (int)(radarContact.speed() * 72.0f)}), n, n3 + 20, Theme.map(-8593268), false);
-            n3 += 34;
-        }
-        if (this.contacts.isEmpty()) {
-            guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.radar.clear"), n, n2 + 42, Theme.map(-13734340), false);
-        }
-    }
+   private void scope(GuiGraphics var1, int var2, int var3, int var4) {
+      for (int var5 = 1; var5 <= 4; var5++) {
+         circle(var1, var2, var3, var4 * var5 / 4, var5 == 4 ? Theme.map(-13734340) : Theme.map(-14792152));
+      }
 
-    private static void circle(GuiGraphics guiGraphics, int n, int n2, int n3, int n4) {
-        int n5 = Math.max(48, n3 * 2);
-        for (int i = 0; i < n5; ++i) {
-            double d = (double)i * 2.0 * Math.PI / (double)n5;
-            int n6 = n + (int)(Math.cos(d) * (double)n3);
-            int n7 = n2 + (int)(Math.sin(d) * (double)n3);
-            guiGraphics.fill(n6, n7, n6 + 1, n7 + 1, n4);
-        }
-    }
+      var1.fill(var2 - var4, var3, var2 + var4, var3 + 1, Theme.map(-14792152));
+      var1.fill(var2, var3 - var4, var2 + 1, var3 + var4, Theme.map(-14792152));
+      double var9 = Math.toRadians((double)this.sweep);
+      int var7 = var2 + (int)(Math.sin(var9) * (double)var4);
+      int var8 = var3 - (int)(Math.cos(var9) * (double)var4);
+      line(var1, var2, var3, var7, var8, Theme.map(-13734340));
+      var1.drawString(this.font, "N", var2 - 3, var3 - var4 - 11, Theme.map(-8593268), false);
+      var1.drawString(
+         this.font, Component.translatable("screen.airwar.radar.range", new Object[]{this.range}), var2 - var4, var3 + var4 + 6, Theme.map(-8593268), false
+      );
+   }
 
-    private static void line(GuiGraphics guiGraphics, int n, int n2, int n3, int n4, int n5) {
-        int n6 = Math.max(Math.abs(n3 - n), Math.abs(n4 - n2));
-        for (int i = 0; i <= n6; ++i) {
-            float f = n6 == 0 ? 0.0f : (float)i / (float)n6;
-            int n7 = Math.round(Mth.lerp((float)f, (float)n, (float)n3));
-            int n8 = Math.round(Mth.lerp((float)f, (float)n2, (float)n4));
-            guiGraphics.fill(n7, n8, n7 + 1, n8 + 1, n5);
-        }
-    }
+   private void blips(GuiGraphics var1, int var2, int var3, int var4) {
+      double var5 = (double)var4 / (double)this.range;
+
+      for (RadarContact var8 : this.contacts) {
+         double var9 = (double)var8.x() - ((double)this.origin.getX() + 0.5);
+         double var11 = (double)var8.z() - ((double)this.origin.getZ() + 0.5);
+         int var13 = var2 + (int)(var9 * var5);
+         int var14 = var3 + (int)(var11 * var5);
+         if (Mth.square(var13 - var2) + Mth.square(var14 - var3) <= Mth.square(var4)) {
+            int var15 = var8.friendly() ? Theme.map(-9514753) : Theme.map(-2074042);
+            var1.fill(var13 - 2, var14 - 2, var13 + 3, var14 + 3, var15);
+            var1.fill(var13 - 1, var14 - 1, var13 + 2, var14 + 2, -1);
+            double var16 = Math.toRadians((double)var8.heading());
+            int var18 = var13 + (int)(-Math.sin(var16) * 8.0);
+            int var19 = var14 + (int)(Math.cos(var16) * 8.0);
+            line(var1, var13, var14, var18, var19, var15);
+         }
+      }
+   }
+
+   private void panel(GuiGraphics var1, int var2, int var3) {
+      var1.drawString(this.font, this.title.copy().withStyle(ChatFormatting.BOLD), var2, var3, Theme.map(-8593268), false);
+      var1.drawString(
+         this.font,
+         this.stations == 0
+            ? Component.translatable("message.airwar.radar.no_station")
+            : Component.translatable("screen.airwar.radar.stations", new Object[]{this.stations}),
+         var2,
+         var3 + 12,
+         this.stations == 0 ? Theme.map(-2074042) : Theme.map(-13734340),
+         false
+      );
+      var1.drawString(
+         this.font, Component.translatable("screen.airwar.radar.contacts", new Object[]{this.contacts.size()}), var2, var3 + 24, Theme.map(-8593268), false
+      );
+      int var4 = var3 + 42;
+
+      for (RadarContact var6 : this.contacts) {
+         if (var4 > this.height - 30) {
+            break;
+         }
+
+         double var7 = (double)var6.x() - ((double)this.origin.getX() + 0.5);
+         double var9 = (double)var6.z() - ((double)this.origin.getZ() + 0.5);
+         int var11 = Math.floorMod((int)Math.toDegrees(Math.atan2(var7, -var9)), 360);
+         int var12 = (int)Math.sqrt(var7 * var7 + var9 * var9);
+         MutableComponent var13 = var6.friendly()
+            ? Component.translatable(var6.droneKind().getTranslationKey())
+            : Component.translatable(var6.sizeClass().key());
+         var1.drawString(this.font, var13, var2, var4, var6.friendly() ? Theme.map(-9514753) : Theme.map(-2074042), false);
+         var1.drawString(
+            this.font, Component.translatable("screen.airwar.radar.track", new Object[]{var11, var12}), var2, var4 + 10, Theme.map(-8593268), false
+         );
+         var1.drawString(
+            this.font,
+            Component.translatable("screen.airwar.radar.altitude", new Object[]{(int)var6.y(), (int)(var6.speed() * 72.0F)}),
+            var2,
+            var4 + 20,
+            Theme.map(-8593268),
+            false
+         );
+         var4 += 34;
+      }
+
+      if (this.contacts.isEmpty()) {
+         var1.drawString(this.font, Component.translatable("screen.airwar.radar.clear"), var2, var3 + 42, Theme.map(-13734340), false);
+      }
+   }
+
+   private static void circle(GuiGraphics var0, int var1, int var2, int var3, int var4) {
+      int var5 = Math.max(48, var3 * 2);
+
+      for (int var6 = 0; var6 < var5; var6++) {
+         double var7 = (double)var6 * 2.0 * Math.PI / (double)var5;
+         int var9 = var1 + (int)(Math.cos(var7) * (double)var3);
+         int var10 = var2 + (int)(Math.sin(var7) * (double)var3);
+         var0.fill(var9, var10, var9 + 1, var10 + 1, var4);
+      }
+   }
+
+   private static void line(GuiGraphics var0, int var1, int var2, int var3, int var4, int var5) {
+      int var6 = Math.max(Math.abs(var3 - var1), Math.abs(var4 - var2));
+
+      for (int var7 = 0; var7 <= var6; var7++) {
+         float var8 = var6 == 0 ? 0.0F : (float)var7 / (float)var6;
+         int var9 = Math.round(Mth.lerp(var8, (float)var1, (float)var3));
+         int var10 = Math.round(Mth.lerp(var8, (float)var2, (float)var4));
+         var0.fill(var9, var10, var9 + 1, var10 + 1, var5);
+      }
+   }
 }
-

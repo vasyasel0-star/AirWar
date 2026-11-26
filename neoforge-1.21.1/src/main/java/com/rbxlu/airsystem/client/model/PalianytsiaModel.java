@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.rbxlu.airsystem.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
@@ -17,65 +7,74 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public final class PalianytsiaModel {
-    private static float radius(float f) {
-        if (f < -5.0f) {
-            float f2 = (f + 19.0f) / 14.0f;
-            if (f2 < 0.0f) {
-                f2 = 0.0f;
-            }
-            return Math.max(1.0f, 2.7f * (float)Math.sqrt(Math.max(0.0f, 1.0f - (1.0f - f2) * (1.0f - f2))));
-        }
-        if (f < 6.0f) {
-            return 2.7f;
-        }
-        return 2.7f - (f - 6.0f) / 11.0f * 0.5f;
-    }
+   private static float radius(float var0) {
+      if (var0 < -5.0F) {
+         float var1 = (var0 + 19.0F) / 14.0F;
+         if (var1 < 0.0F) {
+            var1 = 0.0F;
+         }
 
-    private static void ring(CubeListBuilder cubeListBuilder, float f, float f2, float f3, int n, int n2) {
-        float f4 = f * 0.414f;
-        float f5 = f - f4;
-        cubeListBuilder.texOffs(n, n2).addBox(-f, -f5, f2, 2.0f * f, 2.0f * f5, f3).texOffs(n, n2).addBox(-f5, -f, f2, 2.0f * f5, f4, f3).texOffs(n, n2).addBox(-f5, f5, f2, 2.0f * f5, f4, f3);
-    }
+         return Math.max(1.0F, 2.7F * (float)Math.sqrt((double)Math.max(0.0F, 1.0F - (1.0F - var1) * (1.0F - var1))));
+      } else {
+         return var0 < 6.0F ? 2.7F : 2.7F - (var0 - 6.0F) / 11.0F * 0.5F;
+      }
+   }
 
-    public static LayerDefinition create() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        int n = 0;
-        float f = -19.0f;
-        while (f < -13.0f) {
-            PalianytsiaModel.ring(cubeListBuilder, PalianytsiaModel.radius(f + 0.5f), f, 1.0f, n % 2 * 22, n / 2 % 2 * 12);
-            f += 1.0f;
-            ++n;
-        }
-        f = -13.0f;
-        while (f < 17.0f) {
-            PalianytsiaModel.ring(cubeListBuilder, PalianytsiaModel.radius(f + 1.0f), f, 2.0f, n % 2 * 22, n / 2 % 2 * 12);
-            f += 2.0f;
-            ++n;
-        }
-        PalianytsiaModel.ring(cubeListBuilder, 1.9f, 17.0f, 1.0f, 0, 64);
-        PalianytsiaModel.ring(cubeListBuilder, 1.4f, 18.0f, 0.5f, 0, 64);
-        cubeListBuilder.texOffs(0, 30).addBox(-0.35f, -7.2f, 9.5f, 0.7f, 5.0f, 5.5f).texOffs(0, 30).addBox(-0.35f, -9.4f, 12.0f, 0.7f, 2.4f, 3.0f);
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", cubeListBuilder, PartPose.offsetAndRotation((float)0.0f, (float)-6.5f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-        for (int i = -1; i <= 1; i += 2) {
-            CubeListBuilder cubeListBuilder2 = CubeListBuilder.create();
-            CubeListBuilder cubeListBuilder3 = CubeListBuilder.create();
-            CubeListBuilder cubeListBuilder4 = CubeListBuilder.create();
-            if (i > 0) {
-                cubeListBuilder2.texOffs(0, 30).addBox(0.0f, -0.25f, -2.8f, 6.0f, 0.5f, 5.6f).texOffs(0, 30).addBox(6.0f, -0.22f, -2.3f, 5.0f, 0.44f, 4.6f);
-                cubeListBuilder3.texOffs(0, 30).addBox(0.0f, -0.3f, -1.5f, 3.5f, 0.6f, 3.0f).texOffs(0, 30).addBox(3.5f, -0.25f, -1.2f, 2.0f, 0.5f, 2.4f);
-                cubeListBuilder4.texOffs(0, 30).addBox(0.0f, -0.2f, -1.9f, 3.0f, 0.4f, 3.8f);
-            } else {
-                cubeListBuilder2.texOffs(0, 30).addBox(-6.0f, -0.25f, -2.8f, 6.0f, 0.5f, 5.6f).texOffs(0, 30).addBox(-11.0f, -0.22f, -2.3f, 5.0f, 0.44f, 4.6f);
-                cubeListBuilder3.texOffs(0, 30).addBox(-3.5f, -0.3f, -1.5f, 3.5f, 0.6f, 3.0f).texOffs(0, 30).addBox(-5.5f, -0.25f, -1.2f, 2.0f, 0.5f, 2.4f);
-                cubeListBuilder4.texOffs(0, 30).addBox(-3.0f, -0.2f, -1.9f, 3.0f, 0.4f, 3.8f);
-            }
-            PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(i > 0 ? "wingR" : "wingL", cubeListBuilder2, PartPose.offsetAndRotation((float)((float)i * 2.2f), (float)0.3f, (float)-3.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-            partDefinition3.addOrReplaceChild("tip" + (i > 0 ? "R" : "L"), cubeListBuilder4, PartPose.offsetAndRotation((float)((float)i * 11.0f), (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)((float)(-i) * 0.6f)));
-            partDefinition2.addOrReplaceChild(i > 0 ? "tailR" : "tailL", cubeListBuilder3, PartPose.offsetAndRotation((float)((float)i * 2.1f), (float)0.0f, (float)13.5f, (float)0.0f, (float)0.0f, (float)0.0f));
-        }
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)128, (int)128);
-    }
+   private static void ring(CubeListBuilder var0, float var1, float var2, float var3, int var4, int var5) {
+      float var6 = var1 * 0.414F;
+      float var7 = var1 - var6;
+      var0.texOffs(var4, var5)
+         .addBox(-var1, -var7, var2, 2.0F * var1, 2.0F * var7, var3)
+         .texOffs(var4, var5)
+         .addBox(-var7, -var1, var2, 2.0F * var7, var6, var3)
+         .texOffs(var4, var5)
+         .addBox(-var7, var7, var2, 2.0F * var7, var6, var3);
+   }
+
+   public static LayerDefinition create() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      CubeListBuilder var2 = CubeListBuilder.create();
+      int var3 = 0;
+
+      for (float var4 = -19.0F; var4 < -13.0F; var3++) {
+         ring(var2, radius(var4 + 0.5F), var4, 1.0F, var3 % 2 * 22, var3 / 2 % 2 * 12);
+         var4++;
+      }
+
+      for (float var10 = -13.0F; var10 < 17.0F; var3++) {
+         ring(var2, radius(var10 + 1.0F), var10, 2.0F, var3 % 2 * 22, var3 / 2 % 2 * 12);
+         var10 += 2.0F;
+      }
+
+      ring(var2, 1.9F, 17.0F, 1.0F, 0, 64);
+      ring(var2, 1.4F, 18.0F, 0.5F, 0, 64);
+      var2.texOffs(0, 30).addBox(-0.35F, -7.2F, 9.5F, 0.7F, 5.0F, 5.5F).texOffs(0, 30).addBox(-0.35F, -9.4F, 12.0F, 0.7F, 2.4F, 3.0F);
+      PartDefinition var11 = var1.addOrReplaceChild("body", var2, PartPose.offsetAndRotation(0.0F, -6.5F, 0.0F, 0.0F, 0.0F, 0.0F));
+
+      for (byte var5 = -1; var5 <= 1; var5 += 2) {
+         CubeListBuilder var6 = CubeListBuilder.create();
+         CubeListBuilder var7 = CubeListBuilder.create();
+         CubeListBuilder var8 = CubeListBuilder.create();
+         if (var5 > 0) {
+            var6.texOffs(0, 30).addBox(0.0F, -0.25F, -2.8F, 6.0F, 0.5F, 5.6F).texOffs(0, 30).addBox(6.0F, -0.22F, -2.3F, 5.0F, 0.44F, 4.6F);
+            var7.texOffs(0, 30).addBox(0.0F, -0.3F, -1.5F, 3.5F, 0.6F, 3.0F).texOffs(0, 30).addBox(3.5F, -0.25F, -1.2F, 2.0F, 0.5F, 2.4F);
+            var8.texOffs(0, 30).addBox(0.0F, -0.2F, -1.9F, 3.0F, 0.4F, 3.8F);
+         } else {
+            var6.texOffs(0, 30).addBox(-6.0F, -0.25F, -2.8F, 6.0F, 0.5F, 5.6F).texOffs(0, 30).addBox(-11.0F, -0.22F, -2.3F, 5.0F, 0.44F, 4.6F);
+            var7.texOffs(0, 30).addBox(-3.5F, -0.3F, -1.5F, 3.5F, 0.6F, 3.0F).texOffs(0, 30).addBox(-5.5F, -0.25F, -1.2F, 2.0F, 0.5F, 2.4F);
+            var8.texOffs(0, 30).addBox(-3.0F, -0.2F, -1.9F, 3.0F, 0.4F, 3.8F);
+         }
+
+         PartDefinition var9 = var11.addOrReplaceChild(
+            var5 > 0 ? "wingR" : "wingL", var6, PartPose.offsetAndRotation((float)var5 * 2.2F, 0.3F, -3.0F, 0.0F, 0.0F, 0.0F)
+         );
+         var9.addOrReplaceChild(
+            "tip" + (var5 > 0 ? "R" : "L"), var8, PartPose.offsetAndRotation((float)var5 * 11.0F, 0.0F, 0.0F, 0.0F, 0.0F, (float)(-var5) * 0.6F)
+         );
+         var11.addOrReplaceChild(var5 > 0 ? "tailR" : "tailL", var7, PartPose.offsetAndRotation((float)var5 * 2.1F, 0.0F, 13.5F, 0.0F, 0.0F, 0.0F));
+      }
+
+      return LayerDefinition.create(var0, 128, 128);
+   }
 }
-

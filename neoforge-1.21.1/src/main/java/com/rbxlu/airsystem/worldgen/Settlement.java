@@ -1,12 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.level.ChunkPos
- */
 package com.rbxlu.airsystem.worldgen;
 
 import javax.annotation.Nullable;
@@ -14,74 +5,76 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 
-public record Settlement(ChunkPos centre, Kind kind, int plots, float ruin, long seed) {
-    private static final int CELL = 24;
-    private static final float SETTLED_CHANCE = 0.45f;
+public record Settlement(ChunkPos centre, Settlement.Kind kind, int plots, float ruin, long seed) {
+   private static final int CELL = 24;
+   private static final float SETTLED_CHANCE = 0.45F;
 
-    public static RandomSource cellRandom(long l, int n, int n2) {
-        return RandomSource.create((long)(l ^ (long)n * 341873128712L ^ (long)n2 * 132897987541L ^ 0x5EED4A17L));
-    }
+   public static RandomSource cellRandom(long var0, int var2, int var3) {
+      return RandomSource.create(var0 ^ (long)var2 * 341873128712L ^ (long)var3 * 132897987541L ^ 1592609303L);
+   }
 
-    @Nullable
-    public static Settlement covering(long l, ChunkPos chunkPos) {
-        int n;
-        int n2 = Math.floorDiv(chunkPos.x, 24);
-        RandomSource randomSource = Settlement.cellRandom(l, n2, n = Math.floorDiv(chunkPos.z, 24));
-        if (randomSource.nextFloat() >= 0.45f) {
+   @Nullable
+   public static Settlement covering(long var0, ChunkPos var2) {
+      int var3 = Math.floorDiv(var2.x, 24);
+      int var4 = Math.floorDiv(var2.z, 24);
+      RandomSource var5 = cellRandom(var0, var3, var4);
+      if (var5.nextFloat() >= 0.45F) {
+         return null;
+      } else {
+         Settlement.Kind var6 = pickKind(var5);
+         int var7 = var6.roll(var5);
+         int var8 = Mth.ceil(Math.sqrt((double)var7));
+         int var9 = var8 / 2 + 1;
+         ChunkPos var10 = new ChunkPos(var3 * 24 + var9 + var5.nextInt(Math.max(1, 24 - var9 * 2)), var4 * 24 + var9 + var5.nextInt(Math.max(1, 24 - var9 * 2)));
+         if (Math.abs(var2.x - var10.x) <= var8 / 2 && Math.abs(var2.z - var10.z) <= var8 / 2) {
+            float var11 = switch (var5.nextInt(5)) {
+               case 0, 1 -> 0.0F;
+               case 2, 3 -> 0.25F + var5.nextFloat() * 0.45F;
+               default -> 0.85F + var5.nextFloat() * 0.15F;
+            };
+            return new Settlement(var10, var6, var7, var11, var5.nextLong());
+         } else {
             return null;
-        }
-        Kind kind = Settlement.pickKind(randomSource);
-        int n3 = kind.roll(randomSource);
-        int n4 = Mth.ceil((double)Math.sqrt(n3));
-        int n5 = n4 / 2 + 1;
-        ChunkPos chunkPos2 = new ChunkPos(n2 * 24 + n5 + randomSource.nextInt(Math.max(1, 24 - n5 * 2)), n * 24 + n5 + randomSource.nextInt(Math.max(1, 24 - n5 * 2)));
-        if (Math.abs(chunkPos.x - chunkPos2.x) > n4 / 2 || Math.abs(chunkPos.z - chunkPos2.z) > n4 / 2) {
-            return null;
-        }
-        float f = switch (randomSource.nextInt(5)) {
-            case 0, 1 -> 0.0f;
-            case 2, 3 -> 0.25f + randomSource.nextFloat() * 0.45f;
-            default -> 0.85f + randomSource.nextFloat() * 0.15f;
-        };
-        return new Settlement(chunkPos2, kind, n3, f, randomSource.nextLong());
-    }
+         }
+      }
+   }
 
-    private static Kind pickKind(RandomSource randomSource) {
-        int n = randomSource.nextInt(100);
-        if (n < 55) {
-            return Kind.HAMLET;
-        }
-        return n < 87 ? Kind.TOWN : Kind.CITY;
-    }
+   private static Settlement.Kind pickKind(RandomSource var0) {
+      int var1 = var0.nextInt(100);
+      if (var1 < 55) {
+         return Settlement.Kind.HAMLET;
+      } else {
+         return var1 < 87 ? Settlement.Kind.TOWN : Settlement.Kind.CITY;
+      }
+   }
 
-    public boolean isCentre(ChunkPos chunkPos) {
-        return chunkPos.equals((Object)this.centre);
-    }
+   public boolean isCentre(ChunkPos var1) {
+      return var1.equals(this.centre);
+   }
 
-    public boolean intact() {
-        return this.ruin <= 0.01f;
-    }
+   public boolean intact() {
+      return this.ruin <= 0.01F;
+   }
 
-    public RandomSource plotRandom(ChunkPos chunkPos) {
-        return RandomSource.create((long)(this.seed ^ (long)chunkPos.x * 7919L ^ (long)chunkPos.z * 104729L));
-    }
+   public RandomSource plotRandom(ChunkPos var1) {
+      return RandomSource.create(this.seed ^ (long)var1.x * 7919L ^ (long)var1.z * 104729L);
+   }
 
-    public static enum Kind {
-        HAMLET(3, 6),
-        TOWN(8, 15),
-        CITY(18, 30);
+   public static enum Kind {
+      HAMLET(3, 6),
+      TOWN(8, 15),
+      CITY(18, 30);
 
-        private final int least;
-        private final int most;
+      private final int least;
+      private final int most;
 
-        private Kind(int n2, int n3) {
-            this.least = n2;
-            this.most = n3;
-        }
+      private Kind(int var3, int var4) {
+         this.least = var3;
+         this.most = var4;
+      }
 
-        public int roll(RandomSource randomSource) {
-            return this.least + randomSource.nextInt(this.most - this.least + 1);
-        }
-    }
+      public int roll(RandomSource var1) {
+         return this.least + var1.nextInt(this.most - this.least + 1);
+      }
+   }
 }
-

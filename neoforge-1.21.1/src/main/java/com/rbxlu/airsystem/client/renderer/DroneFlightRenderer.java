@@ -1,27 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.blaze3d.vertex.VertexConsumer
- *  com.mojang.math.Axis
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.renderer.LevelRenderer
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.MultiBufferSource$BufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.culling.Frustum
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.BlockPos$MutableBlockPos
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  net.minecraft.world.level.BlockAndTintGetter
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent
- *  net.neoforged.neoforge.client.event.RenderLevelStageEvent$Stage
- */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,107 +9,110 @@ import com.rbxlu.airsystem.client.FlightMode;
 import com.rbxlu.airsystem.client.model.AerialBombModel;
 import com.rbxlu.airsystem.client.model.DroneModel;
 import com.rbxlu.airsystem.client.model.ModModelLayers;
-import com.rbxlu.airsystem.client.renderer.ParachuteRenderer;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 public final class DroneFlightRenderer {
-    private static final ResourceLocation BOMB_TEXTURE = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/entity/drone/aerial_bomb.png");
-    private static final Map<DroneKind, DroneModel> MODELS = new EnumMap<DroneKind, DroneModel>(DroneKind.class);
-    private static AerialBombModel bombModel;
+   private static final ResourceLocation BOMB_TEXTURE = ResourceLocation.fromNamespaceAndPath("airwar", "textures/entity/drone/aerial_bomb.png");
+   private static final Map<DroneKind, DroneModel> MODELS = new EnumMap<>(DroneKind.class);
+   private static AerialBombModel bombModel;
 
-    public static void invalidate() {
-        MODELS.clear();
-        bombModel = null;
-    }
+   public static void invalidate() {
+      MODELS.clear();
+      bombModel = null;
+   }
 
-    private static DroneModel model(DroneKind droneKind2) {
-        return MODELS.computeIfAbsent(droneKind2, droneKind -> new DroneModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModModelLayers.drone(droneKind)), (DroneKind)((Object)droneKind)));
-    }
+   private static DroneModel model(DroneKind var0) {
+      return MODELS.computeIfAbsent(var0, var0x -> new DroneModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModModelLayers.drone(var0x)), var0x));
+   }
 
-    private static AerialBombModel bombModel() {
-        if (bombModel == null) {
-            bombModel = new AerialBombModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModModelLayers.AERIAL_BOMB));
-        }
-        return bombModel;
-    }
+   private static AerialBombModel bombModel() {
+      if (bombModel == null) {
+         bombModel = new AerialBombModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModModelLayers.AERIAL_BOMB));
+      }
 
-    public static void render(RenderLevelStageEvent renderLevelStageEvent) {
-        Vec3 vec3;
-        if (renderLevelStageEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
-        if (ClientDroneStore.drones().isEmpty() && ClientDroneStore.munitions().isEmpty()) {
-            return;
-        }
-        float f = renderLevelStageEvent.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 vec32 = renderLevelStageEvent.getCamera().getPosition();
-        Frustum frustum = renderLevelStageEvent.getFrustum();
-        PoseStack poseStack = renderLevelStageEvent.getPoseStack();
-        MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        for (ClientDroneStore.ClientDrone object : ClientDroneStore.drones()) {
-            vec3 = object.lerpPosition(f);
-            double d = Math.max(object.kind().getLength(), object.kind().getWingspan());
-            if (!FlightMode.keepDrone(frustum.isVisible(new AABB(vec3.x - d, vec3.y - d, vec3.z - d, vec3.x + d, vec3.y + d, vec3.z + d)), object)) continue;
-            if (object.chute()) {
-                mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)(vec3.y + 2.0)), Mth.floor((double)vec3.z));
-                poseStack.pushPose();
-                poseStack.translate(vec3.x - vec32.x, vec3.y - vec32.y, vec3.z - vec32.z);
-                ParachuteRenderer.render(poseStack, (MultiBufferSource)bufferSource, object, f, LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos));
-                poseStack.popPose();
+      return bombModel;
+   }
+
+   public static void render(RenderLevelStageEvent var0) {
+      if (var0.getStage() == Stage.AFTER_ENTITIES) {
+         Minecraft var1 = Minecraft.getInstance();
+         if (var1.level != null) {
+            if (!ClientDroneStore.drones().isEmpty() || !ClientDroneStore.munitions().isEmpty()) {
+               float var2 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
+               Vec3 var3 = var0.getCamera().getPosition();
+               Frustum var4 = var0.getFrustum();
+               PoseStack var5 = var0.getPoseStack();
+               BufferSource var6 = var1.renderBuffers().bufferSource();
+               MutableBlockPos var7 = new MutableBlockPos();
+
+               for (ClientDroneStore.ClientDrone var9 : ClientDroneStore.drones()) {
+                  Vec3 var10 = var9.lerpPosition(var2);
+                  double var11 = (double)Math.max(var9.kind().getLength(), var9.kind().getWingspan());
+                  if (FlightMode.keepDrone(
+                     var4.isVisible(new AABB(var10.x - var11, var10.y - var11, var10.z - var11, var10.x + var11, var10.y + var11, var10.z + var11)), var9
+                  )) {
+                     if (var9.chute()) {
+                        var7.set(Mth.floor(var10.x), Mth.floor(var10.y + 2.0), Mth.floor(var10.z));
+                        var5.pushPose();
+                        var5.translate(var10.x - var3.x, var10.y - var3.y, var10.z - var3.z);
+                        ParachuteRenderer.render(var5, var6, var9, var2, LevelRenderer.getLightColor(var1.level, var7));
+                        var5.popPose();
+                     }
+
+                     var5.pushPose();
+                     var5.translate(var10.x - var3.x, var10.y - var3.y, var10.z - var3.z);
+                     var5.mulPose(Axis.YP.rotationDegrees(180.0F - FlightMode.rYaw(FeedCamFix.sy(var9, var2), var9)));
+                     var5.mulPose(Axis.XP.rotationDegrees(-FlightMode.rPitch(FeedCamFix.sp(var9, var2), var9)));
+                     var5.mulPose(Axis.ZP.rotationDegrees(FlightMode.rRoll(FeedCamFix.sr(var9, var2), var9)));
+                     var5.scale(-1.0F, -1.0F, 1.0F);
+                     DroneModel var13 = model(var9.kind());
+                     var13.setup(var9.state(), var9.engineDead(), var9.propellerSpin(), (float)var9.age() + var2);
+                     var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
+                     int var14 = LevelRenderer.getLightColor(var1.level, var7);
+                     VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));
+                     var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
+                     var5.popPose();
+                  }
+               }
+
+               for (ClientDroneStore.ClientMunition var17 : ClientDroneStore.munitions()) {
+                  Vec3 var18 = var17.lerpPosition(var2);
+                  if (var4.isVisible(new AABB(var18.x - 2.0, var18.y - 2.0, var18.z - 2.0, var18.x + 2.0, var18.y + 2.0, var18.z + 2.0))) {
+                     var5.pushPose();
+                     var5.translate(var18.x - var3.x, var18.y - var3.y, var18.z - var3.z);
+                     var5.mulPose(Axis.YP.rotationDegrees(180.0F - var17.yaw()));
+                     var5.mulPose(Axis.XP.rotationDegrees(-var17.pitch()));
+                     var5.scale(-1.0F, -1.0F, 1.0F);
+                     AerialBombModel var19 = bombModel();
+                     var19.setup((float)var17.age() + var2);
+                     var7.set(Mth.floor(var18.x), Mth.floor(var18.y), Mth.floor(var18.z));
+                     int var12 = LevelRenderer.getLightColor(var1.level, var7);
+                     var19.render(var5, var6.getBuffer(RenderType.entityCutoutNoCull(BOMB_TEXTURE)), var12, OverlayTexture.NO_OVERLAY, -1);
+                     var5.popPose();
+                  }
+               }
+
+               var6.endBatch();
             }
-            poseStack.pushPose();
-            poseStack.translate(vec3.x - vec32.x, vec3.y - vec32.y, vec3.z - vec32.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - FlightMode.rYaw(FeedCamFix.sy(object, f), object)));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-FlightMode.rPitch(FeedCamFix.sp(object, f), object)));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(FlightMode.rRoll(FeedCamFix.sr(object, f), object)));
-            poseStack.scale(-1.0f, -1.0f, 1.0f);
-            DroneModel droneModel = DroneFlightRenderer.model(object.kind());
-            droneModel.setup(object.state(), object.engineDead(), object.propellerSpin(), (float)object.age() + f);
-            mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
-            int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)object.kind().texture()));
-            droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
-            poseStack.popPose();
-        }
-        for (ClientDroneStore.ClientMunition clientMunition : ClientDroneStore.munitions()) {
-            vec3 = clientMunition.lerpPosition(f);
-            if (!frustum.isVisible(new AABB(vec3.x - 2.0, vec3.y - 2.0, vec3.z - 2.0, vec3.x + 2.0, vec3.y + 2.0, vec3.z + 2.0))) continue;
-            poseStack.pushPose();
-            poseStack.translate(vec3.x - vec32.x, vec3.y - vec32.y, vec3.z - vec32.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - clientMunition.yaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-clientMunition.pitch()));
-            poseStack.scale(-1.0f, -1.0f, 1.0f);
-            AerialBombModel aerialBombModel = DroneFlightRenderer.bombModel();
-            aerialBombModel.setup((float)clientMunition.age() + f);
-            mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
-            int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
-            aerialBombModel.render(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)BOMB_TEXTURE)), n, OverlayTexture.NO_OVERLAY, -1);
-            poseStack.popPose();
-        }
-        bufferSource.endBatch();
-    }
+         }
+      }
+   }
 
-    private DroneFlightRenderer() {
-    }
+   private DroneFlightRenderer() {
+   }
 }
-

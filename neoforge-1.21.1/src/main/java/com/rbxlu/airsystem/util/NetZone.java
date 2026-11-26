@@ -1,24 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Direction$Axis
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.Block
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.StateDefinition$Builder
- *  net.minecraft.world.level.block.state.properties.BooleanProperty
- *  net.minecraft.world.level.block.state.properties.IntegerProperty
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.shapes.Shapes
- *  net.minecraft.world.phys.shapes.VoxelShape
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.content.net.DroneNetBlock;
@@ -27,6 +6,7 @@ import com.rbxlu.airsystem.content.net.NetMountBlock;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -34,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -42,183 +22,206 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class NetZone {
-    public static final int LEN = 3;
-    public static final int HEI = 2;
-    public static final IntegerProperty GX = IntegerProperty.create((String)"gx", (int)0, (int)5);
-    public static final IntegerProperty GY = IntegerProperty.create((String)"gy", (int)0, (int)2);
-    private static final Direction[] H = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-    private static VoxelShape[] SH;
+   public static final int LEN = 3;
+   public static final int HEI = 2;
+   public static final IntegerProperty GX = IntegerProperty.create("gx", 0, 5);
+   public static final IntegerProperty GY = IntegerProperty.create("gy", 0, 2);
+   private static final Direction[] H = new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+   private static VoxelShape[] SH;
 
-    private NetZone() {
-    }
+   private NetZone() {
+   }
 
-    private static BooleanProperty prop(int n) {
-        return n == 0 ? DroneNetBlock.NORTH : (n == 1 ? DroneNetBlock.EAST : (n == 2 ? DroneNetBlock.SOUTH : DroneNetBlock.WEST));
-    }
+   private static BooleanProperty prop(int var0) {
+      return var0 == 0 ? DroneNetBlock.NORTH : (var0 == 1 ? DroneNetBlock.EAST : (var0 == 2 ? DroneNetBlock.SOUTH : DroneNetBlock.WEST));
+   }
 
-    public static VoxelShape shape(BlockState blockState) {
-        if (SH == null) {
-            VoxelShape[] voxelShapeArray = new VoxelShape[]{Block.box((double)7.0, (double)0.0, (double)0.0, (double)9.0, (double)16.0, (double)8.0), Block.box((double)8.0, (double)0.0, (double)7.0, (double)16.0, (double)16.0, (double)9.0), Block.box((double)7.0, (double)0.0, (double)8.0, (double)9.0, (double)16.0, (double)16.0), Block.box((double)0.0, (double)0.0, (double)7.0, (double)8.0, (double)16.0, (double)9.0)};
-            VoxelShape[] voxelShapeArray2 = new VoxelShape[16];
-            for (int i = 0; i < 16; ++i) {
-                VoxelShape voxelShape = Block.box((double)7.0, (double)0.0, (double)7.0, (double)9.0, (double)16.0, (double)9.0);
-                for (int j = 0; j < 4; ++j) {
-                    if ((i >> j & 1) == 0) continue;
-                    voxelShape = Shapes.or((VoxelShape)voxelShape, (VoxelShape)voxelShapeArray[j]);
-                }
-                voxelShapeArray2[i] = voxelShape;
+   public static VoxelShape shape(BlockState var0) {
+      if (SH == null) {
+         VoxelShape[] var1 = new VoxelShape[]{
+            Block.box(7.0, 0.0, 0.0, 9.0, 16.0, 8.0),
+            Block.box(8.0, 0.0, 7.0, 16.0, 16.0, 9.0),
+            Block.box(7.0, 0.0, 8.0, 9.0, 16.0, 16.0),
+            Block.box(0.0, 0.0, 7.0, 8.0, 16.0, 9.0)
+         };
+         VoxelShape[] var2 = new VoxelShape[16];
+
+         for (int var3 = 0; var3 < 16; var3++) {
+            VoxelShape var4 = Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 9.0);
+
+            for (int var5 = 0; var5 < 4; var5++) {
+               if ((var3 >> var5 & 1) != 0) {
+                  var4 = Shapes.or(var4, var1[var5]);
+               }
             }
-            SH = voxelShapeArray2;
-        }
-        int n = 0;
-        for (int i = 0; i < 4; ++i) {
-            if (!((Boolean)blockState.getValue((Property)NetZone.prop(i))).booleanValue()) continue;
-            n |= 1 << i;
-        }
-        return SH[n];
-    }
 
-    public static boolean connects(BlockGetter blockGetter, BlockPos blockPos, Direction direction, Direction.Axis axis) {
-        BlockPos blockPos2 = blockPos.relative(direction);
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        Block block = blockState.getBlock();
-        if (block instanceof DroneNetRoofBlock) {
-            return false;
-        }
-        if (block instanceof DroneNetBlock) {
-            Direction.Axis axis2 = (Direction.Axis)blockState.getValue(DroneNetBlock.AXIS);
-            return direction.getAxis() == axis ? (axis2 == axis ? true : true) : axis2 == direction.getAxis();
-        }
-        if (block instanceof NetMountBlock) {
-            return true;
-        }
-        return blockState.isFaceSturdy(blockGetter, blockPos2, direction.getOpposite());
-    }
+            var2[var3] = var4;
+         }
 
-    public static BlockState roofConn(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        for (int i = 0; i < 4; ++i) {
-            boolean bl = blockGetter.getBlockState(blockPos.relative(H[i])).getBlock() instanceof DroneNetRoofBlock;
-            blockState = (BlockState)blockState.setValue((Property)NetZone.prop(i), (Comparable)Boolean.valueOf(bl));
-        }
-        return blockState;
-    }
+         SH = var2;
+      }
 
-    public static void props(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(new Property[]{GX, GY});
-    }
+      int var6 = 0;
 
-    public static void heal(Level level, BlockPos blockPos, BlockState blockState) {
-        try {
-            BlockState blockState2;
-            Block block = blockState.getBlock();
-            BlockState blockState3 = blockState2 = block instanceof DroneNetRoofBlock ? NetZone.roofConn((BlockGetter)level, blockPos, blockState) : DroneNetBlock.connected((BlockGetter)level, blockPos, blockState);
-            if (blockState2 != blockState) {
-                level.setBlock(blockPos, blockState2, 2);
-            }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+      for (int var7 = 0; var7 < 4; var7++) {
+         if ((Boolean)var0.getValue(prop(var7))) {
+            var6 |= 1 << var7;
+         }
+      }
 
-    public static boolean noDrop(Player player) {
-        return player.isShiftKeyDown();
-    }
+      return SH[var6];
+   }
 
-    public static void placed(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity) {
-        Objects.requireNonNull(level);
-        if (livingEntity != null && livingEntity.isShiftKeyDown()) {
-            return;
-        }
-        try {
-            Block block = blockState.getBlock();
-            if (block instanceof DroneNetRoofBlock) {
-                for (int i = -1; i <= 1; ++i) {
-                    for (int j = -1; j <= 1; ++j) {
-                        BlockState blockState2 = (BlockState)((BlockState)blockState.setValue((Property)GX, (Comparable)Integer.valueOf(i + 1))).setValue((Property)GY, (Comparable)Integer.valueOf(j + 1));
-                        if (i == 0 && j == 0) {
-                            level.setBlock(blockPos, NetZone.roofConn((BlockGetter)level, blockPos, blockState2), 3);
-                            continue;
+   public static boolean connects(BlockGetter var0, BlockPos var1, Direction var2, Axis var3) {
+      BlockPos var4 = var1.relative(var2);
+      BlockState var5 = var0.getBlockState(var4);
+      Block var6 = var5.getBlock();
+      if (var6 instanceof DroneNetRoofBlock) {
+         return false;
+      } else if (var6 instanceof DroneNetBlock) {
+         Axis var7 = (Axis)var5.getValue(DroneNetBlock.AXIS);
+         return var2.getAxis() == var3 ? (var7 == var3 ? true : true) : var7 == var2.getAxis();
+      } else {
+         return var6 instanceof NetMountBlock ? true : var5.isFaceSturdy(var0, var4, var2.getOpposite());
+      }
+   }
+
+   public static BlockState roofConn(BlockGetter var0, BlockPos var1, BlockState var2) {
+      for (int var3 = 0; var3 < 4; var3++) {
+         boolean var4 = var0.getBlockState(var1.relative(H[var3])).getBlock() instanceof DroneNetRoofBlock;
+         var2 = (BlockState)var2.setValue(prop(var3), var4);
+      }
+
+      return var2;
+   }
+
+   public static void props(Builder<Block, BlockState> var0) {
+      var0.add(new Property[]{GX, GY});
+   }
+
+   public static void heal(Level var0, BlockPos var1, BlockState var2) {
+      try {
+         Block var3 = var2.getBlock();
+         BlockState var4 = var3 instanceof DroneNetRoofBlock ? roofConn(var0, var1, var2) : DroneNetBlock.connected(var0, var1, var2);
+         if (var4 != var2) {
+            var0.setBlock(var1, var4, 2);
+         }
+      } catch (Throwable var5) {
+         var5.printStackTrace();
+      }
+   }
+
+   public static boolean noDrop(Player var0) {
+      return var0.isShiftKeyDown();
+   }
+
+   public static void placed(Level var0, BlockPos var1, BlockState var2, LivingEntity var3) {
+      Objects.requireNonNull(var0);
+      if (var3 == null || !var3.isShiftKeyDown()) {
+         try {
+            Block var4 = var2.getBlock();
+            if (var4 instanceof DroneNetRoofBlock) {
+               for (int var17 = -1; var17 <= 1; var17++) {
+                  for (int var18 = -1; var18 <= 1; var18++) {
+                     BlockState var19 = (BlockState)((BlockState)var2.setValue(GX, var17 + 1)).setValue(GY, var18 + 1);
+                     if (var17 == 0 && var18 == 0) {
+                        var0.setBlock(var1, roofConn(var0, var1, var19), 3);
+                     } else {
+                        BlockPos var20 = var1.offset(var17, 0, var18);
+                        if (var0.getBlockState(var20).canBeReplaced()) {
+                           var0.setBlock(var20, roofConn(var0, var20, var19), 3);
                         }
-                        BlockPos blockPos2 = blockPos.offset(i, 0, j);
-                        if (!level.getBlockState(blockPos2).canBeReplaced()) continue;
-                        level.setBlock(blockPos2, NetZone.roofConn((BlockGetter)level, blockPos2, blockState2), 3);
-                    }
-                }
-                return;
-            }
-            Direction.Axis axis = (Direction.Axis)blockState.getValue(DroneNetBlock.AXIS);
-            if (axis == Direction.Axis.Y) {
-                return;
-            }
-            Direction direction = livingEntity != null ? livingEntity.getDirection() : Direction.NORTH;
-            Direction direction2 = direction.getClockWise();
-            int n = direction2.getStepX() + direction2.getStepZ() > 0 ? 1 : -1;
-            for (int i = 0; i < 3; ++i) {
-                for (int j = 0; j < 2; ++j) {
-                    int n2 = -1 > 0 ? i : i - 1;
-                    int n3 = axis == Direction.Axis.X ? n2 : 0;
-                    int n4 = axis == Direction.Axis.X ? 0 : n2;
-                    BlockPos blockPos3 = blockPos.offset(n3, j, n4);
-                    BlockState blockState3 = (BlockState)((BlockState)blockState.setValue((Property)GX, (Comparable)Integer.valueOf(i))).setValue((Property)GY, (Comparable)Integer.valueOf(j));
-                    if (n2 == 0 && j == 0) {
-                        level.setBlock(blockPos, DroneNetBlock.connected((BlockGetter)level, blockPos, blockState3), 3);
-                        continue;
-                    }
-                    if (!level.getBlockState(blockPos3).canBeReplaced()) continue;
-                    level.setBlock(blockPos3, DroneNetBlock.connected((BlockGetter)level, blockPos3, blockState3), 3);
-                }
-            }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+                     }
+                  }
+               }
 
-    public static void will(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        Objects.requireNonNull(level);
-        if (player.isShiftKeyDown()) {
-            return;
-        }
-        try {
-            Block block = blockState.getBlock();
-            if (!(block instanceof DroneNetBlock)) {
-                return;
+               return;
             }
-            int n = (Integer)blockState.getValue((Property)GX);
-            int n2 = (Integer)blockState.getValue((Property)GY);
-            BlockState blockState2 = Blocks.AIR.defaultBlockState();
-            if (block instanceof DroneNetRoofBlock) {
-                BlockPos blockPos2 = blockPos.offset(-n, 0, -n2);
-                for (int i = 0; i < 3; ++i) {
-                    for (int j = 0; j < 3; ++j) {
-                        BlockState blockState3;
-                        BlockPos blockPos3 = blockPos2.offset(i, 0, j);
-                        if (blockPos3.equals(blockPos) || (blockState3 = level.getBlockState(blockPos3)).getBlock() != block || (Integer)blockState3.getValue((Property)GX) != i || (Integer)blockState3.getValue((Property)GY) != j) continue;
-                        level.setBlock(blockPos3, blockState2, 3);
-                    }
-                }
-                return;
+
+            Axis var5 = (Axis)var2.getValue(DroneNetBlock.AXIS);
+            if (var5 == Axis.Y) {
+               return;
             }
-            Direction.Axis axis = (Direction.Axis)blockState.getValue(DroneNetBlock.AXIS);
-            if (axis == Direction.Axis.Y) {
-                return;
+
+            Direction var6 = var3 != null ? var3.getDirection() : Direction.NORTH;
+            Direction var7 = var6.getClockWise();
+            int var8 = var7.getStepX() + var7.getStepZ() > 0 ? 1 : -1;
+
+            for (int var9 = 0; var9 < 3; var9++) {
+               for (int var10 = 0; var10 < 2; var10++) {
+                  int var11 = -1 > 0 ? var9 : var9 - 1;
+                  int var12 = var5 == Axis.X ? var11 : 0;
+                  int var13 = var5 == Axis.X ? 0 : var11;
+                  BlockPos var14 = var1.offset(var12, var10, var13);
+                  BlockState var15 = (BlockState)((BlockState)var2.setValue(GX, var9)).setValue(GY, var10);
+                  if (var11 == 0 && var10 == 0) {
+                     var0.setBlock(var1, DroneNetBlock.connected(var0, var1, var15), 3);
+                  } else if (var0.getBlockState(var14).canBeReplaced()) {
+                     var0.setBlock(var14, DroneNetBlock.connected(var0, var14, var15), 3);
+                  }
+               }
             }
-            boolean bl = axis == Direction.Axis.X;
-            BlockPos blockPos4 = bl ? blockPos.offset(-n, -n2, 0) : blockPos.offset(0, -n2, -n);
-            for (int i = 0; i < 3; ++i) {
-                for (int j = 0; j < 2; ++j) {
-                    BlockState blockState4;
-                    BlockPos blockPos5;
-                    BlockPos blockPos6 = blockPos5 = bl ? blockPos4.offset(i, j, 0) : blockPos4.offset(0, j, i);
-                    if (blockPos5.equals(blockPos) || (blockState4 = level.getBlockState(blockPos5)).getBlock() != block || blockState4.getValue(DroneNetBlock.AXIS) != axis || (Integer)blockState4.getValue((Property)GX) != i || (Integer)blockState4.getValue((Property)GY) != j) continue;
-                    level.setBlock(blockPos5, blockState2, 3);
-                }
+         } catch (Throwable var16) {
+            var16.printStackTrace();
+         }
+      }
+   }
+
+   public static void will(Level var0, BlockPos var1, BlockState var2, Player var3) {
+      Objects.requireNonNull(var0);
+      if (!var3.isShiftKeyDown()) {
+         try {
+            Block var4 = var2.getBlock();
+            if (!(var4 instanceof DroneNetBlock)) {
+               return;
             }
-        }
-        catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-    }
+
+            int var5 = (Integer)var2.getValue(GX);
+            int var6 = (Integer)var2.getValue(GY);
+            BlockState var7 = Blocks.AIR.defaultBlockState();
+            if (var4 instanceof DroneNetRoofBlock) {
+               BlockPos var16 = var1.offset(-var5, 0, -var6);
+
+               for (int var17 = 0; var17 < 3; var17++) {
+                  for (int var18 = 0; var18 < 3; var18++) {
+                     BlockPos var19 = var16.offset(var17, 0, var18);
+                     if (!var19.equals(var1)) {
+                        BlockState var20 = var0.getBlockState(var19);
+                        if (var20.getBlock() == var4 && (Integer)var20.getValue(GX) == var17 && (Integer)var20.getValue(GY) == var18) {
+                           var0.setBlock(var19, var7, 3);
+                        }
+                     }
+                  }
+               }
+
+               return;
+            }
+
+            Axis var8 = (Axis)var2.getValue(DroneNetBlock.AXIS);
+            if (var8 == Axis.Y) {
+               return;
+            }
+
+            boolean var9 = var8 == Axis.X;
+            BlockPos var10 = var9 ? var1.offset(-var5, -var6, 0) : var1.offset(0, -var6, -var5);
+
+            for (int var11 = 0; var11 < 3; var11++) {
+               for (int var12 = 0; var12 < 2; var12++) {
+                  BlockPos var13 = var9 ? var10.offset(var11, var12, 0) : var10.offset(0, var12, var11);
+                  if (!var13.equals(var1)) {
+                     BlockState var14 = var0.getBlockState(var13);
+                     if (var14.getBlock() == var4
+                        && var14.getValue(DroneNetBlock.AXIS) == var8
+                        && (Integer)var14.getValue(GX) == var11
+                        && (Integer)var14.getValue(GY) == var12) {
+                        var0.setBlock(var13, var7, 3);
+                     }
+                  }
+               }
+            }
+         } catch (Throwable var15) {
+            var15.printStackTrace();
+         }
+      }
+   }
 }
-

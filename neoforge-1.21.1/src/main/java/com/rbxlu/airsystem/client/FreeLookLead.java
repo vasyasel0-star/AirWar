@@ -1,40 +1,41 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.client;
 
 public final class FreeLookLead {
-    private FreeLookLead() {
-    }
+   private FreeLookLead() {
+   }
 
-    private static double[] mul(double[] dArray, double[] dArray2) {
-        return new double[]{dArray[0] * dArray2[0] - dArray[1] * dArray2[1] - dArray[2] * dArray2[2] - dArray[3] * dArray2[3], dArray[0] * dArray2[1] + dArray[1] * dArray2[0] + dArray[2] * dArray2[3] - dArray[3] * dArray2[2], dArray[0] * dArray2[2] - dArray[1] * dArray2[3] + dArray[2] * dArray2[0] + dArray[3] * dArray2[1], dArray[0] * dArray2[3] + dArray[1] * dArray2[2] - dArray[2] * dArray2[1] + dArray[3] * dArray2[0]};
-    }
+   private static double[] mul(double[] var0, double[] var1) {
+      return new double[]{
+         var0[0] * var1[0] - var0[1] * var1[1] - var0[2] * var1[2] - var0[3] * var1[3],
+         var0[0] * var1[1] + var0[1] * var1[0] + var0[2] * var1[3] - var0[3] * var1[2],
+         var0[0] * var1[2] - var0[1] * var1[3] + var0[2] * var1[0] + var0[3] * var1[1],
+         var0[0] * var1[3] + var0[1] * var1[2] - var0[2] * var1[1] + var0[3] * var1[0]
+      };
+   }
 
-    public static double[] lead(double d, double d2, double d3, double d4, double d5, double d6, double d7, double d8) {
-        double d9;
-        double d10;
-        double[] dArray = new double[]{d, d2, d3, d4};
-        double d11 = d5 * 1.5;
-        double d12 = Math.max(-d11, Math.min(d11, d6));
-        double d13 = Math.toRadians(-d12) * 0.5;
-        dArray = FreeLookLead.mul(dArray, new double[]{Math.cos(d13), 0.0, Math.sin(d13), 0.0});
-        double d14 = Math.toRadians(d7);
-        double d15 = Math.sqrt(d14 * d14 + (d10 = Math.toRadians(d8)) * d10);
-        if (d15 > 1.0E-9) {
-            d9 = Math.sin(d15 * 0.5) / d15;
-            dArray = FreeLookLead.mul(dArray, new double[]{Math.cos(d15 * 0.5), d14 * d9, 0.0, d10 * d9});
-        }
-        if ((d9 = Math.sqrt(dArray[0] * dArray[0] + dArray[1] * dArray[1] + dArray[2] * dArray[2] + dArray[3] * dArray[3])) > 1.0E-9) {
-            int n = 0;
-            while (n < 4) {
-                int n2 = n++;
-                dArray[n2] = dArray[n2] / d9;
-            }
-        } else {
-            dArray = new double[]{1.0, 0.0, 0.0, 0.0};
-        }
-        return dArray;
-    }
+   public static double[] lead(double var0, double var2, double var4, double var6, double var8, double var10, double var12, double var14) {
+      double[] var16 = new double[]{var0, var2, var4, var6};
+      double var17 = var8 * 1.5;
+      double var19 = Math.max(-var17, Math.min(var17, var10));
+      double var21 = Math.toRadians(-var19) * 0.5;
+      var16 = mul(var16, new double[]{Math.cos(var21), 0.0, Math.sin(var21), 0.0});
+      double var23 = Math.toRadians(var12);
+      double var25 = Math.toRadians(var14);
+      double var27 = Math.sqrt(var23 * var23 + var25 * var25);
+      if (var27 > 1.0E-9) {
+         double var29 = Math.sin(var27 * 0.5) / var27;
+         var16 = mul(var16, new double[]{Math.cos(var27 * 0.5), var23 * var29, 0.0, var25 * var29});
+      }
+
+      double var33 = Math.sqrt(var16[0] * var16[0] + var16[1] * var16[1] + var16[2] * var16[2] + var16[3] * var16[3]);
+      if (var33 > 1.0E-9) {
+         for (int var31 = 0; var31 < 4; var31++) {
+            var16[var31] /= var33;
+         }
+      } else {
+         var16 = new double[]{1.0, 0.0, 0.0, 0.0};
+      }
+
+      return var16;
+   }
 }
-

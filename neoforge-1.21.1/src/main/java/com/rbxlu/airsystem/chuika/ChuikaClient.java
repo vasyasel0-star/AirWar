@@ -1,26 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  net.neoforged.neoforge.client.event.ClientTickEvent$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$Closing
- *  net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$MouseButtonPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$Render$Post
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.chuika;
 
-import com.rbxlu.airsystem.chuika.ChuikaExitPayload;
-import com.rbxlu.airsystem.chuika.ChuikaMod;
-import com.rbxlu.airsystem.chuika.JamClient;
-import com.rbxlu.airsystem.chuika.JamPanel;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
 import com.rbxlu.airsystem.util.RC;
@@ -31,91 +10,91 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent.Closing;
+import net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre;
+import net.neoforged.neoforge.client.event.ScreenEvent.Render.Post;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-@EventBusSubscriber(modid="airwar", value={Dist.CLIENT})
+@EventBusSubscriber(
+   modid = "airwar",
+   value = {Dist.CLIENT}
+)
 public final class ChuikaClient {
-    private static Screen bound;
-    private static Field manualField;
+   private static Screen bound;
+   private static Field manualField;
 
-    private ChuikaClient() {
-    }
+   private ChuikaClient() {
+   }
 
-    private static int argb(int n, int n2) {
-        return n << 24 | n2 << 16 | n2 << 8 | n2;
-    }
+   private static int argb(int var0, int var1) {
+      return var0 << 24 | var1 << 16 | var1 << 8 | var1;
+   }
 
-    public static boolean isChuika(Screen screen) {
-        if (!(screen instanceof DroneFeedScreen)) {
-            return false;
-        }
-        if (bound == screen) {
-            return true;
-        }
-        long l = ChuikaMod.ARMED_AT;
-        if (l != 0L && System.currentTimeMillis() - l < 5000L) {
-            bound = screen;
+   public static boolean isChuika(Screen var0) {
+      if (!(var0 instanceof DroneFeedScreen)) {
+         return false;
+      } else if (bound == var0) {
+         return true;
+      } else {
+         long var1 = ChuikaMod.ARMED_AT;
+         if (var1 != 0L && System.currentTimeMillis() - var1 < 5000L) {
+            bound = var0;
             ChuikaMod.ARMED_AT = 0L;
             return true;
-        }
-        return false;
-    }
+         } else {
+            return false;
+         }
+      }
+   }
 
-    @SubscribeEvent
-    public static void onKey(ScreenEvent.KeyPressed.Pre pre) {
-        JamClient.onKey(pre);
-        if (ChuikaClient.isChuika(pre.getScreen()) && pre.getKeyCode() != 256) {
-            pre.setCanceled(true);
-        }
-    }
+   @SubscribeEvent
+   public static void onKey(Pre var0) {
+      JamClient.onKey(var0);
+      if (isChuika(var0.getScreen()) && var0.getKeyCode() != 256) {
+         var0.setCanceled(true);
+      }
+   }
 
-    @SubscribeEvent
-    public static void onMouse(ScreenEvent.MouseButtonPressed.Pre pre) {
-        JamClient.onMouse(pre);
-        if (ChuikaClient.isChuika(pre.getScreen())) {
-            pre.setCanceled(true);
-        }
-    }
+   @SubscribeEvent
+   public static void onMouse(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre var0) {
+      JamClient.onMouse(var0);
+      if (isChuika(var0.getScreen())) {
+         var0.setCanceled(true);
+      }
+   }
 
-    @SubscribeEvent
-    public static void onTick(ClientTickEvent.Pre pre) {
-        JamClient.tick();
-        Screen screen = Minecraft.getInstance().screen;
-        if (screen == null || screen != bound || !(screen instanceof DroneFeedScreen)) {
-            return;
-        }
-        DroneFeedScreen droneFeedScreen = (DroneFeedScreen)screen;
-        ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-        if (clientDrone == null) {
-            return;
-        }
-        try {
-            if (manualField == null) {
-                manualField = RC.getDeclaredField(clientDrone.getClass(), "manual");
-                manualField.setAccessible(true);
+   @SubscribeEvent
+   public static void onTick(net.neoforged.neoforge.client.event.ClientTickEvent.Pre var0) {
+      JamClient.tick();
+      Screen var1 = Minecraft.getInstance().screen;
+      if (var1 != null && var1 == bound && var1 instanceof DroneFeedScreen var2) {
+         ClientDroneStore.ClientDrone var3 = var2.drone();
+         if (var3 != null) {
+            try {
+               if (manualField == null) {
+                  manualField = RC.getDeclaredField(var3.getClass(), "manual");
+                  manualField.setAccessible(true);
+               }
+
+               manualField.setBoolean(var3, false);
+            } catch (Throwable var5) {
+               RC.log(var5);
             }
-            manualField.setBoolean(clientDrone, false);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+         }
+      }
+   }
 
-    @SubscribeEvent
-    public static void onClosing(ScreenEvent.Closing closing) {
-        JamPanel.beforeClosing();
-        if (bound != null && closing.getScreen() == bound) {
-            bound = null;
-            PacketDistributor.sendToServer((CustomPacketPayload)new ChuikaExitPayload(), (CustomPacketPayload[])new CustomPacketPayload[0]);
-        }
-    }
+   @SubscribeEvent
+   public static void onClosing(Closing var0) {
+      JamPanel.beforeClosing();
+      if (bound != null && var0.getScreen() == bound) {
+         bound = null;
+         PacketDistributor.sendToServer(new ChuikaExitPayload(), new CustomPacketPayload[0]);
+      }
+   }
 
-    @SubscribeEvent
-    public static void onRender(ScreenEvent.Render.Post post) {
-        JamClient.onRender(post);
-    }
+   @SubscribeEvent
+   public static void onRender(Post var0) {
+      JamClient.onRender(var0);
+   }
 }
-

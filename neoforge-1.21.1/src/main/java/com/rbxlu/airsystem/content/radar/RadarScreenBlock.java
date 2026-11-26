@@ -1,41 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.serialization.MapCodec
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.InteractionResult
- *  net.minecraft.world.ItemInteractionResult
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.context.BlockPlaceContext
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.BaseEntityBlock
- *  net.minecraft.world.level.block.Block
- *  net.minecraft.world.level.block.RenderShape
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.entity.BlockEntityTicker
- *  net.minecraft.world.level.block.entity.BlockEntityType
- *  net.minecraft.world.level.block.state.BlockBehaviour$Properties
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.StateDefinition$Builder
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.DirectionProperty
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.BlockHitResult
- *  net.minecraft.world.phys.shapes.CollisionContext
- *  net.minecraft.world.phys.shapes.VoxelShape
- */
 package com.rbxlu.airsystem.content.radar;
 
 import com.mojang.serialization.MapCodec;
 import com.rbxlu.airsystem.client.ClientHooks;
-import com.rbxlu.airsystem.content.radar.RadarScreenBlockEntity;
 import com.rbxlu.airsystem.registry.ModItems;
 import com.rbxlu.airsystem.util.ScreenAlarm;
 import javax.annotation.Nullable;
@@ -56,9 +22,9 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -66,59 +32,61 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class RadarScreenBlock
-extends BaseEntityBlock {
-    public static final MapCodec<RadarScreenBlock> CODEC = RadarScreenBlock.simpleCodec(RadarScreenBlock::new);
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Block.box((double)1.0, (double)0.0, (double)1.0, (double)15.0, (double)14.0, (double)15.0);
+public class RadarScreenBlock extends BaseEntityBlock {
+   public static final MapCodec<RadarScreenBlock> CODEC = simpleCodec(RadarScreenBlock::new);
+   public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+   private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
-    public RadarScreenBlock(BlockBehaviour.Properties properties) {
-        super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH));
-    }
+   public RadarScreenBlock(Properties var1) {
+      super(var1);
+      this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+   }
 
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
+   protected MapCodec<? extends BaseEntityBlock> codec() {
+      return CODEC;
+   }
 
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(new Property[]{FACING});
-    }
+   protected void createBlockStateDefinition(Builder<Block, BlockState> var1) {
+      var1.add(new Property[]{FACING});
+   }
 
-    @Nullable
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)blockPlaceContext.getHorizontalDirection().getOpposite());
-    }
+   @Nullable
+   public BlockState getStateForPlacement(BlockPlaceContext var1) {
+      return (BlockState)this.defaultBlockState().setValue(FACING, var1.getHorizontalDirection().getOpposite());
+   }
 
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE;
-    }
+   protected VoxelShape getShape(BlockState var1, BlockGetter var2, BlockPos var3, CollisionContext var4) {
+      return SHAPE;
+   }
 
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
+   protected RenderShape getRenderShape(BlockState var1) {
+      return RenderShape.MODEL;
+   }
 
-    @Nullable
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new RadarScreenBlockEntity(blockPos, blockState);
-    }
+   @Nullable
+   public BlockEntity newBlockEntity(BlockPos var1, BlockState var2) {
+      return new RadarScreenBlockEntity(var1, var2);
+   }
 
-    protected ItemInteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return itemStack.is((Item)ModItems.LINKING_CABLE.get()) ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
+   protected ItemInteractionResult useItemOn(ItemStack var1, BlockState var2, Level var3, BlockPos var4, Player var5, InteractionHand var6, BlockHitResult var7) {
+      return var1.is((Item)ModItems.LINKING_CABLE.get())
+         ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+         : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+   }
 
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!(level.getBlockEntity(blockPos) instanceof RadarScreenBlockEntity)) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide) {
-            ClientHooks.openRadarScreen(blockPos);
-        }
-        return InteractionResult.SUCCESS;
-    }
+   protected InteractionResult useWithoutItem(BlockState var1, Level var2, BlockPos var3, Player var4, BlockHitResult var5) {
+      if (!(var2.getBlockEntity(var3) instanceof RadarScreenBlockEntity)) {
+         return InteractionResult.PASS;
+      } else {
+         if (var2.isClientSide) {
+            ClientHooks.openRadarScreen(var3);
+         }
 
-    public BlockEntityTicker getTicker(Level level, BlockState blockState, BlockEntityType blockEntityType) {
-        return ScreenAlarm.ticker(level, blockEntityType);
-    }
+         return InteractionResult.SUCCESS;
+      }
+   }
+
+   public BlockEntityTicker getTicker(Level var1, BlockState var2, BlockEntityType var3) {
+      return ScreenAlarm.ticker(var1, var3);
+   }
 }
-

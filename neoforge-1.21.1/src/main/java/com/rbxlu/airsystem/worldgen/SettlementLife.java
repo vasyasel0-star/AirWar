@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.server.MinecraftServer
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.worldgen;
 
 import com.rbxlu.airsystem.content.drone.DroneFit;
@@ -20,67 +6,77 @@ import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.Salvo;
-import com.rbxlu.airsystem.worldgen.RuinedWorld;
-import com.rbxlu.airsystem.worldgen.Settlement;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 
 public final class SettlementLife {
-    private static final int RAID_INTERVAL = 1200;
-    private static final double INBOUND = 700.0;
-    private static final DroneKind[] RAIDERS = new DroneKind[]{DroneKind.SHAHED_136, DroneKind.SHAHED_136, DroneKind.GERAN_2, DroneKind.GERAN_2, DroneKind.SHAHED_131, DroneKind.GARPIYA_A1, DroneKind.GERBERA, DroneKind.GERBERA};
-    private static int timer;
+   private static final int RAID_INTERVAL = 1200;
+   private static final double INBOUND = 700.0;
+   private static final DroneKind[] RAIDERS = new DroneKind[]{
+      DroneKind.SHAHED_136,
+      DroneKind.SHAHED_136,
+      DroneKind.GERAN_2,
+      DroneKind.GERAN_2,
+      DroneKind.SHAHED_131,
+      DroneKind.GARPIYA_A1,
+      DroneKind.GERBERA,
+      DroneKind.GERBERA
+   };
+   private static int timer;
 
-    public static void tick(MinecraftServer minecraftServer) {
-        boolean bl;
-        boolean bl2 = bl = ++timer % 1200 == 0;
-        if (!bl) {
-            return;
-        }
-        for (ServerLevel serverLevel : minecraftServer.getAllLevels()) {
-            if (!RuinedWorld.isRuined((Level)serverLevel) || serverLevel.players().isEmpty()) continue;
-            for (ServerPlayer serverPlayer : serverLevel.players()) {
-                if (!bl) continue;
-                SettlementLife.considerRaid(serverLevel, serverPlayer);
+   public static void tick(MinecraftServer var0) {
+      timer++;
+      boolean var2 = timer % 1200 == 0;
+      if (var2) {
+         for (ServerLevel var4 : var0.getAllLevels()) {
+            if (RuinedWorld.isRuined(var4) && !var4.players().isEmpty()) {
+               for (ServerPlayer var6 : var4.players()) {
+                  if (var2) {
+                     considerRaid(var4, var6);
+                  }
+               }
             }
-        }
-    }
+         }
+      }
+   }
 
-    private static void considerRaid(ServerLevel serverLevel, ServerPlayer serverPlayer) {
-        Settlement settlement = Settlement.covering(serverLevel.getSeed(), serverPlayer.chunkPosition());
-        if (settlement == null || !settlement.intact() || (settlement.seed() & 3L) != 0L) {
-            return;
-        }
-        RandomSource randomSource = serverLevel.getRandom();
-        if (randomSource.nextFloat() > 0.35f) {
-            return;
-        }
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-        BlockPos blockPos = settlement.centre().getMiddleBlockPosition(serverLevel.getHeight(Heightmap.Types.WORLD_SURFACE, settlement.centre().getMiddleBlockX(), settlement.centre().getMiddleBlockZ()));
-        double d = randomSource.nextDouble() * Math.PI * 2.0;
-        int n = 1 + randomSource.nextInt(settlement.kind() == Settlement.Kind.CITY ? 3 : 2);
-        for (int i = 0; i < n; ++i) {
-            if (droneFlightManager.flights().size() >= AirSystemConfig.maxFlights()) {
-                return;
+   private static void considerRaid(ServerLevel var0, ServerPlayer var1) {
+      Settlement var2 = Settlement.covering(var0.getSeed(), var1.chunkPosition());
+      if (var2 != null && var2.intact() && (var2.seed() & 3L) == 0L) {
+         RandomSource var3 = var0.getRandom();
+         if (!(var3.nextFloat() > 0.35F)) {
+            DroneFlightManager var4 = DroneFlightManager.get(var0);
+            BlockPos var5 = var2.centre()
+               .getMiddleBlockPosition(var0.getHeight(Types.WORLD_SURFACE, var2.centre().getMiddleBlockX(), var2.centre().getMiddleBlockZ()));
+            double var6 = var3.nextDouble() * Math.PI * 2.0;
+            int var8 = 1 + var3.nextInt(var2.kind() == Settlement.Kind.CITY ? 3 : 2);
+
+            for (int var9 = 0; var9 < var8; var9++) {
+               if (var4.flights().size() >= AirSystemConfig.maxFlights()) {
+                  return;
+               }
+
+               double var10 = var6 + ((double)var9 - (double)var8 / 2.0) * 0.05;
+               Vec3 var12 = new Vec3(
+                  (double)var5.getX() + Math.cos(var10) * 700.0,
+                  (double)(var5.getY() + AirSystemConfig.cruiseAltitude()),
+                  (double)var5.getZ() + Math.sin(var10) * 700.0
+               );
+               BlockPos var13 = Salvo.scatter(var3, var5, 700.0);
+               DroneKind var14 = RAIDERS[var3.nextInt(RAIDERS.length)];
+               float var15 = (float)Math.toDegrees(Math.atan2((double)var13.getZ() - var12.z, (double)var13.getX() - var12.x)) - 90.0F;
+               DroneFlight var16 = var4.launch(var0, var14, var12, var15, var13, BlockPos.containing(var12), null);
+               var16.setFit(DroneFit.complete(var14));
             }
-            double d2 = d + ((double)i - (double)n / 2.0) * 0.05;
-            Vec3 vec3 = new Vec3((double)blockPos.getX() + Math.cos(d2) * 700.0, (double)(blockPos.getY() + AirSystemConfig.cruiseAltitude()), (double)blockPos.getZ() + Math.sin(d2) * 700.0);
-            BlockPos blockPos2 = Salvo.scatter(randomSource, blockPos, 700.0);
-            DroneKind droneKind = RAIDERS[randomSource.nextInt(RAIDERS.length)];
-            float f = (float)Math.toDegrees(Math.atan2((double)blockPos2.getZ() - vec3.z, (double)blockPos2.getX() - vec3.x)) - 90.0f;
-            DroneFlight droneFlight = droneFlightManager.launch(serverLevel, droneKind, vec3, f, blockPos2, BlockPos.containing((Position)vec3), null);
-            droneFlight.setFit(DroneFit.complete(droneKind));
-        }
-    }
+         }
+      }
+   }
 
-    private SettlementLife() {
-    }
+   private SettlementLife() {
+   }
 }
-

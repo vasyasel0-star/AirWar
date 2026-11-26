@@ -1,17 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.world.Container
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ItemLike
- */
 package com.rbxlu.airsystem.content.assembly;
 
-import com.rbxlu.airsystem.content.assembly.DroneFuel;
-import com.rbxlu.airsystem.content.assembly.DroneParts;
 import com.rbxlu.airsystem.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.registry.ModDataComponents;
@@ -23,26 +11,34 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public final class AssemblyRecipes {
-    public static ItemStack preview(Container container, DroneKind droneKind) {
-        return AssemblyRecipes.aircraft(container, droneKind);
-    }
+   public static ItemStack preview(Container var0, DroneKind var1) {
+      return aircraft(var0, var1);
+   }
 
-    private static ItemStack aircraft(Container container, DroneKind droneKind) {
-        DroneParts droneParts = DroneParts.of(droneKind);
-        if (!AssemblyRecipes.enough(container, 0, (Item)ModItems.DRONE_FRAME.get(), droneParts.frames()) || !AssemblyRecipes.enough(container, 1, (Item)ModItems.ENGINE_MODULE.get(), droneParts.engines())) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack itemStack = new ItemStack((ItemLike)ModItems.droneItem(droneKind).get());
-        itemStack.set((DataComponentType)ModDataComponents.DRONE_FIT.get(), (Object)new DroneFit(container.getItem(2).is((Item)ModItems.CAMERA_MODULE.get()), container.getItem(3).is((Item)ModItems.GUIDANCE_MODULE.get()), droneKind.hasWarhead() && container.getItem(4).is((Item)ModItems.WARHEAD_MODULE.get()), DroneFuel.enduranceOf(droneKind, container.getItem(5))));
-        return itemStack;
-    }
+   private static ItemStack aircraft(Container var0, DroneKind var1) {
+      DroneParts var2 = DroneParts.of(var1);
+      if (enough(var0, 0, (Item)ModItems.DRONE_FRAME.get(), var2.frames()) && enough(var0, 1, (Item)ModItems.ENGINE_MODULE.get(), var2.engines())) {
+         ItemStack var3 = new ItemStack((ItemLike)ModItems.droneItem(var1).get());
+         var3.set(
+            (DataComponentType)ModDataComponents.DRONE_FIT.get(),
+            new DroneFit(
+               var0.getItem(2).is((Item)ModItems.CAMERA_MODULE.get()),
+               var0.getItem(3).is((Item)ModItems.GUIDANCE_MODULE.get()),
+               var1.hasWarhead() && var0.getItem(4).is((Item)ModItems.WARHEAD_MODULE.get()),
+               DroneFuel.enduranceOf(var1, var0.getItem(5))
+            )
+         );
+         return var3;
+      } else {
+         return ItemStack.EMPTY;
+      }
+   }
 
-    private static boolean enough(Container container, int n, Item item, int n2) {
-        ItemStack itemStack = container.getItem(n);
-        return n2 <= 0 || itemStack.is(item) && itemStack.getCount() >= n2;
-    }
+   private static boolean enough(Container var0, int var1, Item var2, int var3) {
+      ItemStack var4 = var0.getItem(var1);
+      return var3 <= 0 || var4.is(var2) && var4.getCount() >= var3;
+   }
 
-    private AssemblyRecipes() {
-    }
+   private AssemblyRecipes() {
+   }
 }
-

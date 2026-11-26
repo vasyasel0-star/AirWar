@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.rbxlu.airsystem.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
@@ -13,43 +5,45 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public final class SmoothFin {
-    private SmoothFin() {
-    }
+   private SmoothFin() {
+   }
 
-    private static float chord(float f) {
-        float f2 = 0.47f;
-        if (f < f2) {
-            float f3 = f / f2;
-            return 0.38f + 0.62f * (float)Math.sin((double)f3 * Math.PI / 2.0);
-        }
-        float f4 = (f - f2) / (1.0f - f2);
-        return 0.6f + 0.4f * (float)Math.cos((double)f4 * Math.PI / 2.0);
-    }
+   private static float chord(float var0) {
+      float var1 = 0.47F;
+      if (var0 < var1) {
+         float var3 = var0 / var1;
+         return 0.38F + 0.62F * (float)Math.sin((double)var3 * Math.PI / 2.0);
+      } else {
+         float var2 = (var0 - var1) / (1.0F - var1);
+         return 0.6F + 0.4F * (float)Math.cos((double)var2 * Math.PI / 2.0);
+      }
+   }
 
-    private static CubeListBuilder slices(CubeListBuilder cubeListBuilder, float f, float f2, float f3, float f4, float f5, float f6, int n, int n2) {
-        int n3 = Math.max(12, Math.min(40, Math.round(f5 / 0.33f)));
-        float f7 = f5 / (float)n3;
-        for (int i = 0; i < n3; ++i) {
-            float f8 = ((float)i + 0.5f) / (float)n3;
-            float f9 = f3 + f6 * (1.0f - SmoothFin.chord(f8));
-            float f10 = Math.max(0.0f, (0.28f - f8) / 0.28f);
-            float f11 = f3 + f6 - f6 * 0.14f * f10 * f10;
-            float f12 = Math.max(0.3f, f11 - f9);
-            float f13 = Math.min(f8, 1.0f - f8);
-            float f14 = f4 * (0.5f + 0.5f * Math.min(1.0f, (float)Math.sqrt(f13 / 0.1f)));
-            cubeListBuilder.texOffs(n, Math.max(0, n2 - Math.round(f12)));
-            cubeListBuilder.addBox(f + (f4 - f14) / 2.0f, f2 + (float)i * f7, f9, f14, f7, f12);
-        }
-        return cubeListBuilder;
-    }
+   private static CubeListBuilder slices(CubeListBuilder var0, float var1, float var2, float var3, float var4, float var5, float var6, int var7, int var8) {
+      int var9 = Math.max(12, Math.min(40, Math.round(var5 / 0.33F)));
+      float var10 = var5 / (float)var9;
 
-    public static CubeListBuilder add(CubeListBuilder cubeListBuilder, float f, float f2, float f3, float f4, float f5, float f6) {
-        return SmoothFin.slices(cubeListBuilder, f, f2, f3, f4, f5, f6, 200, 240);
-    }
+      for (int var11 = 0; var11 < var9; var11++) {
+         float var12 = ((float)var11 + 0.5F) / (float)var9;
+         float var13 = var3 + var6 * (1.0F - chord(var12));
+         float var14 = Math.max(0.0F, (0.28F - var12) / 0.28F);
+         float var15 = var3 + var6 - var6 * 0.14F * var14 * var14;
+         float var16 = Math.max(0.3F, var15 - var13);
+         float var17 = Math.min(var12, 1.0F - var12);
+         float var18 = var4 * (0.5F + 0.5F * Math.min(1.0F, (float)Math.sqrt((double)(var17 / 0.1F))));
+         var0.texOffs(var7, Math.max(0, var8 - Math.round(var16)));
+         var0.addBox(var1 + (var4 - var18) / 2.0F, var2 + (float)var11 * var10, var13, var18, var10, var16);
+      }
 
-    public static void geran(PartDefinition partDefinition, float f) {
-        CubeListBuilder cubeListBuilder = SmoothFin.slices(CubeListBuilder.create(), f, -6.6f, 9.2f, 1.0f, 5.3f, 4.8f, 420, 490);
-        partDefinition.addOrReplaceChild("sfin_" + Float.floatToIntBits(f), cubeListBuilder, PartPose.offset((float)0.0f, (float)0.0f, (float)0.0f));
-    }
+      return var0;
+   }
+
+   public static CubeListBuilder add(CubeListBuilder var0, float var1, float var2, float var3, float var4, float var5, float var6) {
+      return slices(var0, var1, var2, var3, var4, var5, var6, 200, 240);
+   }
+
+   public static void geran(PartDefinition var0, float var1) {
+      CubeListBuilder var2 = slices(CubeListBuilder.create(), var1, -6.6F, 9.2F, 1.0F, 5.3F, 4.8F, 420, 490);
+      var0.addOrReplaceChild("sfin_" + Float.floatToIntBits(var1), var2, PartPose.offset(0.0F, 0.0F, 0.0F));
+   }
 }
-

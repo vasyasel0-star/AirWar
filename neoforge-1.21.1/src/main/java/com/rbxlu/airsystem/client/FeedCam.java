@@ -1,21 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.screens.Screen
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.bus.api.EventPriority
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  net.neoforged.neoforge.client.event.RenderFrameEvent$Post
- *  net.neoforged.neoforge.client.event.RenderFrameEvent$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed$Pre
- *  net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.FeedCamExt;
-import com.rbxlu.airsystem.client.FeedCamFix;
 import com.rbxlu.airsystem.content.drone.CargoStore;
 import com.rbxlu.airsystem.util.RC;
 import java.lang.reflect.Method;
@@ -24,248 +8,264 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent.Post;
+import net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre;
+import net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles;
 
-@EventBusSubscriber(modid="airwar", value={Dist.CLIENT})
+@EventBusSubscriber(
+   modid = "airwar",
+   value = {Dist.CLIENT}
+)
 public final class FeedCam {
-    private static final String FEED = "com.rbxlu.airsystem.client.screen.DroneFeedScreen";
-    private static double BACK = FeedCam.prop("airwar.cam.back", 8.0);
-    private static double UP = FeedCam.prop("airwar.cam.up", 3.0);
-    private static final String[] F = new String[]{"xo", "yo", "zo", "xOld", "yOld", "zOld"};
-    private static long last;
-    private static double[] saved;
+   private static final String FEED = "com.rbxlu.airsystem.client.screen.DroneFeedScreen";
+   private static double BACK = prop("airwar.cam.back", 8.0);
+   private static double UP = prop("airwar.cam.up", 3.0);
+   private static final String[] F = new String[]{"xo", "yo", "zo", "xOld", "yOld", "zOld"};
+   private static long last;
+   private static double[] saved;
 
-    private FeedCam() {
-    }
+   private FeedCam() {
+   }
 
-    private static double prop(String string, double d) {
-        try {
-            return Double.parseDouble(System.getProperty(string, String.valueOf(d)));
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return d;
-        }
-    }
+   private static double prop(String var0, double var1) {
+      try {
+         return Double.parseDouble(System.getProperty(var0, String.valueOf(var1)));
+      } catch (Throwable var4) {
+         RC.log(var4);
+         return var1;
+      }
+   }
 
-    private static Object mc() throws Throwable {
-        return RC.getMethod(Class.forName("net.minecraft.client.Minecraft"), "getInstance", new Class[0]).invoke(null, new Object[0]);
-    }
+   private static Object mc() throws Throwable {
+      return RC.getMethod(Class.forName("net.minecraft.client.Minecraft"), "getInstance", new Class[0]).invoke(null);
+   }
 
-    private static Object feedScreen() {
-        try {
-            Object object = FeedCam.mc();
-            Object object2 = RC.getField(object.getClass(), "screen").get(object);
-            return object2 != null && object2.getClass().getName().equals(FEED) ? object2 : null;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return null;
-        }
-    }
+   private static Object feedScreen() {
+      try {
+         Object var0 = mc();
+         Object var1 = RC.getField(var0.getClass(), "screen").get(var0);
+         return var1 != null && var1.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen") ? var1 : null;
+      } catch (Throwable var2) {
+         RC.log(var2);
+         return null;
+      }
+   }
 
-    private static boolean isQuad(Object object) {
-        try {
-            Method method = RC.getMethod(object.getClass(), "drone", new Class[0]);
-            method.setAccessible(true);
-            Object object2 = method.invoke(object, new Object[0]);
-            if (object2 == null) {
-                return false;
+   private static boolean isQuad(Object var0) {
+      try {
+         Method var1 = RC.getMethod(var0.getClass(), "drone", new Class[0]);
+         var1.setAccessible(true);
+         Object var2 = var1.invoke(var0);
+         if (var2 == null) {
+            return false;
+         }
+
+         Method var3 = RC.getDeclaredMethod(var2.getClass(), "kind", new Class[0]);
+         var3.setAccessible(true);
+         Object var4 = var3.invoke(var2);
+         if (var4 instanceof Enum) {
+            String var5 = CargoStore.alias(((Enum)var4).name());
+            return var5.equals("FPV_SCOUT")
+               || var5.equals("FPV_7")
+               || var5.equals("FPV_10")
+               || var5.equals("STRIZH")
+               || var5.equals("QUEEN_HORNET")
+               || var5.equals("VAMPIRE");
+         }
+      } catch (Throwable var6) {
+         RC.log(var6);
+      }
+
+      return false;
+   }
+
+   private static Object opts() throws Throwable {
+      Object var0 = mc();
+      return RC.getField(var0.getClass(), "options").get(var0);
+   }
+
+   private static boolean isFirst() throws Throwable {
+      Object var0 = opts();
+      Object var1 = RC.getMethod(var0.getClass(), "getCameraType", new Class[0]).invoke(var0);
+      return (Boolean)RC.getMethod(((Enum)var1).getDeclaringClass(), "isFirstPerson", new Class[0]).invoke(var1);
+   }
+
+   private static void setFirst(boolean var0) throws Throwable {
+      Object var1 = opts();
+      Object var2 = RC.getMethod(var1.getClass(), "getCameraType", new Class[0]).invoke(var1);
+      Class var3 = ((Enum)var2).getDeclaringClass();
+      if ((Boolean)RC.getMethod(var3, "isFirstPerson", new Class[0]).invoke(var2) != var0) {
+         String var4 = var0 ? "FIRST_PERSON" : "THIRD_PERSON_BACK";
+
+         for (Object var8 : var3.getEnumConstants()) {
+            if (((Enum)var8).name().equals(var4)) {
+               RC.getMethod(var1.getClass(), "setCameraType", new Class[]{var3}).invoke(var1, var8);
+               return;
             }
-            Method method2 = RC.getDeclaredMethod(object2.getClass(), "kind", new Class[0]);
-            method2.setAccessible(true);
-            Object object3 = method2.invoke(object2, new Object[0]);
-            if (object3 instanceof Enum) {
-                String string = CargoStore.alias(((Enum)object3).name());
-                return string.equals("FPV_SCOUT") || string.equals("FPV_7") || string.equals("FPV_10") || string.equals("STRIZH") || string.equals("QUEEN_HORNET") || string.equals("VAMPIRE");
-            }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-        return false;
-    }
+         }
+      }
+   }
 
-    private static Object opts() throws Throwable {
-        Object object = FeedCam.mc();
-        return RC.getField(object.getClass(), "options").get(object);
-    }
+   private static void hint(String var0) {
+      try {
+         Object var1 = mc();
+         Object var2 = RC.getField(var1.getClass(), "player").get(var1);
+         Class var3 = Class.forName("net.minecraft.network.chat.Component");
+         Object var4 = RC.getMethod(var3, "literal", new Class[]{String.class}).invoke(null, var0);
+         RC.getMethod(var2.getClass(), "displayClientMessage", new Class[]{var3, boolean.class}).invoke(var2, var4, true);
+      } catch (Throwable var5) {
+         RC.log(var5);
+      }
+   }
 
-    private static boolean isFirst() throws Throwable {
-        Object object = FeedCam.opts();
-        Object object2 = RC.getMethod(object.getClass(), "getCameraType", new Class[0]).invoke(object, new Object[0]);
-        return (Boolean)RC.getMethod(((Enum)object2).getDeclaringClass(), "isFirstPerson", new Class[0]).invoke(object2, new Object[0]);
-    }
-
-    private static void setFirst(boolean bl) throws Throwable {
-        Object object = FeedCam.opts();
-        Object object2 = RC.getMethod(object.getClass(), "getCameraType", new Class[0]).invoke(object, new Object[0]);
-        Class clazz = ((Enum)object2).getDeclaringClass();
-        if ((Boolean)RC.getMethod(clazz, "isFirstPerson", new Class[0]).invoke(object2, new Object[0]) == bl) {
+   @SubscribeEvent
+   public static void onKey(Pre var0) {
+      try {
+         int var1 = var0.getKeyCode();
+         Screen var2 = var0.getScreen();
+         if (var2 == null || !var2.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")) {
             return;
-        }
-        String string = bl ? "FIRST_PERSON" : "THIRD_PERSON_BACK";
-        for (Object e : clazz.getEnumConstants()) {
-            if (!((Enum)e).name().equals(string)) continue;
-            RC.getMethod(object.getClass(), "setCameraType", new Class[]{clazz}).invoke(object, e);
+         }
+
+         if (var1 == 91 || var1 == 93 || var1 == 59 || var1 == 39) {
+            if (var1 == 91) {
+               BACK = Math.max(0.0, BACK - 2.0);
+            }
+
+            if (var1 == 93) {
+               BACK += 2.0;
+            }
+
+            if (var1 == 59) {
+               UP = Math.max(0.0, UP - 1.0);
+            }
+
+            if (var1 == 39) {
+               UP++;
+            }
+
+            var0.setCanceled(true);
+            hint("Camera: back " + BACK + "  up " + UP);
             return;
-        }
-    }
+         }
 
-    private static void hint(String string) {
-        try {
-            Object object = FeedCam.mc();
-            Object object2 = RC.getField(object.getClass(), "player").get(object);
-            Class<?> clazz = Class.forName("net.minecraft.network.chat.Component");
-            Object object3 = RC.getMethod(clazz, "literal", new Class[]{String.class}).invoke(null, string);
-            RC.getMethod(object2.getClass(), "displayClientMessage", new Class[]{clazz, Boolean.TYPE}).invoke(object2, object3, true);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
-
-    @SubscribeEvent
-    public static void onKey(ScreenEvent.KeyPressed.Pre pre) {
-        try {
-            int n = pre.getKeyCode();
-            Screen screen = pre.getScreen();
-            if (screen == null || !screen.getClass().getName().equals(FEED)) {
-                return;
-            }
-            if (n == 91 || n == 93 || n == 59 || n == 39) {
-                if (n == 91) {
-                    BACK = Math.max(0.0, BACK - 2.0);
-                }
-                if (n == 93) {
-                    BACK += 2.0;
-                }
-                if (n == 59) {
-                    UP = Math.max(0.0, UP - 1.0);
-                }
-                if (n == 39) {
-                    UP += 1.0;
-                }
-                pre.setCanceled(true);
-                FeedCam.hint("Camera: back " + BACK + "  up " + UP);
-                return;
-            }
-            if (n != 294) {
-                return;
-            }
-            pre.setCanceled(true);
-            long l = System.nanoTime();
-            if (l - last < 250000000L) {
-                return;
-            }
-            last = l;
-            if (FeedCam.isQuad(screen)) {
-                FeedCam.setFirst(true);
-                return;
-            }
-            FeedCam.setFirst(!FeedCam.isFirst());
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
-
-    public static void cam(ViewportEvent.ComputeCameraAngles computeCameraAngles) {
-        try {
-            Object object = FeedCam.feedScreen();
-            if (object != null && !FeedCam.isFirst() && FeedCam.isQuad(object)) {
-                FeedCam.setFirst(true);
-            }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
-
-    @SubscribeEvent(priority=EventPriority.LOWEST)
-    public static void onFramePre(RenderFrameEvent.Pre pre) {
-        FeedCamFix.reg();
-        FeedCamExt.pre();
-        saved = null;
-        try {
-            Object object = FeedCam.feedScreen();
-            if (object == null || FeedCam.isFirst() || FeedCam.isQuad(object)) {
-                return;
-            }
-            Object object2 = FeedCam.mc();
-            Object object3 = RC.getField(object2.getClass(), "player").get(object2);
-            if (object3 == null) {
-                return;
-            }
-            Class<?> clazz = object3.getClass();
-            double d = (Double)RC.getMethod(clazz, "getX", new Class[0]).invoke(object3, new Object[0]);
-            double d2 = (Double)RC.getMethod(clazz, "getY", new Class[0]).invoke(object3, new Object[0]);
-            double d3 = (Double)RC.getMethod(clazz, "getZ", new Class[0]).invoke(object3, new Object[0]);
-            float f = ((Float)RC.getMethod(clazz, "getYRot", new Class[0]).invoke(object3, new Object[0])).floatValue();
-            f = FeedCamFix.yaw(f);
-            float f2 = ((Float)RC.getMethod(clazz, "getXRot", new Class[0]).invoke(object3, new Object[0])).floatValue();
-            f2 = FeedCamFix.pitch(f2);
-            double[] dArray = new double[9];
-            dArray[0] = d;
-            dArray[1] = d2;
-            dArray[2] = d3;
-            for (int i = 0; i < 6; ++i) {
-                dArray[3 + i] = (Double)RC.getField(clazz, F[i]).get(object3);
-            }
-            double d4 = Math.toRadians(f);
-            double d5 = Math.toRadians(f2);
-            double d6 = -Math.sin(d4) * Math.cos(d5);
-            double d7 = -Math.sin(d5);
-            double d8 = Math.cos(d4) * Math.cos(d5);
-            double d9 = -d6 * BACK;
-            double d10 = -d7 * BACK + UP;
-            double d11 = -d8 * BACK;
-            RC.getMethod(clazz, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object3, d + d9, d2 + d10, d3 + d11);
-            for (int i = 0; i < 6; ++i) {
-                double d12 = i % 3 == 0 ? d9 : (i % 3 == 1 ? d10 : d11);
-                RC.getField(clazz, F[i]).set(object3, dArray[3 + i] + d12);
-            }
-            saved = dArray;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            saved = null;
-        }
-    }
-
-    @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public static void onFramePost(RenderFrameEvent.Post post) {
-        FeedCamExt.post();
-        double[] dArray = saved;
-        if (dArray == null) {
+         if (var1 != 294) {
             return;
-        }
-        saved = null;
-        try {
-            Object object = FeedCam.mc();
-            Object object2 = RC.getField(object.getClass(), "player").get(object);
-            if (object2 == null) {
-                return;
+         }
+
+         var0.setCanceled(true);
+         long var3 = System.nanoTime();
+         if (var3 - last < 250000000L) {
+            return;
+         }
+
+         last = var3;
+         if (isQuad(var2)) {
+            setFirst(true);
+            return;
+         }
+
+         setFirst(!isFirst());
+      } catch (Throwable var5) {
+         RC.log(var5);
+      }
+   }
+
+   public static void cam(ComputeCameraAngles var0) {
+      try {
+         Object var1 = feedScreen();
+         if (var1 != null && !isFirst() && isQuad(var1)) {
+            setFirst(true);
+         }
+      } catch (Throwable var2) {
+         RC.log(var2);
+      }
+   }
+
+   @SubscribeEvent(
+      priority = EventPriority.LOWEST
+   )
+   public static void onFramePre(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre var0) {
+      FeedCamFix.reg();
+      FeedCamExt.pre();
+      saved = null;
+
+      try {
+         Object var1 = feedScreen();
+         if (var1 == null || isFirst() || isQuad(var1)) {
+            return;
+         }
+
+         Object var2 = mc();
+         Object var3 = RC.getField(var2.getClass(), "player").get(var2);
+         if (var3 == null) {
+            return;
+         }
+
+         Class var4 = var3.getClass();
+         double var5 = (Double)RC.getMethod(var4, "getX", new Class[0]).invoke(var3);
+         double var7 = (Double)RC.getMethod(var4, "getY", new Class[0]).invoke(var3);
+         double var9 = (Double)RC.getMethod(var4, "getZ", new Class[0]).invoke(var3);
+         float var11 = (Float)RC.getMethod(var4, "getYRot", new Class[0]).invoke(var3);
+         var11 = FeedCamFix.yaw(var11);
+         float var12 = (Float)RC.getMethod(var4, "getXRot", new Class[0]).invoke(var3);
+         var12 = FeedCamFix.pitch(var12);
+         double[] var13 = new double[9];
+         var13[0] = var5;
+         var13[1] = var7;
+         var13[2] = var9;
+
+         for (int var14 = 0; var14 < 6; var14++) {
+            var13[3 + var14] = (Double)RC.getField(var4, F[var14]).get(var3);
+         }
+
+         double var36 = Math.toRadians((double)var11);
+         double var16 = Math.toRadians((double)var12);
+         double var18 = -Math.sin(var36) * Math.cos(var16);
+         double var20 = -Math.sin(var16);
+         double var22 = Math.cos(var36) * Math.cos(var16);
+         double var24 = -var18 * BACK;
+         double var26 = -var20 * BACK + UP;
+         double var28 = -var22 * BACK;
+         RC.getMethod(var4, "setPos", new Class[]{double.class, double.class, double.class}).invoke(var3, var5 + var24, var7 + var26, var9 + var28);
+
+         for (int var30 = 0; var30 < 6; var30++) {
+            double var31 = var30 % 3 == 0 ? var24 : (var30 % 3 == 1 ? var26 : var28);
+            RC.getField(var4, F[var30]).set(var3, var13[3 + var30] + var31);
+         }
+
+         saved = var13;
+      } catch (Throwable var33) {
+         RC.log(var33);
+         saved = null;
+      }
+   }
+
+   @SubscribeEvent(
+      priority = EventPriority.HIGHEST
+   )
+   public static void onFramePost(Post var0) {
+      FeedCamExt.post();
+      double[] var1 = saved;
+      if (var1 != null) {
+         saved = null;
+
+         try {
+            Object var2 = mc();
+            Object var3 = RC.getField(var2.getClass(), "player").get(var2);
+            if (var3 == null) {
+               return;
             }
-            Class<?> clazz = object2.getClass();
-            RC.getMethod(clazz, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object2, dArray[0], dArray[1], dArray[2]);
-            for (int i = 0; i < 6; ++i) {
-                RC.getField(clazz, F[i]).set(object2, dArray[3 + i]);
+
+            Class var4 = var3.getClass();
+            RC.getMethod(var4, "setPos", new Class[]{double.class, double.class, double.class}).invoke(var3, var1[0], var1[1], var1[2]);
+
+            for (int var5 = 0; var5 < 6; var5++) {
+               RC.getField(var4, F[var5]).set(var3, var1[3 + var5]);
             }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+         } catch (Throwable var6) {
+            RC.log(var6);
+         }
+      }
+   }
 }
-

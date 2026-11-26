@@ -1,71 +1,64 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.components.Button
- *  net.minecraft.client.gui.components.events.GuiEventListener
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.network.chat.Component
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.ColorScreen;
-import com.rbxlu.airsystem.client.PadNames;
-import com.rbxlu.airsystem.client.PadScreen;
 import java.lang.reflect.Constructor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public final class AirWarHub
-extends Screen {
-    private final Screen parent;
-    private final Constructor<?> ctor;
-    private final Object container;
+public final class AirWarHub extends Screen {
+   private final Screen parent;
+   private final Constructor<?> ctor;
+   private final Object container;
 
-    private AirWarHub(Screen screen, Constructor<?> constructor, Object object) {
-        super((Component)Component.translatable((String)"airwar.hub.title"));
-        this.parent = screen;
-        this.ctor = constructor;
-        this.container = object;
-    }
+   private AirWarHub(Screen var1, Constructor<?> var2, Object var3) {
+      super(Component.translatable("airwar.hub.title"));
+      this.parent = var1;
+      this.ctor = var2;
+      this.container = var3;
+   }
 
-    public static Object create(Constructor<?> constructor, Object object, Object object2) throws Exception {
-        return new AirWarHub((Screen)object2, constructor, object);
-    }
+   public static Object create(Constructor<?> var0, Object var1, Object var2) throws Exception {
+      return new AirWarHub((Screen)var2, var0, var1);
+   }
 
-    private void openFull() {
-        try {
-            Object obj = this.ctor.newInstance(new Object[]{this.container, this});
-            this.minecraft.setScreen((Screen)obj);
-        }
-        catch (Throwable throwable) {
-            System.err.println("[AirWar] cannot open full config: " + String.valueOf(throwable));
-        }
-    }
+   private void openFull() {
+      try {
+         Object var1 = this.ctor.newInstance(this.container, this);
+         this.minecraft.setScreen((Screen)var1);
+      } catch (Throwable var2) {
+         System.err.println("[AirWar] cannot open full config: " + var2);
+      }
+   }
 
-    protected void init() {
-        int n = this.width / 2;
-        int n2 = this.height / 2 - 52;
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"airwar.hub.main"), button -> this.openFull()).bounds(n - 110, n2, 220, 20).build());
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"airwar.hub.pad"), button -> this.minecraft.setScreen((Screen)new PadScreen(this, null))).bounds(n - 110, n2 + 26, 220, 20).build());
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"airwar.hub.color"), button -> this.minecraft.setScreen((Screen)new ColorScreen(this))).bounds(n - 110, n2 + 52, 220, 20).build());
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.translatable((String)"airwar.hub.done"), button -> this.onClose()).bounds(n - 110, n2 + 88, 220, 20).build());
-    }
+   protected void init() {
+      int var1 = this.width / 2;
+      int var2 = this.height / 2 - 52;
+      this.addRenderableWidget(Button.builder(Component.translatable("airwar.hub.main"), var1x -> this.openFull()).bounds(var1 - 110, var2, 220, 20).build());
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("airwar.hub.pad"), var1x -> this.minecraft.setScreen(new PadScreen(this, null)))
+            .bounds(var1 - 110, var2 + 26, 220, 20)
+            .build()
+      );
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("airwar.hub.color"), var1x -> this.minecraft.setScreen(new ColorScreen(this)))
+            .bounds(var1 - 110, var2 + 52, 220, 20)
+            .build()
+      );
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("airwar.hub.done"), var1x -> this.onClose()).bounds(var1 - 110, var2 + 88, 220, 20).build()
+      );
+   }
 
-    public void onClose() {
-        this.minecraft.setScreen(this.parent);
-    }
+   public void onClose() {
+      this.minecraft.setScreen(this.parent);
+   }
 
-    public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
-        super.render(guiGraphics, n, n2, f);
-        int n3 = this.width / 2;
-        int n4 = this.height / 2 - 52;
-        guiGraphics.drawCenteredString(this.font, (Component)Component.translatable((String)"airwar.hub.title"), n3, n4 - 40, -1);
-        guiGraphics.drawCenteredString(this.font, PadNames.status(), n3, n4 - 22, -1);
-    }
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      super.render(var1, var2, var3, var4);
+      int var5 = this.width / 2;
+      int var6 = this.height / 2 - 52;
+      var1.drawCenteredString(this.font, Component.translatable("airwar.hub.title"), var5, var6 - 40, -1);
+      var1.drawCenteredString(this.font, PadNames.status(), var5, var6 - 22, -1);
+   }
 }
-

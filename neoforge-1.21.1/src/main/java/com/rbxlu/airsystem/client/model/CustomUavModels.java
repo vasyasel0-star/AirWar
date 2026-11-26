@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.rbxlu.airsystem.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
@@ -17,52 +7,561 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class CustomUavModels {
-    public static LayerDefinition createEleron3() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(0.0f, -0.73846155f, -7.4615383f, 1.5384616f, 1.2769231f, 15.7384615f).texOffs(108, 0).addBox(1.5384616f, -0.7153846f, -6.3846154f, 1.5384616f, 1.2307693f, 14.815385f).texOffs(176, 0).addBox(3.0769231f, -0.6923077f, -5.3076925f, 1.5384616f, 1.1846154f, 13.892307f).texOffs(0, 19).addBox(4.6153846f, -0.66923076f, -4.230769f, 1.5384616f, 1.1384616f, 12.969231f).texOffs(62, 19).addBox(6.1538463f, -0.64615387f, -3.1538463f, 1.5384616f, 1.0923077f, 12.046154f).texOffs(120, 19).addBox(7.6923075f, -0.6230769f, -2.0769231f, 1.5384616f, 1.0461539f, 11.123077f).texOffs(174, 19).addBox(9.230769f, -0.6f, -1.0f, 1.5384616f, 1.0f, 10.2f).texOffs(224, 19).addBox(10.769231f, -0.5f, 0.07692308f, 1.5384616f, 0.95384616f, 9.276923f).texOffs(28, 35).addBox(12.307693f, -0.4f, 1.1538461f, 1.5384616f, 0.9076923f, 8.353847f).texOffs(132, 35).addBox(13.846154f, -0.3f, 2.2307692f, 1.5384616f, 0.86153847f, 7.4307694f).texOffs(170, 35).addBox(15.384615f, -0.2f, 3.3076923f, 1.5384616f, 0.8153846f, 6.5076923f).texOffs(206, 35).addBox(16.923077f, -0.1f, 4.3846154f, 1.5384616f, 0.7692308f, 5.584615f).texOffs(18, 47).addBox(18.461538f, 1.6653345E-16f, 5.4615383f, 1.5384616f, 0.72307694f, 4.6615386f).texOffs(36, 0).addBox(-1.5384616f, -0.73846155f, -7.4615383f, 1.5384616f, 1.2769231f, 15.7384615f).texOffs(142, 0).addBox(-3.0769231f, -0.7153846f, -6.3846154f, 1.5384616f, 1.2307693f, 14.815385f).texOffs(208, 0).addBox(-4.6153846f, -0.6923077f, -5.3076925f, 1.5384616f, 1.1846154f, 13.892307f).texOffs(31, 19).addBox(-6.1538463f, -0.66923076f, -4.230769f, 1.5384616f, 1.1384616f, 12.969231f).texOffs(91, 19).addBox(-7.6923075f, -0.64615387f, -3.1538463f, 1.5384616f, 1.0923077f, 12.046154f).texOffs(147, 19).addBox(-9.230769f, -0.6230769f, -2.0769231f, 1.5384616f, 1.0461539f, 11.123077f).texOffs(199, 19).addBox(-10.769231f, -0.6f, -1.0f, 1.5384616f, 1.0f, 10.2f).texOffs(0, 35).addBox(-12.307693f, -0.5f, 0.07692308f, 1.5384616f, 0.95384616f, 9.276923f).texOffs(49, 35).addBox(-13.846154f, -0.4f, 1.1538461f, 1.5384616f, 0.9076923f, 8.353847f).texOffs(151, 35).addBox(-15.384615f, -0.3f, 2.2307692f, 1.5384616f, 0.86153847f, 7.4307694f).texOffs(188, 35).addBox(-16.923077f, -0.2f, 3.3076923f, 1.5384616f, 0.8153846f, 6.5076923f).texOffs(222, 35).addBox(-18.461538f, -0.1f, 4.3846154f, 1.5384616f, 0.7692308f, 5.584615f).texOffs(32, 47).addBox(-20.0f, 1.6653345E-16f, 5.4615383f, 1.5384616f, 0.72307694f, 4.6615386f).texOffs(238, 35).addBox(-2.2f, -2.0f, -11.0f, 4.4f, 4.0f, 2.8f).texOffs(72, 0).addBox(-2.5f, -3.4f, -8.2f, 5.0f, 4.9f, 12.4f).texOffs(112, 35).addBox(-1.9f, -2.8f, 4.2f, 3.8f, 3.9f, 5.4f).texOffs(46, 47).addBox(-1.1f, -1.9f, 9.6f, 2.2f, 2.2f, 1.6f).texOffs(70, 35).addBox(8.0f, 0.5f, -0.5f, 2.2f, 2.0f, 7.5f).texOffs(0, 47).addBox(8.9f, -3.6f, 2.0f, 0.6f, 3.2f, 3.4f).texOffs(91, 35).addBox(-10.2f, 0.5f, -0.5f, 2.2f, 2.0f, 7.5f).texOffs(9, 47).addBox(-9.5f, -3.6f, 2.0f, 0.6f, 3.2f, 3.4f), PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(64, 47).addBox(-5.0f, -0.65f, -0.3f, 10.0f, 1.3f, 0.5f).texOffs(23, 35).addBox(-0.65f, -5.0f, -0.2f, 1.3f, 10.0f, 0.5f).texOffs(55, 47).addBox(-1.0f, -1.0f, -0.9f, 2.0f, 2.0f, 2.0f), PartPose.offset((float)0.0f, (float)-0.8f, (float)11.9f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition createEleron3() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      PartDefinition var2 = var1.addOrReplaceChild(
+         "body",
+         CubeListBuilder.create()
+            .texOffs(0, 0)
+            .addBox(0.0F, -0.73846155F, -7.4615383F, 1.5384616F, 1.2769231F, 15.7384615F)
+            .texOffs(108, 0)
+            .addBox(1.5384616F, -0.7153846F, -6.3846154F, 1.5384616F, 1.2307693F, 14.815385F)
+            .texOffs(176, 0)
+            .addBox(3.0769231F, -0.6923077F, -5.3076925F, 1.5384616F, 1.1846154F, 13.892307F)
+            .texOffs(0, 19)
+            .addBox(4.6153846F, -0.66923076F, -4.230769F, 1.5384616F, 1.1384616F, 12.969231F)
+            .texOffs(62, 19)
+            .addBox(6.1538463F, -0.64615387F, -3.1538463F, 1.5384616F, 1.0923077F, 12.046154F)
+            .texOffs(120, 19)
+            .addBox(7.6923075F, -0.6230769F, -2.0769231F, 1.5384616F, 1.0461539F, 11.123077F)
+            .texOffs(174, 19)
+            .addBox(9.230769F, -0.6F, -1.0F, 1.5384616F, 1.0F, 10.2F)
+            .texOffs(224, 19)
+            .addBox(10.769231F, -0.5F, 0.07692308F, 1.5384616F, 0.95384616F, 9.276923F)
+            .texOffs(28, 35)
+            .addBox(12.307693F, -0.4F, 1.1538461F, 1.5384616F, 0.9076923F, 8.353847F)
+            .texOffs(132, 35)
+            .addBox(13.846154F, -0.3F, 2.2307692F, 1.5384616F, 0.86153847F, 7.4307694F)
+            .texOffs(170, 35)
+            .addBox(15.384615F, -0.2F, 3.3076923F, 1.5384616F, 0.8153846F, 6.5076923F)
+            .texOffs(206, 35)
+            .addBox(16.923077F, -0.1F, 4.3846154F, 1.5384616F, 0.7692308F, 5.584615F)
+            .texOffs(18, 47)
+            .addBox(18.461538F, 1.6653345E-16F, 5.4615383F, 1.5384616F, 0.72307694F, 4.6615386F)
+            .texOffs(36, 0)
+            .addBox(-1.5384616F, -0.73846155F, -7.4615383F, 1.5384616F, 1.2769231F, 15.7384615F)
+            .texOffs(142, 0)
+            .addBox(-3.0769231F, -0.7153846F, -6.3846154F, 1.5384616F, 1.2307693F, 14.815385F)
+            .texOffs(208, 0)
+            .addBox(-4.6153846F, -0.6923077F, -5.3076925F, 1.5384616F, 1.1846154F, 13.892307F)
+            .texOffs(31, 19)
+            .addBox(-6.1538463F, -0.66923076F, -4.230769F, 1.5384616F, 1.1384616F, 12.969231F)
+            .texOffs(91, 19)
+            .addBox(-7.6923075F, -0.64615387F, -3.1538463F, 1.5384616F, 1.0923077F, 12.046154F)
+            .texOffs(147, 19)
+            .addBox(-9.230769F, -0.6230769F, -2.0769231F, 1.5384616F, 1.0461539F, 11.123077F)
+            .texOffs(199, 19)
+            .addBox(-10.769231F, -0.6F, -1.0F, 1.5384616F, 1.0F, 10.2F)
+            .texOffs(0, 35)
+            .addBox(-12.307693F, -0.5F, 0.07692308F, 1.5384616F, 0.95384616F, 9.276923F)
+            .texOffs(49, 35)
+            .addBox(-13.846154F, -0.4F, 1.1538461F, 1.5384616F, 0.9076923F, 8.353847F)
+            .texOffs(151, 35)
+            .addBox(-15.384615F, -0.3F, 2.2307692F, 1.5384616F, 0.86153847F, 7.4307694F)
+            .texOffs(188, 35)
+            .addBox(-16.923077F, -0.2F, 3.3076923F, 1.5384616F, 0.8153846F, 6.5076923F)
+            .texOffs(222, 35)
+            .addBox(-18.461538F, -0.1F, 4.3846154F, 1.5384616F, 0.7692308F, 5.584615F)
+            .texOffs(32, 47)
+            .addBox(-20.0F, 1.6653345E-16F, 5.4615383F, 1.5384616F, 0.72307694F, 4.6615386F)
+            .texOffs(238, 35)
+            .addBox(-2.2F, -2.0F, -11.0F, 4.4F, 4.0F, 2.8F)
+            .texOffs(72, 0)
+            .addBox(-2.5F, -3.4F, -8.2F, 5.0F, 4.9F, 12.4F)
+            .texOffs(112, 35)
+            .addBox(-1.9F, -2.8F, 4.2F, 3.8F, 3.9F, 5.4F)
+            .texOffs(46, 47)
+            .addBox(-1.1F, -1.9F, 9.6F, 2.2F, 2.2F, 1.6F)
+            .texOffs(70, 35)
+            .addBox(8.0F, 0.5F, -0.5F, 2.2F, 2.0F, 7.5F)
+            .texOffs(0, 47)
+            .addBox(8.9F, -3.6F, 2.0F, 0.6F, 3.2F, 3.4F)
+            .texOffs(91, 35)
+            .addBox(-10.2F, 0.5F, -0.5F, 2.2F, 2.0F, 7.5F)
+            .texOffs(9, 47)
+            .addBox(-9.5F, -3.6F, 2.0F, 0.6F, 3.2F, 3.4F),
+         PartPose.offset(0.0F, -3.0F, 0.0F)
+      );
+      var2.addOrReplaceChild(
+         "propeller",
+         CubeListBuilder.create()
+            .texOffs(64, 47)
+            .addBox(-5.0F, -0.65F, -0.3F, 10.0F, 1.3F, 0.5F)
+            .texOffs(23, 35)
+            .addBox(-0.65F, -5.0F, -0.2F, 1.3F, 10.0F, 0.5F)
+            .texOffs(55, 47)
+            .addBox(-1.0F, -1.0F, -0.9F, 2.0F, 2.0F, 2.0F),
+         PartPose.offset(0.0F, -0.8F, 11.9F)
+      );
+      return LayerDefinition.create(var0, 256, 256);
+   }
 
-    public static LayerDefinition createGranat4() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 57).addBox(-1.0f, -4.2f, -15.6f, 2.0f, 2.6f, 1.6f).texOffs(156, 47).addBox(-2.0f, -5.2f, -14.2f, 4.0f, 4.8f, 3.2f).texOffs(154, 0).addBox(-2.8f, -6.3f, -11.2f, 5.6f, 6.6f, 5.2f).texOffs(94, 0).addBox(-3.1f, -6.7f, -6.0f, 6.2f, 7.1f, 8.0f).texOffs(124, 0).addBox(-2.4f, -5.8f, 2.0f, 4.8f, 5.8f, 7.0f).texOffs(172, 47).addBox(-1.5f, -4.6f, 9.0f, 3.0f, 3.6f, 4.0f).texOffs(187, 47).addBox(-1.6f, 0.2f, -10.5f, 3.2f, 3.0f, 3.4f).texOffs(205, 0).addBox(2.8f, -6.328753f, -4.7521176f, 1.482353f, 1.457506f, 9.060894f).texOffs(0, 24).addBox(4.282353f, -6.319859f, -4.648353f, 1.482353f, 1.4397177f, 8.877083f).texOffs(22, 24).addBox(5.7647057f, -6.3109646f, -4.544588f, 1.482353f, 1.4219294f, 8.693271f).texOffs(88, 24).addBox(7.247059f, -6.3020706f, -4.4408236f, 1.482353f, 1.4041412f, 8.509459f).texOffs(109, 24).addBox(8.729412f, -6.2931767f, -4.337059f, 1.482353f, 1.3863529f, 8.325647f).texOffs(130, 24).addBox(10.211764f, -6.284282f, -4.233294f, 1.482353f, 1.3685647f, 8.141835f).texOffs(214, 24).addBox(11.694118f, -6.2753882f, -4.1295295f, 1.482353f, 1.3507764f, 7.9580235f).texOffs(234, 24).addBox(13.176471f, -6.2664943f, -4.025765f, 1.482353f, 1.3329883f, 7.774212f).texOffs(72, 36).addBox(14.658824f, -6.2576f, -3.922f, 1.482353f, 1.3152f, 7.5904f).texOffs(112, 36).addBox(16.141176f, -6.248706f, -3.8182354f, 1.482353f, 1.2974118f, 7.406588f).texOffs(131, 36).addBox(17.62353f, -6.239812f, -3.7144706f, 1.482353f, 1.2796235f, 7.2227764f).texOffs(150, 36).addBox(19.105883f, -6.2309175f, -3.6107059f, 1.482353f, 1.2618353f, 7.0389647f).texOffs(226, 36).addBox(20.588236f, -6.2220235f, -3.506941f, 1.482353f, 1.244047f, 6.855153f).texOffs(18, 47).addBox(22.07059f, -6.2131295f, -3.4031765f, 1.482353f, 1.2262589f, 6.671341f).texOffs(54, 47).addBox(23.55294f, -6.204235f, -3.2994118f, 1.482353f, 1.2084706f, 6.4875293f).texOffs(71, 47).addBox(25.035294f, -6.195341f, -3.195647f, 1.482353f, 1.1906824f, 6.3037176f).texOffs(88, 47).addBox(26.517647f, -6.186447f, -3.0918825f, 1.482353f, 1.1728941f, 6.119906f).texOffs(228, 0).addBox(-4.282353f, -6.328753f, -4.7521176f, 1.482353f, 1.457506f, 9.060894f).texOffs(44, 24).addBox(-5.7647057f, -6.319859f, -4.648353f, 1.482353f, 1.4397177f, 8.877083f).texOffs(66, 24).addBox(-7.247059f, -6.3109646f, -4.544588f, 1.482353f, 1.4219294f, 8.693271f).texOffs(151, 24).addBox(-8.729412f, -6.3020706f, -4.4408236f, 1.482353f, 1.4041412f, 8.509459f).texOffs(172, 24).addBox(-10.211764f, -6.2931767f, -4.337059f, 1.482353f, 1.3863529f, 8.325647f).texOffs(193, 24).addBox(-11.694118f, -6.284282f, -4.233294f, 1.482353f, 1.3685647f, 8.141835f).texOffs(0, 36).addBox(-13.176471f, -6.2753882f, -4.1295295f, 1.482353f, 1.3507764f, 7.9580235f).texOffs(20, 36).addBox(-14.658824f, -6.2664943f, -4.025765f, 1.482353f, 1.3329883f, 7.774212f).texOffs(92, 36).addBox(-16.141176f, -6.2576f, -3.922f, 1.482353f, 1.3152f, 7.5904f).texOffs(169, 36).addBox(-17.62353f, -6.248706f, -3.8182354f, 1.482353f, 1.2974118f, 7.406588f).texOffs(188, 36).addBox(-19.105883f, -6.239812f, -3.7144706f, 1.482353f, 1.2796235f, 7.2227764f).texOffs(207, 36).addBox(-20.588236f, -6.2309175f, -3.6107059f, 1.482353f, 1.2618353f, 7.0389647f).texOffs(0, 47).addBox(-22.07059f, -6.2220235f, -3.506941f, 1.482353f, 1.244047f, 6.855153f).texOffs(36, 47).addBox(-23.55294f, -6.2131295f, -3.4031765f, 1.482353f, 1.2262589f, 6.671341f).texOffs(105, 47).addBox(-25.035294f, -6.204235f, -3.2994118f, 1.482353f, 1.2084706f, 6.4875293f).texOffs(122, 47).addBox(-26.517647f, -6.195341f, -3.195647f, 1.482353f, 1.1906824f, 6.3037176f).texOffs(139, 47).addBox(-28.0f, -6.186447f, -3.0918825f, 1.482353f, 1.1728941f, 6.119906f).texOffs(0, 0).addBox(-0.8f, 4.2f, 3.0f, 1.6f, 1.6f, 21.0f).texOffs(0, 100).addBox(-0.6f, -0.2f, 3.0f, 1.2f, 4.6f, 2.4f).texOffs(12, 100).addBox(-0.6f, -0.2f, 7.5f, 1.2f, 4.6f, 1.5f).texOffs(177, 0).addBox(9.1f, -0.2f, 19.0f, 0.8f, 6.0f, 5.6f).texOffs(191, 0).addBox(-9.9f, -0.2f, 19.0f, 0.8f, 6.0f, 5.6f).texOffs(202, 47).addBox(-9.5f, 4.6f, 19.4f, 19.0f, 0.8f, 4.4f), PartPose.offset((float)0.0f, (float)-6.0f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(18, 57).addBox(-6.2f, -0.65f, -0.3f, 12.4f, 1.3f, 0.5f).texOffs(149, 0).addBox(-0.65f, -6.2f, -0.2f, 1.3f, 12.4f, 0.5f).texOffs(9, 57).addBox(-1.0f, -1.0f, -0.9f, 2.0f, 2.0f, 2.0f), PartPose.offset((float)0.0f, (float)-2.8f, (float)14.4f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition createGranat4() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      PartDefinition var2 = var1.addOrReplaceChild(
+         "body",
+         CubeListBuilder.create()
+            .texOffs(0, 57)
+            .addBox(-1.0F, -4.2F, -15.6F, 2.0F, 2.6F, 1.6F)
+            .texOffs(156, 47)
+            .addBox(-2.0F, -5.2F, -14.2F, 4.0F, 4.8F, 3.2F)
+            .texOffs(154, 0)
+            .addBox(-2.8F, -6.3F, -11.2F, 5.6F, 6.6F, 5.2F)
+            .texOffs(94, 0)
+            .addBox(-3.1F, -6.7F, -6.0F, 6.2F, 7.1F, 8.0F)
+            .texOffs(124, 0)
+            .addBox(-2.4F, -5.8F, 2.0F, 4.8F, 5.8F, 7.0F)
+            .texOffs(172, 47)
+            .addBox(-1.5F, -4.6F, 9.0F, 3.0F, 3.6F, 4.0F)
+            .texOffs(187, 47)
+            .addBox(-1.6F, 0.2F, -10.5F, 3.2F, 3.0F, 3.4F)
+            .texOffs(205, 0)
+            .addBox(2.8F, -6.328753F, -4.7521176F, 1.482353F, 1.457506F, 9.060894F)
+            .texOffs(0, 24)
+            .addBox(4.282353F, -6.319859F, -4.648353F, 1.482353F, 1.4397177F, 8.877083F)
+            .texOffs(22, 24)
+            .addBox(5.7647057F, -6.3109646F, -4.544588F, 1.482353F, 1.4219294F, 8.693271F)
+            .texOffs(88, 24)
+            .addBox(7.247059F, -6.3020706F, -4.4408236F, 1.482353F, 1.4041412F, 8.509459F)
+            .texOffs(109, 24)
+            .addBox(8.729412F, -6.2931767F, -4.337059F, 1.482353F, 1.3863529F, 8.325647F)
+            .texOffs(130, 24)
+            .addBox(10.211764F, -6.284282F, -4.233294F, 1.482353F, 1.3685647F, 8.141835F)
+            .texOffs(214, 24)
+            .addBox(11.694118F, -6.2753882F, -4.1295295F, 1.482353F, 1.3507764F, 7.9580235F)
+            .texOffs(234, 24)
+            .addBox(13.176471F, -6.2664943F, -4.025765F, 1.482353F, 1.3329883F, 7.774212F)
+            .texOffs(72, 36)
+            .addBox(14.658824F, -6.2576F, -3.922F, 1.482353F, 1.3152F, 7.5904F)
+            .texOffs(112, 36)
+            .addBox(16.141176F, -6.248706F, -3.8182354F, 1.482353F, 1.2974118F, 7.406588F)
+            .texOffs(131, 36)
+            .addBox(17.62353F, -6.239812F, -3.7144706F, 1.482353F, 1.2796235F, 7.2227764F)
+            .texOffs(150, 36)
+            .addBox(19.105883F, -6.2309175F, -3.6107059F, 1.482353F, 1.2618353F, 7.0389647F)
+            .texOffs(226, 36)
+            .addBox(20.588236F, -6.2220235F, -3.506941F, 1.482353F, 1.244047F, 6.855153F)
+            .texOffs(18, 47)
+            .addBox(22.07059F, -6.2131295F, -3.4031765F, 1.482353F, 1.2262589F, 6.671341F)
+            .texOffs(54, 47)
+            .addBox(23.55294F, -6.204235F, -3.2994118F, 1.482353F, 1.2084706F, 6.4875293F)
+            .texOffs(71, 47)
+            .addBox(25.035294F, -6.195341F, -3.195647F, 1.482353F, 1.1906824F, 6.3037176F)
+            .texOffs(88, 47)
+            .addBox(26.517647F, -6.186447F, -3.0918825F, 1.482353F, 1.1728941F, 6.119906F)
+            .texOffs(228, 0)
+            .addBox(-4.282353F, -6.328753F, -4.7521176F, 1.482353F, 1.457506F, 9.060894F)
+            .texOffs(44, 24)
+            .addBox(-5.7647057F, -6.319859F, -4.648353F, 1.482353F, 1.4397177F, 8.877083F)
+            .texOffs(66, 24)
+            .addBox(-7.247059F, -6.3109646F, -4.544588F, 1.482353F, 1.4219294F, 8.693271F)
+            .texOffs(151, 24)
+            .addBox(-8.729412F, -6.3020706F, -4.4408236F, 1.482353F, 1.4041412F, 8.509459F)
+            .texOffs(172, 24)
+            .addBox(-10.211764F, -6.2931767F, -4.337059F, 1.482353F, 1.3863529F, 8.325647F)
+            .texOffs(193, 24)
+            .addBox(-11.694118F, -6.284282F, -4.233294F, 1.482353F, 1.3685647F, 8.141835F)
+            .texOffs(0, 36)
+            .addBox(-13.176471F, -6.2753882F, -4.1295295F, 1.482353F, 1.3507764F, 7.9580235F)
+            .texOffs(20, 36)
+            .addBox(-14.658824F, -6.2664943F, -4.025765F, 1.482353F, 1.3329883F, 7.774212F)
+            .texOffs(92, 36)
+            .addBox(-16.141176F, -6.2576F, -3.922F, 1.482353F, 1.3152F, 7.5904F)
+            .texOffs(169, 36)
+            .addBox(-17.62353F, -6.248706F, -3.8182354F, 1.482353F, 1.2974118F, 7.406588F)
+            .texOffs(188, 36)
+            .addBox(-19.105883F, -6.239812F, -3.7144706F, 1.482353F, 1.2796235F, 7.2227764F)
+            .texOffs(207, 36)
+            .addBox(-20.588236F, -6.2309175F, -3.6107059F, 1.482353F, 1.2618353F, 7.0389647F)
+            .texOffs(0, 47)
+            .addBox(-22.07059F, -6.2220235F, -3.506941F, 1.482353F, 1.244047F, 6.855153F)
+            .texOffs(36, 47)
+            .addBox(-23.55294F, -6.2131295F, -3.4031765F, 1.482353F, 1.2262589F, 6.671341F)
+            .texOffs(105, 47)
+            .addBox(-25.035294F, -6.204235F, -3.2994118F, 1.482353F, 1.2084706F, 6.4875293F)
+            .texOffs(122, 47)
+            .addBox(-26.517647F, -6.195341F, -3.195647F, 1.482353F, 1.1906824F, 6.3037176F)
+            .texOffs(139, 47)
+            .addBox(-28.0F, -6.186447F, -3.0918825F, 1.482353F, 1.1728941F, 6.119906F)
+            .texOffs(0, 0)
+            .addBox(-0.8F, 4.2F, 3.0F, 1.6F, 1.6F, 21.0F)
+            .texOffs(0, 100)
+            .addBox(-0.6F, -0.2F, 3.0F, 1.2F, 4.6F, 2.4F)
+            .texOffs(12, 100)
+            .addBox(-0.6F, -0.2F, 7.5F, 1.2F, 4.6F, 1.5F)
+            .texOffs(177, 0)
+            .addBox(9.1F, -0.2F, 19.0F, 0.8F, 6.0F, 5.6F)
+            .texOffs(191, 0)
+            .addBox(-9.9F, -0.2F, 19.0F, 0.8F, 6.0F, 5.6F)
+            .texOffs(202, 47)
+            .addBox(-9.5F, 4.6F, 19.4F, 19.0F, 0.8F, 4.4F),
+         PartPose.offset(0.0F, -6.0F, 0.0F)
+      );
+      var2.addOrReplaceChild(
+         "propeller",
+         CubeListBuilder.create()
+            .texOffs(18, 57)
+            .addBox(-6.2F, -0.65F, -0.3F, 12.4F, 1.3F, 0.5F)
+            .texOffs(149, 0)
+            .addBox(-0.65F, -6.2F, -0.2F, 1.3F, 12.4F, 0.5F)
+            .texOffs(9, 57)
+            .addBox(-1.0F, -1.0F, -0.9F, 2.0F, 2.0F, 2.0F),
+         PartPose.offset(0.0F, -2.8F, 14.4F)
+      );
+      return LayerDefinition.create(var0, 256, 256);
+   }
 
-    public static LayerDefinition createKubBla() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(0.0f, -0.628f, -9.56f, 1.4666667f, 1.2853333f, 19.56f).texOffs(88, 0).addBox(1.4666667f, -0.584f, -8.68f, 1.4666667f, 1.256f, 18.68f).texOffs(172, 0).addBox(2.9333334f, -0.54f, -7.8f, 1.4666667f, 1.2266667f, 17.8f).texOffs(0, 22).addBox(4.4f, -0.496f, -6.92f, 1.4666667f, 1.1973333f, 16.92f).texOffs(116, 22).addBox(5.866667f, -0.452f, -6.04f, 1.4666667f, 1.168f, 16.04f).texOffs(190, 22).addBox(7.3333335f, -0.408f, -5.16f, 1.4666667f, 1.1386666f, 15.16f).texOffs(35, 42).addBox(8.8f, -0.364f, -4.28f, 1.4666667f, 1.1093333f, 14.28f).texOffs(101, 42).addBox(10.266666f, -0.32f, -3.4f, 1.4666667f, 1.08f, 13.4f).texOffs(163, 42).addBox(11.733334f, -0.276f, -2.52f, 1.4666667f, 1.0506667f, 12.52f).texOffs(221, 42).addBox(13.2f, -0.232f, -1.64f, 1.4666667f, 1.0213333f, 11.64f).texOffs(55, 60).addBox(14.666667f, -0.188f, -0.76f, 1.4666667f, 0.992f, 10.76f).texOffs(137, 60).addBox(16.133333f, -0.144f, 0.12f, 1.4666667f, 0.9626667f, 9.88f).texOffs(0, 74).addBox(17.6f, -0.1f, 1.0f, 1.4666667f, 0.93333334f, 9.0f).texOffs(44, 74).addBox(19.066668f, -0.056f, 1.88f, 1.4666667f, 0.904f, 8.12f).texOffs(86, 74).addBox(20.533333f, -0.012f, 2.76f, 1.4666667f, 0.8746667f, 7.24f).texOffs(44, 0).addBox(-1.4666667f, -0.628f, -9.56f, 1.4666667f, 1.2853333f, 19.56f).texOffs(130, 0).addBox(-2.9333334f, -0.584f, -8.68f, 1.4666667f, 1.256f, 18.68f).texOffs(212, 0).addBox(-4.4f, -0.54f, -7.8f, 1.4666667f, 1.2266667f, 17.8f).texOffs(38, 22).addBox(-5.866667f, -0.496f, -6.92f, 1.4666667f, 1.1973333f, 16.92f).texOffs(153, 22).addBox(-7.3333335f, -0.452f, -6.04f, 1.4666667f, 1.168f, 16.04f).texOffs(0, 42).addBox(-8.8f, -0.408f, -5.16f, 1.4666667f, 1.1386666f, 15.16f).texOffs(68, 42).addBox(-10.266666f, -0.364f, -4.28f, 1.4666667f, 1.1093333f, 14.28f).texOffs(132, 42).addBox(-11.733334f, -0.32f, -3.4f, 1.4666667f, 1.08f, 13.4f).texOffs(192, 42).addBox(-13.2f, -0.276f, -2.52f, 1.4666667f, 1.0506667f, 12.52f).texOffs(0, 60).addBox(-14.666667f, -0.232f, -1.64f, 1.4666667f, 1.0213333f, 11.64f).texOffs(81, 60).addBox(-16.133333f, -0.188f, -0.76f, 1.4666667f, 0.992f, 10.76f).texOffs(161, 60).addBox(-17.6f, -0.144f, 0.12f, 1.4666667f, 0.9626667f, 9.88f).texOffs(22, 74).addBox(-19.066668f, -0.1f, 1.0f, 1.4666667f, 0.93333334f, 9.0f).texOffs(65, 74).addBox(-20.533333f, -0.056f, 1.88f, 1.4666667f, 0.904f, 8.12f).texOffs(105, 74).addBox(-22.0f, -0.012f, 2.76f, 1.4666667f, 0.8746667f, 7.24f).texOffs(124, 74).addBox(-2.0f, -3.3f, -13.2f, 4.0f, 4.3f, 3.2f).texOffs(185, 60).addBox(-3.2f, -4.7f, -10.2f, 6.4f, 6.0f, 4.4f).texOffs(76, 22).addBox(-3.6f, -5.0f, -5.8f, 7.2f, 6.0f, 12.0f).texOffs(213, 60).addBox(-2.8f, -4.4f, 6.2f, 5.6f, 5.0f, 5.0f).texOffs(28, 60).addBox(-1.4f, -5.9f, -1.5f, 2.8f, 1.2f, 10.0f).texOffs(162, 74).addBox(-1.3f, -3.6f, 11.2f, 2.6f, 3.0f, 1.6f), PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("winglet_a0", CubeListBuilder.create().texOffs(107, 60).addBox(-0.35f, -5.5f, -0.5f, 0.7f, 5.5f, 6.0f), PartPose.offsetAndRotation((float)21.4f, (float)0.4f, (float)3.0f, (float)0.0f, (float)0.0f, (float)0.28f));
-        partDefinition2.addOrReplaceChild("winglet_b0", CubeListBuilder.create().texOffs(140, 74).addBox(-0.35f, -3.8f, 0.8f, 0.7f, 3.8f, 4.2f), PartPose.offsetAndRotation((float)22.8f, (float)-4.8f, (float)3.0f, (float)0.0f, (float)0.0f, (float)0.28f));
-        partDefinition2.addOrReplaceChild("winglet_a1", CubeListBuilder.create().texOffs(122, 60).addBox(-0.35f, -5.5f, -0.5f, 0.7f, 5.5f, 6.0f), PartPose.offsetAndRotation((float)-21.4f, (float)0.4f, (float)3.0f, (float)0.0f, (float)0.0f, (float)-0.28f));
-        partDefinition2.addOrReplaceChild("winglet_b1", CubeListBuilder.create().texOffs(151, 74).addBox(-0.35f, -3.8f, 0.8f, 0.7f, 3.8f, 4.2f), PartPose.offsetAndRotation((float)-22.8f, (float)-4.8f, (float)3.0f, (float)0.0f, (float)0.0f, (float)-0.28f));
-        partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(181, 74).addBox(-4.8f, -0.65f, -0.3f, 9.6f, 1.3f, 0.5f).texOffs(208, 60).addBox(-0.65f, -4.8f, -0.2f, 1.3f, 9.6f, 0.5f).texOffs(172, 74).addBox(-1.0f, -1.0f, -0.9f, 2.0f, 2.0f, 2.0f), PartPose.offset((float)0.0f, (float)-2.0f, (float)13.1f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition createKubBla() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      PartDefinition var2 = var1.addOrReplaceChild(
+         "body",
+         CubeListBuilder.create()
+            .texOffs(0, 0)
+            .addBox(0.0F, -0.628F, -9.56F, 1.4666667F, 1.2853333F, 19.56F)
+            .texOffs(88, 0)
+            .addBox(1.4666667F, -0.584F, -8.68F, 1.4666667F, 1.256F, 18.68F)
+            .texOffs(172, 0)
+            .addBox(2.9333334F, -0.54F, -7.8F, 1.4666667F, 1.2266667F, 17.8F)
+            .texOffs(0, 22)
+            .addBox(4.4F, -0.496F, -6.92F, 1.4666667F, 1.1973333F, 16.92F)
+            .texOffs(116, 22)
+            .addBox(5.866667F, -0.452F, -6.04F, 1.4666667F, 1.168F, 16.04F)
+            .texOffs(190, 22)
+            .addBox(7.3333335F, -0.408F, -5.16F, 1.4666667F, 1.1386666F, 15.16F)
+            .texOffs(35, 42)
+            .addBox(8.8F, -0.364F, -4.28F, 1.4666667F, 1.1093333F, 14.28F)
+            .texOffs(101, 42)
+            .addBox(10.266666F, -0.32F, -3.4F, 1.4666667F, 1.08F, 13.4F)
+            .texOffs(163, 42)
+            .addBox(11.733334F, -0.276F, -2.52F, 1.4666667F, 1.0506667F, 12.52F)
+            .texOffs(221, 42)
+            .addBox(13.2F, -0.232F, -1.64F, 1.4666667F, 1.0213333F, 11.64F)
+            .texOffs(55, 60)
+            .addBox(14.666667F, -0.188F, -0.76F, 1.4666667F, 0.992F, 10.76F)
+            .texOffs(137, 60)
+            .addBox(16.133333F, -0.144F, 0.12F, 1.4666667F, 0.9626667F, 9.88F)
+            .texOffs(0, 74)
+            .addBox(17.6F, -0.1F, 1.0F, 1.4666667F, 0.93333334F, 9.0F)
+            .texOffs(44, 74)
+            .addBox(19.066668F, -0.056F, 1.88F, 1.4666667F, 0.904F, 8.12F)
+            .texOffs(86, 74)
+            .addBox(20.533333F, -0.012F, 2.76F, 1.4666667F, 0.8746667F, 7.24F)
+            .texOffs(44, 0)
+            .addBox(-1.4666667F, -0.628F, -9.56F, 1.4666667F, 1.2853333F, 19.56F)
+            .texOffs(130, 0)
+            .addBox(-2.9333334F, -0.584F, -8.68F, 1.4666667F, 1.256F, 18.68F)
+            .texOffs(212, 0)
+            .addBox(-4.4F, -0.54F, -7.8F, 1.4666667F, 1.2266667F, 17.8F)
+            .texOffs(38, 22)
+            .addBox(-5.866667F, -0.496F, -6.92F, 1.4666667F, 1.1973333F, 16.92F)
+            .texOffs(153, 22)
+            .addBox(-7.3333335F, -0.452F, -6.04F, 1.4666667F, 1.168F, 16.04F)
+            .texOffs(0, 42)
+            .addBox(-8.8F, -0.408F, -5.16F, 1.4666667F, 1.1386666F, 15.16F)
+            .texOffs(68, 42)
+            .addBox(-10.266666F, -0.364F, -4.28F, 1.4666667F, 1.1093333F, 14.28F)
+            .texOffs(132, 42)
+            .addBox(-11.733334F, -0.32F, -3.4F, 1.4666667F, 1.08F, 13.4F)
+            .texOffs(192, 42)
+            .addBox(-13.2F, -0.276F, -2.52F, 1.4666667F, 1.0506667F, 12.52F)
+            .texOffs(0, 60)
+            .addBox(-14.666667F, -0.232F, -1.64F, 1.4666667F, 1.0213333F, 11.64F)
+            .texOffs(81, 60)
+            .addBox(-16.133333F, -0.188F, -0.76F, 1.4666667F, 0.992F, 10.76F)
+            .texOffs(161, 60)
+            .addBox(-17.6F, -0.144F, 0.12F, 1.4666667F, 0.9626667F, 9.88F)
+            .texOffs(22, 74)
+            .addBox(-19.066668F, -0.1F, 1.0F, 1.4666667F, 0.93333334F, 9.0F)
+            .texOffs(65, 74)
+            .addBox(-20.533333F, -0.056F, 1.88F, 1.4666667F, 0.904F, 8.12F)
+            .texOffs(105, 74)
+            .addBox(-22.0F, -0.012F, 2.76F, 1.4666667F, 0.8746667F, 7.24F)
+            .texOffs(124, 74)
+            .addBox(-2.0F, -3.3F, -13.2F, 4.0F, 4.3F, 3.2F)
+            .texOffs(185, 60)
+            .addBox(-3.2F, -4.7F, -10.2F, 6.4F, 6.0F, 4.4F)
+            .texOffs(76, 22)
+            .addBox(-3.6F, -5.0F, -5.8F, 7.2F, 6.0F, 12.0F)
+            .texOffs(213, 60)
+            .addBox(-2.8F, -4.4F, 6.2F, 5.6F, 5.0F, 5.0F)
+            .texOffs(28, 60)
+            .addBox(-1.4F, -5.9F, -1.5F, 2.8F, 1.2F, 10.0F)
+            .texOffs(162, 74)
+            .addBox(-1.3F, -3.6F, 11.2F, 2.6F, 3.0F, 1.6F),
+         PartPose.offset(0.0F, -3.0F, 0.0F)
+      );
+      var2.addOrReplaceChild(
+         "winglet_a0",
+         CubeListBuilder.create().texOffs(107, 60).addBox(-0.35F, -5.5F, -0.5F, 0.7F, 5.5F, 6.0F),
+         PartPose.offsetAndRotation(21.4F, 0.4F, 3.0F, 0.0F, 0.0F, 0.28F)
+      );
+      var2.addOrReplaceChild(
+         "winglet_b0",
+         CubeListBuilder.create().texOffs(140, 74).addBox(-0.35F, -3.8F, 0.8F, 0.7F, 3.8F, 4.2F),
+         PartPose.offsetAndRotation(22.8F, -4.8F, 3.0F, 0.0F, 0.0F, 0.28F)
+      );
+      var2.addOrReplaceChild(
+         "winglet_a1",
+         CubeListBuilder.create().texOffs(122, 60).addBox(-0.35F, -5.5F, -0.5F, 0.7F, 5.5F, 6.0F),
+         PartPose.offsetAndRotation(-21.4F, 0.4F, 3.0F, 0.0F, 0.0F, -0.28F)
+      );
+      var2.addOrReplaceChild(
+         "winglet_b1",
+         CubeListBuilder.create().texOffs(151, 74).addBox(-0.35F, -3.8F, 0.8F, 0.7F, 3.8F, 4.2F),
+         PartPose.offsetAndRotation(-22.8F, -4.8F, 3.0F, 0.0F, 0.0F, -0.28F)
+      );
+      var2.addOrReplaceChild(
+         "propeller",
+         CubeListBuilder.create()
+            .texOffs(181, 74)
+            .addBox(-4.8F, -0.65F, -0.3F, 9.6F, 1.3F, 0.5F)
+            .texOffs(208, 60)
+            .addBox(-0.65F, -4.8F, -0.2F, 1.3F, 9.6F, 0.5F)
+            .texOffs(172, 74)
+            .addBox(-1.0F, -1.0F, -0.9F, 2.0F, 2.0F, 2.0F),
+         PartPose.offset(0.0F, -2.0F, 13.1F)
+      );
+      return LayerDefinition.create(var0, 256, 256);
+   }
 
-    public static LayerDefinition createLeleka100() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(13, 36).addBox(-1.3f, -3.3f, -13.0f, 2.6f, 3.4f, 2.6f).texOffs(192, 19).addBox(-1.7f, -3.9f, -10.4f, 3.4f, 4.0f, 3.2f).texOffs(0, 0).addBox(-1.9f, -4.2f, -7.2f, 3.8f, 4.4f, 13.0f).texOffs(86, 0).addBox(-1.4f, -3.6f, 5.8f, 2.8f, 3.2f, 6.0f).texOffs(35, 0).addBox(-0.9f, -3.0f, 11.8f, 1.8f, 2.2f, 11.0f).texOffs(0, 36).addBox(-1.3f, 0.0f, -11.5f, 2.6f, 2.5f, 3.2f).texOffs(36, 36).addBox(-0.6f, -3.0f, 20.0f, 1.2f, 2.2f, 2.4f).texOffs(25, 36).addBox(-1.0f, -3.1f, 21.0f, 2.0f, 2.2f, 3.0f).texOffs(110, 0).addBox(1.8f, -4.2864165f, -5.672917f, 1.4833333f, 0.9695f, 7.122083f).texOffs(148, 0).addBox(3.2833333f, -4.33685f, -5.59875f, 1.4833333f, 0.9517f, 7.01825f).texOffs(186, 0).addBox(4.766667f, -4.3872833f, -5.5245833f, 1.4833333f, 0.9339f, 6.914417f).texOffs(204, 0).addBox(6.25f, -4.4377165f, -5.4504166f, 1.4833333f, 0.9161f, 6.810583f).texOffs(222, 0).addBox(7.733333f, -4.48815f, -5.37625f, 1.4833333f, 0.8983f, 6.70675f).texOffs(0, 19).addBox(9.216666f, -4.5385833f, -5.3020835f, 1.4833333f, 0.8805f, 6.6029167f).texOffs(90, 19).addBox(10.7f, -4.5890164f, -5.2279167f, 1.4833333f, 0.8627f, 6.4990835f).texOffs(107, 19).addBox(12.183333f, -4.63945f, -5.15375f, 1.4833333f, 0.8449f, 6.39525f).texOffs(124, 19).addBox(13.666667f, -4.689883f, -5.079583f, 1.4833333f, 0.8271f, 6.2914166f).texOffs(207, 19).addBox(15.15f, -4.740317f, -5.005417f, 1.4833333f, 0.8093f, 6.1875834f).texOffs(224, 19).addBox(16.633333f, -4.79075f, -4.93125f, 1.4833333f, 0.7915f, 6.08375f).texOffs(34, 28).addBox(18.116667f, -4.841183f, -4.8570833f, 1.4833333f, 0.7737f, 5.9799166f).texOffs(50, 28).addBox(19.6f, -4.891617f, -4.7829165f, 1.4833333f, 0.7559f, 5.8760834f).texOffs(66, 28).addBox(21.083334f, -4.94205f, -4.70875f, 1.4833333f, 0.7381f, 5.77225f).texOffs(82, 28).addBox(22.566668f, -4.992483f, -4.6345835f, 1.4833333f, 0.7203f, 5.6684165f).texOffs(98, 28).addBox(24.05f, -5.042917f, -4.5604167f, 1.4833333f, 0.7025f, 5.5645833f).texOffs(194, 28).addBox(25.533333f, -5.09335f, -4.48625f, 1.4833333f, 0.6847f, 5.46075f).texOffs(209, 28).addBox(27.016666f, -5.1437836f, -4.412083f, 1.4833333f, 0.6669f, 5.356917f).texOffs(129, 0).addBox(-3.2833333f, -4.2864165f, -5.672917f, 1.4833333f, 0.9695f, 7.122083f).texOffs(167, 0).addBox(-4.766667f, -4.33685f, -5.59875f, 1.4833333f, 0.9517f, 7.01825f).texOffs(18, 19).addBox(-6.25f, -4.3872833f, -5.5245833f, 1.4833333f, 0.9339f, 6.914417f).texOffs(36, 19).addBox(-7.733333f, -4.4377165f, -5.4504166f, 1.4833333f, 0.9161f, 6.810583f).texOffs(54, 19).addBox(-9.216666f, -4.48815f, -5.37625f, 1.4833333f, 0.8983f, 6.70675f).texOffs(72, 19).addBox(-10.7f, -4.5385833f, -5.3020835f, 1.4833333f, 0.8805f, 6.6029167f).texOffs(141, 19).addBox(-12.183333f, -4.5890164f, -5.2279167f, 1.4833333f, 0.8627f, 6.4990835f).texOffs(158, 19).addBox(-13.666667f, -4.63945f, -5.15375f, 1.4833333f, 0.8449f, 6.39525f).texOffs(175, 19).addBox(-15.15f, -4.689883f, -5.079583f, 1.4833333f, 0.8271f, 6.2914166f).texOffs(0, 28).addBox(-16.633333f, -4.740317f, -5.005417f, 1.4833333f, 0.8093f, 6.1875834f).texOffs(17, 28).addBox(-18.116667f, -4.79075f, -4.93125f, 1.4833333f, 0.7915f, 6.08375f).texOffs(114, 28).addBox(-19.6f, -4.841183f, -4.8570833f, 1.4833333f, 0.7737f, 5.9799166f).texOffs(130, 28).addBox(-21.083334f, -4.891617f, -4.7829165f, 1.4833333f, 0.7559f, 5.8760834f).texOffs(146, 28).addBox(-22.566668f, -4.94205f, -4.70875f, 1.4833333f, 0.7381f, 5.77225f).texOffs(162, 28).addBox(-24.05f, -4.992483f, -4.6345835f, 1.4833333f, 0.7203f, 5.6684165f).texOffs(178, 28).addBox(-25.533333f, -5.042917f, -4.5604167f, 1.4833333f, 0.7025f, 5.5645833f).texOffs(224, 28).addBox(-27.016666f, -5.09335f, -4.48625f, 1.4833333f, 0.6847f, 5.46075f).texOffs(239, 28).addBox(-28.5f, -5.1437836f, -4.412083f, 1.4833333f, 0.6669f, 5.356917f).texOffs(45, 36).addBox(27.8f, -9.0f, -1.5f, 0.5f, 5.0f, 0.5f).texOffs(48, 36).addBox(-28.3f, -9.0f, -1.5f, 0.5f, 5.0f, 0.5f), PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("vtail0", CubeListBuilder.create().texOffs(62, 0).addBox(-0.3f, -7.4f, -4.4f, 0.6f, 7.4f, 4.8f), PartPose.offsetAndRotation((float)0.0f, (float)-2.4f, (float)20.6f, (float)0.0f, (float)0.0f, (float)0.72f));
-        partDefinition2.addOrReplaceChild("vtail1", CubeListBuilder.create().texOffs(74, 0).addBox(-0.3f, -7.4f, -4.4f, 0.6f, 7.4f, 4.8f), PartPose.offsetAndRotation((float)0.0f, (float)-2.4f, (float)20.6f, (float)0.0f, (float)0.0f, (float)-0.72f));
-        partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(60, 36).addBox(-4.5f, -0.65f, -0.3f, 9.0f, 1.3f, 0.5f).texOffs(105, 0).addBox(-0.65f, -4.5f, -0.2f, 1.3f, 9.0f, 0.5f).texOffs(51, 36).addBox(-1.0f, -1.0f, -0.9f, 2.0f, 2.0f, 2.0f), PartPose.offset((float)0.0f, (float)-2.0f, (float)24.9f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition createLeleka100() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      PartDefinition var2 = var1.addOrReplaceChild(
+         "body",
+         CubeListBuilder.create()
+            .texOffs(13, 36)
+            .addBox(-1.3F, -3.3F, -13.0F, 2.6F, 3.4F, 2.6F)
+            .texOffs(192, 19)
+            .addBox(-1.7F, -3.9F, -10.4F, 3.4F, 4.0F, 3.2F)
+            .texOffs(0, 0)
+            .addBox(-1.9F, -4.2F, -7.2F, 3.8F, 4.4F, 13.0F)
+            .texOffs(86, 0)
+            .addBox(-1.4F, -3.6F, 5.8F, 2.8F, 3.2F, 6.0F)
+            .texOffs(35, 0)
+            .addBox(-0.9F, -3.0F, 11.8F, 1.8F, 2.2F, 11.0F)
+            .texOffs(0, 36)
+            .addBox(-1.3F, 0.0F, -11.5F, 2.6F, 2.5F, 3.2F)
+            .texOffs(36, 36)
+            .addBox(-0.6F, -3.0F, 20.0F, 1.2F, 2.2F, 2.4F)
+            .texOffs(25, 36)
+            .addBox(-1.0F, -3.1F, 21.0F, 2.0F, 2.2F, 3.0F)
+            .texOffs(110, 0)
+            .addBox(1.8F, -4.2864165F, -5.672917F, 1.4833333F, 0.9695F, 7.122083F)
+            .texOffs(148, 0)
+            .addBox(3.2833333F, -4.33685F, -5.59875F, 1.4833333F, 0.9517F, 7.01825F)
+            .texOffs(186, 0)
+            .addBox(4.766667F, -4.3872833F, -5.5245833F, 1.4833333F, 0.9339F, 6.914417F)
+            .texOffs(204, 0)
+            .addBox(6.25F, -4.4377165F, -5.4504166F, 1.4833333F, 0.9161F, 6.810583F)
+            .texOffs(222, 0)
+            .addBox(7.733333F, -4.48815F, -5.37625F, 1.4833333F, 0.8983F, 6.70675F)
+            .texOffs(0, 19)
+            .addBox(9.216666F, -4.5385833F, -5.3020835F, 1.4833333F, 0.8805F, 6.6029167F)
+            .texOffs(90, 19)
+            .addBox(10.7F, -4.5890164F, -5.2279167F, 1.4833333F, 0.8627F, 6.4990835F)
+            .texOffs(107, 19)
+            .addBox(12.183333F, -4.63945F, -5.15375F, 1.4833333F, 0.8449F, 6.39525F)
+            .texOffs(124, 19)
+            .addBox(13.666667F, -4.689883F, -5.079583F, 1.4833333F, 0.8271F, 6.2914166F)
+            .texOffs(207, 19)
+            .addBox(15.15F, -4.740317F, -5.005417F, 1.4833333F, 0.8093F, 6.1875834F)
+            .texOffs(224, 19)
+            .addBox(16.633333F, -4.79075F, -4.93125F, 1.4833333F, 0.7915F, 6.08375F)
+            .texOffs(34, 28)
+            .addBox(18.116667F, -4.841183F, -4.8570833F, 1.4833333F, 0.7737F, 5.9799166F)
+            .texOffs(50, 28)
+            .addBox(19.6F, -4.891617F, -4.7829165F, 1.4833333F, 0.7559F, 5.8760834F)
+            .texOffs(66, 28)
+            .addBox(21.083334F, -4.94205F, -4.70875F, 1.4833333F, 0.7381F, 5.77225F)
+            .texOffs(82, 28)
+            .addBox(22.566668F, -4.992483F, -4.6345835F, 1.4833333F, 0.7203F, 5.6684165F)
+            .texOffs(98, 28)
+            .addBox(24.05F, -5.042917F, -4.5604167F, 1.4833333F, 0.7025F, 5.5645833F)
+            .texOffs(194, 28)
+            .addBox(25.533333F, -5.09335F, -4.48625F, 1.4833333F, 0.6847F, 5.46075F)
+            .texOffs(209, 28)
+            .addBox(27.016666F, -5.1437836F, -4.412083F, 1.4833333F, 0.6669F, 5.356917F)
+            .texOffs(129, 0)
+            .addBox(-3.2833333F, -4.2864165F, -5.672917F, 1.4833333F, 0.9695F, 7.122083F)
+            .texOffs(167, 0)
+            .addBox(-4.766667F, -4.33685F, -5.59875F, 1.4833333F, 0.9517F, 7.01825F)
+            .texOffs(18, 19)
+            .addBox(-6.25F, -4.3872833F, -5.5245833F, 1.4833333F, 0.9339F, 6.914417F)
+            .texOffs(36, 19)
+            .addBox(-7.733333F, -4.4377165F, -5.4504166F, 1.4833333F, 0.9161F, 6.810583F)
+            .texOffs(54, 19)
+            .addBox(-9.216666F, -4.48815F, -5.37625F, 1.4833333F, 0.8983F, 6.70675F)
+            .texOffs(72, 19)
+            .addBox(-10.7F, -4.5385833F, -5.3020835F, 1.4833333F, 0.8805F, 6.6029167F)
+            .texOffs(141, 19)
+            .addBox(-12.183333F, -4.5890164F, -5.2279167F, 1.4833333F, 0.8627F, 6.4990835F)
+            .texOffs(158, 19)
+            .addBox(-13.666667F, -4.63945F, -5.15375F, 1.4833333F, 0.8449F, 6.39525F)
+            .texOffs(175, 19)
+            .addBox(-15.15F, -4.689883F, -5.079583F, 1.4833333F, 0.8271F, 6.2914166F)
+            .texOffs(0, 28)
+            .addBox(-16.633333F, -4.740317F, -5.005417F, 1.4833333F, 0.8093F, 6.1875834F)
+            .texOffs(17, 28)
+            .addBox(-18.116667F, -4.79075F, -4.93125F, 1.4833333F, 0.7915F, 6.08375F)
+            .texOffs(114, 28)
+            .addBox(-19.6F, -4.841183F, -4.8570833F, 1.4833333F, 0.7737F, 5.9799166F)
+            .texOffs(130, 28)
+            .addBox(-21.083334F, -4.891617F, -4.7829165F, 1.4833333F, 0.7559F, 5.8760834F)
+            .texOffs(146, 28)
+            .addBox(-22.566668F, -4.94205F, -4.70875F, 1.4833333F, 0.7381F, 5.77225F)
+            .texOffs(162, 28)
+            .addBox(-24.05F, -4.992483F, -4.6345835F, 1.4833333F, 0.7203F, 5.6684165F)
+            .texOffs(178, 28)
+            .addBox(-25.533333F, -5.042917F, -4.5604167F, 1.4833333F, 0.7025F, 5.5645833F)
+            .texOffs(224, 28)
+            .addBox(-27.016666F, -5.09335F, -4.48625F, 1.4833333F, 0.6847F, 5.46075F)
+            .texOffs(239, 28)
+            .addBox(-28.5F, -5.1437836F, -4.412083F, 1.4833333F, 0.6669F, 5.356917F)
+            .texOffs(45, 36)
+            .addBox(27.8F, -9.0F, -1.5F, 0.5F, 5.0F, 0.5F)
+            .texOffs(48, 36)
+            .addBox(-28.3F, -9.0F, -1.5F, 0.5F, 5.0F, 0.5F),
+         PartPose.offset(0.0F, -3.0F, 0.0F)
+      );
+      var2.addOrReplaceChild(
+         "vtail0",
+         CubeListBuilder.create().texOffs(62, 0).addBox(-0.3F, -7.4F, -4.4F, 0.6F, 7.4F, 4.8F),
+         PartPose.offsetAndRotation(0.0F, -2.4F, 20.6F, 0.0F, 0.0F, 0.72F)
+      );
+      var2.addOrReplaceChild(
+         "vtail1",
+         CubeListBuilder.create().texOffs(74, 0).addBox(-0.3F, -7.4F, -4.4F, 0.6F, 7.4F, 4.8F),
+         PartPose.offsetAndRotation(0.0F, -2.4F, 20.6F, 0.0F, 0.0F, -0.72F)
+      );
+      var2.addOrReplaceChild(
+         "propeller",
+         CubeListBuilder.create()
+            .texOffs(60, 36)
+            .addBox(-4.5F, -0.65F, -0.3F, 9.0F, 1.3F, 0.5F)
+            .texOffs(105, 0)
+            .addBox(-0.65F, -4.5F, -0.2F, 1.3F, 9.0F, 0.5F)
+            .texOffs(51, 36)
+            .addBox(-1.0F, -1.0F, -0.9F, 2.0F, 2.0F, 2.0F),
+         PartPose.offset(0.0F, -2.0F, 24.9F)
+      );
+      return LayerDefinition.create(var0, 256, 256);
+   }
 
-    public static LayerDefinition createShark() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-2.7f, -6.1f, -15.5f, 5.4f, 6.4f, 12.5f).texOffs(37, 0).addBox(-2.9f, -6.5f, -3.0f, 5.8f, 6.7f, 9.0f).texOffs(68, 0).addBox(-2.1f, -5.3f, 6.0f, 4.2f, 4.5f, 7.2f).texOffs(92, 0).addBox(-1.1f, -3.9f, 13.2f, 2.2f, 2.2f, 8.0f).texOffs(168, 31).addBox(-1.7f, 0.3f, -12.4f, 3.4f, 3.4f, 3.4f).texOffs(183, 31).addBox(-0.8f, -7.4f, -5.5f, 1.6f, 1.2f, 5.0f).texOffs(119, 0).addBox(2.4f, -3.7786374f, -5.401875f, 1.475f, 1.243525f, 8.529375f).texOffs(163, 0).addBox(3.875f, -3.8391125f, -4.885625f, 1.475f, 1.216975f, 8.308125f).texOffs(184, 0).addBox(5.35f, -3.8995874f, -4.369375f, 1.475f, 1.190425f, 8.086875f).texOffs(0, 20).addBox(6.825f, -3.9600625f, -3.853125f, 1.475f, 1.163875f, 7.865625f).texOffs(66, 20).addBox(8.3f, -4.0205374f, -3.336875f, 1.475f, 1.137325f, 7.644375f).texOffs(106, 20).addBox(9.775f, -4.0810127f, -2.820625f, 1.475f, 1.110775f, 7.423125f).texOffs(125, 20).addBox(11.25f, -4.1414876f, -2.304375f, 1.475f, 1.084225f, 7.201875f).texOffs(182, 20).addBox(12.725f, -4.2019625f, -1.788125f, 1.475f, 1.057675f, 6.980625f).texOffs(218, 20).addBox(14.2f, -4.2624373f, -1.271875f, 1.475f, 1.031125f, 6.759375f).texOffs(236, 20).addBox(15.675f, -4.3229127f, -0.755625f, 1.475f, 1.004575f, 6.538125f).texOffs(36, 31).addBox(17.15f, -4.3833876f, -0.239375f, 1.475f, 0.978025f, 6.316875f).texOffs(53, 31).addBox(18.625f, -4.4438624f, 0.276875f, 1.475f, 0.951475f, 6.095625f).texOffs(104, 31).addBox(20.1f, -4.5043373f, 0.793125f, 1.475f, 0.924925f, 5.874375f).texOffs(120, 31).addBox(21.575f, -4.5648127f, 1.309375f, 1.475f, 0.898375f, 5.653125f).texOffs(198, 31).addBox(23.05f, -4.6252875f, 1.825625f, 1.475f, 0.871825f, 5.431875f).texOffs(213, 31).addBox(24.525f, -4.6857624f, 2.341875f, 1.475f, 0.845275f, 5.210625f).texOffs(141, 0).addBox(-3.875f, -3.7786374f, -5.401875f, 1.475f, 1.243525f, 8.529375f).texOffs(205, 0).addBox(-5.35f, -3.8391125f, -4.885625f, 1.475f, 1.216975f, 8.308125f).texOffs(226, 0).addBox(-6.825f, -3.8995874f, -4.369375f, 1.475f, 1.190425f, 8.086875f).texOffs(20, 20).addBox(-8.3f, -3.9600625f, -3.853125f, 1.475f, 1.163875f, 7.865625f).texOffs(86, 20).addBox(-9.775f, -4.0205374f, -3.336875f, 1.475f, 1.137325f, 7.644375f).texOffs(144, 20).addBox(-11.25f, -4.0810127f, -2.820625f, 1.475f, 1.110775f, 7.423125f).texOffs(163, 20).addBox(-12.725f, -4.1414876f, -2.304375f, 1.475f, 1.084225f, 7.201875f).texOffs(200, 20).addBox(-14.2f, -4.2019625f, -1.788125f, 1.475f, 1.057675f, 6.980625f).texOffs(0, 31).addBox(-15.675f, -4.2624373f, -1.271875f, 1.475f, 1.031125f, 6.759375f).texOffs(18, 31).addBox(-17.15f, -4.3229127f, -0.755625f, 1.475f, 1.004575f, 6.538125f).texOffs(70, 31).addBox(-18.625f, -4.3833876f, -0.239375f, 1.475f, 0.978025f, 6.316875f).texOffs(87, 31).addBox(-20.1f, -4.4438624f, 0.276875f, 1.475f, 0.951475f, 6.095625f).texOffs(136, 31).addBox(-21.575f, -4.5043373f, 0.793125f, 1.475f, 0.924925f, 5.874375f).texOffs(152, 31).addBox(-23.05f, -4.5648127f, 1.309375f, 1.475f, 0.898375f, 5.653125f).texOffs(228, 31).addBox(-24.525f, -4.6252875f, 1.825625f, 1.475f, 0.871825f, 5.431875f).texOffs(0, 40).addBox(-26.0f, -4.6857624f, 2.341875f, 1.475f, 0.845275f, 5.210625f).texOffs(0, 100).addBox(-0.3f, -0.9f, 6.0f, 0.6f, 1.6f, 3.0f).texOffs(10, 100).addBox(-0.3f, -0.9f, 8.6f, 0.6f, 2.8f, 3.0f).texOffs(20, 100).addBox(-0.3f, -0.9f, 11.2f, 0.6f, 3.8f, 2.4f), PartPose.offset((float)0.0f, (float)-3.8f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("vtail0", CubeListBuilder.create().texOffs(40, 20).addBox(-0.3f, 0.0f, -2.6f, 0.6f, 4.2f, 5.4f).texOffs(15, 40).addBox(-0.3f, 4.2f, -0.8f, 0.6f, 3.4f, 3.6f), PartPose.offsetAndRotation((float)0.0f, (float)-2.9f, (float)18.0f, (float)0.0f, (float)0.0f, (float)-0.7f));
-        partDefinition2.addOrReplaceChild("vtail1", CubeListBuilder.create().texOffs(53, 20).addBox(-0.3f, 0.0f, -2.6f, 0.6f, 4.2f, 5.4f).texOffs(25, 40).addBox(-0.3f, 4.2f, -0.8f, 0.6f, 3.4f, 3.6f), PartPose.offsetAndRotation((float)0.0f, (float)-2.9f, (float)18.0f, (float)0.0f, (float)0.0f, (float)0.7f));
-        partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(44, 40).addBox(-5.0f, -0.65f, -0.3f, 10.0f, 1.3f, 0.5f).texOffs(114, 0).addBox(-0.65f, -5.0f, -0.2f, 1.3f, 10.0f, 0.5f).texOffs(35, 40).addBox(-1.0f, -1.0f, -0.9f, 2.0f, 2.0f, 2.0f), PartPose.offset((float)0.0f, (float)-2.9f, (float)21.8f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
-    }
+   public static LayerDefinition createShark() {
+      MeshDefinition var0 = new MeshDefinition();
+      PartDefinition var1 = var0.getRoot();
+      PartDefinition var2 = var1.addOrReplaceChild(
+         "body",
+         CubeListBuilder.create()
+            .texOffs(0, 0)
+            .addBox(-2.7F, -6.1F, -15.5F, 5.4F, 6.4F, 12.5F)
+            .texOffs(37, 0)
+            .addBox(-2.9F, -6.5F, -3.0F, 5.8F, 6.7F, 9.0F)
+            .texOffs(68, 0)
+            .addBox(-2.1F, -5.3F, 6.0F, 4.2F, 4.5F, 7.2F)
+            .texOffs(92, 0)
+            .addBox(-1.1F, -3.9F, 13.2F, 2.2F, 2.2F, 8.0F)
+            .texOffs(168, 31)
+            .addBox(-1.7F, 0.3F, -12.4F, 3.4F, 3.4F, 3.4F)
+            .texOffs(183, 31)
+            .addBox(-0.8F, -7.4F, -5.5F, 1.6F, 1.2F, 5.0F)
+            .texOffs(119, 0)
+            .addBox(2.4F, -3.7786374F, -5.401875F, 1.475F, 1.243525F, 8.529375F)
+            .texOffs(163, 0)
+            .addBox(3.875F, -3.8391125F, -4.885625F, 1.475F, 1.216975F, 8.308125F)
+            .texOffs(184, 0)
+            .addBox(5.35F, -3.8995874F, -4.369375F, 1.475F, 1.190425F, 8.086875F)
+            .texOffs(0, 20)
+            .addBox(6.825F, -3.9600625F, -3.853125F, 1.475F, 1.163875F, 7.865625F)
+            .texOffs(66, 20)
+            .addBox(8.3F, -4.0205374F, -3.336875F, 1.475F, 1.137325F, 7.644375F)
+            .texOffs(106, 20)
+            .addBox(9.775F, -4.0810127F, -2.820625F, 1.475F, 1.110775F, 7.423125F)
+            .texOffs(125, 20)
+            .addBox(11.25F, -4.1414876F, -2.304375F, 1.475F, 1.084225F, 7.201875F)
+            .texOffs(182, 20)
+            .addBox(12.725F, -4.2019625F, -1.788125F, 1.475F, 1.057675F, 6.980625F)
+            .texOffs(218, 20)
+            .addBox(14.2F, -4.2624373F, -1.271875F, 1.475F, 1.031125F, 6.759375F)
+            .texOffs(236, 20)
+            .addBox(15.675F, -4.3229127F, -0.755625F, 1.475F, 1.004575F, 6.538125F)
+            .texOffs(36, 31)
+            .addBox(17.15F, -4.3833876F, -0.239375F, 1.475F, 0.978025F, 6.316875F)
+            .texOffs(53, 31)
+            .addBox(18.625F, -4.4438624F, 0.276875F, 1.475F, 0.951475F, 6.095625F)
+            .texOffs(104, 31)
+            .addBox(20.1F, -4.5043373F, 0.793125F, 1.475F, 0.924925F, 5.874375F)
+            .texOffs(120, 31)
+            .addBox(21.575F, -4.5648127F, 1.309375F, 1.475F, 0.898375F, 5.653125F)
+            .texOffs(198, 31)
+            .addBox(23.05F, -4.6252875F, 1.825625F, 1.475F, 0.871825F, 5.431875F)
+            .texOffs(213, 31)
+            .addBox(24.525F, -4.6857624F, 2.341875F, 1.475F, 0.845275F, 5.210625F)
+            .texOffs(141, 0)
+            .addBox(-3.875F, -3.7786374F, -5.401875F, 1.475F, 1.243525F, 8.529375F)
+            .texOffs(205, 0)
+            .addBox(-5.35F, -3.8391125F, -4.885625F, 1.475F, 1.216975F, 8.308125F)
+            .texOffs(226, 0)
+            .addBox(-6.825F, -3.8995874F, -4.369375F, 1.475F, 1.190425F, 8.086875F)
+            .texOffs(20, 20)
+            .addBox(-8.3F, -3.9600625F, -3.853125F, 1.475F, 1.163875F, 7.865625F)
+            .texOffs(86, 20)
+            .addBox(-9.775F, -4.0205374F, -3.336875F, 1.475F, 1.137325F, 7.644375F)
+            .texOffs(144, 20)
+            .addBox(-11.25F, -4.0810127F, -2.820625F, 1.475F, 1.110775F, 7.423125F)
+            .texOffs(163, 20)
+            .addBox(-12.725F, -4.1414876F, -2.304375F, 1.475F, 1.084225F, 7.201875F)
+            .texOffs(200, 20)
+            .addBox(-14.2F, -4.2019625F, -1.788125F, 1.475F, 1.057675F, 6.980625F)
+            .texOffs(0, 31)
+            .addBox(-15.675F, -4.2624373F, -1.271875F, 1.475F, 1.031125F, 6.759375F)
+            .texOffs(18, 31)
+            .addBox(-17.15F, -4.3229127F, -0.755625F, 1.475F, 1.004575F, 6.538125F)
+            .texOffs(70, 31)
+            .addBox(-18.625F, -4.3833876F, -0.239375F, 1.475F, 0.978025F, 6.316875F)
+            .texOffs(87, 31)
+            .addBox(-20.1F, -4.4438624F, 0.276875F, 1.475F, 0.951475F, 6.095625F)
+            .texOffs(136, 31)
+            .addBox(-21.575F, -4.5043373F, 0.793125F, 1.475F, 0.924925F, 5.874375F)
+            .texOffs(152, 31)
+            .addBox(-23.05F, -4.5648127F, 1.309375F, 1.475F, 0.898375F, 5.653125F)
+            .texOffs(228, 31)
+            .addBox(-24.525F, -4.6252875F, 1.825625F, 1.475F, 0.871825F, 5.431875F)
+            .texOffs(0, 40)
+            .addBox(-26.0F, -4.6857624F, 2.341875F, 1.475F, 0.845275F, 5.210625F)
+            .texOffs(0, 100)
+            .addBox(-0.3F, -0.9F, 6.0F, 0.6F, 1.6F, 3.0F)
+            .texOffs(10, 100)
+            .addBox(-0.3F, -0.9F, 8.6F, 0.6F, 2.8F, 3.0F)
+            .texOffs(20, 100)
+            .addBox(-0.3F, -0.9F, 11.2F, 0.6F, 3.8F, 2.4F),
+         PartPose.offset(0.0F, -3.8F, 0.0F)
+      );
+      var2.addOrReplaceChild(
+         "vtail0",
+         CubeListBuilder.create().texOffs(40, 20).addBox(-0.3F, 0.0F, -2.6F, 0.6F, 4.2F, 5.4F).texOffs(15, 40).addBox(-0.3F, 4.2F, -0.8F, 0.6F, 3.4F, 3.6F),
+         PartPose.offsetAndRotation(0.0F, -2.9F, 18.0F, 0.0F, 0.0F, -0.7F)
+      );
+      var2.addOrReplaceChild(
+         "vtail1",
+         CubeListBuilder.create().texOffs(53, 20).addBox(-0.3F, 0.0F, -2.6F, 0.6F, 4.2F, 5.4F).texOffs(25, 40).addBox(-0.3F, 4.2F, -0.8F, 0.6F, 3.4F, 3.6F),
+         PartPose.offsetAndRotation(0.0F, -2.9F, 18.0F, 0.0F, 0.0F, 0.7F)
+      );
+      var2.addOrReplaceChild(
+         "propeller",
+         CubeListBuilder.create()
+            .texOffs(44, 40)
+            .addBox(-5.0F, -0.65F, -0.3F, 10.0F, 1.3F, 0.5F)
+            .texOffs(114, 0)
+            .addBox(-0.65F, -5.0F, -0.2F, 1.3F, 10.0F, 0.5F)
+            .texOffs(35, 40)
+            .addBox(-1.0F, -1.0F, -0.9F, 2.0F, 2.0F, 2.0F),
+         PartPose.offset(0.0F, -2.9F, 21.8F)
+      );
+      return LayerDefinition.create(var0, 256, 256);
+   }
 }
-

@@ -1,37 +1,25 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  io.netty.buffer.ByteBuf
- *  net.minecraft.network.codec.StreamCodec
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload$Type
- *  net.minecraft.resources.ResourceLocation
- */
 package com.rbxlu.airsystem.chuika;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.ResourceLocation;
 
-public record JamPayload(int netId, float level) implements CustomPacketPayload
-{
-    public static final CustomPacketPayload.Type<JamPayload> TYPE = new CustomPacketPayload.Type(ResourceLocation.fromNamespaceAndPath((String)"airwar_chuika", (String)"jam"));
-    public static final StreamCodec<ByteBuf, JamPayload> CODEC = new StreamCodec<ByteBuf, JamPayload>(){
+public record JamPayload(int netId, float level) implements CustomPacketPayload {
+   public static final Type<JamPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("airwar_chuika", "jam"));
+   public static final StreamCodec<ByteBuf, JamPayload> CODEC = new StreamCodec<ByteBuf, JamPayload>() {
+      public JamPayload decode(ByteBuf var1) {
+         return new JamPayload(var1.readInt(), var1.readFloat());
+      }
 
-        public JamPayload decode(ByteBuf byteBuf) {
-            return new JamPayload(byteBuf.readInt(), byteBuf.readFloat());
-        }
+      public void encode(ByteBuf var1, JamPayload var2) {
+         var1.writeInt(var2.netId());
+         var1.writeFloat(var2.level());
+      }
+   };
 
-        public void encode(ByteBuf byteBuf, JamPayload jamPayload) {
-            byteBuf.writeInt(jamPayload.netId());
-            byteBuf.writeFloat(jamPayload.level());
-        }
-    };
-
-    public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-        return TYPE;
-    }
+   public Type<? extends CustomPacketPayload> type() {
+      return TYPE;
+   }
 }
-

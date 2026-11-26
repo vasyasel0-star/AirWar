@@ -1,46 +1,36 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.rbxlu.airsystem.client;
 
-import com.rbxlu.airsystem.client.AirSystemClientConfig;
-import com.rbxlu.airsystem.client.FreeLook;
-
 final class FreeLookAssist {
-    private static boolean forward;
+   private static boolean forward;
 
-    private FreeLookAssist() {
-    }
+   private FreeLookAssist() {
+   }
 
-    static void tick(int n, int n2, double d, double d2) {
-        forward = (n & 1) != 0;
-        FreeLook.tick(n, n2, d, d2);
-    }
+   static void tick(int var0, int var1, double var2, double var4) {
+      forward = (var0 & 1) != 0;
+      FreeLook.tick(var0, var1, var2, var4);
+   }
 
-    /*
-     * WARNING - Removed try catching itself - possible behaviour change.
-     */
-    static void advance(double d, double d2, double d3, double d4) {
-        double d5 = AirSystemClientConfig.wAssist();
-        double d6 = 1.0 + (d5 - 1.0) * 0.27;
-        if (!forward || d5 <= 1.0001) {
-            FreeLook.advance(d, d2, d3, d4);
-            return;
-        }
-        double d7 = d4 * d6;
-        double d8 = d3 > 1.0E-4 && d7 > 1.0E-4 ? d / (d3 * d7) : 0.0;
-        d8 = Math.max(-1.0, Math.min(1.0, d8));
-        double d9 = FreeLook.padYaw;
-        double d10 = FreeLook.yawSpeed;
-        try {
-            FreeLook.padYaw = d9 + d8;
-            FreeLook.yawSpeed = Math.min(1.0, d10 * d6);
-            FreeLook.advance(d, d2, d3, d7);
-        }
-        finally {
-            FreeLook.padYaw = d9;
-            FreeLook.yawSpeed = d10;
-        }
-    }
+   static void advance(double var0, double var2, double var4, double var6) {
+      double var8 = (double)AirSystemClientConfig.wAssist();
+      double var10 = 1.0 + (var8 - 1.0) * 0.27;
+      if (forward && !(var8 <= 1.0001)) {
+         double var12 = var6 * var10;
+         double var14 = var4 > 1.0E-4 && var12 > 1.0E-4 ? var0 / (var4 * var12) : 0.0;
+         var14 = Math.max(-1.0, Math.min(1.0, var14));
+         double var16 = FreeLook.padYaw;
+         double var18 = FreeLook.yawSpeed;
+
+         try {
+            FreeLook.padYaw = var16 + var14;
+            FreeLook.yawSpeed = Math.min(1.0, var18 * var10);
+            FreeLook.advance(var0, var2, var4, var12);
+         } finally {
+            FreeLook.padYaw = var16;
+            FreeLook.yawSpeed = var18;
+         }
+      } else {
+         FreeLook.advance(var0, var2, var4, var6);
+      }
+   }
 }
-

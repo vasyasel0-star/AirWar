@@ -1,43 +1,12 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.serialization.DynamicOps
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.HolderLookup$Provider
- *  net.minecraft.core.Vec3i
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.nbt.NbtOps
- *  net.minecraft.network.protocol.Packet
- *  net.minecraft.network.protocol.game.ClientGamePacketListener
- *  net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
- *  net.minecraft.util.Mth
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ItemLike
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.entity.BlockEntityType
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.content.drone;
 
-import com.mojang.serialization.DynamicOps;
-import com.rbxlu.airsystem.content.drone.CargoStore;
-import com.rbxlu.airsystem.content.drone.DroneBlock;
-import com.rbxlu.airsystem.content.drone.DroneFit;
-import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModItems;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Vec3i;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -50,122 +19,123 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.Vec3;
 
-public class DroneBlockEntity
-extends BlockEntity {
-    private DroneKind kind = DroneKind.SHAHED_136;
-    private DroneFit fit = DroneFit.complete(DroneKind.SHAHED_136);
-    private BlockPos target = BlockPos.ZERO;
+public class DroneBlockEntity extends BlockEntity {
+   private DroneKind kind = DroneKind.SHAHED_136;
+   private DroneFit fit = DroneFit.complete(DroneKind.SHAHED_136);
+   private BlockPos target = BlockPos.ZERO;
 
-    public DroneBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super((BlockEntityType)ModBlockEntities.DRONE.get(), blockPos, blockState);
-    }
+   public DroneBlockEntity(BlockPos var1, BlockState var2) {
+      super((BlockEntityType)ModBlockEntities.DRONE.get(), var1, var2);
+   }
 
-    public DroneKind getKind() {
-        return this.kind;
-    }
+   public DroneKind getKind() {
+      return this.kind;
+   }
 
-    public void setKind(DroneKind droneKind) {
-        this.kind = droneKind;
-        this.setChanged();
-        this.sync();
-    }
+   public void setKind(DroneKind var1) {
+      this.kind = var1;
+      this.setChanged();
+      this.sync();
+   }
 
-    public DroneFit getFit() {
-        return this.fit;
-    }
+   public DroneFit getFit() {
+      return this.fit;
+   }
 
-    public void setFit(DroneFit droneFit) {
-        this.fit = droneFit;
-        this.setChanged();
-        this.sync();
-    }
+   public void setFit(DroneFit var1) {
+      this.fit = var1;
+      this.setChanged();
+      this.sync();
+   }
 
-    public boolean refuel(int n) {
-        if (n <= 0 || this.fit.fuel() >= n) {
-            return false;
-        }
-        this.setFit(this.fit.withFuel(n));
-        return true;
-    }
+   public boolean refuel(int var1) {
+      if (var1 > 0 && this.fit.fuel() < var1) {
+         this.setFit(this.fit.withFuel(var1));
+         return true;
+      } else {
+         return false;
+      }
+   }
 
-    public BlockPos getTarget() {
-        return this.target;
-    }
+   public BlockPos getTarget() {
+      return this.target;
+   }
 
-    public void setTarget(BlockPos blockPos) {
-        this.target = blockPos;
-        this.setChanged();
-    }
+   public void setTarget(BlockPos var1) {
+      this.target = var1;
+      this.setChanged();
+   }
 
-    public boolean hasTarget() {
-        return !BlockPos.ZERO.equals((Object)this.target);
-    }
+   public boolean hasTarget() {
+      return !BlockPos.ZERO.equals(this.target);
+   }
 
-    public ItemStack toItem() {
-        ItemStack itemStack = new ItemStack((ItemLike)ModItems.droneItem(this.kind).get());
-        itemStack.set((DataComponentType)ModDataComponents.DRONE_FIT.get(), (Object)this.fit);
-        return itemStack;
-    }
+   public ItemStack toItem() {
+      ItemStack var1 = new ItemStack((ItemLike)ModItems.droneItem(this.kind).get());
+      var1.set((DataComponentType)ModDataComponents.DRONE_FIT.get(), this.fit);
+      return var1;
+   }
 
-    public Vec3 launchPosition() {
-        return Vec3.atCenterOf((Vec3i)this.worldPosition).add(0.0, 0.6, 0.0);
-    }
+   public Vec3 launchPosition() {
+      return Vec3.atCenterOf(this.worldPosition).add(0.0, 0.6, 0.0);
+   }
 
-    public float launchYaw() {
-        return ((Direction)this.getBlockState().getValue((Property)DroneBlock.FACING)).toYRot();
-    }
+   public float launchYaw() {
+      return ((Direction)this.getBlockState().getValue(DroneBlock.FACING)).toYRot();
+   }
 
-    public float launchYaw(BlockPos blockPos) {
-        double d = (double)blockPos.getX() + 0.5 - ((double)this.worldPosition.getX() + 0.5);
-        double d2 = (double)blockPos.getZ() + 0.5 - ((double)this.worldPosition.getZ() + 0.5);
-        if (d == 0.0 && d2 == 0.0) {
-            Direction direction = (Direction)this.getBlockState().getValue((Property)DroneBlock.FACING);
-            return direction.toYRot();
-        }
-        return (float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f;
-    }
+   public float launchYaw(BlockPos var1) {
+      double var2 = (double)var1.getX() + 0.5 - ((double)this.worldPosition.getX() + 0.5);
+      double var4 = (double)var1.getZ() + 0.5 - ((double)this.worldPosition.getZ() + 0.5);
+      if (var2 == 0.0 && var4 == 0.0) {
+         Direction var6 = (Direction)this.getBlockState().getValue(DroneBlock.FACING);
+         return var6.toYRot();
+      } else {
+         return (float)(Mth.atan2(var4, var2) * (180.0 / Math.PI)) - 90.0F;
+      }
+   }
 
-    private void sync() {
-        if (this.level != null && !this.level.isClientSide) {
-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
-        }
-    }
+   private void sync() {
+      if (this.level != null && !this.level.isClientSide) {
+         this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+      }
+   }
 
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        CargoStore.loadBE(this, compoundTag, provider);
-        super.loadAdditional(compoundTag, provider);
-        this.kind = DroneKind.byId(compoundTag.getString("Kind"));
-        this.fit = compoundTag.contains("Fit") ? DroneFit.CODEC.parse((DynamicOps)NbtOps.INSTANCE, (Object)compoundTag.get("Fit")).result().orElseGet(() -> DroneFit.complete(this.kind)) : DroneFit.complete(this.kind);
-        this.target = new BlockPos(compoundTag.getInt("TargetX"), compoundTag.getInt("TargetY"), compoundTag.getInt("TargetZ"));
-    }
+   protected void loadAdditional(CompoundTag var1, Provider var2) {
+      CargoStore.loadBE(this, var1, var2);
+      super.loadAdditional(var1, var2);
+      this.kind = DroneKind.byId(var1.getString("Kind"));
+      this.fit = var1.contains("Fit")
+         ? DroneFit.CODEC.parse(NbtOps.INSTANCE, var1.get("Fit")).result().orElseGet(() -> DroneFit.complete(this.kind))
+         : DroneFit.complete(this.kind);
+      this.target = new BlockPos(var1.getInt("TargetX"), var1.getInt("TargetY"), var1.getInt("TargetZ"));
+   }
 
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        CargoStore.saveBE(this, compoundTag, provider);
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putString("Kind", this.kind.getId());
-        DroneFit.CODEC.encodeStart((DynamicOps)NbtOps.INSTANCE, (Object)this.fit).result().ifPresent(tag -> compoundTag.put("Fit", tag));
-        compoundTag.putInt("TargetX", this.target.getX());
-        compoundTag.putInt("TargetY", this.target.getY());
-        compoundTag.putInt("TargetZ", this.target.getZ());
-    }
+   protected void saveAdditional(CompoundTag var1, Provider var2) {
+      CargoStore.saveBE(this, var1, var2);
+      super.saveAdditional(var1, var2);
+      var1.putString("Kind", this.kind.getId());
+      DroneFit.CODEC.encodeStart(NbtOps.INSTANCE, this.fit).result().ifPresent(var1x -> var1.put("Fit", var1x));
+      var1.putInt("TargetX", this.target.getX());
+      var1.putInt("TargetY", this.target.getY());
+      var1.putInt("TargetZ", this.target.getZ());
+   }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = super.getUpdateTag(provider);
-        this.saveAdditional(compoundTag, provider);
-        return compoundTag;
-    }
+   public CompoundTag getUpdateTag(Provider var1) {
+      CompoundTag var2 = super.getUpdateTag(var1);
+      this.saveAdditional(var2, var1);
+      return var2;
+   }
 
-    @Nullable
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create((BlockEntity)this);
-    }
+   @Nullable
+   public Packet<ClientGamePacketListener> getUpdatePacket() {
+      return ClientboundBlockEntityDataPacket.create(this);
+   }
 
-    public void setRemoved() {
-        CargoStore.onRemoved(this);
-        super.setRemoved();
-    }
+   public void setRemoved() {
+      CargoStore.onRemoved(this);
+      super.setRemoved();
+   }
 }
-

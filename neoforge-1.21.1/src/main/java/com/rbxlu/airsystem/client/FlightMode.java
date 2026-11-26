@@ -1,22 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.systems.RenderSystem
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.resources.ResourceLocation
- *  net.neoforged.neoforge.client.event.ViewportEvent$ComputeCameraAngles
- *  org.lwjgl.glfw.GLFW
- */
 package com.rbxlu.airsystem.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.rbxlu.airsystem.chuika.JamClient;
-import com.rbxlu.airsystem.client.ArcadeBank;
-import com.rbxlu.airsystem.client.ClientDroneStore;
-import com.rbxlu.airsystem.client.ClientTelemetry;
-import com.rbxlu.airsystem.client.FeedCamExt;
-import com.rbxlu.airsystem.client.MouseAcro;
 import com.rbxlu.airsystem.content.drone.CargoStore;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.util.RC;
@@ -24,366 +9,393 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles;
 import org.lwjgl.glfw.GLFW;
 
 public final class FlightMode {
-    public static int mode = 2;
-    public static boolean cursorHidden = false;
-    public static float cameraPitch = 0.0f;
-    public static final int INPUT_ANGLE = 256;
-    public static final int INPUT_ARCADE = 512;
-    public static final int HEAD_FLAG = Integer.MIN_VALUE;
-    public static final int YAW_SHIFT = 10;
-    public static final int PITCH_SHIFT = 21;
-    public static final float PITCH_LIMIT = 85.0f;
-    private static final int GLFW_CURSOR = 208897;
-    private static final int CURSOR_NORMAL = 212993;
-    private static final int CURSOR_DISABLED = 212995;
-    private static final long FRESH_NS = 300000000L;
-    private static boolean wasAltDown;
-    private static boolean haveLast;
-    private static double lastX;
-    private static double lastY;
-    static float headYaw;
-    static float headPitch;
-    private static boolean headInit;
-    private static boolean headActive;
-    private static double pendingDx;
-    public static int feedNetId;
-    private static Method netIdMethod;
-    private static long lastApplyNs;
-    private static long lastScreenNs;
-    private static Method sensMethod;
-    private static Method mcGet;
-    private static Field optionsField;
-    private static Method optGet;
-    private static boolean sensFailed;
-    private static ResourceLocation texBladeL;
-    private static ResourceLocation texBladeR;
-    private static ResourceLocation texWarhead;
+   public static int mode = 2;
+   public static boolean cursorHidden = false;
+   public static float cameraPitch = 0.0F;
+   public static final int INPUT_ANGLE = 256;
+   public static final int INPUT_ARCADE = 512;
+   public static final int HEAD_FLAG = Integer.MIN_VALUE;
+   public static final int YAW_SHIFT = 10;
+   public static final int PITCH_SHIFT = 21;
+   public static final float PITCH_LIMIT = 85.0F;
+   private static final int GLFW_CURSOR = 208897;
+   private static final int CURSOR_NORMAL = 212993;
+   private static final int CURSOR_DISABLED = 212995;
+   private static final long FRESH_NS = 300000000L;
+   private static boolean wasAltDown;
+   private static boolean haveLast;
+   private static double lastX;
+   private static double lastY;
+   static float headYaw;
+   static float headPitch;
+   private static boolean headInit;
+   private static boolean headActive;
+   private static double pendingDx;
+   public static int feedNetId = -1;
+   private static Method netIdMethod;
+   private static long lastApplyNs;
+   private static long lastScreenNs;
+   private static Method sensMethod;
+   private static Method mcGet;
+   private static Field optionsField;
+   private static Method optGet;
+   private static boolean sensFailed;
+   private static ResourceLocation texBladeL;
+   private static ResourceLocation texBladeR;
+   private static ResourceLocation texWarhead;
 
-    private FlightMode() {
-    }
+   private FlightMode() {
+   }
 
-    public static boolean next() {
-        if (mode == 2) {
-            mode = 1;
-        }
-        if (!MouseAcro.enabled) {
-            MouseAcro.enabled = true;
-            MouseAcro.reset();
-            return false;
-        }
-        MouseAcro.enabled = false;
-        mode = 2;
-        return true;
-    }
+   public static boolean next() {
+      if (mode == 2) {
+         mode = 1;
+      }
 
-    public static float getCameraPitch(float f) {
-        return mode == 2 ? 0.0f : f;
-    }
+      if (!MouseAcro.enabled) {
+         MouseAcro.enabled = true;
+         MouseAcro.reset();
+         return false;
+      } else {
+         MouseAcro.enabled = false;
+         mode = 2;
+         return true;
+      }
+   }
 
-    public static String angleKey() {
-        return mode == 2 ? "screen.airwar.feed.mode_arcade" : "screen.airwar.feed.mode_acro";
-    }
+   public static float getCameraPitch(float var0) {
+      return mode == 2 ? 0.0F : var0;
+   }
 
-    private static boolean fresh() {
-        long l = System.nanoTime();
-        return headInit && headActive && mode == 2 && l - lastApplyNs < 300000000L && l - lastScreenNs < 300000000L;
-    }
+   public static String angleKey() {
+      return mode == 2 ? "screen.airwar.feed.mode_arcade" : "screen.airwar.feed.mode_acro";
+   }
 
-    private static float wrap360(float f) {
-        return (f %= 360.0f) < 0.0f ? f + 360.0f : f;
-    }
+   private static boolean fresh() {
+      long var0 = System.nanoTime();
+      return headInit && headActive && mode == 2 && var0 - lastApplyNs < 300000000L && var0 - lastScreenNs < 300000000L;
+   }
 
-    private static double degPerPixel() {
-        double d = 0.5;
-        if (!sensFailed) {
-            Object object;
-            try {
-                if (sensMethod == null) {
-                    object = Class.forName("net.minecraft.client.Minecraft");
-                    mcGet = RC.getMethod(object, "getInstance", new Class[0]);
-                    optionsField = RC.getField(object, "options");
-                    sensMethod = RC.getMethod(optionsField.getType(), "sensitivity", new Class[0]);
-                    optGet = RC.getMethod(sensMethod.getReturnType(), "get", new Class[0]);
-                }
-                object = optionsField.get(mcGet.invoke(null, new Object[0]));
-                d = ((Number)optGet.invoke(sensMethod.invoke(object, new Object[0]), new Object[0])).doubleValue();
+   private static float wrap360(float var0) {
+      var0 %= 360.0F;
+      return var0 < 0.0F ? var0 + 360.0F : var0;
+   }
+
+   private static double degPerPixel() {
+      double var0 = 0.5;
+      if (!sensFailed) {
+         try {
+            if (sensMethod == null) {
+               Class var2 = Class.forName("net.minecraft.client.Minecraft");
+               mcGet = RC.getMethod(var2, "getInstance", new Class[0]);
+               optionsField = RC.getField(var2, "options");
+               sensMethod = RC.getMethod(optionsField.getType(), "sensitivity", new Class[0]);
+               optGet = RC.getMethod(sensMethod.getReturnType(), "get", new Class[0]);
             }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                object = throwable;
-                sensFailed = true;
+
+            Object var5 = optionsField.get(mcGet.invoke(null));
+            var0 = ((Number)optGet.invoke(sensMethod.invoke(var5))).doubleValue();
+         } catch (Throwable var4) {
+            RC.log(var4);
+            sensFailed = true;
+         }
+      }
+
+      double var6 = var0 * 0.6 + 0.2;
+      return var6 * var6 * var6 * 8.0 * 0.15;
+   }
+
+   private static void poll(long var0) {
+      if (!FeedCamExt.skipPoll(var0)) {
+         if (!JamClient.locked()) {
+            boolean var2 = GLFW.glfwGetInputMode(var0, 208897) == 212995;
+            boolean var3 = GLFW.glfwGetKey(var0, 342) == 1 || GLFW.glfwGetKey(var0, 346) == 1;
+            if (var3 && !wasAltDown) {
+               var2 = !var2;
+               GLFW.glfwSetInputMode(var0, 208897, var2 ? 212995 : 212993);
+               haveLast = false;
             }
-        }
-        double d2 = d * 0.6 + 0.2;
-        return d2 * d2 * d2 * 8.0 * 0.15;
-    }
 
-    private static void poll(long l) {
-        boolean bl;
-        if (FeedCamExt.skipPoll(l)) {
-            return;
-        }
-        if (JamClient.locked()) {
-            return;
-        }
-        boolean bl2 = GLFW.glfwGetInputMode((long)l, (int)208897) == 212995;
-        boolean bl3 = bl = GLFW.glfwGetKey((long)l, (int)342) == 1 || GLFW.glfwGetKey((long)l, (int)346) == 1;
-        if (bl && !wasAltDown) {
-            bl2 = !bl2;
-            GLFW.glfwSetInputMode((long)l, (int)208897, (int)(bl2 ? 212995 : 212993));
-            haveLast = false;
-        }
-        wasAltDown = bl;
-        cursorHidden = bl2;
-        if (!bl2) {
-            haveLast = false;
-            return;
-        }
-        double[] dArray = new double[1];
-        double[] dArray2 = new double[1];
-        GLFW.glfwGetCursorPos((long)l, (double[])dArray, (double[])dArray2);
-        if (haveLast) {
-            double d = dArray[0] - lastX;
-            double d2 = dArray2[0] - lastY;
-            if (Math.abs(d) < 800.0 && Math.abs(d2) < 800.0 && !headActive) {
-                pendingDx += d;
-                MouseAcro.add(d, d2);
+            wasAltDown = var3;
+            cursorHidden = var2;
+            if (!var2) {
+               haveLast = false;
+            } else {
+               double[] var4 = new double[1];
+               double[] var5 = new double[1];
+               GLFW.glfwGetCursorPos(var0, var4, var5);
+               if (haveLast) {
+                  double var6 = var4[0] - lastX;
+                  double var8 = var5[0] - lastY;
+                  if (Math.abs(var6) < 800.0 && Math.abs(var8) < 800.0 && !headActive) {
+                     pendingDx += var6;
+                     MouseAcro.add(var6, var8);
+                  }
+
+                  if (Math.abs(var6) < 800.0 && Math.abs(var8) < 800.0 && headActive && mode == 2) {
+                     double var10 = degPerPixel();
+                     headYaw = wrap360(headYaw + (float)(var6 * var10));
+                     headPitch += (float)(var8 * var10);
+                     if (headPitch > 85.0F) {
+                        headPitch = 85.0F;
+                     }
+
+                     if (headPitch < -85.0F) {
+                        headPitch = -85.0F;
+                     }
+
+                     cameraPitch = headPitch;
+                  }
+               }
+
+               lastX = var4[0];
+               lastY = var5[0];
+               haveLast = true;
             }
-            if (Math.abs(d) < 800.0 && Math.abs(d2) < 800.0 && headActive && mode == 2) {
-                double d3 = FlightMode.degPerPixel();
-                headYaw = FlightMode.wrap360(headYaw + (float)(d * d3));
-                if ((headPitch += (float)(d2 * d3)) > 85.0f) {
-                    headPitch = 85.0f;
-                }
-                if (headPitch < -85.0f) {
-                    headPitch = -85.0f;
-                }
-                cameraPitch = headPitch;
-            }
-        }
-        lastX = dArray[0];
-        lastY = dArray2[0];
-        haveLast = true;
-    }
+         }
+      }
+   }
 
-    public static void screenTick() {
-        if (JamClient.locked()) {
-            return;
-        }
-        lastScreenNs = System.nanoTime();
-        long l = GLFW.glfwGetCurrentContext();
-        if (l != 0L) {
-            FlightMode.poll(l);
-        }
-    }
+   public static void screenTick() {
+      if (!JamClient.locked()) {
+         lastScreenNs = System.nanoTime();
+         long var0 = GLFW.glfwGetCurrentContext();
+         if (var0 != 0L) {
+            poll(var0);
+         }
+      }
+   }
 
-    private static boolean isQuad(Object object) {
-        if (!(object instanceof Enum)) {
-            return false;
-        }
-        String string = CargoStore.alias(((Enum)object).name());
-        return string.equals("FPV_SCOUT") || string.equals("FPV_7") || string.equals("FPV_10") || string.equals("STRIZH") || string.equals("QUEEN_HORNET") || string.equals("VAMPIRE");
-    }
+   private static boolean isQuad(Object var0) {
+      if (!(var0 instanceof Enum)) {
+         return false;
+      } else {
+         String var1 = CargoStore.alias(((Enum)var0).name());
+         return var1.equals("FPV_SCOUT")
+            || var1.equals("FPV_7")
+            || var1.equals("FPV_10")
+            || var1.equals("STRIZH")
+            || var1.equals("QUEEN_HORNET")
+            || var1.equals("VAMPIRE");
+      }
+   }
 
-    public static int apply(int n, float f, float f2, Object object, int n2) {
-        long l;
-        long l2 = GLFW.glfwGetCurrentContext();
-        if (l2 == 0L) {
-            return n;
-        }
-        feedNetId = n2;
-        lastScreenNs = l = System.nanoTime();
-        if (!FlightMode.isQuad(object)) {
+   public static int apply(int var0, float var1, float var2, Object var3, int var4) {
+      long var5 = GLFW.glfwGetCurrentContext();
+      if (var5 == 0L) {
+         return var0;
+      } else {
+         feedNetId = var4;
+         long var7 = System.nanoTime();
+         lastScreenNs = var7;
+         if (!isQuad(var3)) {
             headActive = false;
             headInit = false;
-            FlightMode.poll(l2);
-            double d = pendingDx;
+            poll(var5);
+            double var15 = pendingDx;
             pendingDx = 0.0;
             if (cursorHidden) {
-                if (d > 0.3) {
-                    n |= 0x88;
-                } else if (d < -0.3) {
-                    n |= 0x42;
-                }
+               if (var15 > 0.3) {
+                  var0 |= 136;
+               } else if (var15 < -0.3) {
+                  var0 |= 66;
+               }
             }
-            return n;
-        }
-        if (!headInit || l - lastApplyNs > 1000000000L) {
-            headYaw = FlightMode.wrap360(f);
-            cameraPitch = headPitch = Math.max(-85.0f, Math.min(85.0f, f2));
-            headInit = true;
-            haveLast = false;
-        }
-        lastApplyNs = l;
-        headActive = mode == 2;
-        FlightMode.poll(l2);
-        pendingDx = 0.0;
-        if (mode == 1 && MouseAcro.enabled) {
-            n = MouseAcro.apply(n, cursorHidden);
-        }
-        if (mode != 2) {
-            return n;
-        }
-        n &= 0xFFFFFF3F;
-        ArcadeBank.keys(n &= 0x3FF);
-        n |= 0x80000300;
-        int n3 = Math.round(FlightMode.wrap360(headYaw) / 360.0f * 2048.0f) & 0x7FF;
-        int n4 = Math.round((headPitch + 90.0f) / 180.0f * 1023.0f);
-        n4 = Math.max(0, Math.min(1023, n4));
-        n |= n3 << 10;
-        return n |= n4 << 21;
-    }
 
-    private static boolean firstPerson() {
-        try {
-            Class<?> clazz = Class.forName("net.minecraft.client.Minecraft");
-            Object object = RC.getMethod(clazz, "getInstance", new Class[0]).invoke(null, new Object[0]);
-            Object object2 = RC.getField(clazz, "options").get(object);
-            Object object3 = RC.getMethod(object2.getClass(), "getCameraType", new Class[0]).invoke(object2, new Object[0]);
-            return (Boolean)RC.getMethod(object3.getClass(), "isFirstPerson", new Class[0]).invoke(object3, new Object[0]);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
+            return var0;
+         } else {
+            if (!headInit || var7 - lastApplyNs > 1000000000L) {
+               headYaw = wrap360(var1);
+               headPitch = Math.max(-85.0F, Math.min(85.0F, var2));
+               cameraPitch = headPitch;
+               headInit = true;
+               haveLast = false;
+            }
+
+            lastApplyNs = var7;
+            headActive = mode == 2;
+            poll(var5);
+            pendingDx = 0.0;
+            if (mode == 1 && MouseAcro.enabled) {
+               var0 = MouseAcro.apply(var0, cursorHidden);
+            }
+
+            if (mode != 2) {
+               return var0;
+            } else {
+               var0 &= -193;
+               var0 &= 1023;
+               ArcadeBank.keys(var0);
+               var0 |= -2147482880;
+               int var9 = Math.round(wrap360(headYaw) / 360.0F * 2048.0F) & 2047;
+               int var10 = Math.round((headPitch + 90.0F) / 180.0F * 1023.0F);
+               var10 = Math.max(0, Math.min(1023, var10));
+               var0 |= var9 << 10;
+               return var0 | var10 << 21;
+            }
+         }
+      }
+   }
+
+   private static boolean firstPerson() {
+      try {
+         Class var0 = Class.forName("net.minecraft.client.Minecraft");
+         Object var1 = RC.getMethod(var0, "getInstance", new Class[0]).invoke(null);
+         Object var2 = RC.getField(var0, "options").get(var1);
+         Object var3 = RC.getMethod(var2.getClass(), "getCameraType", new Class[0]).invoke(var2);
+         return (Boolean)RC.getMethod(var3.getClass(), "isFirstPerson", new Class[0]).invoke(var3);
+      } catch (Throwable var4) {
+         RC.log(var4);
+         return true;
+      }
+   }
+
+   private static boolean ownFirstPerson(Object var0) {
+      if (fresh() && firstPerson()) {
+         try {
+            if (netIdMethod == null) {
+               netIdMethod = RC.getMethod(var0.getClass(), "netId", new Class[0]);
+            }
+
+            return (Integer)netIdMethod.invoke(var0) == feedNetId;
+         } catch (Throwable var2) {
+            RC.log(var2);
+            return false;
+         }
+      } else {
+         return false;
+      }
+   }
+
+   public static float rYaw(float var0, Object var1) {
+      return ownFirstPerson(var1) ? headYaw : var0;
+   }
+
+   public static float rPitch(float var0, Object var1) {
+      return ownFirstPerson(var1) ? headPitch : var0;
+   }
+
+   public static float rRoll(float var0, Object var1) {
+      return ownFirstPerson(var1) ? 0.0F : var0;
+   }
+
+   public static boolean keepDrone(boolean var0, Object var1) {
+      if (mode != mode) {
+         return var0;
+      } else if (var0 && freshAny()) {
+         try {
+            if (netIdMethod == null) {
+               netIdMethod = RC.getMethod(var1.getClass(), "netId", new Class[0]);
+            }
+
+            return (Integer)netIdMethod.invoke(var1) != feedNetId;
+         } catch (Throwable var3) {
+            RC.log(var3);
+            return var0;
+         }
+      } else {
+         return var0;
+      }
+   }
+
+   public static void cameraPost(ComputeCameraAngles var0) {
+      if (fresh()) {
+         long var1 = GLFW.glfwGetCurrentContext();
+         if (var1 != 0L) {
+            poll(var1);
+         }
+
+         var0.setYaw(headYaw);
+         var0.setPitch(headPitch);
+         var0.setRoll(0.0F);
+         ArcadeBank.cam(var0);
+      }
+   }
+
+   public static float hudYaw(float var0) {
+      return fresh() ? headYaw : var0;
+   }
+
+   public static boolean swallowClicks() {
+      return cursorHidden;
+   }
+
+   public static void onClose() {
+      headInit = false;
+      headActive = false;
+      haveLast = false;
+      wasAltDown = false;
+      cursorHidden = false;
+      long var0 = GLFW.glfwGetCurrentContext();
+      if (var0 != 0L && GLFW.glfwGetInputMode(var0, 208897) == 212995) {
+         GLFW.glfwSetInputMode(var0, 208897, 212993);
+      }
+   }
+
+   public static void drawOverlay(GuiGraphics var0, int var1, int var2, ClientDroneStore.ClientDrone var3) {
+      if (!JamClient.locked()) {
+         if (mode == mode) {
+            if (var3 != null && ovl(var3.kind())) {
+               if (texBladeL == null) {
+                  texBladeL = ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_blade_left.png");
+                  texBladeR = ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_blade_right.png");
+                  texWarhead = ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_warhead.png");
+               }
+
+               RenderSystem.enableBlend();
+               RenderSystem.defaultBlendFunc();
+               double var4 = (double)System.nanoTime() / 1.0E9;
+               int var6 = (int)((float)var1 * 0.26F);
+               int var7 = var6 * 160 / 512;
+               int var8 = (int)Math.round(Math.sin(var4 * 61.0) * 1.5);
+               int var9 = (int)Math.round(Math.sin(var4 * 53.0 + 1.0) * 1.5);
+               int var10 = (int)((float)var2 * 0.3F);
+               var0.blit(texBladeL, 0, var10 + var8, var6, var7, 0.0F, (float)((int)(System.nanoTime() / 20000000L) % 12 * 160), 512, 160, 512, 1920);
+               var0.blit(
+                  texBladeR,
+                  var1 - var6,
+                  var10 + (int)((float)var2 * 0.03F) + var9,
+                  var6,
+                  var7,
+                  0.0F,
+                  (float)(((int)(System.nanoTime() / 20000000L) + 5) % 12 * 160),
+                  512,
+                  160,
+                  512,
+                  1920
+               );
+               boolean var11 = var3.kind().hasWarhead()
+                  || var3.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(var3.netId()) && ClientTelemetry.munitions() > 0;
+               if (var11) {
+                  int var12 = (int)((float)var2 * 0.206F);
+                  int var13 = var12 * 620 / 412;
+                  int var14 = var2 - (int)((float)var13 * 1.0F);
+                  var0.blit(texWarhead, (var1 - var12) / 2, var14, var12, var13, 0.0F, 0.0F, 412, 620, 412, 620);
+               }
+
+               RenderSystem.disableBlend();
+            }
+         }
+      }
+   }
+
+   private static boolean freshAny() {
+      long var0 = System.nanoTime();
+      return var0 - lastApplyNs < 300000000L && var0 - lastScreenNs < 300000000L;
+   }
+
+   private static boolean ovl(Object var0) {
+      if (var0 instanceof Enum) {
+         String var1 = ((Enum)var0).name();
+         if (var1.equals("FPV_7") || var1.equals("FPV_10")) {
             return true;
-        }
-    }
+         }
+      }
 
-    private static boolean ownFirstPerson(Object object) {
-        if (!FlightMode.fresh() || !FlightMode.firstPerson()) {
-            return false;
-        }
-        try {
-            if (netIdMethod == null) {
-                netIdMethod = RC.getMethod(object.getClass(), "netId", new Class[0]);
-            }
-            return (Integer)netIdMethod.invoke(object, new Object[0]) == feedNetId;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return false;
-        }
-    }
-
-    public static float rYaw(float f, Object object) {
-        return FlightMode.ownFirstPerson(object) ? headYaw : f;
-    }
-
-    public static float rPitch(float f, Object object) {
-        return FlightMode.ownFirstPerson(object) ? headPitch : f;
-    }
-
-    public static float rRoll(float f, Object object) {
-        return FlightMode.ownFirstPerson(object) ? 0.0f : f;
-    }
-
-    public static boolean keepDrone(boolean bl, Object object) {
-        if (mode != mode) {
-            return bl;
-        }
-        if (!bl || !FlightMode.freshAny()) {
-            return bl;
-        }
-        try {
-            if (netIdMethod == null) {
-                netIdMethod = RC.getMethod(object.getClass(), "netId", new Class[0]);
-            }
-            return (Integer)netIdMethod.invoke(object, new Object[0]) != feedNetId;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return bl;
-        }
-    }
-
-    public static void cameraPost(ViewportEvent.ComputeCameraAngles computeCameraAngles) {
-        if (!FlightMode.fresh()) {
-            return;
-        }
-        long l = GLFW.glfwGetCurrentContext();
-        if (l != 0L) {
-            FlightMode.poll(l);
-        }
-        computeCameraAngles.setYaw(headYaw);
-        computeCameraAngles.setPitch(headPitch);
-        computeCameraAngles.setRoll(0.0f);
-        ArcadeBank.cam(computeCameraAngles);
-    }
-
-    public static float hudYaw(float f) {
-        return FlightMode.fresh() ? headYaw : f;
-    }
-
-    public static boolean swallowClicks() {
-        return cursorHidden;
-    }
-
-    public static void onClose() {
-        headInit = false;
-        headActive = false;
-        haveLast = false;
-        wasAltDown = false;
-        cursorHidden = false;
-        long l = GLFW.glfwGetCurrentContext();
-        if (l != 0L && GLFW.glfwGetInputMode((long)l, (int)208897) == 212995) {
-            GLFW.glfwSetInputMode((long)l, (int)208897, (int)212993);
-        }
-    }
-
-    public static void drawOverlay(GuiGraphics guiGraphics, int n, int n2, ClientDroneStore.ClientDrone clientDrone) {
-        boolean bl;
-        if (JamClient.locked()) {
-            return;
-        }
-        if (mode != mode) {
-            return;
-        }
-        if (clientDrone == null || !FlightMode.ovl((Object)clientDrone.kind())) {
-            return;
-        }
-        if (texBladeL == null) {
-            texBladeL = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/gui/fpv_blade_left.png");
-            texBladeR = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/gui/fpv_blade_right.png");
-            texWarhead = ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)"textures/gui/fpv_warhead.png");
-        }
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        double d = (double)System.nanoTime() / 1.0E9;
-        int n3 = (int)((float)n * 0.26f);
-        int n4 = n3 * 160 / 512;
-        int n5 = (int)Math.round(Math.sin(d * 61.0) * 1.5);
-        int n6 = (int)Math.round(Math.sin(d * 53.0 + 1.0) * 1.5);
-        int n7 = (int)((float)n2 * 0.3f);
-        guiGraphics.blit(texBladeL, 0, n7 + n5, n3, n4, 0.0f, (float)((int)(System.nanoTime() / 20000000L) % 12 * 160), 512, 160, 512, 1920);
-        guiGraphics.blit(texBladeR, n - n3, n7 + (int)((float)n2 * 0.03f) + n6, n3, n4, 0.0f, (float)(((int)(System.nanoTime() / 20000000L) + 5) % 12 * 160), 512, 160, 512, 1920);
-        boolean bl2 = bl = clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(clientDrone.netId()) && ClientTelemetry.munitions() > 0;
-        if (bl) {
-            int n8 = (int)((float)n2 * 0.206f);
-            int n9 = n8 * 620 / 412;
-            int n10 = n2 - (int)((float)n9 * 1.0f);
-            guiGraphics.blit(texWarhead, (n - n8) / 2, n10, n8, n9, 0.0f, 0.0f, 412, 620, 412, 620);
-        }
-        RenderSystem.disableBlend();
-    }
-
-    static {
-        feedNetId = -1;
-    }
-
-    private static boolean freshAny() {
-        long l = System.nanoTime();
-        return l - lastApplyNs < 300000000L && l - lastScreenNs < 300000000L;
-    }
-
-    private static boolean ovl(Object object) {
-        String string;
-        return object instanceof Enum && ((string = ((Enum)object).name()).equals("FPV_7") || string.equals("FPV_10"));
-    }
+      return false;
+   }
 }
-

@@ -1,33 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.brigadier.arguments.ArgumentType
- *  com.mojang.brigadier.builder.ArgumentBuilder
- *  com.mojang.brigadier.builder.LiteralArgumentBuilder
- *  com.mojang.brigadier.context.CommandContext
- *  net.minecraft.ChatFormatting
- *  net.minecraft.commands.CommandSourceStack
- *  net.minecraft.commands.Commands
- *  net.minecraft.commands.arguments.coordinates.BlockPosArgument
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.network.chat.Component
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.util.Mth
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.level.ChunkPos
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.event.RegisterCommandsEvent
- */
 package com.rbxlu.airsystem.command;
 
-import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
@@ -39,90 +12,127 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class AirSystemCommands {
-    public static void register(RegisterCommandsEvent registerCommandsEvent) {
-        LiteralArgumentBuilder literalArgumentBuilder = (LiteralArgumentBuilder)Commands.literal((String)"airwar").requires(commandSourceStack -> commandSourceStack.hasPermission(2));
-        literalArgumentBuilder.then(Commands.literal((String)"flights").executes(commandContext -> AirSystemCommands.listFlights((CommandSourceStack)commandContext.getSource())));
-        literalArgumentBuilder.then(Commands.literal((String)"abort").executes(commandContext -> AirSystemCommands.abort((CommandSourceStack)commandContext.getSource())));
-        literalArgumentBuilder.then(Commands.literal((String)"settlement").executes(commandContext -> AirSystemCommands.findSettlement((CommandSourceStack)commandContext.getSource())));
-        LiteralArgumentBuilder literalArgumentBuilder2 = Commands.literal((String)"launch");
-        for (DroneKind droneKind : Tweaks.kinds()) {
-            literalArgumentBuilder2.then(Commands.literal((String)droneKind.getId()).then(Commands.argument((String)"target", (ArgumentType)BlockPosArgument.blockPos()).executes(commandContext -> AirSystemCommands.launch((CommandSourceStack)commandContext.getSource(), droneKind, BlockPosArgument.getLoadedBlockPos((CommandContext)commandContext, (String)"target")))));
-        }
-        literalArgumentBuilder.then((ArgumentBuilder)literalArgumentBuilder2);
-        registerCommandsEvent.getDispatcher().register(literalArgumentBuilder);
-    }
+   public static void register(RegisterCommandsEvent var0) {
+      LiteralArgumentBuilder var1 = (LiteralArgumentBuilder)Commands.literal("airwar").requires(var0x -> var0x.hasPermission(2));
+      var1.then(Commands.literal("flights").executes(var0x -> listFlights((CommandSourceStack)var0x.getSource())));
+      var1.then(Commands.literal("abort").executes(var0x -> abort((CommandSourceStack)var0x.getSource())));
+      var1.then(Commands.literal("settlement").executes(var0x -> findSettlement((CommandSourceStack)var0x.getSource())));
+      LiteralArgumentBuilder var2 = Commands.literal("launch");
 
-    private static int findSettlement(CommandSourceStack commandSourceStack) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        if (!RuinedWorld.isRuined((Level)serverLevel)) {
-            commandSourceStack.sendFailure((Component)Component.translatable((String)"command.airwar.settlement.wrong_world"));
-            return 0;
-        }
-        ChunkPos chunkPos = new ChunkPos(BlockPos.containing((Position)commandSourceStack.getPosition()));
-        for (int i = 0; i <= 48; ++i) {
-            for (int j = -i; j <= i; ++j) {
-                for (int k = -i; k <= i; ++k) {
-                    if (Math.max(Math.abs(j), Math.abs(k)) != i) continue;
-                    ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
-                    Settlement settlement = Settlement.covering(serverLevel.getSeed(), chunkPos2);
-                    if (settlement == null || !settlement.isCentre(chunkPos2)) continue;
-                    BlockPos blockPos = settlement.centre().getMiddleBlockPosition(0);
-                    commandSourceStack.sendSuccess(() -> Component.translatable((String)"command.airwar.settlement.found", (Object[])new Object[]{settlement.kind().name().toLowerCase(), Math.round(settlement.ruin() * 100.0f), blockPos.getX(), blockPos.getZ()}).withStyle(ChatFormatting.GOLD), false);
-                    return 1;
-                }
+      for (DroneKind var6 : Tweaks.kinds()) {
+         var2.then(
+            Commands.literal(var6.getId())
+               .then(
+                  Commands.argument("target", BlockPosArgument.blockPos())
+                     .executes(var1x -> launch((CommandSourceStack)var1x.getSource(), var6, BlockPosArgument.getLoadedBlockPos(var1x, "target")))
+               )
+         );
+      }
+
+      var1.then(var2);
+      var0.getDispatcher().register(var1);
+   }
+
+   private static int findSettlement(CommandSourceStack var0) {
+      ServerLevel var1 = var0.getLevel();
+      if (!RuinedWorld.isRuined(var1)) {
+         var0.sendFailure(Component.translatable("command.airwar.settlement.wrong_world"));
+         return 0;
+      } else {
+         ChunkPos var2 = new ChunkPos(BlockPos.containing(var0.getPosition()));
+
+         for (int var3 = 0; var3 <= 48; var3++) {
+            for (int var4 = -var3; var4 <= var3; var4++) {
+               for (int var5 = -var3; var5 <= var3; var5++) {
+                  if (Math.max(Math.abs(var4), Math.abs(var5)) == var3) {
+                     ChunkPos var6 = new ChunkPos(var2.x + var4, var2.z + var5);
+                     Settlement var7 = Settlement.covering(var1.getSeed(), var6);
+                     if (var7 != null && var7.isCentre(var6)) {
+                        BlockPos var8 = var7.centre().getMiddleBlockPosition(0);
+                        var0.sendSuccess(
+                           () -> Component.translatable(
+                                    "command.airwar.settlement.found",
+                                    new Object[]{var7.kind().name().toLowerCase(), Math.round(var7.ruin() * 100.0F), var8.getX(), var8.getZ()}
+                                 )
+                                 .withStyle(ChatFormatting.GOLD),
+                           false
+                        );
+                        return 1;
+                     }
+                  }
+               }
             }
-        }
-        commandSourceStack.sendFailure((Component)Component.translatable((String)"command.airwar.settlement.none"));
-        return 0;
-    }
+         }
 
-    private static int listFlights(CommandSourceStack commandSourceStack) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-        if (droneFlightManager.flights().isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable((String)"command.airwar.flights.empty"), false);
-            return 0;
-        }
-        commandSourceStack.sendSuccess(() -> Component.translatable((String)"command.airwar.flights.header", (Object[])new Object[]{droneFlightManager.flights().size()}).withStyle(ChatFormatting.GOLD), false);
-        for (DroneFlight droneFlight : droneFlightManager.flights()) {
-            BlockPos blockPos = BlockPos.containing((Position)droneFlight.position());
-            commandSourceStack.sendSuccess(() -> Component.literal((String)" \u2022 ").append((Component)Component.translatable((String)droneFlight.kind().getTranslationKey())).append((Component)Component.literal((String)" [%d %d %d] %s".formatted(blockPos.getX(), blockPos.getY(), blockPos.getZ(), Component.translatable((String)("state.airwar." + droneFlight.state().name().toLowerCase())).getString()))).withStyle(ChatFormatting.GRAY), false);
-        }
-        return droneFlightManager.flights().size();
-    }
+         var0.sendFailure(Component.translatable("command.airwar.settlement.none"));
+         return 0;
+      }
+   }
 
-    private static int abort(CommandSourceStack commandSourceStack) {
-        int n = DroneFlightManager.get(commandSourceStack.getLevel()).abortAll(commandSourceStack.getLevel());
-        commandSourceStack.sendSuccess(() -> Component.translatable((String)"command.airwar.abort", (Object[])new Object[]{n}), true);
-        return n;
-    }
+   private static int listFlights(CommandSourceStack var0) {
+      ServerLevel var1 = var0.getLevel();
+      DroneFlightManager var2 = DroneFlightManager.get(var1);
+      if (var2.flights().isEmpty()) {
+         var0.sendSuccess(() -> Component.translatable("command.airwar.flights.empty"), false);
+         return 0;
+      } else {
+         var0.sendSuccess(
+            () -> Component.translatable("command.airwar.flights.header", new Object[]{var2.flights().size()}).withStyle(ChatFormatting.GOLD), false
+         );
 
-    private static int launch(CommandSourceStack commandSourceStack, DroneKind droneKind, BlockPos blockPos) {
-        ServerPlayer serverPlayer;
-        Entity entity;
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        Vec3 vec3 = commandSourceStack.getPosition().add(0.0, 12.0, 0.0);
-        double d = (double)blockPos.getX() + 0.5 - vec3.x;
-        double d2 = (double)blockPos.getZ() + 0.5 - vec3.z;
-        float f = (float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f;
-        DroneFlightManager.get(serverLevel).launch(serverLevel, droneKind, vec3, f, blockPos, (entity = commandSourceStack.getEntity()) instanceof ServerPlayer ? (serverPlayer = (ServerPlayer)entity) : null);
-        commandSourceStack.sendSuccess(() -> Component.translatable((String)"command.airwar.launched", (Object[])new Object[]{Component.translatable((String)droneKind.getTranslationKey()), blockPos.getX(), blockPos.getY(), blockPos.getZ()}), true);
-        return 1;
-    }
+         for (DroneFlight var4 : var2.flights()) {
+            BlockPos var5 = BlockPos.containing(var4.position());
+            var0.sendSuccess(
+               () -> Component.literal(" • ")
+                     .append(Component.translatable(var4.kind().getTranslationKey()))
+                     .append(
+                        Component.literal(
+                           " [%d %d %d] %s"
+                              .formatted(
+                                 var5.getX(), var5.getY(), var5.getZ(), Component.translatable("state.airwar." + var4.state().name().toLowerCase()).getString()
+                              )
+                        )
+                     )
+                     .withStyle(ChatFormatting.GRAY),
+               false
+            );
+         }
 
-    private AirSystemCommands() {
-    }
+         return var2.flights().size();
+      }
+   }
+
+   private static int abort(CommandSourceStack var0) {
+      int var1 = DroneFlightManager.get(var0.getLevel()).abortAll(var0.getLevel());
+      var0.sendSuccess(() -> Component.translatable("command.airwar.abort", new Object[]{var1}), true);
+      return var1;
+   }
+
+   private static int launch(CommandSourceStack var0, DroneKind var1, BlockPos var2) {
+      ServerLevel var3 = var0.getLevel();
+      Vec3 var4 = var0.getPosition().add(0.0, 12.0, 0.0);
+      double var5 = (double)var2.getX() + 0.5 - var4.x;
+      double var7 = (double)var2.getZ() + 0.5 - var4.z;
+      float var9 = (float)(Mth.atan2(var7, var5) * (180.0 / Math.PI)) - 90.0F;
+      DroneFlightManager.get(var3).launch(var3, var1, var4, var9, var2, var0.getEntity() instanceof ServerPlayer var10 ? var10 : null);
+      var0.sendSuccess(
+         () -> Component.translatable(
+               "command.airwar.launched", new Object[]{Component.translatable(var1.getTranslationKey()), var2.getX(), var2.getY(), var2.getZ()}
+            ),
+         true
+      );
+      return 1;
+   }
+
+   private AirSystemCommands() {
+   }
 }
-

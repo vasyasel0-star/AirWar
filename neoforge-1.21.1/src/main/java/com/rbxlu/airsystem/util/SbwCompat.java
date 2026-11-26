@@ -1,18 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.damagesource.DamageSource
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.util;
 
-import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.rbxlu.airsystem.util.RC;
-import java.io.Serializable;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
@@ -24,146 +11,143 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class SbwCompat {
-    private static final String SBW_PKG = "com.atsuishio.superbwarfare";
-    private static final float DAMAGE_PER_POWER = 60.0f;
-    private static final float RADIUS_PER_POWER = 1.8f;
-    private static final Map<Class<?>, Boolean> VEHICLE = new HashMap();
-    private static final Map<Class<?>, Method[]> METHODS = new HashMap();
+   private static final String SBW_PKG = "com.atsuishio.superbwarfare";
+   private static final float DAMAGE_PER_POWER = 60.0F;
+   private static final float RADIUS_PER_POWER = 1.8F;
+   private static final Map<Class<?>, Boolean> VEHICLE = new HashMap<>();
+   private static final Map<Class<?>, Method[]> METHODS = new HashMap<>();
 
-    private SbwCompat() {
-    }
+   private SbwCompat() {
+   }
 
-    public static void damageVehicles(ServerLevel serverLevel, Vec3 vec3, float f, Entity entity) {
-        try {
-            float f2 = f * AirSystemConfig.blastPower();
-            if (f2 <= 0.0f) {
-                return;
-            }
-            double d = Math.max(4.0, (double)(f2 * 1.8f));
-            AABB aABB = new AABB(vec3.x - d, vec3.y - d, vec3.z - d, vec3.x + d, vec3.y + d, vec3.z + d);
-            List list = serverLevel.getEntitiesOfClass(Entity.class, aABB);
-            if (list == null) {
-                return;
-            }
-            for (Entity entity2 : list) {
-                double d2;
-                double d3;
-                if (entity2 == null || entity2 == entity || !SbwCompat.isVehicle(entity2)) continue;
-                AABB aABB2 = entity2.getBoundingBox();
-                double d4 = Math.max(Math.max(aABB2.minX - vec3.x, 0.0), vec3.x - aABB2.maxX);
-                double d5 = Math.sqrt(d4 * d4 + (d3 = Math.max(Math.max(aABB2.minY - vec3.y, 0.0), vec3.y - aABB2.maxY)) * d3 + (d2 = Math.max(Math.max(aABB2.minZ - vec3.z, 0.0), vec3.z - aABB2.maxZ)) * d2);
-                if (d5 > d) continue;
-                double d6 = 1.0 - 0.7 * (d5 / d);
-                float f3 = (float)((double)(f2 * 60.0f) * d6);
-                SbwCompat.apply(serverLevel, entity2, f3, entity);
-            }
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
-
-    private static synchronized boolean isVehicle(Entity entity) {
-        Class<?> clazz = entity.getClass();
-        Boolean bl = VEHICLE.get(clazz);
-        if (bl == null) {
-            boolean bl2 = false;
-            if (clazz.getName().startsWith(SBW_PKG)) {
-                for (Class<?> clazz2 = clazz; clazz2 != null; clazz2 = clazz2.getSuperclass()) {
-                    if (!clazz2.getSimpleName().equals("VehicleEntity")) continue;
-                    bl2 = true;
-                    break;
-                }
-            }
-            bl = bl2;
-            VEHICLE.put(clazz, bl);
-        }
-        return bl;
-    }
-
-    private static synchronized Method[] methods(Class<?> clazz) {
-        Method[] methodArray = METHODS.get(clazz);
-        if (methodArray == null) {
-            methodArray = new Method[]{SbwCompat.find(clazz, "getHealth", new Class[0]), SbwCompat.find(clazz, "setHealth", Float.TYPE), SbwCompat.find(clazz, "destroy", new Class[0])};
-            METHODS.put(clazz, methodArray);
-        }
-        return methodArray;
-    }
-
-    private static Method find(Class<?> clazz, String string, Class<?> ... classArray) {
-        try {
-            Method method = RC.getMethod(clazz, string, classArray);
-            try {
-                method.setAccessible(true);
-            }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                Throwable throwable2 = throwable;
-            }
-            return method;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable3 = throwable;
-            return null;
-        }
-    }
-
-    private static Float health(Entity entity, Method[] methodArray) {
-        try {
-            if (methodArray[0] == null) {
-                return null;
-            }
-            Object object = methodArray[0].invoke(entity, new Object[0]);
-            return object instanceof Number ? Float.valueOf(((Number)object).floatValue()) : null;
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return null;
-        }
-    }
-
-    private static void apply(ServerLevel serverLevel, Entity entity, float f, Entity entity2) {
-        Serializable serializable;
-        Method[] methodArray = SbwCompat.methods(entity.getClass());
-        Float f2 = SbwCompat.health(entity, methodArray);
-        try {
-            serializable = serverLevel.damageSources().explosion(entity2, null);
-            entity.hurt((DamageSource)serializable, f);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            serializable = throwable;
-        }
-        if (f2 == null || !entity.isAlive()) {
+   public static void damageVehicles(ServerLevel var0, Vec3 var1, float var2, Entity var3) {
+      try {
+         float var4 = var2 * AirSystemConfig.blastPower();
+         if (var4 <= 0.0F) {
             return;
-        }
-        serializable = SbwCompat.health(entity, methodArray);
-        if (serializable == null) {
+         }
+
+         double var5 = Math.max(4.0, (double)(var4 * 1.8F));
+         AABB var7 = new AABB(var1.x - var5, var1.y - var5, var1.z - var5, var1.x + var5, var1.y + var5, var1.z + var5);
+         List<Entity> var8 = var0.getEntitiesOfClass(Entity.class, var7);
+         if (var8 == null) {
             return;
-        }
-        if (((Float)serializable).floatValue() > f2.floatValue() - f * 0.5f && methodArray[1] != null) {
-            float f3 = f2.floatValue() - f;
-            try {
-                methodArray[1].invoke(entity, Float.valueOf(f3));
-                serializable = Float.valueOf(f3);
+         }
+
+         for (Entity var10 : var8) {
+            if (var10 != null && var10 != var3 && isVehicle(var10)) {
+               AABB var11 = var10.getBoundingBox();
+               double var12 = Math.max(Math.max(var11.minX - var1.x, 0.0), var1.x - var11.maxX);
+               double var14 = Math.max(Math.max(var11.minY - var1.y, 0.0), var1.y - var11.maxY);
+               double var16 = Math.max(Math.max(var11.minZ - var1.z, 0.0), var1.z - var11.maxZ);
+               double var18 = Math.sqrt(var12 * var12 + var14 * var14 + var16 * var16);
+               if (!(var18 > var5)) {
+                  double var20 = 1.0 - 0.7 * (var18 / var5);
+                  float var22 = (float)((double)(var4 * 60.0F) * var20);
+                  apply(var0, var10, var22, var3);
+               }
             }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                Throwable throwable2 = throwable;
+         }
+      } catch (Throwable var23) {
+         RC.log(var23);
+      }
+   }
+
+   private static synchronized boolean isVehicle(Entity var0) {
+      Class var1 = var0.getClass();
+      Boolean var2 = VEHICLE.get(var1);
+      if (var2 == null) {
+         boolean var3 = false;
+         if (var1.getName().startsWith("com.atsuishio.superbwarfare")) {
+            for (Class var4 = var1; var4 != null; var4 = var4.getSuperclass()) {
+               if (var4.getSimpleName().equals("VehicleEntity")) {
+                  var3 = true;
+                  break;
+               }
             }
-        }
-        if (!(f2.floatValue() <= 0.0f) && ((Float)serializable).floatValue() <= 0.0f && entity.isAlive() && methodArray[2] != null) {
-            try {
-                methodArray[2].invoke(entity, new Object[0]);
+         }
+
+         var2 = var3;
+         VEHICLE.put(var1, var2);
+      }
+
+      return var2;
+   }
+
+   private static synchronized Method[] methods(Class<?> var0) {
+      Method[] var1 = METHODS.get(var0);
+      if (var1 == null) {
+         var1 = new Method[]{find(var0, "getHealth"), find(var0, "setHealth", float.class), find(var0, "destroy")};
+         METHODS.put(var0, var1);
+      }
+
+      return var1;
+   }
+
+   private static Method find(Class<?> var0, String var1, Class<?>... var2) {
+      try {
+         Method var3 = RC.getMethod(var0, var1, var2);
+
+         try {
+            var3.setAccessible(true);
+         } catch (Throwable var5) {
+            RC.log(var5);
+         }
+
+         return var3;
+      } catch (Throwable var6) {
+         RC.log(var6);
+         return null;
+      }
+   }
+
+   private static Float health(Entity var0, Method[] var1) {
+      try {
+         if (var1[0] == null) {
+            return null;
+         } else {
+            Object var2 = var1[0].invoke(var0);
+            return var2 instanceof Number ? ((Number)var2).floatValue() : null;
+         }
+      } catch (Throwable var3) {
+         RC.log(var3);
+         return null;
+      }
+   }
+
+   private static void apply(ServerLevel var0, Entity var1, float var2, Entity var3) {
+      Method[] var4 = methods(var1.getClass());
+      Float var5 = health(var1, var4);
+
+      try {
+         DamageSource var6 = var0.damageSources().explosion(var3, null);
+         var1.hurt(var6, var2);
+      } catch (Throwable var11) {
+         RC.log(var11);
+      }
+
+      if (var5 != null && var1.isAlive()) {
+         Float var12 = health(var1, var4);
+         if (var12 != null) {
+            if (var12 > var5 - var2 * 0.5F && var4[1] != null) {
+               float var7 = var5 - var2;
+
+               try {
+                  var4[1].invoke(var1, var7);
+                  var12 = var7;
+               } catch (Throwable var10) {
+                  RC.log(var10);
+               }
             }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                Throwable throwable3 = throwable;
+
+            if (!(var5 <= 0.0F) && var12 <= 0.0F && var1.isAlive() && var4[2] != null) {
+               try {
+                  var4[2].invoke(var1);
+               } catch (Throwable var9) {
+                  RC.log(var9);
+               }
             }
-        }
-    }
+         }
+      }
+   }
 }
-

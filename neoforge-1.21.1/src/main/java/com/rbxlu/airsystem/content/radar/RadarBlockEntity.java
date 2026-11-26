@@ -1,20 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Vec3i
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.minecraft.world.level.block.entity.BlockEntityType
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.content.radar;
 
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
-import com.rbxlu.airsystem.content.radar.RadarContact;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.RadarStation;
@@ -22,53 +9,65 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class RadarBlockEntity
-extends BlockEntity {
-    private List<RadarContact> contacts = List.of();
-    private int sweepCooldown;
+public class RadarBlockEntity extends BlockEntity {
+   private List<RadarContact> contacts = List.of();
+   private int sweepCooldown;
 
-    public RadarBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super((BlockEntityType)ModBlockEntities.RADAR.get(), blockPos, blockState);
-    }
+   public RadarBlockEntity(BlockPos var1, BlockState var2) {
+      super((BlockEntityType)ModBlockEntities.RADAR.get(), var1, var2);
+   }
 
-    public List<RadarContact> contacts() {
-        return Collections.unmodifiableList(this.contacts);
-    }
+   public List<RadarContact> contacts() {
+      return Collections.unmodifiableList(this.contacts);
+   }
 
-    private Vec3 antenna() {
-        return Vec3.atCenterOf((Vec3i)this.worldPosition).add(0.0, 2.0, 0.0);
-    }
+   private Vec3 antenna() {
+      return Vec3.atCenterOf(this.worldPosition).add(0.0, 2.0, 0.0);
+   }
 
-    public void serverTick() {
-        RadarStation.tick(this);
-        if (--this.sweepCooldown > 0) {
-            return;
-        }
-        this.sweepCooldown = AirSystemConfig.radarSweepTicks();
-        ServerLevel serverLevel = (ServerLevel)this.level;
-        DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);
-        double d = AirSystemConfig.radarRange();
-        double d2 = AirSystemConfig.friendlyRadius();
-        Vec3 vec3 = this.antenna();
-        ArrayList<RadarContact> arrayList = new ArrayList<RadarContact>();
-        for (DroneFlight droneFlight : droneFlightManager.flights()) {
-            Vec3 vec32;
-            if (!droneFlight.state().isAirborne() || (vec32 = droneFlight.position()).distanceToSqr(vec3) > d * d || !RadarBlockEntity.visible(serverLevel, vec3, vec32)) continue;
-            arrayList.add(new RadarContact(droneFlight.netId(), (float)vec32.x, (float)vec32.y, (float)vec32.z, droneFlight.yaw(), (float)droneFlight.velocity().length(), droneFlight.kind().ordinal(), DroneFlightManager.isFriendly(droneFlight, vec3, d2)));
-        }
-        this.contacts = arrayList;
-        RadarStation.afterSweep(this);
-    }
+   public void serverTick() {
+      RadarStation.tick(this);
+      if (--this.sweepCooldown <= 0) {
+         this.sweepCooldown = AirSystemConfig.radarSweepTicks();
+         ServerLevel var1 = (ServerLevel)this.level;
+         DroneFlightManager var2 = DroneFlightManager.get(var1);
+         double var3 = (double)AirSystemConfig.radarRange();
+         double var5 = AirSystemConfig.friendlyRadius();
+         Vec3 var7 = this.antenna();
+         ArrayList var8 = new ArrayList();
 
-    private static boolean visible(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32) {
-        return true;
-    }
+         for (DroneFlight var10 : var2.flights()) {
+            if (var10.state().isAirborne()) {
+               Vec3 var11 = var10.position();
+               if (!(var11.distanceToSqr(var7) > var3 * var3) && visible(var1, var7, var11)) {
+                  var8.add(
+                     new RadarContact(
+                        var10.netId(),
+                        (float)var11.x,
+                        (float)var11.y,
+                        (float)var11.z,
+                        var10.yaw(),
+                        (float)var10.velocity().length(),
+                        var10.kind().ordinal(),
+                        DroneFlightManager.isFriendly(var10, var7, var5)
+                     )
+                  );
+               }
+            }
+         }
+
+         this.contacts = var8;
+         RadarStation.afterSweep(this);
+      }
+   }
+
+   private static boolean visible(ServerLevel var0, Vec3 var1, Vec3 var2) {
+      return true;
+   }
 }
-

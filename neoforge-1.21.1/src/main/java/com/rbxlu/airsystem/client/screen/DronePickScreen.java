@@ -1,29 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.components.Button
- *  net.minecraft.client.gui.components.events.GuiEventListener
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.component.DataComponentType
- *  net.minecraft.core.component.DataComponents
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.chat.MutableComponent
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.component.CustomData
- *  net.minecraft.world.level.block.entity.BlockEntity
- *  net.neoforged.neoforge.network.PacketDistributor
- */
 package com.rbxlu.airsystem.client.screen;
 
 import com.rbxlu.airsystem.client.Theme;
-import com.rbxlu.airsystem.client.screen.RemoteMapScreen;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
 import com.rbxlu.airsystem.network.payload.RemoteActionPayload;
 import com.rbxlu.airsystem.registry.ModDataComponents;
@@ -34,7 +11,6 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -46,132 +22,142 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class DronePickScreen
-extends Screen {
-    private final InteractionHand hand;
-    private String sig = null;
-    private int count = 0;
+public class DronePickScreen extends Screen {
+   private final InteractionHand hand;
+   private String sig = null;
+   private int count = 0;
 
-    public DronePickScreen(InteractionHand interactionHand) {
-        super((Component)Component.literal((String)"\u0412\u044b\u0431\u043e\u0440 \u0434\u0440\u043e\u043d\u0430"));
-        this.hand = interactionHand;
-    }
+   public DronePickScreen(InteractionHand var1) {
+      super(Component.literal("Выбор дрона"));
+      this.hand = var1;
+   }
 
-    private ItemStack stack() {
-        return Minecraft.getInstance().player.getItemInHand(this.hand);
-    }
+   private ItemStack stack() {
+      return Minecraft.getInstance().player.getItemInHand(this.hand);
+   }
 
-    private static void send(String string) {
-        PacketDistributor.sendToServer((CustomPacketPayload)new RemoteActionPayload(4, BlockPos.ZERO, string), (CustomPacketPayload[])new CustomPacketPayload[0]);
-    }
+   private static void send(String var0) {
+      PacketDistributor.sendToServer(new RemoteActionPayload(4, BlockPos.ZERO, var0), new CustomPacketPayload[0]);
+   }
 
-    protected void init() {
-        DronePickScreen.send("0");
-        this.sig = null;
-    }
+   protected void init() {
+      send("0");
+      this.sig = null;
+   }
 
-    private List<Object[]> entries() {
-        String string;
-        ItemStack itemStack = this.stack();
-        ArrayList<Object[]> arrayList = new ArrayList<Object[]>();
-        LinkedHashSet<UUID> linkedHashSet = new LinkedHashSet<UUID>();
-        UUID uUID = (UUID)itemStack.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        if (uUID != null) {
-            linkedHashSet.add(uUID);
-        }
-        linkedHashSet.addAll((List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of()));
-        CustomData customData = (CustomData)itemStack.get(DataComponents.CUSTOM_DATA);
-        CompoundTag compoundTag = customData == null ? null : customData.copyTag();
-        for (UUID serializable2 : linkedHashSet) {
-            string = compoundTag == null ? "" : compoundTag.getString("air_" + String.valueOf(serializable2));
-            MutableComponent mutableComponent = string.isEmpty() ? Component.literal((String)"\u0414\u0440\u043e\u043d") : Component.translatable((String)string);
-            arrayList.add(new Object[]{Component.literal((String)"").append((Component)mutableComponent).append((Component)Component.literal((String)"  - \u0432 \u043f\u043e\u043b\u0451\u0442\u0435")), "F" + String.valueOf(serializable2)});
-        }
-        LinkedHashSet linkedHashSet2 = new LinkedHashSet();
-        ArrayList<String> arrayList2 = new ArrayList<String>();
-        string = (BlockPos)itemStack.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        if (string != null) {
-            arrayList2.add(string);
-        }
-        arrayList2.addAll((List)itemStack.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
-        for (BlockPos blockPos : arrayList2) {
-            String string2 = blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ();
-            if (!linkedHashSet2.add(string2)) continue;
-            MutableComponent mutableComponent = Component.literal((String)"\u0414\u0440\u043e\u043d");
+   private List<Object[]> entries() {
+      ItemStack var1 = this.stack();
+      ArrayList<Object[]> var2 = new ArrayList<>();
+      LinkedHashSet<UUID> var3 = new LinkedHashSet<>();
+      UUID var4 = (UUID)var1.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
+      if (var4 != null) {
+         var3.add(var4);
+      }
+
+      var3.addAll((List<UUID>)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of()));
+      CustomData var5 = (CustomData)var1.get(DataComponents.CUSTOM_DATA);
+      CompoundTag var6 = var5 == null ? null : var5.copyTag();
+
+      for (UUID var8 : var3) {
+         String var9 = var6 == null ? "" : var6.getString("air_" + var8);
+         MutableComponent var10 = var9.isEmpty() ? Component.literal("Дрон") : Component.translatable(var9);
+         var2.add(new Object[]{Component.literal("").append(var10).append(Component.literal("  - в полёте")), "F" + var8});
+      }
+
+      LinkedHashSet<String> var17 = new LinkedHashSet<>();
+      ArrayList<BlockPos> var18 = new ArrayList<>();
+      BlockPos var19 = (BlockPos)var1.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+      if (var19 != null) {
+         var18.add(var19);
+      }
+
+      var18.addAll((List<BlockPos>)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
+
+      for (BlockPos var11 : var18) {
+         String var12 = var11.getX() + " " + var11.getY() + " " + var11.getZ();
+         if (var17.add(var12)) {
+            MutableComponent var13 = Component.literal("Дрон");
+
             try {
-                BlockEntity exception = Minecraft.getInstance().level.getBlockEntity(blockPos);
-                if (exception instanceof DroneBlockEntity) {
-                    DroneBlockEntity droneBlockEntity = (DroneBlockEntity)exception;
-                    mutableComponent = Component.translatable((String)droneBlockEntity.getKind().getTranslationKey());
-                }
+               if (Minecraft.getInstance().level.getBlockEntity(var11) instanceof DroneBlockEntity var15) {
+                  var13 = Component.translatable(var15.getKind().getTranslationKey());
+               }
+            } catch (Exception var16) {
             }
-            catch (Exception exception) {
-                // empty catch block
-            }
-            arrayList.add(new Object[]{Component.literal((String)"").append((Component)mutableComponent).append((Component)Component.literal((String)("  (" + string2.replace(' ', '/') + ")"))), "P" + string2});
-        }
-        return arrayList;
-    }
 
-    private void open() {
-        Minecraft.getInstance().setScreen((Screen)new RemoteMapScreen(this.hand));
-    }
+            var2.add(new Object[]{Component.literal("").append(var13).append(Component.literal("  (" + var12.replace(' ', '/') + ")")), "P" + var12});
+         }
+      }
 
-    private void rebuild(List<Object[]> list) {
-        int n;
-        this.clearWidgets();
-        int n2 = 260;
-        int n3 = this.width / 2 - n2 / 2;
-        int n4 = this.height / 2 - 40;
-        int n5 = Math.min(list.size(), 6);
-        for (n = 0; n < n5; ++n) {
-            String string = (String)list.get(n)[1];
-            this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)(n + 1 + ".  ")).append((Component)list.get(n)[0]), button -> {
-                DronePickScreen.send(string);
-                this.open();
-            }).bounds(n3, n4 + n * 24, n2, 20).build());
-        }
-        n = n4 + Math.max(n5, 1) * 24 + 8;
-        if (list.isEmpty()) {
-            this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043a\u0430\u0440\u0442\u0443"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
-        }
-        this.addRenderableWidget((GuiEventListener)Button.builder((Component)Component.literal((String)"\u0417\u0430\u043a\u0440\u044b\u0442\u044c"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
-    }
+      return var2;
+   }
 
-    public void renderBackground(GuiGraphics guiGraphics, int n, int n2, float f) {
-        super.renderBackground(guiGraphics, n, n2, f);
-        int n3 = 280;
-        int n4 = this.width / 2 - n3 / 2;
-        int n5 = Math.max(1, Math.min(this.count, 6));
-        int n6 = this.height / 2 - 80;
-        int n7 = this.height / 2 - 40 + n5 * 24 + 40;
-        guiGraphics.fill(n4, n6, n4 + n3, n7, Theme.map(-535816160));
-        guiGraphics.fill(n4, n6, n4 + n3, n6 + 2, Theme.map(-12605441));
-    }
+   private void open() {
+      Minecraft.getInstance().setScreen(new RemoteMapScreen(this.hand));
+   }
 
-    public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
-        List<Object[]> list = this.entries();
-        StringBuilder stringBuilder = new StringBuilder();
-        for (Object[] objectArray : list) {
-            stringBuilder.append(objectArray[1]).append('|').append(((Component)objectArray[0]).getString()).append(';');
-        }
-        if (!stringBuilder.toString().equals(this.sig)) {
-            this.sig = stringBuilder.toString();
-            this.count = list.size();
-            this.rebuild(list);
-        }
-        super.render(guiGraphics, n, n2, f);
-        guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)"\u041a\u0430\u043a\u0438\u043c \u0434\u0440\u043e\u043d\u043e\u043c \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0442\u044c?"), this.width / 2, this.height / 2 - 68, -1);
-        if (list.isEmpty()) {
-            guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)"\u0423 \u0432\u0430\u0441 \u043d\u0435\u0442 \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0434\u0440\u043e\u043d\u043e\u0432"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
-        }
-    }
+   private void rebuild(List<Object[]> var1) {
+      this.clearWidgets();
+      short var2 = 260;
+      int var3 = this.width / 2 - var2 / 2;
+      int var4 = this.height / 2 - 40;
+      int var5 = Math.min(var1.size(), 6);
 
-    public boolean isPauseScreen() {
-        return false;
-    }
+      for (int var6 = 0; var6 < var5; var6++) {
+         String var7 = (String)((Object[])var1.get(var6))[1];
+         this.addRenderableWidget(Button.builder(Component.literal(var6 + 1 + ".  ").append((Component)((Object[])var1.get(var6))[0]), var2x -> {
+            send(var7);
+            this.open();
+         }).bounds(var3, var4 + var6 * 24, var2, 20).build());
+      }
+
+      int var8 = var4 + Math.max(var5, 1) * 24 + 8;
+      if (var1.isEmpty()) {
+         this.addRenderableWidget(Button.builder(Component.literal("Открыть карту"), var1x -> this.open()).bounds(var3, var8, var2 / 2 - 2, 20).build());
+      }
+
+      this.addRenderableWidget(
+         Button.builder(Component.literal("Закрыть"), var1x -> this.onClose())
+            .bounds(var1.isEmpty() ? var3 + var2 / 2 + 2 : var3, var8, var1.isEmpty() ? var2 / 2 - 2 : var2, 20)
+            .build()
+      );
+   }
+
+   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
+      super.renderBackground(var1, var2, var3, var4);
+      short var5 = 280;
+      int var6 = this.width / 2 - var5 / 2;
+      int var7 = Math.max(1, Math.min(this.count, 6));
+      int var8 = this.height / 2 - 80;
+      int var9 = this.height / 2 - 40 + var7 * 24 + 40;
+      var1.fill(var6, var8, var6 + var5, var9, Theme.map(-535816160));
+      var1.fill(var6, var8, var6 + var5, var8 + 2, Theme.map(-12605441));
+   }
+
+   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+      List<Object[]> var5 = this.entries();
+      StringBuilder var6 = new StringBuilder();
+
+      for (Object[] var8 : var5) {
+         var6.append(var8[1]).append('|').append(((Component)var8[0]).getString()).append(';');
+      }
+
+      if (!var6.toString().equals(this.sig)) {
+         this.sig = var6.toString();
+         this.count = var5.size();
+         this.rebuild(var5);
+      }
+
+      super.render(var1, var2, var3, var4);
+      var1.drawCenteredString(this.font, Component.literal("Каким дроном управлять?"), this.width / 2, this.height / 2 - 68, -1);
+      if (var5.isEmpty()) {
+         var1.drawCenteredString(this.font, Component.literal("У вас нет привязанных дронов"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
+      }
+   }
+
+   public boolean isPauseScreen() {
+      return false;
+   }
 }
-

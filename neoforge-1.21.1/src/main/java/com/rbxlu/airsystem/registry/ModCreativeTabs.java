@@ -1,92 +1,79 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.registries.BuiltInRegistries
- *  net.minecraft.core.registries.Registries
- *  net.minecraft.network.chat.Component
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.item.CreativeModeTab
- *  net.minecraft.world.item.CreativeModeTab$Output
- *  net.minecraft.world.item.CreativeModeTab$TabVisibility
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ItemLike
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.neoforge.registries.DeferredHolder
- *  net.neoforged.neoforge.registries.DeferredRegister
- */
 package com.rbxlu.airsystem.registry;
 
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.registry.ModItems;
-import com.rbxlu.airsystem.registry.NetRoofReg;
-import com.rbxlu.airsystem.registry.SectionMark;
 import com.rbxlu.airsystem.util.Tweaks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.CreativeModeTab.Output;
+import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModCreativeTabs {
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create((ResourceKey)Registries.CREATIVE_MODE_TAB, (String)"airwar");
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder().title((Component)Component.translatable((String)"itemGroup.airwar.main")).icon(() -> new ItemStack((ItemLike)ModItems.droneItem(DroneKind.SHAHED_136).get())).displayItems((itemDisplayParameters, output) -> {
-        DroneKind[] droneKindArray;
-        ModCreativeTabs.header(output, "itemGroup.airwar.section.drones");
-        for (DroneKind droneKind : droneKindArray = Tweaks.kinds()) {
-            output.accept((ItemLike)ModItems.droneItem(droneKind).get());
-        }
-        ModCreativeTabs.pad(output, (9 - droneKindArray.length % 9) % 9);
-        ModCreativeTabs.header(output, "itemGroup.airwar.section.equipment");
-        output.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
-        output.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
-        ModCreativeTabs.acceptById(output, "chuika");
-        ModCreativeTabs.acceptById(output, "signal_jammer");
-        output.accept((ItemLike)ModItems.RADAR.get());
-        output.accept((ItemLike)ModItems.DRONE_NET.get());
-        NetRoofReg.tab(output);
-        output.accept((ItemLike)ModItems.DRONE_FUEL.get());
-        output.accept((ItemLike)ModItems.BATTERY_PACK.get());
-        output.accept((ItemLike)ModItems.DRONE_FRAME.get());
-        output.accept((ItemLike)ModItems.ENGINE_MODULE.get());
-        output.accept((ItemLike)ModItems.WARHEAD_MODULE.get());
-        output.accept((ItemLike)ModItems.CAMERA_MODULE.get());
-        output.accept((ItemLike)ModItems.GUIDANCE_MODULE.get());
-    }).build());
+   public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "airwar");
+   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register(
+      "main",
+      () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.airwar.main"))
+            .icon(() -> new ItemStack((ItemLike)ModItems.droneItem(DroneKind.SHAHED_136).get()))
+            .displayItems((var0, var1) -> {
+               header(var1, "itemGroup.airwar.section.drones");
+               DroneKind[] var2 = Tweaks.kinds();
 
-    private static void header(CreativeModeTab.Output output, String string) {
-        for (int i = 0; i < 9; ++i) {
-            output.accept(SectionMark.make("hdr", string, i), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-        }
-    }
+               for (DroneKind var6 : var2) {
+                  var1.accept((ItemLike)ModItems.droneItem(var6).get());
+               }
 
-    private static void pad(CreativeModeTab.Output output, int n) {
-        for (int i = 0; i < n; ++i) {
-            output.accept(SectionMark.make("pad", "", i), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-        }
-    }
+               pad(var1, (9 - var2.length % 9) % 9);
+               header(var1, "itemGroup.airwar.section.equipment");
+               var1.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
+               var1.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
+               acceptById(var1, "chuika");
+               acceptById(var1, "signal_jammer");
+               var1.accept((ItemLike)ModItems.RADAR.get());
+               var1.accept((ItemLike)ModItems.DRONE_NET.get());
+               NetRoofReg.tab(var1);
+               var1.accept((ItemLike)ModItems.DRONE_FUEL.get());
+               var1.accept((ItemLike)ModItems.BATTERY_PACK.get());
+               var1.accept((ItemLike)ModItems.DRONE_FRAME.get());
+               var1.accept((ItemLike)ModItems.ENGINE_MODULE.get());
+               var1.accept((ItemLike)ModItems.WARHEAD_MODULE.get());
+               var1.accept((ItemLike)ModItems.CAMERA_MODULE.get());
+               var1.accept((ItemLike)ModItems.GUIDANCE_MODULE.get());
+            })
+            .build()
+   );
 
-    private static void acceptById(CreativeModeTab.Output output, String string) {
-        Item item = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath((String)"airwar", (String)string));
-        if (item != null && item != BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath((String)"minecraft", (String)"air"))) {
-            output.accept((ItemLike)item);
-        }
-    }
+   private static void header(Output var0, String var1) {
+      for (int var2 = 0; var2 < 9; var2++) {
+         var0.accept(SectionMark.make("hdr", var1, var2), TabVisibility.PARENT_TAB_ONLY);
+      }
+   }
 
-    public static void register(IEventBus iEventBus) {
-        TABS.register(iEventBus);
-    }
+   private static void pad(Output var0, int var1) {
+      for (int var2 = 0; var2 < var1; var2++) {
+         var0.accept(SectionMark.make("pad", "", var2), TabVisibility.PARENT_TAB_ONLY);
+      }
+   }
 
-    private ModCreativeTabs() {
-    }
+   private static void acceptById(Output var0, String var1) {
+      Item var2 = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("airwar", var1));
+      if (var2 != null && var2 != BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("minecraft", "air"))) {
+         var0.accept(var2);
+      }
+   }
+
+   public static void register(IEventBus var0) {
+      TABS.register(var0);
+   }
+
+   private ModCreativeTabs() {
+   }
 }
-

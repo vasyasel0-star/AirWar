@@ -1,30 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.platform.Window
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.client.event.ScreenEvent$KeyPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$MouseButtonPressed$Pre
- *  net.neoforged.neoforge.client.event.ScreenEvent$Render$Post
- *  net.neoforged.neoforge.network.PacketDistributor
- *  org.lwjgl.glfw.GLFW
- */
 package com.rbxlu.airsystem.chuika;
 
 import com.mojang.blaze3d.platform.Window;
-import com.rbxlu.airsystem.chuika.ChuikaClient;
-import com.rbxlu.airsystem.chuika.JamFx;
-import com.rbxlu.airsystem.chuika.JamPanel;
-import com.rbxlu.airsystem.chuika.JamState;
-import com.rbxlu.airsystem.chuika.Noise;
-import com.rbxlu.airsystem.chuika.SwitchPayload;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.Theme;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
@@ -41,296 +17,307 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre;
+import net.neoforged.neoforge.client.event.ScreenEvent.Render.Post;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class JamClient {
-    public static final float CHUIKA_BASE = 0.3f;
-    private static final int BW = 120;
-    private static final int BH = 20;
-    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy  HH:mm:ss");
-    private static Method clear;
-    private static boolean closing;
-    private static boolean thermal;
-    private static boolean fxOn;
-    private static int glowTimer;
-    private static boolean tDown;
-    private static boolean fxOk;
-    private static long lastToggle;
-    private static final List<Entity> GLOWED;
+   public static final float CHUIKA_BASE = 0.3F;
+   private static final int BW = 120;
+   private static final int BH = 20;
+   private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy  HH:mm:ss");
+   private static Method clear;
+   private static boolean closing;
+   private static boolean thermal;
+   private static boolean fxOn;
+   private static int glowTimer;
+   private static boolean tDown;
+   private static boolean fxOk;
+   private static long lastToggle;
+   private static final List<Entity> GLOWED = new ArrayList<>();
 
-    private static boolean eligible(ClientDroneStore.ClientDrone clientDrone) {
-        return JamPanel.eligible(clientDrone);
-    }
+   private static boolean eligible(ClientDroneStore.ClientDrone var0) {
+      return JamPanel.eligible(var0);
+   }
 
-    private static void fx(boolean bl) {
-        fxOk = JamFx.fx(bl);
-    }
+   private static void fx(boolean var0) {
+      fxOk = JamFx.fx(var0);
+   }
 
-    private static void toggle() {
-        long l = System.currentTimeMillis();
-        if (l - lastToggle < 250L) {
-            return;
-        }
-        lastToggle = l;
-        thermal = !thermal;
-    }
+   private static void toggle() {
+      long var0 = System.currentTimeMillis();
+      if (var0 - lastToggle >= 250L) {
+         lastToggle = var0;
+         thermal = !thermal;
+      }
+   }
 
-    private static void unglow() {
-        for (Entity entity : GLOWED) {
-            try {
-                entity.setGlowingTag(false);
+   private static void unglow() {
+      for (Entity var1 : GLOWED) {
+         try {
+            var1.setGlowingTag(false);
+         } catch (Throwable var3) {
+            RC.log(var3);
+         }
+      }
+
+      GLOWED.clear();
+   }
+
+   public static void onKey(Pre var0) {
+      JamPanel.onKey(var0);
+      Screen var1 = var0.getScreen();
+      int var2 = var0.getKeyCode();
+      if ((var2 == 9999 || var2 == 9999 || var2 == 9999 || var2 == 9999) && var1 instanceof DroneFeedScreen var3 && ChuikaClient.isChuika(var1)) {
+         ClientDroneStore.ClientDrone var4 = var3.drone();
+         if (var4 != null) {
+            PacketDistributor.sendToServer(new SwitchPayload(var4.netId(), var2 != 9999 && var2 != 9999 ? -1 : 1), new CustomPacketPayload[0]);
+         }
+
+         var0.setCanceled(true);
+         return;
+      }
+
+      if (var0.getKeyCode() != 84 || !(var1 instanceof DroneFeedScreen var5) || ChuikaClient.isChuika(var1)) {
+         return;
+      }
+
+      if (eligible(var5.drone())) {
+         toggle();
+         var0.setCanceled(true);
+      }
+   }
+
+   public static void tick() {
+      Minecraft var0;
+      boolean var2;
+      ClientDroneStore.ClientDrone var3;
+      label72: {
+         var0 = Minecraft.getInstance();
+         Screen var1 = var0.screen;
+         var2 = false;
+         var3 = null;
+         if (var1 instanceof DroneFeedScreen var4 && !ChuikaClient.isChuika(var1)) {
+            var3 = var4.drone();
+            if (eligible(var3)) {
+               boolean var5 = GLFW.glfwGetKey(var0.getWindow().getWindow(), 84) == 1;
+               if (var5 && !tDown) {
+                  toggle();
+               }
+
+               tDown = var5;
             }
-            catch (Throwable throwable) {
-                RC.log(throwable);
-                Throwable throwable2 = throwable;
+
+            var2 = thermal && eligible(var3);
+            break label72;
+         }
+
+         thermal = false;
+      }
+
+      if (var2 != fxOn) {
+         fx(var2);
+         fxOn = var2;
+         if (!var2) {
+            unglow();
+         }
+      }
+
+      if (var2 && var0.level != null && var3 != null && ++glowTimer >= 10) {
+         glowTimer = 0;
+         Vec3 var13 = var3.position();
+
+         for (Entity var6 : var0.level.entitiesForRendering()) {
+            if (var6 instanceof LivingEntity && var6 != var0.player && !var6.getClass().getSimpleName().equals("ArmorStand")) {
+               double var7 = var6.getX() - var13.x;
+               double var9 = var6.getY() - var13.y;
+               double var11 = var6.getZ() - var13.z;
+               if (!(var7 * var7 + var9 * var9 + var11 * var11 > 22500.0)) {
+                  var6.setGlowingTag(true);
+                  if (!GLOWED.contains(var6)) {
+                     GLOWED.add(var6);
+                  }
+               }
             }
-        }
-        GLOWED.clear();
-    }
+         }
+      }
+   }
 
-    public static void onKey(ScreenEvent.KeyPressed.Pre pre) {
-        DroneFeedScreen droneFeedScreen;
-        block8: {
-            block7: {
-                JamPanel.onKey(pre);
-                Screen screen = pre.getScreen();
-                int n = pre.getKeyCode();
-                if ((n == 9999 || n == 9999 || n == 9999 || n == 9999) && screen instanceof DroneFeedScreen) {
-                    droneFeedScreen = (DroneFeedScreen)screen;
-                    if (ChuikaClient.isChuika(screen)) {
-                        ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-                        if (clientDrone != null) {
-                            PacketDistributor.sendToServer((CustomPacketPayload)new SwitchPayload(clientDrone.netId(), n == 9999 || n == 9999 ? 1 : -1), (CustomPacketPayload[])new CustomPacketPayload[0]);
-                        }
-                        pre.setCanceled(true);
-                        return;
-                    }
-                }
-                if (pre.getKeyCode() != 84 || !(screen instanceof DroneFeedScreen)) break block7;
-                droneFeedScreen = (DroneFeedScreen)screen;
-                if (!ChuikaClient.isChuika(screen)) break block8;
-            }
-            return;
-        }
-        if (!JamClient.eligible(droneFeedScreen.drone())) {
-            return;
-        }
-        JamClient.toggle();
-        pre.setCanceled(true);
-    }
+   private JamClient() {
+   }
 
-    public static void tick() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Screen screen = minecraft.screen;
-        boolean bl = false;
-        DroneFlight drone = null;
-        if (screen instanceof DroneFeedScreen) {
-            DroneFeedScreen feedScreen = (DroneFeedScreen)screen;
-            if (!ChuikaClient.isChuika(screen)) {
-                drone = feedScreen.drone();
-                if (JamClient.eligible(drone)) {
-                    boolean keyDown = GLFW.glfwGetKey((long)minecraft.getWindow().getWindow(), (int)84) == 1;
-                    if (keyDown && !JamClient.tDown) {
-                        JamClient.toggle();
-                    }
-                    JamClient.tDown = keyDown;
-                }
-                bl = JamClient.thermal && JamClient.eligible(drone);
-            } else {
-                JamClient.thermal = false;
-            }
-        } else {
-            JamClient.thermal = false;
-        }
-        if (bl != JamClient.fxOn) {
-            JamClient.fx(bl);
-            JamClient.fxOn = bl;
-            if (!bl) {
-                JamClient.unglow();
-            }
-        }
-        if (bl && minecraft.level != null && drone != null && ++JamClient.glowTimer >= 10) {
-            JamClient.glowTimer = 0;
-            Vec3 pos = drone.position();
-            for (Entity var6_7 : minecraft.level.entitiesForRendering()) {
-                if (!(var6_7 instanceof LivingEntity) || var6_7 == var0.player || var6_7.getClass().getSimpleName().equals("ArmorStand") || (var7_8 = var6_7.getX() - var4_4.x) * var7_8 + (var9_9 = var6_7.getY() - var4_4.y) * var9_9 + (var11_10 = var6_7.getZ() - var4_4.z) * var11_10 > 22500.0) continue;
-                var6_7.setGlowingTag(true);
-                if (JamClient.GLOWED.contains(var6_7)) continue;
-                JamClient.GLOWED.add(var6_7);
-            }
-        }
-    }
+   private static void hideButtons(Screen var0) {
+      try {
+         if (clear == null) {
+            clear = RC.getDeclaredMethod(Screen.class, "clearWidgets", new Class[0]);
+            clear.setAccessible(true);
+         }
 
-    private JamClient() {
-    }
+         clear.invoke(var0);
+      } catch (Throwable var2) {
+         RC.log(var2);
+      }
+   }
 
-    private static void hideButtons(Screen screen) {
-        try {
-            if (clear == null) {
-                clear = RC.getDeclaredMethod(Screen.class, "clearWidgets", new Class[0]);
-                clear.setAccessible(true);
-            }
-            clear.invoke(screen, new Object[0]);
-        }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-        }
-    }
+   public static boolean locked() {
+      Screen var0 = Minecraft.getInstance().screen;
+      return var0 instanceof DroneFeedScreen && ChuikaClient.isChuika(var0);
+   }
 
-    public static boolean locked() {
-        Screen screen = Minecraft.getInstance().screen;
-        return screen instanceof DroneFeedScreen && ChuikaClient.isChuika(screen);
-    }
+   private static double[] mouse() {
+      Minecraft var0 = Minecraft.getInstance();
+      Window var1 = var0.getWindow();
+      return new double[]{
+         var0.mouseHandler.xpos() * (double)var1.getGuiScaledWidth() / (double)var1.getScreenWidth(),
+         var0.mouseHandler.ypos() * (double)var1.getGuiScaledHeight() / (double)var1.getScreenHeight()
+      };
+   }
 
-    private static double[] mouse() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Window window = minecraft.getWindow();
-        return new double[]{minecraft.mouseHandler.xpos() * (double)window.getGuiScaledWidth() / (double)window.getScreenWidth(), minecraft.mouseHandler.ypos() * (double)window.getGuiScaledHeight() / (double)window.getScreenHeight()};
-    }
+   private static boolean overButton(Screen var0) {
+      double[] var1 = mouse();
+      int var2 = var0.width / 2 - 60;
+      int var3 = var0.height - 38;
+      return var1[0] >= (double)var2 && var1[0] <= (double)(var2 + 120) && var1[1] >= (double)var3 && var1[1] <= (double)(var3 + 20);
+   }
 
-    private static boolean overButton(Screen screen) {
-        double[] dArray = JamClient.mouse();
-        int n = screen.width / 2 - 60;
-        int n2 = screen.height - 38;
-        return dArray[0] >= (double)n && dArray[0] <= (double)(n + 120) && dArray[1] >= (double)n2 && dArray[1] <= (double)(n2 + 20);
-    }
+   public static void onMouse(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre var0) {
+      JamPanel.onMouse(var0);
+      Screen var1 = var0.getScreen();
+      if (var1 instanceof DroneFeedScreen && ChuikaClient.isChuika(var1)) {
+         if (overButton(var1)) {
+            Minecraft.getInstance().execute(() -> var1.onClose());
+         }
+      }
+   }
 
-    public static void onMouse(ScreenEvent.MouseButtonPressed.Pre pre) {
-        JamPanel.onMouse(pre);
-        Screen screen = pre.getScreen();
-        if (!(screen instanceof DroneFeedScreen) || !ChuikaClient.isChuika(screen)) {
-            return;
-        }
-        if (JamClient.overButton(screen)) {
-            Minecraft.getInstance().execute(() -> screen.onClose());
-        }
-    }
-
-    public static void onRender(ScreenEvent.Render.Post post) {
-        Object object;
-        Screen screen = post.getScreen();
-        if (!(screen instanceof DroneFeedScreen)) {
-            JamPanel.render(post);
-            return;
-        }
-        DroneFeedScreen droneFeedScreen = (DroneFeedScreen)screen;
-        boolean bl = ChuikaClient.isChuika(screen);
-        if (!bl) {
+   public static void onRender(Post var0) {
+      Screen var1 = var0.getScreen();
+      if (var1 instanceof DroneFeedScreen var2) {
+         boolean var3 = ChuikaClient.isChuika(var1);
+         if (!var3) {
             closing = false;
-        }
-        float f = 0.0f;
-        ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
-        if (clientDrone != null) {
-            f = JamState.level(clientDrone.netId());
-        }
-        GuiGraphics guiGraphics = post.getGuiGraphics();
-        Minecraft minecraft = Minecraft.getInstance();
-        if (bl) {
-            JamClient.hideButtons(screen);
-        }
-        if (bl && clientDrone != null && minecraft.player != null) {
-            double d;
-            object = clientDrone.position();
-            double d2 = object.x - minecraft.player.getX();
-            if (d2 * d2 + (d = object.z - minecraft.player.getZ()) * d > 40000.0) {
-                if (!closing) {
-                    closing = true;
-                    minecraft.execute(() -> minecraft.setScreen(null));
-                }
-                JamPanel.render(post);
-                return;
+         }
+
+         float var4 = 0.0F;
+         ClientDroneStore.ClientDrone var5 = var2.drone();
+         if (var5 != null) {
+            var4 = JamState.level(var5.netId());
+         }
+
+         GuiGraphics var6 = var0.getGuiGraphics();
+         Minecraft var7 = Minecraft.getInstance();
+         if (var3) {
+            hideButtons(var1);
+         }
+
+         if (var3 && var5 != null && var7.player != null) {
+            Vec3 var8 = var5.position();
+            double var9 = var8.x - var7.player.getX();
+            double var11 = var8.z - var7.player.getZ();
+            if (var9 * var9 + var11 * var11 > 40000.0) {
+               if (!closing) {
+                  closing = true;
+                  var7.execute(() -> var7.setScreen(null));
+               }
+
+               JamPanel.render(var0);
+               return;
             }
-        }
-        if (bl) {
-            long l;
-            if (f < 0.3f) {
-                f = 0.3f;
+         }
+
+         if (var3) {
+            if (var4 < 0.3F) {
+               var4 = 0.3F;
             }
-            if ((l = System.currentTimeMillis() % 5000L) < 1300L) {
-                float f2 = 1.0f - (float)Math.abs(l - 650L) / 650.0f;
-                f = Math.max(f, 0.3f + 0.6f * f2);
+
+            long var13 = System.currentTimeMillis() % 5000L;
+            if (var13 < 1300L) {
+               float var10 = 1.0F - (float)Math.abs(var13 - 650L) / 650.0F;
+               var4 = Math.max(var4, 0.3F + 0.6F * var10);
             }
-            JamClient.camera(guiGraphics, screen.width, screen.height);
-            if (clientDrone != null) {
-                Vec3 vec3 = clientDrone.position();
-                guiGraphics.drawString(minecraft.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", vec3.x, vec3.y, vec3.z), 10, 10, Theme.map(-1644826));
+
+            camera(var6, var1.width, var1.height);
+            if (var5 != null) {
+               Vec3 var15 = var5.position();
+               var6.drawString(var7.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", var15.x, var15.y, var15.z), 10, 10, Theme.map(-1644826));
             }
-        }
-        if (!bl && JamClient.eligible(clientDrone)) {
+         }
+
+         if (!var3 && eligible(var5)) {
             if (thermal && !fxOk) {
-                guiGraphics.fill(0, 0, screen.width, screen.height, Theme.map(-1872732064));
+               var6.fill(0, 0, var1.width, var1.height, Theme.map(-1872732064));
             }
-            object = "[T] \u0422\u0415\u041f\u041b\u041e\u0412\u0418\u0417\u041e\u0420: " + (thermal ? "\u0412\u041a\u041b" : "\u0412\u042b\u041a\u041b");
-            guiGraphics.drawString(minecraft.font, (String)object, (screen.width - minecraft.font.width((String)object)) / 2, screen.height - 34, thermal ? -1 : Theme.map(-5592406));
+
+            String var14 = "[T] ТЕПЛОВИЗОР: " + (thermal ? "ВКЛ" : "ВЫКЛ");
+            var6.drawString(var7.font, var14, (var1.width - var7.font.width(var14)) / 2, var1.height - 34, thermal ? -1 : Theme.map(-5592406));
             if (thermal) {
-                guiGraphics.drawString(minecraft.font, "THERMAL  WHT", screen.width - 90, 10, -1);
+               var6.drawString(var7.font, "THERMAL  WHT", var1.width - 90, 10, -1);
             }
-        }
-        if (f > 0.01f) {
-            Noise.draw(guiGraphics, screen.width, screen.height, f);
-        }
-        if (bl) {
-            JamClient.button(guiGraphics, screen);
-        }
-        JamPanel.render(post);
-    }
+         }
 
-    private static void camera(GuiGraphics guiGraphics, int n, int n2) {
-        int n3;
-        int n4;
-        int n5;
-        int n6;
-        Minecraft minecraft = Minecraft.getInstance();
-        for (n6 = 0; n6 < n2; n6 += 3) {
-            guiGraphics.fill(0, n6, n, n6 + 1, Theme.map(0x16000000));
-        }
-        for (n6 = 0; n6 < 12; ++n6) {
-            n5 = (int)(84.0 * Math.pow(1.0 - (double)n6 / 12.0, 2.0));
-            n4 = n5 << 24;
-            n3 = n6 * 3;
-            guiGraphics.fill(0, n3, n, n3 + 3, n4);
-            guiGraphics.fill(0, n2 - n3 - 3, n, n2 - n3, n4);
-            guiGraphics.fill(n3, 0, n3 + 3, n2, n4);
-            guiGraphics.fill(n - n3 - 3, 0, n - n3, n2, n4);
-        }
-        n6 = 16;
-        n5 = 28;
-        n4 = 2;
-        n3 = Theme.map(-855638017);
-        guiGraphics.fill(n6, n6, n6 + n5, n6 + n4, n3);
-        guiGraphics.fill(n6, n6, n6 + n4, n6 + n5, n3);
-        guiGraphics.fill(n - n6 - n5, n6, n - n6, n6 + n4, n3);
-        guiGraphics.fill(n - n6 - n4, n6, n - n6, n6 + n5, n3);
-        guiGraphics.fill(n6, n2 - n6 - n4, n6 + n5, n2 - n6, n3);
-        guiGraphics.fill(n6, n2 - n6 - n5, n6 + n4, n2 - n6, n3);
-        guiGraphics.fill(n - n6 - n5, n2 - n6 - n4, n - n6, n2 - n6, n3);
-        guiGraphics.fill(n - n6 - n4, n2 - n6 - n5, n - n6, n2 - n6, n3);
-        if (System.currentTimeMillis() / 600L % 2L == 0L) {
-            guiGraphics.fill(n - 66, 24, n - 58, 32, Theme.map(-2088928));
-        }
-        guiGraphics.drawString(minecraft.font, "REC", n - 54, 24, Theme.map(-1644826));
-        guiGraphics.drawString(minecraft.font, "CAM 01", 10, 22, Theme.map(-4210753));
-        guiGraphics.drawString(minecraft.font, LocalDateTime.now().format(FMT), 24, n2 - 30, Theme.map(-1644826));
-    }
+         if (var4 > 0.01F) {
+            Noise.draw(var6, var1.width, var1.height, var4);
+         }
 
-    private static void button(GuiGraphics guiGraphics, Screen screen) {
-        Minecraft minecraft = Minecraft.getInstance();
-        int n = screen.width / 2 - 60;
-        int n2 = screen.height - 38;
-        boolean bl = JamClient.overButton(screen);
-        guiGraphics.fill(n - 1, n2 - 1, n + 120 + 1, n2 + 20 + 1, Theme.map(-5592406));
-        guiGraphics.fill(n, n2, n + 120, n2 + 20, bl ? Theme.map(-11918814) : Theme.map(-15329770));
-        String string = "[TAB]  \u041f\u0443\u043b\u044c\u0442: \u0432\u044b\u0431\u043e\u0440 \u0434\u0440\u043e\u043d\u0430";
-        guiGraphics.drawString(minecraft.font, string, (screen.width - minecraft.font.width(string)) / 2, n2 - 14, Theme.map(-4210753));
-        String string2 = "\u041e\u0422\u041a\u041b\u042e\u0427\u0418\u0422\u042c";
-        guiGraphics.drawString(minecraft.font, string2, n + (120 - minecraft.font.width(string2)) / 2, n2 + 6, Theme.map(-986896));
-    }
+         if (var3) {
+            button(var6, var1);
+         }
 
-    static {
-        GLOWED = new ArrayList<Entity>();
-    }
+         JamPanel.render(var0);
+      } else {
+         JamPanel.render(var0);
+      }
+   }
+
+   private static void camera(GuiGraphics var0, int var1, int var2) {
+      Minecraft var3 = Minecraft.getInstance();
+
+      for (byte var4 = 0; var4 < var2; var4 += 3) {
+         var0.fill(0, var4, var1, var4 + 1, Theme.map(369098752));
+      }
+
+      for (int var8 = 0; var8 < 12; var8++) {
+         int var5 = (int)(84.0 * Math.pow(1.0 - (double)var8 / 12.0, 2.0));
+         int var6 = var5 << 24;
+         int var7 = var8 * 3;
+         var0.fill(0, var7, var1, var7 + 3, var6);
+         var0.fill(0, var2 - var7 - 3, var1, var2 - var7, var6);
+         var0.fill(var7, 0, var7 + 3, var2, var6);
+         var0.fill(var1 - var7 - 3, 0, var1 - var7, var2, var6);
+      }
+
+      byte var9 = 16;
+      byte var10 = 28;
+      byte var11 = 2;
+      int var12 = Theme.map(-855638017);
+      var0.fill(var9, var9, var9 + var10, var9 + var11, var12);
+      var0.fill(var9, var9, var9 + var11, var9 + var10, var12);
+      var0.fill(var1 - var9 - var10, var9, var1 - var9, var9 + var11, var12);
+      var0.fill(var1 - var9 - var11, var9, var1 - var9, var9 + var10, var12);
+      var0.fill(var9, var2 - var9 - var11, var9 + var10, var2 - var9, var12);
+      var0.fill(var9, var2 - var9 - var10, var9 + var11, var2 - var9, var12);
+      var0.fill(var1 - var9 - var10, var2 - var9 - var11, var1 - var9, var2 - var9, var12);
+      var0.fill(var1 - var9 - var11, var2 - var9 - var10, var1 - var9, var2 - var9, var12);
+      if (System.currentTimeMillis() / 600L % 2L == 0L) {
+         var0.fill(var1 - 66, 24, var1 - 58, 32, Theme.map(-2088928));
+      }
+
+      var0.drawString(var3.font, "REC", var1 - 54, 24, Theme.map(-1644826));
+      var0.drawString(var3.font, "CAM 01", 10, 22, Theme.map(-4210753));
+      var0.drawString(var3.font, LocalDateTime.now().format(FMT), 24, var2 - 30, Theme.map(-1644826));
+   }
+
+   private static void button(GuiGraphics var0, Screen var1) {
+      Minecraft var2 = Minecraft.getInstance();
+      int var3 = var1.width / 2 - 60;
+      int var4 = var1.height - 38;
+      boolean var5 = overButton(var1);
+      var0.fill(var3 - 1, var4 - 1, var3 + 120 + 1, var4 + 20 + 1, Theme.map(-5592406));
+      var0.fill(var3, var4, var3 + 120, var4 + 20, var5 ? Theme.map(-11918814) : Theme.map(-15329770));
+      String var6 = "[TAB]  Пульт: выбор дрона";
+      var0.drawString(var2.font, var6, (var1.width - var2.font.width(var6)) / 2, var4 - 14, Theme.map(-4210753));
+      String var7 = "ОТКЛЮЧИТЬ";
+      var0.drawString(var2.font, var7, var3 + (120 - var2.font.width(var7)) / 2, var4 + 6, Theme.map(-986896));
+   }
 }
-

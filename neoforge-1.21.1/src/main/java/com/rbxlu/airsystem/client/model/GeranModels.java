@@ -1,17 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.rbxlu.airsystem.client.model;
 
-import com.rbxlu.airsystem.client.model.GeranData;
-import com.rbxlu.airsystem.client.model.SmoothFin;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -19,101 +7,113 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public final class GeranModels {
-    private static final int STEEL_U = 0;
-    private static final int STEEL_V = 400;
-    private static final int BLACK_U = 0;
-    private static final int BLACK_V = 420;
-    private static int counter;
+   private static final int STEEL_U = 0;
+   private static final int STEEL_V = 400;
+   private static final int BLACK_U = 0;
+   private static final int BLACK_V = 420;
+   private static int counter;
 
-    private GeranModels() {
-    }
+   private GeranModels() {
+   }
 
-    private static CubeListBuilder cubes(float[][] fArray, int n, int n2) {
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        for (int i = n; i < n2; ++i) {
-            float[] fArray2 = fArray[i];
-            cubeListBuilder.texOffs((int)fArray2[0], (int)fArray2[1]).addBox(fArray2[2], fArray2[3], fArray2[4], fArray2[5], fArray2[6], fArray2[7]);
-        }
-        return cubeListBuilder;
-    }
+   private static CubeListBuilder cubes(float[][] var0, int var1, int var2) {
+      CubeListBuilder var3 = CubeListBuilder.create();
 
-    private static CubeListBuilder cubes(float[][] fArray) {
-        return GeranModels.cubes(fArray, 0, fArray.length);
-    }
+      for (int var4 = var1; var4 < var2; var4++) {
+         float[] var5 = var0[var4];
+         var3.texOffs((int)var5[0], (int)var5[1]).addBox(var5[2], var5[3], var5[4], var5[5], var5[6], var5[7]);
+      }
 
-    private static void plain(PartDefinition partDefinition, float f, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float f9, int n, int n2) {
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(n, n2).addBox(f, f2, f3, f4, f5, f6);
-        partDefinition.addOrReplaceChild("r" + counter++, cubeListBuilder, PartPose.offsetAndRotation((float)f7, (float)f8, (float)0.0f, (float)0.0f, (float)0.0f, (float)f9));
-    }
+      return var3;
+   }
 
-    private static void prism(PartDefinition partDefinition, float f, float f2, float f3, float f4, float f5, int n) {
-        GeranModels.prism(partDefinition, f, f2, f3, f4, f5, n, 0, (int)(300.0f + (f3 + 33.0f)));
-    }
+   private static CubeListBuilder cubes(float[][] var0) {
+      return cubes(var0, 0, var0.length);
+   }
 
-    private static void prism(PartDefinition partDefinition, float f, float f2, float f3, float f4, float f5, int n, int n2, int n3) {
-        float f6 = (float)(2.0 * (double)f5 * Math.tan(Math.PI / (2.0 * (double)n))) + 0.03f;
-        for (int i = 0; i < n; ++i) {
-            GeranModels.plain(partDefinition, -f6 / 2.0f, -f5, f3, f6, 2.0f * f5, f4, f, f2, (float)(Math.PI * (double)i / (double)n), n2, n3);
-        }
-    }
+   private static void plain(
+      PartDefinition var0, float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10, int var11
+   ) {
+      CubeListBuilder var12 = CubeListBuilder.create().texOffs(var10, var11).addBox(var1, var2, var3, var4, var5, var6);
+      var0.addOrReplaceChild("r" + counter++, var12, PartPose.offsetAndRotation(var7, var8, 0.0F, 0.0F, 0.0F, var9));
+   }
 
-    private static int sides(float f) {
-        return f >= 2.5f ? 8 : (f >= 1.5f ? 5 : (f >= 0.9f ? 4 : 2));
-    }
+   private static void prism(PartDefinition var0, float var1, float var2, float var3, float var4, float var5, int var6) {
+      prism(var0, var1, var2, var3, var4, var5, var6, 0, (int)(300.0F + var3 + 33.0F));
+   }
 
-    private static void rings(PartDefinition partDefinition, float f, float[][] fArray) {
-        for (float[] fArray2 : fArray) {
-            GeranModels.prism(partDefinition, 0.0f, f, fArray2[0], fArray2[1], fArray2[2], GeranModels.sides(fArray2[2]));
-        }
-    }
+   private static void prism(PartDefinition var0, float var1, float var2, float var3, float var4, float var5, int var6, int var7, int var8) {
+      float var9 = (float)(2.0 * (double)var5 * Math.tan(Math.PI / (2.0 * (double)var6))) + 0.03F;
 
-    private static CubeListBuilder wing() {
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        for (int i = -96; i < 96; ++i) {
-            float f = (float)i * 0.25f;
-            float f2 = Math.abs(f + 0.125f);
-            float f3 = -26.0f + 1.57f * f2;
-            float f4 = 2.0f - Math.min(1.0f, Math.max(0.0f, (f2 - 6.0f) / 18.0f));
-            cubeListBuilder.texOffs(0, (int)(346.0f + (-26.0f + 33.0f))).addBox(f, -4.0f - f4 / 2.0f, f3, 0.25f, f4, 14.0f - f3);
-        }
-        return cubeListBuilder;
-    }
+      for (int var10 = 0; var10 < var6; var10++) {
+         plain(var0, -var9 / 2.0F, -var5, var3, var9, 2.0F * var5, var4, var1, var2, (float)(Math.PI * (double)var10 / (double)var6), var7, var8);
+      }
+   }
 
-    private static void fin(PartDefinition partDefinition, float f) {
-        SmoothFin.geran(partDefinition, f);
-    }
+   private static int sides(float var0) {
+      return var0 >= 2.5F ? 8 : (var0 >= 1.5F ? 5 : (var0 >= 0.9F ? 4 : 2));
+   }
 
-    public static LayerDefinition create(boolean bl) {
-        counter = 0;
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float[][] fArray = bl ? GeranData.G3_BODY : GeranData.G2_BODY;
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", GeranModels.wing(), PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
-        GeranModels.prism(partDefinition2, 0.0f, -4.0f, -26.0f, 40.0f, 3.0f, 8);
-        GeranModels.rings(partDefinition2, -4.0f, new float[][]{{-27.5f, 1.5f, 2.92f}, {-29.0f, 1.5f, 2.65f}, {-30.2f, 1.2f, 2.25f}, {-31.3f, 1.1f, 1.75f}, {-32.2f, 0.9f, 1.15f}, {-32.8f, 0.6f, 0.6f}});
-        GeranModels.rings(partDefinition2, -4.0f, new float[][]{{14.0f, 1.6f, 2.9f}, {15.6f, 1.3f, 2.5f}});
-        if (bl) {
-            GeranModels.prism(partDefinition2, 0.0f, -4.0f, 16.9f, 1.4f, 2.0f, 6, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, -4.0f, 18.0f, 0.6f, 2.2f, 6, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, -4.0f, 17.4f, 1.22f, 1.5f, 5, 0, 420);
-        } else {
-            GeranModels.rings(partDefinition2, -4.0f, new float[][]{{16.9f, 1.0f, 1.9f}, {17.9f, 0.7f, 1.2f}});
-        }
-        GeranModels.fin(partDefinition2, 24.0f);
-        GeranModels.fin(partDefinition2, -25.0f);
-        if (bl) {
-            float f = -7.0f;
-            GeranModels.prism(partDefinition2, 0.0f, f, 6.0f, 7.0f, 2.0f, 6);
-            GeranModels.prism(partDefinition2, 0.0f, f, 4.6f, 1.4f, 1.3f, 5);
-            GeranModels.prism(partDefinition2, 0.0f, f, 4.5f, 0.3f, 0.85f, 4, 0, 420);
-            GeranModels.rings(partDefinition2, f, new float[][]{{13.0f, 1.0f, 1.6f}, {14.0f, 0.8f, 1.1f}});
-        } else {
-            PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("propeller", GeranModels.cubes(GeranData.G2_PROP, 0, 2), PartPose.offset((float)0.0f, (float)-4.0f, (float)19.5f));
-            GeranModels.prism(partDefinition3, 0.0f, 0.0f, -1.0f, 2.0f, 1.5f, 4, 0, 400);
-            GeranModels.prism(partDefinition3, 0.0f, 0.0f, 1.0f, 0.8f, 0.9f, 3, 0, 400);
-            GeranModels.prism(partDefinition3, 0.0f, 0.0f, -1.7f, 0.7f, 1.0f, 3, 0, 400);
-        }
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)512, (int)512);
-    }
+   private static void rings(PartDefinition var0, float var1, float[][] var2) {
+      for (float[] var6 : var2) {
+         prism(var0, 0.0F, var1, var6[0], var6[1], var6[2], sides(var6[2]));
+      }
+   }
+
+   private static CubeListBuilder wing() {
+      CubeListBuilder var0 = CubeListBuilder.create();
+
+      for (int var1 = -96; var1 < 96; var1++) {
+         float var2 = (float)var1 * 0.25F;
+         float var3 = Math.abs(var2 + 0.125F);
+         float var4 = -26.0F + 1.57F * var3;
+         float var5 = 2.0F - Math.min(1.0F, Math.max(0.0F, (var3 - 6.0F) / 18.0F));
+         var0.texOffs(0, (int)(346.0F + -26.0F + 33.0F)).addBox(var2, -4.0F - var5 / 2.0F, var4, 0.25F, var5, 14.0F - var4);
+      }
+
+      return var0;
+   }
+
+   private static void fin(PartDefinition var0, float var1) {
+      SmoothFin.geran(var0, var1);
+   }
+
+   public static LayerDefinition create(boolean var0) {
+      counter = 0;
+      MeshDefinition var1 = new MeshDefinition();
+      PartDefinition var2 = var1.getRoot();
+      float[][] var3 = var0 ? GeranData.G3_BODY : GeranData.G2_BODY;
+      PartDefinition var4 = var2.addOrReplaceChild("body", wing(), PartPose.offset(0.0F, -3.0F, 0.0F));
+      prism(var4, 0.0F, -4.0F, -26.0F, 40.0F, 3.0F, 8);
+      rings(
+         var4,
+         -4.0F,
+         new float[][]{{-27.5F, 1.5F, 2.92F}, {-29.0F, 1.5F, 2.65F}, {-30.2F, 1.2F, 2.25F}, {-31.3F, 1.1F, 1.75F}, {-32.2F, 0.9F, 1.15F}, {-32.8F, 0.6F, 0.6F}}
+      );
+      rings(var4, -4.0F, new float[][]{{14.0F, 1.6F, 2.9F}, {15.6F, 1.3F, 2.5F}});
+      if (var0) {
+         prism(var4, 0.0F, -4.0F, 16.9F, 1.4F, 2.0F, 6, 0, 400);
+         prism(var4, 0.0F, -4.0F, 18.0F, 0.6F, 2.2F, 6, 0, 400);
+         prism(var4, 0.0F, -4.0F, 17.4F, 1.22F, 1.5F, 5, 0, 420);
+      } else {
+         rings(var4, -4.0F, new float[][]{{16.9F, 1.0F, 1.9F}, {17.9F, 0.7F, 1.2F}});
+      }
+
+      fin(var4, 24.0F);
+      fin(var4, -25.0F);
+      if (var0) {
+         float var5 = -7.0F;
+         prism(var4, 0.0F, var5, 6.0F, 7.0F, 2.0F, 6);
+         prism(var4, 0.0F, var5, 4.6F, 1.4F, 1.3F, 5);
+         prism(var4, 0.0F, var5, 4.5F, 0.3F, 0.85F, 4, 0, 420);
+         rings(var4, var5, new float[][]{{13.0F, 1.0F, 1.6F}, {14.0F, 0.8F, 1.1F}});
+      } else {
+         PartDefinition var6 = var4.addOrReplaceChild("propeller", cubes(GeranData.G2_PROP, 0, 2), PartPose.offset(0.0F, -4.0F, 19.5F));
+         prism(var6, 0.0F, 0.0F, -1.0F, 2.0F, 1.5F, 4, 0, 400);
+         prism(var6, 0.0F, 0.0F, 1.0F, 0.8F, 0.9F, 3, 0, 400);
+         prism(var6, 0.0F, 0.0F, -1.7F, 0.7F, 1.0F, 3, 0, 400);
+      }
+
+      return LayerDefinition.create(var1, 512, 512);
+   }
 }
-

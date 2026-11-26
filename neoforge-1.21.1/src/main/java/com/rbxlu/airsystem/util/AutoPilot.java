@@ -1,12 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.minecraft.world.phys.Vec3
- */
 package com.rbxlu.airsystem.util;
 
 import com.rbxlu.airsystem.content.drone.CargoStore;
@@ -16,143 +7,147 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 
 public final class AutoPilot {
-    private static final Map<Object, long[]> LAND = new WeakHashMap<Object, long[]>();
-    private static final Map<Object, long[]> RTB = new WeakHashMap<Object, long[]>();
-    private static final Map<Object, Boolean> COMMANDED = new WeakHashMap<Object, Boolean>();
+   private static final Map<Object, long[]> LAND = new WeakHashMap<>();
+   private static final Map<Object, long[]> RTB = new WeakHashMap<>();
+   private static final Map<Object, Boolean> COMMANDED = new WeakHashMap<>();
 
-    private AutoPilot() {
-    }
+   private AutoPilot() {
+   }
 
-    private static long count(Map<Object, long[]> map, DroneFlight droneFlight, boolean bl) {
-        long l = System.currentTimeMillis();
-        long[] lArray = map.get(droneFlight);
-        if (lArray == null || l - lArray[1] > 1500L) {
-            lArray = new long[]{0L, l};
-            map.put(droneFlight, lArray);
-        }
-        if (bl) {
-            lArray[0] = lArray[0] + 1L;
-            lArray[1] = l;
-        }
-        return lArray[0];
-    }
+   private static long count(Map<Object, long[]> var0, DroneFlight var1, boolean var2) {
+      long var3 = System.currentTimeMillis();
+      long[] var5 = (long[])var0.get(var1);
+      if (var5 == null || var3 - var5[1] > 1500L) {
+         var5 = new long[]{0L, var3};
+         var0.put(var1, var5);
+      }
 
-    public static double landRadius(DroneFlight droneFlight) {
-        try {
-            long l = AutoPilot.count(LAND, droneFlight, true);
-            return Math.min(28.0, 3.0 + (double)Math.max(0L, l - 60L) * 0.12);
-        }
-        catch (Throwable throwable) {
-            return 3.0;
-        }
-    }
+      if (var2) {
+         var5[0]++;
+         var5[1] = var3;
+      }
 
-    public static double captureRadius(DroneFlight droneFlight) {
-        try {
-            long l = AutoPilot.count(RTB, droneFlight, true);
-            return Math.min(70.0, 26.0 + (double)Math.max(0L, l - 100L) * 0.15);
-        }
-        catch (Throwable throwable) {
-            return 26.0;
-        }
-    }
+      return var5[0];
+   }
 
-    public static double captureAlt(DroneFlight droneFlight) {
-        try {
-            long l = AutoPilot.count(RTB, droneFlight, false);
-            return Math.min(40.0, 10.0 + (double)Math.max(0L, l - 100L) * 0.12);
-        }
-        catch (Throwable throwable) {
-            return 10.0;
-        }
-    }
+   public static double landRadius(DroneFlight var0) {
+      try {
+         long var1 = count(LAND, var0, true);
+         return Math.min(28.0, 3.0 + (double)Math.max(0L, var1 - 60L) * 0.12);
+      } catch (Throwable var3) {
+         return 3.0;
+      }
+   }
 
-    public static boolean homeOk(DroneFlight droneFlight) {
-        try {
-            return droneFlight.hasHome() || droneFlight.kind().getRecovery() == DroneKind.Recovery.RUNWAY;
-        }
-        catch (Throwable throwable) {
-            return droneFlight.hasHome();
-        }
-    }
+   public static double captureRadius(DroneFlight var0) {
+      try {
+         long var1 = count(RTB, var0, true);
+         return Math.min(70.0, 26.0 + (double)Math.max(0L, var1 - 100L) * 0.15);
+      } catch (Throwable var3) {
+         return 26.0;
+      }
+   }
 
-    public static void ensureHome(DroneFlight droneFlight, ServerLevel serverLevel) {
-        try {
-            int n;
-            int n2;
-            boolean bl = COMMANDED.containsKey(droneFlight);
-            if (droneFlight.hasHome() && !bl) {
-                return;
-            }
-            if (droneFlight.kind().getRecovery() != DroneKind.Recovery.RUNWAY) {
-                return;
-            }
-            Vec3 vec3 = droneFlight.position();
-            Vec3 vec32 = droneFlight.forward();
-            double d = Math.sqrt(vec32.x * vec32.x + vec32.z * vec32.z);
-            int n3 = (int)Math.floor(vec3.x);
-            int n4 = (int)Math.floor(vec3.z);
-            if (d > 1.0E-4 && serverLevel.hasChunkAt(new BlockPos(n2 = (int)Math.floor(vec3.x + vec32.x / d * 70.0), 64, n = (int)Math.floor(vec3.z + vec32.z / d * 70.0)))) {
-                n3 = n2;
-                n4 = n;
-            }
-            BlockPos blockPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(n3, 0, n4));
-            droneFlight.setHome(blockPos);
-        }
-        catch (Throwable throwable) {
-            // empty catch block
-        }
-    }
+   public static double captureAlt(DroneFlight var0) {
+      try {
+         long var1 = count(RTB, var0, false);
+         return Math.min(40.0, 10.0 + (double)Math.max(0L, var1 - 100L) * 0.12);
+      } catch (Throwable var3) {
+         return 10.0;
+      }
+   }
 
-    public static boolean commandLand(DroneFlight droneFlight, ServerLevel serverLevel) {
-        COMMANDED.put(droneFlight, Boolean.TRUE);
-        try {
-            boolean bl = droneFlight.beginReturn(serverLevel);
-            return bl;
-        }
-        finally {
-            COMMANDED.remove(droneFlight);
-        }
-    }
+   public static boolean homeOk(DroneFlight var0) {
+      try {
+         return var0.hasHome() || var0.kind().getRecovery() == DroneKind.Recovery.RUNWAY;
+      } catch (Throwable var2) {
+         return var0.hasHome();
+      }
+   }
 
-    public static boolean softTouch(DroneFlight droneFlight, ServerLevel serverLevel) {
-        if (CargoStore.relaxedTouch(droneFlight, serverLevel)) {
-            return true;
-        }
-        try {
-            if (!droneFlight.kind().canRecover()) {
-                return false;
+   public static void ensureHome(DroneFlight var0, ServerLevel var1) {
+      try {
+         boolean var2 = COMMANDED.containsKey(var0);
+         if (var0.hasHome() && !var2) {
+            return;
+         }
+
+         if (var0.kind().getRecovery() != DroneKind.Recovery.RUNWAY) {
+            return;
+         }
+
+         Vec3 var3 = var0.position();
+         Vec3 var4 = var0.forward();
+         double var5 = Math.sqrt(var4.x * var4.x + var4.z * var4.z);
+         int var7 = (int)Math.floor(var3.x);
+         int var8 = (int)Math.floor(var3.z);
+         if (var5 > 1.0E-4) {
+            int var9 = (int)Math.floor(var3.x + var4.x / var5 * 70.0);
+            int var10 = (int)Math.floor(var3.z + var4.z / var5 * 70.0);
+            if (var1.hasChunkAt(new BlockPos(var9, 64, var10))) {
+               var7 = var9;
+               var8 = var10;
             }
-            if (!droneFlight.state().isControllable()) {
-                return false;
+         }
+
+         BlockPos var12 = var1.getHeightmapPos(Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(var7, 0, var8));
+         var0.setHome(var12);
+      } catch (Throwable var11) {
+      }
+   }
+
+   public static boolean commandLand(DroneFlight var0, ServerLevel var1) {
+      COMMANDED.put(var0, Boolean.TRUE);
+
+      boolean var2;
+      try {
+         var2 = var0.beginReturn(var1);
+      } finally {
+         COMMANDED.remove(var0);
+      }
+
+      return var2;
+   }
+
+   public static boolean softTouch(DroneFlight var0, ServerLevel var1) {
+      if (CargoStore.relaxedTouch(var0, var1)) {
+         return true;
+      } else {
+         try {
+            if (!var0.kind().canRecover()) {
+               return false;
+            } else if (!var0.state().isControllable()) {
+               return false;
+            } else if (var0.manual() && (var0.input & 32) != 0 && !(var0.throttle > 0.5F)) {
+               Vec3 var2 = var0.velocity();
+               Vec3 var3 = var0.position();
+               if (var2 != null && var3 != null) {
+                  double var4 = Math.sqrt(var2.x * var2.x + var2.y * var2.y + var2.z * var2.z);
+                  double var6 = Math.max((double)var0.kind().getApproachSpeed() * 1.4, 0.55);
+                  if (!(var2.y < -0.45) && !(var4 > var6)) {
+                     BlockPos var8 = BlockPos.containing(var3.x, var3.y + 0.05, var3.z);
+                     if (!var1.getBlockState(var8.below()).isSolid()) {
+                        return false;
+                     } else {
+                        var0.touchDown(var1, var8);
+                        return true;
+                     }
+                  } else {
+                     return false;
+                  }
+               } else {
+                  return false;
+               }
+            } else {
+               return false;
             }
-            if (!droneFlight.manual() || (droneFlight.input & 0x20) == 0 || droneFlight.throttle > 0.5f) {
-                return false;
-            }
-            Vec3 vec3 = droneFlight.velocity();
-            Vec3 vec32 = droneFlight.position();
-            if (vec3 == null || vec32 == null) {
-                return false;
-            }
-            double d = Math.sqrt(vec3.x * vec3.x + vec3.y * vec3.y + vec3.z * vec3.z);
-            double d2 = Math.max((double)droneFlight.kind().getApproachSpeed() * 1.4, 0.55);
-            if (vec3.y < -0.45 || d > d2) {
-                return false;
-            }
-            BlockPos blockPos = BlockPos.containing((double)vec32.x, (double)(vec32.y + 0.05), (double)vec32.z);
-            if (!serverLevel.getBlockState(blockPos.below()).isSolid()) {
-                return false;
-            }
-            droneFlight.touchDown(serverLevel, blockPos);
-            return true;
-        }
-        catch (Throwable throwable) {
+         } catch (Throwable var9) {
             return false;
-        }
-    }
+         }
+      }
+   }
 }
-
