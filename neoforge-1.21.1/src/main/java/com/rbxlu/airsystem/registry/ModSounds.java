@@ -60,14 +60,14 @@ public final class ModSounds {
         if (droneKind == DroneKind.CARGO) {
             droneKind = DroneKind.FPV_SCOUT;
         }
-        return switch (1.$SwitchMap$com$rbxlu$airwar$content$drone$DroneKind[droneKind.ordinal()]) {
-            case 1, 2 -> (SoundEvent)DRONE_JET.get();
-            case 3 -> (SoundEvent)DRONE_TURBOFAN.get();
-            case 4, 5, 6, 7, 8 -> (SoundEvent)DRONE_BOXER.get();
-            case 9, 10, 11, 12, 13 -> (SoundEvent)DRONE_SINGLE.get();
-            case 14, 15, 16, 17, 18, 19 -> (SoundEvent)DRONE_PISTON.get();
-            case 20, 21, 22 -> (SoundEvent)DRONE_QUAD.get();
-            case 23 -> (SoundEvent)DRONE_HEX.get();
+        return switch (droneKind) {
+            case SHAHED_238, GERAN_3 -> (SoundEvent)DRONE_JET.get();
+            case PALIANYTSIA -> (SoundEvent)DRONE_TURBOFAN.get();
+            case SHAHED_131, SHAHED_136, SHAHED_101, SHAHED_107, GERAN_2 -> (SoundEvent)DRONE_BOXER.get();
+            case ORLAN_10, ORLAN_30, GRANAT_4, PD_2, GARPIYA_A1 -> (SoundEvent)DRONE_SINGLE.get();
+            case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2 -> (SoundEvent)DRONE_PISTON.get();
+            case FPV_7, FPV_10, FPV_SCOUT -> (SoundEvent)DRONE_QUAD.get();
+            case VAMPIRE -> (SoundEvent)DRONE_HEX.get();
             default -> (SoundEvent)DRONE_ELECTRIC.get();
         };
     }
