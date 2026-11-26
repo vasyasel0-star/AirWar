@@ -372,7 +372,6 @@ public final class DroneLayers {
             return StrizhModel.create();
         }
         return switch (droneKind) {
-            default -> throw new IllegalStateException();
             case SHAHED_131 -> DroneLayers.createGeran2();
             case SHAHED_136 -> DroneLayers.createGeran2();
             case SHAHED_238 -> Shahed238Model.create();
@@ -408,18 +407,21 @@ public final class DroneLayers {
             case GERAN_3 -> DroneLayers.createGeran3();
             case GARPIYA_A1 -> GarpiyaModel.createGarpiyaA1();
             case GERBERA -> DroneLayers.createGerbera();
+            default -> DroneLayers.createFpvScout();
         };
     }
 
     public static Vector3f cameraMount(DroneKind droneKind) {
+        if (droneKind == null) {
+            return new Vector3f(0.0f, 0.0f, 0.0f);
+        }
         if (droneKind == DroneKind.PALIANYTSIA) {
             droneKind = DroneKind.BOBER;
         }
-        if (droneKind == DroneKind.CARGO) {
+        if (droneKind == DroneKind.CARGO || droneKind == DroneKind.STRIZH || droneKind == DroneKind.QUEEN_HORNET) {
             droneKind = DroneKind.FPV_SCOUT;
         }
         return switch (droneKind) {
-            default -> throw new IllegalStateException();
             case SHAHED_131 -> new Vector3f(0.0f, 6.5f, -33.75f);
             case SHAHED_136 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case SHAHED_238 -> new Vector3f(0.0f, 6.5f, -40.5f);
@@ -455,6 +457,7 @@ public final class DroneLayers {
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
             case GERBERA -> new Vector3f(0.0f, 6.5f, -29.0f);
+            default -> new Vector3f(0.0f, 3.0f, -6.0f);
         };
     }
 

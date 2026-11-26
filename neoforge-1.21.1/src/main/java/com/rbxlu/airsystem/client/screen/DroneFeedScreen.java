@@ -448,5 +448,13 @@ extends Screen {
         }
         return super.mouseClicked(d, d2, n);
     }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (com.rbxlu.airsystem.client.FeedCamExt.scrolled(scrollY)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
 }
 
