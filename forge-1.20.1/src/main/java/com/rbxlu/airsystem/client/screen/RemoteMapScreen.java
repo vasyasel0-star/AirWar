@@ -203,6 +203,7 @@ extends WorldMapScreen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, n, n2, f);
         if (this.marker == null && this.toWorld(n, n2) == null) {
             guiGraphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.airwar.map.no_target"), this.width / 2, this.mapTop() + 226, Theme.map(-3615003));

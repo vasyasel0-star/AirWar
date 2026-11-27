@@ -39,6 +39,7 @@ import com.rbxlu.airsystem.network.IPayloadContext;
 
 public final class ClientPayloadHandler {
     public static void handleImpact(ImpactPayload impactPayload, IPayloadContext iPayloadContext) {
+        System.out.println("[AirWar] impact packet received " + impactPayload);
         iPayloadContext.enqueueWork(() -> ImpactVisuals.spawn(new Vec3(impactPayload.x(), impactPayload.y(), impactPayload.z()), impactPayload.power(), impactPayload.incendiary(), impactPayload.wreck()));
     }
 

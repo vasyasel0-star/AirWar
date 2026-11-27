@@ -41,6 +41,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 public final class Fireballs {
     private static final ResourceLocation FLASH = Fireballs.texture("flash");
     private static final ResourceLocation[] FIRE = new ResourceLocation[]{Fireballs.texture("fire_0"), Fireballs.texture("fire_1"), Fireballs.texture("fire_2"), Fireballs.texture("fire_3")};
+    private static int dbg;
     private static final int FLASH_TICKS = 7;
     private static final double FLASH_REACH = 640.0;
     private static final double FIRE_REACH = 260.0;
@@ -63,6 +64,7 @@ public final class Fireballs {
         Ball ball = new Ball(vec3, f * (bl2 ? 0.6f : 1.0f), Math.max(n2, 7));
         ball.puffs.addAll(arrayList);
         BALLS.add(ball);
+        System.out.println("[AirWar] fireball spawned at " + vec3);
         while (BALLS.size() > 48) {
             BALLS.remove(0);
         }
@@ -85,6 +87,7 @@ public final class Fireballs {
         if (minecraft.level == null) {
             return;
         }
+        if (dbg++ % 40 == 0) { System.out.println("[AirWar] fireball render, balls=" + BALLS.size()); }
         float f = renderLevelStageEvent.getPartialTick();
         Camera camera = renderLevelStageEvent.getCamera();
         Vec3 vec3 = camera.getPosition();

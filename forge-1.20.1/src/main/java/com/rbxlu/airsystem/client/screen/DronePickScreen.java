@@ -160,6 +160,7 @@ extends Screen {
             this.count = list.size();
             this.rebuild(list);
         }
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, n, n2, f);
         guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)"\u041a\u0430\u043a\u0438\u043c \u0434\u0440\u043e\u043d\u043e\u043c \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0442\u044c?"), this.width / 2, this.height / 2 - 68, -1);
         if (list.isEmpty()) {
