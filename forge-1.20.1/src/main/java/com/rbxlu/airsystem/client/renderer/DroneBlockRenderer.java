@@ -60,7 +60,7 @@ implements BlockEntityRenderer<DroneBlockEntity> {
         float f2 = ((Direction)droneBlockEntity.getBlockState().getValue((Property)DroneBlock.FACING)).toYRot();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - f2));
         if (onLauncher) {
-            poseStack.translate(0.0, 0.70, -0.15);
+            poseStack.translate(0.0, 0.0125, 0.0);
             poseStack.mulPose(Axis.XP.rotationDegrees(22.5f));
         }
         poseStack.scale(-1.0f, -1.0f, 1.0f);
