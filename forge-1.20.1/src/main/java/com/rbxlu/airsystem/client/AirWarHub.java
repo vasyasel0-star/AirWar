@@ -37,7 +37,18 @@ extends Screen {
         return new AirWarHub((Screen)object2, constructor, object);
     }
 
+    public AirWarHub(Screen screen) {
+        super((Component)Component.translatable((String)"airwar.hub.title"));
+        this.parent = screen;
+        this.ctor = null;
+        this.container = null;
+    }
+
     private void openFull() {
+        if (this.ctor == null) {
+            this.minecraft.setScreen((Screen)new ForgeConfigScreen(this));
+            return;
+        }
         try {
             Object obj = this.ctor.newInstance(new Object[]{this.container, this});
             this.minecraft.setScreen((Screen)obj);
@@ -61,6 +72,7 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, n, n2, f);
         int n3 = this.width / 2;
         int n4 = this.height / 2 - 52;

@@ -111,6 +111,7 @@ public class AirSystemClient {
     public AirSystemClient() {
         IEventBus iEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, (IConfigSpec)AirSystemClientConfig.SPEC);
+        ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class, () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new AirWarHub(parent)));
         iEventBus.addListener(AirSystemClient::onConfigLoad);
         iEventBus.addListener(AirSystemClient::registerLayerDefinitions);
         iEventBus.addListener(AirSystemClient::registerScreens);
