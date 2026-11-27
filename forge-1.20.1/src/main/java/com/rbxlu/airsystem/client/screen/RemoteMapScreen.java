@@ -185,7 +185,8 @@ extends WorldMapScreen {
         return super.keyPressed(n, n2, n3);
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int n, int n2, float f) {
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics) {
         super.renderBackground(guiGraphics);
         int n3 = this.mapLeft();
         int n4 = this.mapTop();

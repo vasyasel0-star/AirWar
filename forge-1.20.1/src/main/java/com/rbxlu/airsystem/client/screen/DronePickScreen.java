@@ -137,7 +137,8 @@ extends Screen {
         this.addRenderableWidget(Button.builder((Component)Component.literal((String)"\u0417\u0430\u043a\u0440\u044b\u0442\u044c"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int n, int n2, float f) {
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics) {
         super.renderBackground(guiGraphics);
         int n3 = 280;
         int n4 = this.width / 2 - n3 / 2;

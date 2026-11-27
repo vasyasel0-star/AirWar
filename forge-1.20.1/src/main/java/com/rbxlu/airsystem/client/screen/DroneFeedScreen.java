@@ -179,7 +179,8 @@ extends Screen {
         return false;
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int n, int n2, float f) {
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics) {
     }
 
     public void tick() {

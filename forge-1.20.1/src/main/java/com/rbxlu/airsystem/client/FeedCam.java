@@ -220,9 +220,7 @@ public final class FeedCam {
             dArray[0] = d;
             dArray[1] = d2;
             dArray[2] = d3;
-            for (int i = 0; i < 6; ++i) {
-                dArray[3 + i] = (Double)RC.getField(clazz, F[i]).get(object3);
-            }
+            FeedCamFix.readOld(object3, dArray);
             double d4 = Math.toRadians(f);
             double d5 = Math.toRadians(f2);
             double d6 = -Math.sin(d4) * Math.cos(d5);
@@ -232,11 +230,9 @@ public final class FeedCam {
             double d10 = -d7 * BACK + UP;
             double d11 = -d8 * BACK;
             RC.getMethod(clazz, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object3, d + d9, d2 + d10, d3 + d11);
-            for (int i = 0; i < 6; ++i) {
-                double d12 = i % 3 == 0 ? d9 : (i % 3 == 1 ? d10 : d11);
-                RC.getField(clazz, F[i]).set(object3, dArray[3 + i] + d12);
-            }
+            FeedCamFix.shiftOld(object3, dArray, d9, d10, d11);
             saved = dArray;
+            FeedCamFix.applyCam();
         }
         catch (Throwable throwable) {
             RC.log(throwable);
@@ -264,9 +260,7 @@ public final class FeedCam {
             }
             Class<?> clazz = object2.getClass();
             RC.getMethod(clazz, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object2, dArray[0], dArray[1], dArray[2]);
-            for (int i = 0; i < 6; ++i) {
-                RC.getField(clazz, F[i]).set(object2, dArray[3 + i]);
-            }
+            FeedCamFix.writeOld(object2, dArray);
         }
         catch (Throwable throwable) {
             RC.log(throwable);

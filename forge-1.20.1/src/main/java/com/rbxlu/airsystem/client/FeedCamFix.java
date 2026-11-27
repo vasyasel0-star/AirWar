@@ -11,13 +11,21 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.IdentityHashMap;
 import java.util.function.Consumer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
+@Mod.EventBusSubscriber(modid="airwar", value={Dist.CLIENT})
 public final class FeedCamFix {
     private static final IdentityHashMap<Object, St> ST = new IdentityHashMap();
     private static long frameNs;
     private static boolean reg;
     private static float[] last;
     private static Method freshM;
+    private static Method camSet;
     private static final String FEED = "com.rbxlu.airsystem.client.screen.DroneFeedScreen";
 
     private FeedCamFix() {
@@ -159,41 +167,36 @@ public final class FeedCamFix {
     }
 
     private static float partial(Object object) throws Throwable {
-        Object object2 = null;
-        for (String string : new String[]{"getTimer", "getDeltaTracker"}) {
-            try {
-                object2 = RC.getMethod(object.getClass(), string, new Class[0]).invoke(object, new Object[0]);
-                if (object2 == null) continue;
-                break;
-            }
-            catch (NoSuchMethodException noSuchMethodException) {
-                // empty catch block
-            }
-        }
-        Class<?> clazz = Class.forName("net.minecraft.client.DeltaTracker");
-        if (object2 == null) {
-            Method method;
-            Method[] methodArray = object.getClass().getMethods();
-            int n = methodArray.length;
-            for (int i = 0; !(i >= n || (method = methodArray[i]).getParameterCount() == 0 && clazz.isAssignableFrom(method.getReturnType()) && (object2 = method.invoke(object, new Object[0])) != null); ++i) {
-            }
-        }
-        return ((Float)RC.getMethod(clazz, "getGameTimeDeltaPartialTick", new Class[]{Boolean.TYPE}).invoke(object2, Boolean.FALSE)).floatValue();
+        return net.minecraft.client.Minecraft.getInstance().getFrameTime();
+    }
+
+    static void readOld(Object e, double[] a) {
+        net.minecraft.world.entity.Entity en = (net.minecraft.world.entity.Entity)e;
+        a[3] = en.xo; a[4] = en.yo; a[5] = en.zo; a[6] = en.xOld; a[7] = en.yOld; a[8] = en.zOld;
+    }
+
+    static void shiftOld(Object e, double[] a, double dx, double dy, double dz) {
+        net.minecraft.world.entity.Entity en = (net.minecraft.world.entity.Entity)e;
+        en.xo = a[3] + dx; en.yo = a[4] + dy; en.zo = a[5] + dz;
+        en.xOld = a[6] + dx; en.yOld = a[7] + dy; en.zOld = a[8] + dz;
+    }
+
+    static void writeOld(Object e, double[] a) {
+        net.minecraft.world.entity.Entity en = (net.minecraft.world.entity.Entity)e;
+        en.xo = a[3]; en.yo = a[4]; en.zo = a[5]; en.xOld = a[6]; en.yOld = a[7]; en.zOld = a[8];
     }
 
     private static float lerp(String string, float f) {
         try {
-            Object object = FeedCamFix.mc();
-            Object object2 = RC.getField(object.getClass(), "player").get(object);
-            if (object2 == null) {
+            net.minecraft.client.Minecraft m = net.minecraft.client.Minecraft.getInstance();
+            if (m.player == null) {
                 return f;
             }
-            float f2 = ((Float)RC.getField(object2.getClass(), string).get(object2)).floatValue();
-            return f2 + (f - f2) * FeedCamFix.partial(object);
+            float f2 = "yRotO".equals(string) ? m.player.yRotO : m.player.xRotO;
+            return f2 + (f - f2) * m.getFrameTime();
         }
         catch (Throwable throwable) {
             RC.log(throwable);
-            Throwable throwable2 = throwable;
             return f;
         }
     }
@@ -237,8 +240,8 @@ public final class FeedCamFix {
             Class<?> clazz = object2.getClass();
             RC.getMethod(clazz, "setYRot", new Class[]{Float.TYPE}).invoke(object2, Float.valueOf(f));
             RC.getMethod(clazz, "setXRot", new Class[]{Float.TYPE}).invoke(object2, Float.valueOf(f2));
-            RC.getField(clazz, "yRotO").setFloat(object2, f);
-            RC.getField(clazz, "xRotO").setFloat(object2, f2);
+            ((net.minecraft.world.entity.Entity)object2).yRotO = f;
+            ((net.minecraft.world.entity.Entity)object2).xRotO = f2;
         }
         catch (Throwable throwable) {
             RC.log(throwable);
@@ -308,7 +311,16 @@ public final class FeedCamFix {
         }
     }
 
-    private static void applyCam() throws Throwable {
+    static void applyCam() {
+        try {
+            applyCam0();
+        }
+        catch (Throwable t) {
+            RC.log(t);
+        }
+    }
+
+    private static void applyCam0() throws Throwable {
         Object object;
         Object object2 = FeedCamFix.mc();
         Object object3 = RC.getField(object2.getClass(), "player").get(object2);
@@ -357,15 +369,8 @@ public final class FeedCamFix {
         double d10 = d3 - Math.cos(d6) * Math.cos(d7) * d4;
         Class<?> clazz3 = object3.getClass();
         RC.getMethod(clazz3, "setPos", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE}).invoke(object3, d8, d9, d10);
-        for (String string : new String[]{"xo", "xOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d8);
-        }
-        for (String string : new String[]{"yo", "yOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d9);
-        }
-        for (String string : new String[]{"zo", "zOld"}) {
-            RC.getField(clazz3, string).setDouble(object3, d10);
-        }
+        net.minecraft.world.entity.Entity pe = (net.minecraft.world.entity.Entity)object3;
+        pe.xo = d8; pe.xOld = d8; pe.yo = d9; pe.yOld = d9; pe.zo = d10; pe.zOld = d10;
     }
 
     private static void unclip(Object object) throws Throwable {
@@ -403,22 +408,27 @@ public final class FeedCamFix {
         double d7 = d + Math.sin(d4) * Math.cos(d5) * d6;
         double d8 = d2 + Math.sin(d5) * d6;
         double d9 = d3 - Math.cos(d4) * Math.cos(d5) * d6;
-        Object object7 = RC.getMethod(object.getClass(), "getCamera", new Class[0]).invoke(object, new Object[0]);
-        AccessibleObject accessibleObject = null;
-        for (Class<?> clazz3 = object7.getClass(); clazz3 != null && accessibleObject == null; clazz3 = clazz3.getSuperclass()) {
-            try {
-                accessibleObject = RC.getDeclaredMethod(clazz3, "setPosition", new Class[]{Double.TYPE, Double.TYPE, Double.TYPE});
-                continue;
+        net.minecraft.client.Camera cam = (net.minecraft.client.Camera)object;
+        Method sp = camSet;
+        if (sp == null) {
+            for (String nm : new String[]{"setPosition", "m_90584_", "m_90581_"}) {
+                for (Class<?> c = cam.getClass(); c != null && sp == null; c = c.getSuperclass()) {
+                    try {
+                        sp = c.getDeclaredMethod(nm, Double.TYPE, Double.TYPE, Double.TYPE);
+                    }
+                    catch (NoSuchMethodException ex) {
+                        // next
+                    }
+                }
+                if (sp != null) break;
             }
-            catch (NoSuchMethodException noSuchMethodException) {
-                // empty catch block
+            if (sp == null) {
+                return;
             }
+            sp.setAccessible(true);
+            camSet = sp;
         }
-        if (accessibleObject == null) {
-            return;
-        }
-        accessibleObject.setAccessible(true);
-        ((Method)accessibleObject).invoke(object7, d7, d8, d9);
+        sp.invoke(cam, d7, d8, d9);
     }
 
     private static boolean feedOpen() {
@@ -435,62 +445,28 @@ public final class FeedCamFix {
     }
 
     public static void reg() {
-        if (reg) {
-            return;
-        }
-        reg = true;
+    }
+
+    @SubscribeEvent(priority=EventPriority.HIGH)
+    public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         try {
-            Class<?> clazz = Class.forName("net.minecraftforge.common.MinecraftForge");
-            Object object2 = RC.getField(clazz, "EVENT_BUS").get(null);
-            Class<?> clazz2 = Class.forName("net.minecraftforge.client.event.RenderPlayerEvent$Pre");
-            Class<?> clazz3 = Class.forName("net.minecraftforge.eventbus.api.EventPriority");
-            Object object3 = RC.getField(clazz3, "HIGH").get(null);
-            Consumer<Object> consumer = object -> {
-                try {
-                    Object ent = RC.getMethod(clazz2, "getEntity", new Class[0]).invoke(object, new Object[0]);
-                    boolean bl = (Boolean)RC.getMethod(ent.getClass(), "isSpectator", new Class[0]).invoke(ent, new Object[0]);
-                    Object mc = FeedCamFix.mc();
-                    Object player = RC.getField(mc.getClass(), "player").get(mc);
-                    if (bl || ent == player && FeedCamFix.feedOpen()) {
-                        RC.getMethod(object.getClass(), "setCanceled", new Class[]{Boolean.TYPE}).invoke(object, Boolean.TRUE);
-                    }
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
-            };
-            Method method = RC.getMethod(object2.getClass(), "addListener", new Class[]{clazz3, Boolean.TYPE, Class.class, Consumer.class});
-            method.setAccessible(true);
-            method.invoke(object2, object3, Boolean.FALSE, clazz2, consumer);
-            Class<?> clazz4 = Class.forName("net.minecraftforge.client.event.RenderFrameEvent$Pre");
-            Object object4 = RC.getField(clazz3, "LOWEST").get(null);
-            Consumer<Object> consumer2 = object -> {
-                try {
-                    FeedCamFix.applyCam();
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
-            };
-            method.invoke(object2, object4, Boolean.FALSE, clazz4, consumer2);
-            Class<?> clazz5 = Class.forName("net.minecraftforge.client.event.ViewportEvent$ComputeCameraAngles");
-            Consumer<Object> consumer3 = object -> {
-                try {
-                    FeedCamFix.unclip(object);
-                }
-                catch (Throwable throwable) {
-                    RC.log(throwable);
-                    Throwable throwable2 = throwable;
-                }
-            };
-            method.invoke(object2, object4, Boolean.FALSE, clazz5, consumer3);
+            net.minecraft.world.entity.player.Player ent = event.getEntity();
+            if (ent.isSpectator() || ent == net.minecraft.client.Minecraft.getInstance().player && FeedCamFix.feedOpen()) {
+                event.setCanceled(true);
+            }
         }
         catch (Throwable throwable) {
             RC.log(throwable);
-            Throwable throwable2 = throwable;
-            reg = false;
+        }
+    }
+
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        try {
+            FeedCamFix.unclip(event.getCamera());
+        }
+        catch (Throwable throwable) {
+            RC.log(throwable);
         }
     }
 
