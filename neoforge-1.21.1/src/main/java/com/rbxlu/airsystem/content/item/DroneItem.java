@@ -52,6 +52,10 @@ public class DroneItem extends Item {
          return InteractionResult.SUCCESS;
       } else {
          Direction var4 = var1.getPlayer() != null ? var1.getPlayer().getDirection().getOpposite() : Direction.NORTH;
+         BlockState var4b = var2.getBlockState(var3.below());
+         if (var4b.getBlock() instanceof com.rbxlu.airsystem.content.drone.LauncherBlock) {
+            var4 = (Direction)var4b.getValue(com.rbxlu.airsystem.content.drone.LauncherBlock.FACING);
+         }
          var2.setBlockAndUpdate(var3, (BlockState)((DroneBlock)ModBlocks.DRONE.get()).defaultBlockState().setValue(DroneBlock.FACING, var4));
          if (var2.getBlockEntity(var3) instanceof DroneBlockEntity var5) {
             var5.setKind(this.kind);

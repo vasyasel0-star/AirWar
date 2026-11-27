@@ -37,6 +37,7 @@ public final class ModCreativeTabs {
                var1.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
                acceptById(var1, "chuika");
                acceptById(var1, "signal_jammer");
+               var1.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
                var1.accept((ItemLike)ModItems.RADAR.get());
                var1.accept((ItemLike)ModItems.DRONE_NET.get());
                NetRoofReg.tab(var1);

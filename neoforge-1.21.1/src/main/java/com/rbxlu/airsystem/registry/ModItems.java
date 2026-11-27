@@ -37,6 +37,9 @@ public final class ModItems {
    public static final DeferredHolder<Item, BlockItem> ALARM_BUTTON = ITEMS.register(
       "alarm_button", () -> new BlockItem((Block)ModBlocks.ALARM_BUTTON.get(), new Properties())
    );
+   public static final DeferredHolder<Item, BlockItem> SHAHED_LAUNCHER = ITEMS.register(
+      "shahed_launcher", () -> new BlockItem((Block)ModBlocks.SHAHED_LAUNCHER.get(), new Properties())
+   );
    public static final DeferredHolder<Item, BlockItem> RADAR = ITEMS.register("radar", () -> new BlockItem((Block)ModBlocks.RADAR.get(), new Properties()));
    public static final DeferredHolder<Item, BlockItem> RADAR_SCREEN = ITEMS.register(
       "radar_screen", () -> new BlockItem((Block)ModBlocks.RADAR_SCREEN.get(), new Properties())

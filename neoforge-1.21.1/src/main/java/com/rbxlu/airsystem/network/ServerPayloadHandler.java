@@ -255,6 +255,11 @@ public final class ServerPayloadHandler {
                   fail(var0, "message.airwar.remote.error_range");
                } else if (var3.flights().size() >= AirSystemConfig.maxFlights()) {
                   fail(var0, "message.airwar.remote.error_too_many");
+               } else if (com.rbxlu.airsystem.content.drone.LauncherBlock.requiresLauncher(var9.getKind())
+                  && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var2, var17)) {
+                  com.rbxlu.airsystem.content.drone.LauncherBlock.misfire(var2, var17, var9);
+                  var1.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+                  fail(var0, "message.airwar.remote.misfire");
                } else {
                   boolean var12 = !var11 || var7 == null || !var18.guidance();
                   BlockPos var13 = var12 ? BlockPos.ZERO : var7.pos();
@@ -315,6 +320,13 @@ public final class ServerPayloadHandler {
          for (BlockPos var10 : var4) {
             if (var3.flights().size() < AirSystemConfig.maxFlights() && var2.getBlockEntity(var10) instanceof DroneBlockEntity var11) {
                DroneFit var16 = var11.getFit();
+               if (var16.hasFuel() && var16.guidance()
+                  && com.rbxlu.airsystem.content.drone.LauncherBlock.requiresLauncher(var11.getKind())
+                  && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var2, var10)) {
+                  com.rbxlu.airsystem.content.drone.LauncherBlock.misfire(var2, var10, var11);
+                  var8++;
+                  continue;
+               }
                if (var16.hasFuel() && var16.guidance() && !(Math.sqrt(var10.distToCenterSqr(var0.position())) > AirSystemConfig.controlRange())) {
                   BlockPos var13 = Salvo.scatter(var6, var5.pos(), Math.sqrt(var10.distSqr(var5.pos())));
                   DroneFlight var14 = var3.launch(var2, var11.getKind(), var11.launchPosition(), var11.launchYaw(var13), var13, var10, var0);

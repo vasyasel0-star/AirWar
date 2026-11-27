@@ -54,6 +54,12 @@ public final class ModBlocks {
                .pushReaction(PushReaction.DESTROY)
          )
    );
+   public static final DeferredHolder<Block, com.rbxlu.airsystem.content.drone.LauncherBlock> SHAHED_LAUNCHER = BLOCKS.register(
+      "shahed_launcher",
+      () -> new com.rbxlu.airsystem.content.drone.LauncherBlock(
+            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+         )
+   );
    public static final DeferredHolder<Block, RadarBlock> RADAR = BLOCKS.register(
       "radar",
       () -> new RadarBlock(
