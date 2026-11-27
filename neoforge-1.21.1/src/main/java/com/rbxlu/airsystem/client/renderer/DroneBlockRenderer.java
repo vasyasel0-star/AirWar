@@ -39,8 +39,8 @@ public class DroneBlockRenderer implements BlockEntityRenderer<DroneBlockEntity>
       float var7 = ((Direction)var1.getBlockState().getValue(DroneBlock.FACING)).toYRot();
       var3.mulPose(Axis.YP.rotationDegrees(180.0F - var7));
       if (var1.getLevel() != null && var1.getBlockPos() != null && com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var1.getLevel(), var1.getBlockPos())) {
-         var3.translate(0.0, 0.65, -0.2);
-         var3.mulPose(Axis.XP.rotationDegrees(15.0F));
+         var3.translate(0.0, 0.70, -0.15);
+         var3.mulPose(Axis.XP.rotationDegrees(22.5F));
       }
       var3.scale(-1.0F, -1.0F, 1.0F);
       DroneModel var8 = this.model(var1.getKind());
