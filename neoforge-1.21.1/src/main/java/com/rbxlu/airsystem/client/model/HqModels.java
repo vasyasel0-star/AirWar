@@ -106,11 +106,11 @@ public final class HqModels {
          var2.texOffs(var54 ? 100 : 0, var54 ? 200 : 0).addBox(-0.4F, var45 - 0.5F, var50, 0.8F, 0.5F, var52 - var50);
       }
 
-      var1.addOrReplaceChild("body", var2, PartPose.offset(0.0F, -3.0F, 0.0F));
+      PartDefinition gerberaBody = var1.addOrReplaceChild("body", var2, PartPose.offset(0.0F, -3.0F, 0.0F));
       CubeListBuilder var34 = CubeListBuilder.create();
       bx(var34, 150, 200, -3.5F, -0.6F, -0.3F, 7.0F, 1.2F, 0.5F);
       bx(var34, 0, 200, -0.9F, -0.9F, -1.0F, 1.8F, 1.8F, 2.0F);
-      var1.addOrReplaceChild("propeller", var34, PartPose.offset(0.0F, -7.6F, 21.9F));
+      gerberaBody.addOrReplaceChild("propeller", var34, PartPose.offset(0.0F, -4.6F, 21.9F));
       return LayerDefinition.create(var0, 256, 256);
    }
 

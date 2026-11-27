@@ -104,11 +104,11 @@ public final class HqModels {
             boolean bl = n >= 20;
             cubeListBuilder.texOffs(bl ? 100 : 0, bl ? 200 : 0).addBox(-0.4f, f23 - 0.5f, f24, 0.8f, 0.5f, f25 - f24);
         }
-        partDefinition.addOrReplaceChild("body", cubeListBuilder, PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
+        PartDefinition gerberaBody = partDefinition.addOrReplaceChild("body", cubeListBuilder, PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
         CubeListBuilder cubeListBuilder2 = CubeListBuilder.create();
         HqModels.bx(cubeListBuilder2, 150, 200, -3.5f, -0.6f, -0.3f, 7.0f, 1.2f, 0.5f);
         HqModels.bx(cubeListBuilder2, 0, 200, -0.9f, -0.9f, -1.0f, 1.8f, 1.8f, 2.0f);
-        partDefinition.addOrReplaceChild("propeller", cubeListBuilder2, PartPose.offset((float)0.0f, (float)-7.6f, (float)21.9f));
+        gerberaBody.addOrReplaceChild("propeller", cubeListBuilder2, PartPose.offset(0.0f, -4.6f, 21.9f));
         return LayerDefinition.create((MeshDefinition)meshDefinition, (int)256, (int)256);
     }
 
