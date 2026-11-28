@@ -116,7 +116,7 @@ public class AirSystemClient {
         iEventBus.addListener(AirSystemClient::registerLayerDefinitions);
         iEventBus.addListener(AirSystemClient::registerScreens);
         iEventBus.addListener(AirSystemClient::registerRenderers);
-        iEventBus.addListener(com.rbxlu.airsystem.chuika.ThermalLayer::onAddLayers);
+        iEventBus.addListener(com.rbxlu.airsystem.chuika.ThermalLayers::onAddLayers);
         iEventBus.addListener(AirSystemClient::registerGuiLayers);
         iEventBus.addListener(AirSystemClient::registerReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);
