@@ -85,10 +85,10 @@ public class DroneFeedScreen extends Screen {
       this.manualButton = Button.builder(this.manualLabel(), var1x -> this.command(0)).bounds(var1 - 80, 8, 160, 20).build();
       this.addRenderableWidget(this.manualButton);
       ClientDroneStore.ClientDrone var2 = this.drone();
-      boolean var3 = var2 != null && (var2.kind().hasWarhead() || var2.kind().getRole() == DroneKind.Role.STRIKE);
+      boolean var3 = var2 != null && (var2.kind().hasWarhead() || var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA);
       if (var3) {
          this.addRenderableWidget(
-            Button.builder(Component.translatable("screen.airwar.feed.strike"), var1x -> this.command(1)).bounds(var1 + 84, 8, 70, 20).build()
+            Button.builder(Component.translatable(var2.kind() == DroneKind.BABA_YAGA ? "screen.airwar.feed.drop" : "screen.airwar.feed.strike"), var1x -> this.command(1)).bounds(var1 + 84, 8, 70, 20).build()
          );
       }
 

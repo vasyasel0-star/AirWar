@@ -111,9 +111,9 @@ extends Screen {
         this.manualButton = Button.builder((Component)this.manualLabel(), button -> this.command(0)).bounds(n - 80, 8, 160, 20).build();
         this.addRenderableWidget(this.manualButton);
         ClientDroneStore.ClientDrone clientDrone = this.drone();
-        boolean bl2 = bl = clientDrone != null && (clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE);
+        boolean bl2 = bl = clientDrone != null && (clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA);
         if (bl) {
-            this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.strike"), button -> this.command(1)).bounds(n + 84, 8, 70, 20).build());
+            this.addRenderableWidget(Button.builder((Component)Component.translatable((String)(clientDrone.kind() == DroneKind.BABA_YAGA ? "screen.airwar.feed.drop" : "screen.airwar.feed.strike")), button -> this.command(1)).bounds(n + 84, 8, 70, 20).build());
         }
         this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.disconnect"), button -> this.onClose()).bounds(n - 154, 8, 70, 20).build());
         if (clientDrone != null && clientDrone.kind().canRecover()) {

@@ -43,7 +43,10 @@ public final class ModSounds {
    public static final DeferredHolder<SoundEvent, SoundEvent> SILENCE = register("silence");
 
    public static SoundEvent engine(DroneKind var0) {
-      if (var0 == DroneKind.CARGO) {
+      if (var0 == DroneKind.BABA_YAGA) {
+            return (SoundEvent)DRONE_HEX.get();
+        }
+        if (DroneKind.isCargo(var0)) {
          var0 = DroneKind.FPV_SCOUT;
       }
       return switch (var0) {

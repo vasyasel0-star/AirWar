@@ -42,8 +42,8 @@ public enum DroneKind {
    STRIZH("strizh", DroneKind.Role.KAMIKAZE, 0.9F, 0.85F, 3.4F, 0.07F, 160, 1, 3.5F, false, 16, DroneKind.EngineSound.ELECTRIC, 2105376),
    QUEEN_HORNET("queen_hornet", DroneKind.Role.STRIKE, 1.2F, 1.4F, 1.45F, 0.07F, 140, 2, 0.0F, false, 16, DroneKind.EngineSound.ELECTRIC, 4868666),
    CARGO("cargo_drone", DroneKind.Role.RECON, 1.2F, 1.4F, 1.1F, 0.07F, 140, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568),
-   PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.0F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241);
-
+   PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.0F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241),
+   BABA_YAGA("baba_yaga", DroneKind.Role.RECON, 1.6F, 1.8F, 1.5F, 0.07F, 200, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568);
    private final String id;
    private final DroneKind.Role role;
    private final float length;
@@ -164,7 +164,7 @@ public enum DroneKind {
    }
 
    public DroneKind.Launch getLaunch() {
-      DroneKind target = this == CARGO ? FPV_SCOUT : this;
+      DroneKind target = isCargo(this) ? FPV_SCOUT : this;
 
       if (target == STRIZH) {
          return FPV_10.getLaunch();
@@ -180,7 +180,7 @@ public enum DroneKind {
    }
 
    public DroneKind.Recovery getRecovery() {
-      DroneKind target = this == CARGO ? FPV_SCOUT : this;
+      DroneKind target = isCargo(this) ? FPV_SCOUT : this;
 
       if (target == STRIZH) {
          return FPV_10.getRecovery();
@@ -201,7 +201,7 @@ public enum DroneKind {
    }
 
    public boolean isMultirotor() {
-      DroneKind target = this == CARGO ? FPV_SCOUT : this;
+      DroneKind target = isCargo(this) ? FPV_SCOUT : this;
 
       if (target == QUEEN_HORNET || target == STRIZH) {
          return FPV_10.isMultirotor();
@@ -220,6 +220,13 @@ public enum DroneKind {
    public ResourceLocation texture() {
       return ResourceLocation.fromNamespaceAndPath("airwar", "textures/entity/drone/" + this.id + ".png");
    }
+
+   public static boolean isCargo(DroneKind kind) {
+
+       return kind == CARGO || kind == BABA_YAGA;
+
+   }
+
 
    public static DroneKind byId(String var0) {
       for (DroneKind var4 : values()) {

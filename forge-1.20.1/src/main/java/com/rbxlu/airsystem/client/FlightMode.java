@@ -382,7 +382,7 @@ public final class FlightMode {
     }
 
     /** Drones that get the spinning-blade overlay in the camera view (FPV, Mavic 3, Queen Hornet, cargo). */
-    private static final java.util.Set<String> WITH_BLADES = java.util.Set.of("FPV_7", "FPV_10", "FPV_SCOUT", "VAMPIRE", "QUEEN_HORNET", "CARGO");
+    private static final java.util.Set<String> WITH_BLADES = java.util.Set.of("FPV_7", "FPV_10", "FPV_SCOUT", "VAMPIRE", "QUEEN_HORNET", "CARGO", "BABA_YAGA");
 
     private static boolean blades(Object object) {
         return object instanceof Enum && WITH_BLADES.contains(((Enum)object).name());

@@ -555,5 +555,13 @@
   "airwar.configuration.thrustPercent.tooltip": "§6Для разработчика§r\n§7Множитель тяги двигателей (разгон и подъём). 100 — стандарт.§r",
   "entity.airwar.palianytsia": "Паляниця",
   "entity.airwar.drone_palianytsia": "Паляниця",
-  "item.airwar.palianytsia": "Паляниця"
+  "item.airwar.palianytsia": "Паляниця",
+  "item.airwar.baba_yaga": "Баба Яга",
+  "entity.airwar.baba_yaga": "Баба Яга",
+  "entity.airwar.drone_baba_yaga": "Баба Яга",
+  "container.airwar.baba_yaga": "Баба Яга",
+  "screen.airwar.feed.drop": "Сброс",
+  "message.airwar.drone.dropped": "Груз сброшен",
+  "message.airwar.drone.drop_empty": "Хранилище пусто",
+  "message.airwar.drone.drop_ground": "Сброс возможен только в полёте"
 }

@@ -48,8 +48,8 @@ public enum DroneKind {
     STRIZH("strizh", Role.KAMIKAZE, 0.9f, 0.85f, 3.4f, 0.07f, 160, 1, 3.5f, false, 16, EngineSound.ELECTRIC, 0x202020),
     QUEEN_HORNET("queen_hornet", Role.STRIKE, 1.2f, 1.4f, 1.45f, 0.07f, 140, 2, 0.0f, false, 16, EngineSound.ELECTRIC, 0x4A4A3A),
     CARGO("cargo_drone", Role.RECON, 1.2f, 1.4f, 1.1f, 0.07f, 140, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 7240568),
-    PALIANYTSIA("palianytsia", Role.KAMIKAZE, 2.3f, 2.3f, 2.0f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 9081241);
-
+    PALIANYTSIA("palianytsia", Role.KAMIKAZE, 2.3f, 2.3f, 2.0f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 9081241),
+    BABA_YAGA("baba_yaga", Role.RECON, 1.6f, 1.8f, 1.5f, 0.07f, 200, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 7240568);
     private final String id;
     private final Role role;
     private final float length;
@@ -157,7 +157,7 @@ public enum DroneKind {
 
     public Launch getLaunch() {
         DroneKind droneKind = this;
-        if (droneKind == CARGO) {
+        if (isCargo(droneKind)) {
             droneKind = FPV_SCOUT;
         }
         if (droneKind == STRIZH) {
@@ -175,7 +175,7 @@ public enum DroneKind {
 
     public Recovery getRecovery() {
         DroneKind droneKind = this;
-        if (droneKind == CARGO) {
+        if (isCargo(droneKind)) {
             droneKind = FPV_SCOUT;
         }
         if (droneKind == STRIZH) {
@@ -199,7 +199,7 @@ public enum DroneKind {
 
     public boolean isMultirotor() {
         DroneKind droneKind = this;
-        if (droneKind == CARGO) {
+        if (isCargo(droneKind)) {
             droneKind = FPV_SCOUT;
         }
         if (droneKind == QUEEN_HORNET) {
@@ -221,6 +221,13 @@ public enum DroneKind {
     public ResourceLocation texture() {
         return new ResourceLocation((String)"airwar", (String)("textures/entity/drone/" + this.id + ".png"));
     }
+
+    public static boolean isCargo(DroneKind kind) {
+
+        return kind == CARGO || kind == BABA_YAGA;
+
+    }
+
 
     public static DroneKind byId(String string) {
         for (DroneKind droneKind : DroneKind.values()) {

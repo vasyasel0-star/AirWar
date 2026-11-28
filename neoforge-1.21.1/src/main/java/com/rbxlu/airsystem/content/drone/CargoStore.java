@@ -56,7 +56,7 @@ public final class CargoStore {
    }
 
    private static boolean isCargo(DroneBlockEntity var0) {
-      return var0.getKind() == DroneKind.CARGO;
+      return DroneKind.isCargo(var0.getKind());
    }
 
    private static SimpleContainer box(DroneBlockEntity var0) {
@@ -117,7 +117,7 @@ public final class CargoStore {
          if (!var0.isClientSide()) {
             var2.openMenu(
                new SimpleMenuProvider(
-                  (var1x, var2x, var3) -> ChestMenu.threeRows(var1x, var2x, box(var4)), Component.translatable("container.airwar.cargo_drone")
+                  (var1x, var2x, var3) -> ChestMenu.threeRows(var1x, var2x, box(var4)), Component.translatable("container.airwar." + var4.getKind().getId())
                )
             );
          }
@@ -200,7 +200,7 @@ public final class CargoStore {
    }
 
    public static void onFlightCreated(DroneFlight var0) {
-      if (var0.kind() == DroneKind.CARGO) {
+      if (DroneKind.isCargo(var0.kind())) {
          Vec3 var1 = var0.position();
          log("flight created id=" + var0.id() + " boxes=" + BOXES.size() + " pending=" + PENDING.size());
          double var2 = 4.0;
@@ -311,7 +311,7 @@ public final class CargoStore {
    }
 
    public static boolean autoLand(DroneFlight var0, ServerLevel var1) {
-      if (var0.kind() == DroneKind.CARGO && !var0.manual() && !var0.recovering() && var0.hasTarget()) {
+      if (DroneKind.isCargo(var0.kind()) && !var0.manual() && !var0.recovering() && var0.hasTarget()) {
          var0.setHome(var0.target());
          var0.setState(DroneState.LANDING);
          return true;
@@ -320,17 +320,48 @@ public final class CargoStore {
       }
    }
 
+    public static boolean dropCommand(DroneFlight flight, net.minecraft.server.level.ServerPlayer player) {
+        if (flight.kind() != DroneKind.BABA_YAGA) {
+            return false;
+        }
+        if (!flight.state().isAirborne()) {
+            player.displayClientMessage(Component.translatable("message.airwar.drone.drop_ground"), true);
+            return true;
+        }
+        NonNullList<ItemStack> items = IN_FLIGHT.get(flight.id());
+        int dropped = 0;
+        if (items != null) {
+            ServerLevel level = player.serverLevel();
+            Vec3 pos = flight.position();
+            for (int i = 0; i < items.size(); i++) {
+                ItemStack stack = items.get(i);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                dropped++;
+                net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(level, pos.x, pos.y - 0.9, pos.z, stack.copy());
+                entity.setDeltaMovement(flight.velocity().x * 0.5 + (level.random.nextDouble() - 0.5) * 0.06, -0.05, flight.velocity().z * 0.5 + (level.random.nextDouble() - 0.5) * 0.06);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                items.set(i, ItemStack.EMPTY);
+            }
+        }
+        player.displayClientMessage(Component.translatable(dropped > 0 ? "message.airwar.drone.dropped" : "message.airwar.drone.drop_empty"), true);
+        return true;
+    }
+
+
    public static String alias(String var0) {
-      return "CARGO".equals(var0) ? "FPV_SCOUT" : var0;
+      return ("CARGO".equals(var0) || "BABA_YAGA".equals(var0)) ? "FPV_SCOUT" : var0;
    }
 
    public static String feedKey(String var0, ClientDroneStore.ClientDrone var1) {
-      return var1 != null && var1.kind() == DroneKind.CARGO && var1.state() == DroneState.LANDING ? "screen.airwar.feed.landing" : var0;
+      return var1 != null && DroneKind.isCargo(var1.kind()) && var1.state() == DroneState.LANDING ? "screen.airwar.feed.landing" : var0;
    }
 
    public static boolean relaxedTouch(DroneFlight var0, ServerLevel var1) {
       try {
-         if (var0.kind() == DroneKind.CARGO && var0.manual()) {
+         if (DroneKind.isCargo(var0.kind()) && var0.manual()) {
             if (var0.throttle() > 0.6F) {
                return false;
             } else {
@@ -363,7 +394,7 @@ public final class CargoStore {
 
    public static boolean groundCheck(DroneFlight var0, ServerLevel var1) {
       try {
-         if (var0.kind() == DroneKind.CARGO && var0.manual()) {
+         if (DroneKind.isCargo(var0.kind()) && var0.manual()) {
             Vec3 var2 = var0.velocity();
             Vec3 var3 = var0.position();
             if (var2 != null && var3 != null) {

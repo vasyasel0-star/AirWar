@@ -88,6 +88,10 @@ public final class ServerPayloadHandler {
                            var2.displayClientMessage(Component.translatable(var8 ? "message.airwar.drone.manual_on" : "message.airwar.drone.manual_off"), true);
                            break;
                         case 1:
+                           if (com.rbxlu.airsystem.content.drone.CargoStore.dropCommand(var7, var2)) {
+                              break;
+                           }
+
                            if (var7.kind().getRole() == DroneKind.Role.STRIKE) {
                               if (!HornetGun.fire(var4, var7, var2)) {
                                  DroneFlightManager var5 = DroneFlightManager.get(var4);

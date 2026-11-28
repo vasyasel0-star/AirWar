@@ -555,5 +555,13 @@
   "airwar.configuration.thrustPercent.tooltip": "§6Developer§r\n§7Engine thrust multiplier. 100 = default.§r",
   "entity.airwar.palianytsia": "Palianytsia",
   "entity.airwar.drone_palianytsia": "Palianytsia",
-  "item.airwar.palianytsia": "Palianytsia"
+  "item.airwar.palianytsia": "Palianytsia",
+  "item.airwar.baba_yaga": "Baba Yaga",
+  "entity.airwar.baba_yaga": "Baba Yaga",
+  "entity.airwar.drone_baba_yaga": "Baba Yaga",
+  "container.airwar.baba_yaga": "Baba Yaga",
+  "screen.airwar.feed.drop": "Drop",
+  "message.airwar.drone.dropped": "Cargo dropped",
+  "message.airwar.drone.drop_empty": "Cargo bay is empty",
+  "message.airwar.drone.drop_ground": "Can only drop while airborne"
 }

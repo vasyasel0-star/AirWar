@@ -57,7 +57,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> SILENCE = ModSounds.register("silence");
 
     public static SoundEvent engine(DroneKind droneKind) {
-        if (droneKind == DroneKind.CARGO) {
+        if (droneKind == DroneKind.BABA_YAGA) {
+            return (SoundEvent)DRONE_HEX.get();
+        }
+        if (DroneKind.isCargo(droneKind)) {
             droneKind = DroneKind.FPV_SCOUT;
         }
         return switch (droneKind) {

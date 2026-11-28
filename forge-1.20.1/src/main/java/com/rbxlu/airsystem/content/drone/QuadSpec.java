@@ -9,7 +9,7 @@ import com.rbxlu.airsystem.content.drone.DroneKind;
 public record QuadSpec(float thrustToWeight, float rate, float yawRate, float uptilt, boolean selfLevel) {
 
     public static QuadSpec of(DroneKind droneKind) {
-        if (droneKind == DroneKind.CARGO) {
+        if (DroneKind.isCargo(droneKind)) {
             droneKind = DroneKind.VAMPIRE;
         }
         if (droneKind == DroneKind.QUEEN_HORNET) {

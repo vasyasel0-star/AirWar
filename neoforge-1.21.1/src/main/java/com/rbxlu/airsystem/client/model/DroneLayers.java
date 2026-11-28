@@ -3202,7 +3202,9 @@ public final class DroneLayers {
    public static LayerDefinition create(DroneKind var0) {
       if (var0 == DroneKind.PALIANYTSIA) {
          return PalianytsiaModel.create();
-      } else if (var0 == DroneKind.CARGO) {
+      } else if (var0 == DroneKind.BABA_YAGA) {
+         return BabaYagaModel.create();
+      } else if (DroneKind.isCargo(var0)) {
          return CargoModel.create();
       } else if (var0 == DroneKind.QUEEN_HORNET) {
          return QueenHornetModel.create();
@@ -3259,7 +3261,7 @@ public final class DroneLayers {
          var0 = DroneKind.BOBER;
       }
 
-      if (var0 == DroneKind.CARGO || var0 == DroneKind.QUEEN_HORNET) {
+      if (DroneKind.isCargo(var0) || var0 == DroneKind.QUEEN_HORNET) {
          var0 = DroneKind.FPV_SCOUT;
       }
       return switch (var0) {

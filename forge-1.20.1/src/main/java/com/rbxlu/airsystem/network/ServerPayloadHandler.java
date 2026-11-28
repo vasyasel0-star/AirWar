@@ -138,6 +138,9 @@ public final class ServerPayloadHandler {
                     break;
                 }
                 case 1: {
+                    if (com.rbxlu.airsystem.content.drone.CargoStore.dropCommand((DroneFlight)object, serverPlayer)) {
+                        break;
+                    }
                     if (((DroneFlight)object).kind().getRole() == DroneKind.Role.STRIKE) {
                         if (HornetGun.fire(serverLevel, (DroneFlight)object, serverPlayer)) break;
                         DroneFlightManager droneFlightManager = DroneFlightManager.get(serverLevel);

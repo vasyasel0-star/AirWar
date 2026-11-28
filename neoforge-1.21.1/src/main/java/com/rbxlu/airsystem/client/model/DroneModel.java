@@ -22,9 +22,13 @@ public class DroneModel {
       this.rotor = this.body.hasChild("rotor") ? this.body.getChild("rotor") : null;
       ModelPart[] var2 = null;
       if (this.body.hasChild("rotor0")) {
-         var2 = new ModelPart[4];
+         int var4 = 0;
+         while (this.body.hasChild("rotor" + var4)) {
+            var4++;
+         }
+         var2 = new ModelPart[var4];
 
-         for (int var3 = 0; var3 < 4; var3++) {
+         for (int var3 = 0; var3 < var4; var3++) {
             var2[var3] = this.body.getChild("rotor" + var3);
          }
       }
@@ -43,7 +47,7 @@ public class DroneModel {
       }
 
       if (this.rotors != null) {
-         for (int var6 = 0; var6 < 4; var6++) {
+         for (int var6 = 0; var6 < this.rotors.length; var6++) {
             AxialSpin.spin(this.rotors[var6], (var6 & 1) == 0 ? var5 : -var5);
          }
       }

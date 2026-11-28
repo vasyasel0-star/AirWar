@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["FEF", "ECE", "FGF"], "key": {"F": {"item": "airwar:drone_frame"}, "E": {"item": "airwar:engine_module"}, "G": {"item": "airwar:guidance_module"}, "C": {"item": "airwar:cargo_drone"}}, "result": {"id": "airwar:baba_yaga", "count": 1}}

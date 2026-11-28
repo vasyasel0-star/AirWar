@@ -86,7 +86,7 @@ public final class CargoStore {
     }
 
     private static boolean isCargo(DroneBlockEntity droneBlockEntity) {
-        return droneBlockEntity.getKind() == DroneKind.CARGO;
+        return DroneKind.isCargo(droneBlockEntity.getKind());
     }
 
     private static SimpleContainer box(DroneBlockEntity droneBlockEntity) {
@@ -147,7 +147,7 @@ public final class CargoStore {
             return false;
         }
         if (!level.isClientSide()) {
-            player2.openMenu((MenuProvider)new SimpleMenuProvider((n, inventory, player) -> ChestMenu.threeRows((int)n, (Inventory)inventory, (Container)CargoStore.box(droneBlockEntity)), (Component)Component.translatable((String)"container.airwar.cargo_drone")));
+            player2.openMenu((MenuProvider)new SimpleMenuProvider((n, inventory, player) -> ChestMenu.threeRows((int)n, (Inventory)inventory, (Container)CargoStore.box(droneBlockEntity)), (Component)Component.translatable((String)"container.airwar." + droneBlockEntity.getKind().getId())));
         }
         return true;
     }
@@ -230,7 +230,7 @@ public final class CargoStore {
         double d;
         double d2;
         double d3;
-        if (droneFlight.kind() != DroneKind.CARGO) {
+        if (!DroneKind.isCargo(droneFlight.kind())) {
             return;
         }
         Vec3 vec3 = droneFlight.position();
@@ -321,7 +321,7 @@ public final class CargoStore {
     }
 
     public static boolean autoLand(DroneFlight droneFlight, ServerLevel serverLevel) {
-        if (droneFlight.kind() != DroneKind.CARGO || droneFlight.manual() || droneFlight.recovering() || !droneFlight.hasTarget()) {
+        if (!DroneKind.isCargo(droneFlight.kind()) || droneFlight.manual() || droneFlight.recovering() || !droneFlight.hasTarget()) {
             return false;
         }
         droneFlight.setHome(droneFlight.target());
@@ -329,12 +329,43 @@ public final class CargoStore {
         return true;
     }
 
+    public static boolean dropCommand(DroneFlight flight, net.minecraft.server.level.ServerPlayer player) {
+        if (flight.kind() != DroneKind.BABA_YAGA) {
+            return false;
+        }
+        if (!flight.state().isAirborne()) {
+            player.displayClientMessage(Component.translatable("message.airwar.drone.drop_ground"), true);
+            return true;
+        }
+        NonNullList<ItemStack> items = IN_FLIGHT.get(flight.id());
+        int dropped = 0;
+        if (items != null) {
+            ServerLevel level = player.serverLevel();
+            Vec3 pos = flight.position();
+            for (int i = 0; i < items.size(); i++) {
+                ItemStack stack = items.get(i);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                dropped++;
+                net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(level, pos.x, pos.y - 0.9, pos.z, stack.copy());
+                entity.setDeltaMovement(flight.velocity().x * 0.5 + (level.random.nextDouble() - 0.5) * 0.06, -0.05, flight.velocity().z * 0.5 + (level.random.nextDouble() - 0.5) * 0.06);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+                items.set(i, ItemStack.EMPTY);
+            }
+        }
+        player.displayClientMessage(Component.translatable(dropped > 0 ? "message.airwar.drone.dropped" : "message.airwar.drone.drop_empty"), true);
+        return true;
+    }
+
+
     public static String alias(String string) {
-        return "CARGO".equals(string) ? "FPV_SCOUT" : string;
+        return ("CARGO".equals(string) || "BABA_YAGA".equals(string)) ? "FPV_SCOUT" : string;
     }
 
     public static String feedKey(String string, ClientDroneStore.ClientDrone clientDrone) {
-        if (clientDrone != null && clientDrone.kind() == DroneKind.CARGO && clientDrone.state() == DroneState.LANDING) {
+        if (clientDrone != null && DroneKind.isCargo(clientDrone.kind()) && clientDrone.state() == DroneState.LANDING) {
             return "screen.airwar.feed.landing";
         }
         return string;
@@ -342,7 +373,7 @@ public final class CargoStore {
 
     public static boolean relaxedTouch(DroneFlight droneFlight, ServerLevel serverLevel) {
         try {
-            if (droneFlight.kind() != DroneKind.CARGO || !droneFlight.manual()) {
+            if (!DroneKind.isCargo(droneFlight.kind()) || !droneFlight.manual()) {
                 return false;
             }
             if (droneFlight.throttle() > 0.6f) {
@@ -371,7 +402,7 @@ public final class CargoStore {
 
     public static boolean groundCheck(DroneFlight droneFlight, ServerLevel serverLevel) {
         try {
-            if (droneFlight.kind() != DroneKind.CARGO || !droneFlight.manual()) {
+            if (!DroneKind.isCargo(droneFlight.kind()) || !droneFlight.manual()) {
                 return false;
             }
             Vec3 vec3 = droneFlight.velocity();
