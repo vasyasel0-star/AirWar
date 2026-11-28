@@ -346,7 +346,7 @@ public final class ServerPayloadHandler {
             ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_too_many");
             return;
         }
-        if (LauncherBlock.requiresLauncher(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, (BlockPos)linkedPad)) {
+        if (LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, (BlockPos)linkedPad)) {
             LauncherBlock.misfire(serverLevel, (BlockPos)linkedPad, droneBlockEntity);
             com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.LINKED_DRONE.get());
             ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.misfire");
@@ -405,7 +405,7 @@ public final class ServerPayloadHandler {
                 ++n;
                 continue;
             }
-            if (LauncherBlock.requiresLauncher(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, blockPos)) {
+            if (LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, blockPos)) {
                 LauncherBlock.misfire(serverLevel, blockPos, droneBlockEntity);
                 ++n;
                 continue;

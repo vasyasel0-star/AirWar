@@ -125,7 +125,7 @@ public final class ClientDroneStore {
          RandomSource var13 = var0.level.random;
          if (!var1.engineDead) {
             if (var1.kind.getEngineSound() == DroneKind.EngineSound.JET) {
-               if (var13.nextBoolean()) {
+               if (false && var13.nextBoolean()) {
                   var0.level.addParticle(ParticleTypes.SMOKE, var7, var9, var11, 0.0, 0.0, 0.0);
                }
             } else if (var1.kind.getEngineSound() == DroneKind.EngineSound.PISTON && var13.nextInt(6) == 0) {

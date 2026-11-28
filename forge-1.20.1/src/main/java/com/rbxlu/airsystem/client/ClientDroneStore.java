@@ -142,7 +142,7 @@ public final class ClientDroneStore {
             return;
         }
         if (clientDrone.kind.getEngineSound() == DroneKind.EngineSound.JET) {
-            if (randomSource.nextBoolean()) {
+            if (false && randomSource.nextBoolean()) {
                 minecraft.level.addParticle((ParticleOptions)ParticleTypes.SMOKE, d2, d3, d4, 0.0, 0.0, 0.0);
             }
         } else if (clientDrone.kind.getEngineSound() == DroneKind.EngineSound.PISTON && randomSource.nextInt(6) == 0) {

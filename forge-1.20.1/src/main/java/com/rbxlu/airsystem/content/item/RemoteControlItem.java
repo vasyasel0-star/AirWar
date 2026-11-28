@@ -66,6 +66,13 @@ extends Item {
             return InteractionResult.PASS;
         }
         DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
+        if (!level.isClientSide && com.rbxlu.airsystem.content.drone.LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(level, blockPos)) {
+            level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+            if (useOnContext.getPlayer() != null) {
+                useOnContext.getPlayer().displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.need_launcher").withStyle(ChatFormatting.RED), true);
+            }
+            return InteractionResult.CONSUME;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }

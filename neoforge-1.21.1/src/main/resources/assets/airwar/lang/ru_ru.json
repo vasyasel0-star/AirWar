@@ -188,7 +188,7 @@
   "message.airwar.remote.error_no_target": "Ошибка: не заданы координаты цели",
   "message.airwar.remote.error_not_grounded": "Ошибка: аппарат должен стоять на земле",
   "block.airwar.shahed_launcher": "Пусковая установка",
-  "message.airwar.remote.misfire": "§cНет пусковой установки! Ускоритель загорелся на земле, дрон взорвался",
+  "message.airwar.remote.misfire": "§cНельзя подключиться на земле: этот аппарат работает только с пусковой установки",
   "message.airwar.remote.error_range": "Ошибка: аппарат вне зоны действия пульта",
   "message.airwar.remote.error_too_many": "Ошибка: в воздухе слишком много аппаратов",
   "message.airwar.remote.launched": "Пуск выполнен. Цель: %s %s %s",
@@ -563,5 +563,6 @@
   "screen.airwar.feed.drop": "Сброс",
   "message.airwar.drone.dropped": "Груз сброшен",
   "message.airwar.drone.drop_empty": "Хранилище пусто",
-  "message.airwar.drone.drop_ground": "Сброс возможен только в полёте"
+  "message.airwar.drone.drop_ground": "Сброс возможен только в полёте",
+  "message.airwar.drone.need_launcher": "Нельзя подключиться: этот аппарат запускается только с пусковой установки. Поставь его на пусковую."
 }

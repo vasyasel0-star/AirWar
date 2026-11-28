@@ -555,7 +555,7 @@
   "entity.airwar.drone_palianytsia": "Palianytsia",
   "item.airwar.palianytsia": "Palianytsia",
   "block.airwar.shahed_launcher": "Launcher",
-  "message.airwar.remote.misfire": "§cNo launcher! The booster ignited on the ground and the drone blew up",
+  "message.airwar.remote.misfire": "§cCan't connect on the ground: this drone works only from a launcher",
   "item.airwar.baba_yaga": "Kazhan (Baba Yaga)",
   "entity.airwar.baba_yaga": "Kazhan (Baba Yaga)",
   "entity.airwar.drone_baba_yaga": "Kazhan (Baba Yaga)",
@@ -563,5 +563,6 @@
   "screen.airwar.feed.drop": "Drop",
   "message.airwar.drone.dropped": "Cargo dropped",
   "message.airwar.drone.drop_empty": "Cargo bay is empty",
-  "message.airwar.drone.drop_ground": "Can only drop while airborne"
+  "message.airwar.drone.drop_ground": "Can only drop while airborne",
+  "message.airwar.drone.need_launcher": "Can't connect: this drone launches only from a launcher. Place it on a launcher first."
 }

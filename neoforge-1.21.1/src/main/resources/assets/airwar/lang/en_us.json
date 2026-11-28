@@ -188,7 +188,7 @@
   "message.airwar.remote.error_no_target": "Error: target coordinates are not set",
   "message.airwar.remote.error_not_grounded": "Error: the drone must be on the ground",
   "block.airwar.shahed_launcher": "Launcher",
-  "message.airwar.remote.misfire": "§cNo launcher! The booster ignited on the ground and the drone blew up",
+  "message.airwar.remote.misfire": "§cCan't connect on the ground: this drone works only from a launcher",
   "message.airwar.remote.error_range": "Error: the drone is out of control range",
   "message.airwar.remote.error_too_many": "Error: too many UAVs airborne",
   "message.airwar.remote.launched": "Launched. Target: %s %s %s",
@@ -563,5 +563,6 @@
   "screen.airwar.feed.drop": "Drop",
   "message.airwar.drone.dropped": "Cargo dropped",
   "message.airwar.drone.drop_empty": "Cargo bay is empty",
-  "message.airwar.drone.drop_ground": "Can only drop while airborne"
+  "message.airwar.drone.drop_ground": "Can only drop while airborne",
+  "message.airwar.drone.need_launcher": "Can't connect: this drone launches only from a launcher. Place it on a launcher first."
 }

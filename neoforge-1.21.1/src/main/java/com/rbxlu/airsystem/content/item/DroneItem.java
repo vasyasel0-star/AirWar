@@ -43,7 +43,7 @@ public class DroneItem extends Item {
 
    public InteractionResult useOn(UseOnContext var1) {
       Level var2 = var1.getLevel();
-      BlockPos var3 = var1.getClickedPos().relative(var1.getClickedFace());
+      BlockPos var3 = (var2.getBlockState(var1.getClickedPos()).getBlock() instanceof com.rbxlu.airsystem.content.drone.LauncherBlock ? var1.getClickedPos().above() : var1.getClickedPos().relative(var1.getClickedFace()));
       if (!var2.getBlockState(var3).canBeReplaced()) {
          return InteractionResult.FAIL;
       } else if (!var2.getBlockState(var3.below()).isSolid()) {

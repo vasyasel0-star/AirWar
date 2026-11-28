@@ -67,6 +67,11 @@ extends Block {
         return droneKind.getLaunch() == DroneKind.Launch.ROCKET;
     }
 
+    /** Drones that cannot be connected to / launched from the bare ground (launcher-only, Shahed 101/107 included). */
+    public static boolean groundBlocked(DroneKind kind) {
+        return requiresLauncher(kind) || kind == DroneKind.SHAHED_101 || kind == DroneKind.SHAHED_107;
+    }
+
     /** True when the drone block at dronePos stands on a launcher. */
     public static boolean isOnLauncher(BlockGetter blockGetter, BlockPos dronePos) {
         return blockGetter.getBlockState(dronePos.below()).getBlock() instanceof LauncherBlock;
@@ -74,15 +79,7 @@ extends Block {
 
     /** Rocket fired on the ground: the drone blows up where it stands. */
     public static void misfire(ServerLevel serverLevel, BlockPos blockPos, DroneBlockEntity droneBlockEntity) {
-        DroneKind kind = droneBlockEntity.getKind();
-        DroneFit fit = droneBlockEntity.getFit();
-        Vec3 at = droneBlockEntity.launchPosition();
-        serverLevel.removeBlock(blockPos, false);
-        serverLevel.playSound(null, blockPos, ModSounds.launch(kind), SoundSource.NEUTRAL, 6.0f, 1.0f);
-        if (kind.hasWarhead() && fit.warhead()) {
-            ImpactEffects.detonateWarhead(serverLevel, at, kind.getWarheadPower(), kind.isIncendiary(), kind.getWindowBreakRadius(), null);
-        } else {
-            ImpactEffects.crashWreck(serverLevel, at, null);
-        }
+        // no explosion: the player just gets an error (message is sent by the caller)
+        serverLevel.playSound(null, blockPos, ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 }

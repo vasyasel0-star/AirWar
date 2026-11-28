@@ -39,6 +39,13 @@ public class RemoteControlItem extends Item {
       Level var2 = var1.getLevel();
       BlockPos var3 = var1.getClickedPos();
       if (var2.getBlockEntity(var3) instanceof DroneBlockEntity var4) {
+         if (!var2.isClientSide && com.rbxlu.airsystem.content.drone.LauncherBlock.groundBlocked(var4.getKind()) && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var2, var3)) {
+            var2.playSound(null, var3, (SoundEvent)ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (var1.getPlayer() != null) {
+               var1.getPlayer().displayClientMessage(Component.translatable("message.airwar.drone.need_launcher").withStyle(ChatFormatting.RED), true);
+            }
+            return InteractionResult.CONSUME;
+         }
          if (var2.isClientSide) {
             return InteractionResult.SUCCESS;
          } else {
