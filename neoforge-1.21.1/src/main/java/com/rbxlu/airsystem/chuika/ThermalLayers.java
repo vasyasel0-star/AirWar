@@ -2,6 +2,7 @@ package com.rbxlu.airsystem.chuika;
 
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -24,7 +25,7 @@ public final class ThermalLayers {
                 catch (Throwable ignored) {
                 }
             }
-            for (net.minecraft.world.entity.player.PlayerSkin.Model skin : new net.minecraft.world.entity.player.PlayerSkin.Model[]{net.minecraft.world.entity.player.PlayerSkin.Model.WIDE, net.minecraft.world.entity.player.PlayerSkin.Model.SLIM}) {
+            for (PlayerSkin.Model skin : PlayerSkin.Model.values()) {
                 EntityRenderer s = event.getSkin(skin);
                 if (s instanceof LivingEntityRenderer lr) {
                     lr.addLayer(new ThermalLayer(lr));

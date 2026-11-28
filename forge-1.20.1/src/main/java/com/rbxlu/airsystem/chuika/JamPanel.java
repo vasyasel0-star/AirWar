@@ -292,7 +292,7 @@ public final class JamPanel {
             DroneFeedScreen droneFeedScreen = (DroneFeedScreen)screen;
             if (JamPanel.thermalOn()) {
                 try {
-                    JamPanel.heat(minecraft, droneFeedScreen, post.getGuiGraphics());
+                    // orange heat markers removed: thermal view is drawn by the post shader and ThermalLayer
                 }
                 catch (Throwable throwable2) {
                     RC.log(throwable2);
