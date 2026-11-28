@@ -38,7 +38,7 @@ extends AbstractTickableSoundInstance {
     private DroneEngineSound(ClientDroneStore.ClientDrone clientDrone) {
         super(ModSounds.engine(clientDrone.kind()), SoundSource.NEUTRAL, RandomSource.create());
         this.drone = clientDrone;
-        this.basePitch = ModSounds.camera(clientDrone.kind()) != null ? 1.0f : DroneEngineSound.basePitchFor(clientDrone.kind());
+        this.basePitch = ModSounds.camera(clientDrone.kind()) != null ? ModSounds.pitch(clientDrone.kind()) : DroneEngineSound.basePitchFor(clientDrone.kind());
         this.looping = true;
         this.delay = 0;
         this.volume = ModSounds.range(clientDrone.kind());

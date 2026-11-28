@@ -59,8 +59,17 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> SHAHED_CAM = ModSounds.register("shahed_cam");
     public static final RegistryObject<SoundEvent> FPV_ENGINE = ModSounds.register("fpv_engine");
     public static final RegistryObject<SoundEvent> FPV_CAM = ModSounds.register("fpv_cam");
+    public static final RegistryObject<SoundEvent> FPV_SHARP_ENGINE = ModSounds.register("fpv_sharp_engine");
+    public static final RegistryObject<SoundEvent> FPV_SHARP_CAM = ModSounds.register("fpv_sharp_cam");
 
     public static SoundEvent engine(DroneKind droneKind) {
+        int rcx = recordedClass(droneKind);
+        if (rcx == 3) {
+            return (SoundEvent)FPV_SHARP_ENGINE.get();
+        }
+        if (rcx == 2) {
+            return (SoundEvent)FPV_ENGINE.get();
+        }
         if (droneKind == DroneKind.BABA_YAGA) {
             return (SoundEvent)DRONE_HEX.get();
         }
@@ -80,27 +89,50 @@ public final class ModSounds {
     }
 
     /** 0 = ordinary synthetic engine, 1 = recorded Shahed, 2 = recorded FPV. */
-    private static int recordedClass(DroneKind droneKind) {
-        if (DroneKind.isCargo(droneKind)) {
-            droneKind = DroneKind.FPV_SCOUT;
+    private static int recordedClass(DroneKind kind) {
+        if (DroneKind.isCargo(kind)) {
+            kind = DroneKind.FPV_SCOUT;
         }
-        return switch (droneKind) {
-            case SHAHED_131, SHAHED_136, SHAHED_101, SHAHED_107, GERAN_2 -> 1;
-            case FPV_7, FPV_10, FPV_SCOUT -> 2;
-            default -> 0;
-        };
+        switch (kind) {
+            case SHAHED_131: case SHAHED_136: case SHAHED_101: case SHAHED_107: case GERAN_2:
+                return 1;
+            // sharp racing-FPV recording (user-supplied "Single FPV quadcopter")
+            case FPV_7: case FPV_10: case STRIZH:
+                return 3;
+            default:
+                // every other electric drone (Mavic-class quads, Baba Yaga, Queen Hornet, electric wings)
+                return kind.getEngineSound() == DroneKind.EngineSound.ELECTRIC ? 2 : 0;
+        }
+    }
+
+    /** Per-model pitch of the recorded loops: big/heavy drones sound lower, tiny FPVs higher. */
+    public static float pitch(DroneKind kind) {
+        if (DroneKind.isCargo(kind)) {
+            return 0.82f;
+        }
+        switch (kind) {
+            case FPV_7: return 1.08f;
+            case FPV_10: return 0.97f;
+            case STRIZH: return 1.15f;
+            case FPV_SCOUT: return 1.0f;
+            case VAMPIRE: return 0.85f;
+            case QUEEN_HORNET: return 0.85f;
+            case BABA_YAGA: return 0.78f;
+            default:
+                return recordedClass(kind) == 2 ? 0.62f : 1.0f;
+        }
     }
 
     /** In-camera loop (heard while the player watches through this drone) or null for other drones. */
     public static SoundEvent camera(DroneKind droneKind) {
         int n = ModSounds.recordedClass(droneKind);
-        return n == 1 ? (SoundEvent)SHAHED_CAM.get() : (n == 2 ? (SoundEvent)FPV_CAM.get() : null);
+        return n == 1 ? (SoundEvent)SHAHED_CAM.get() : (n == 3 ? (SoundEvent)FPV_SHARP_CAM.get() : (n == 2 ? (SoundEvent)FPV_CAM.get() : null));
     }
 
     /** Initial volume of the outside loop = how far (x16 blocks) it can be heard. */
     public static float range(DroneKind droneKind) {
         int n = ModSounds.recordedClass(droneKind);
-        return n == 1 ? 5.0f : (n == 2 ? 2.5f : 1.0f);
+        return n == 1 ? 5.0f : (n == 3 ? 3.0f : (n == 2 ? 2.5f : 1.0f));
     }
 
     public static SoundEvent launch(DroneKind droneKind) {

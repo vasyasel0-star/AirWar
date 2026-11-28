@@ -25,7 +25,7 @@ public final class ShahedScale {
                 return 0.92f;
             }
             case "vampire": {
-                return 0.95f;
+                return 1.55f;
             }
         }
         return 1.0f;

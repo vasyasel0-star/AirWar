@@ -35,7 +35,7 @@ public class DroneCamSound extends AbstractTickableSoundInstance {
    public static void start(ClientDroneStore.ClientDrone drone) {
       SoundEvent event = ModSounds.camera(drone.kind());
       if (event != null) {
-         Minecraft.getInstance().getSoundManager().play(new DroneCamSound(drone, event, event == ModSounds.FPV_CAM.get()));
+         Minecraft.getInstance().getSoundManager().play(new DroneCamSound(drone, event, event == ModSounds.FPV_CAM.get() || event == ModSounds.FPV_SHARP_CAM.get()));
       }
    }
 
@@ -72,7 +72,7 @@ public class DroneCamSound extends AbstractTickableSoundInstance {
          this.rpm += (target - this.rpm) * 0.15F;
          this.volume = group;
       }
-      this.pitch = Mth.clamp(this.rpm, 0.5F, 2.0F);
+      this.pitch = Mth.clamp(this.rpm * ModSounds.pitch(this.drone.kind()), 0.4F, 2.0F);
    }
 
    public boolean canPlaySound() {

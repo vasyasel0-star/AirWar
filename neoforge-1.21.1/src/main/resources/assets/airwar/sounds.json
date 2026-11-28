@@ -330,5 +330,23 @@
         "stream": false
       }
     ]
+  },
+  "fpv_sharp_engine": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:fpv_sharp_engine",
+        "stream": false
+      }
+    ]
+  },
+  "fpv_sharp_cam": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:fpv_sharp_cam",
+        "stream": false
+      }
+    ]
   }
 }
