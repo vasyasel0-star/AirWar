@@ -58,6 +58,9 @@ public final class FeedUi {
         if (n2 == 32 && n == -100) {
             return 6;
         }
+        if (n2 == 56 && n == 84) {
+            return 9;
+        }
         if (n2 == 32 && n == -76) {
             return 7;
         }

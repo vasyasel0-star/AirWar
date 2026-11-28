@@ -177,6 +177,24 @@ public final class ServerPayloadHandler {
                     ServerPayloadHandler.leadGroup(serverPlayer, (DroneFlight)object);
                     break;
                 }
+                case 8: {
+                    if (((DroneFlight)object).kind() != DroneKind.BABA_YAGA) {
+                        break;
+                    }
+                    if (!((DroneFlight)object).state().isAirborne()) {
+                        ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.drop_ground");
+                        break;
+                    }
+                    DroneFlightManager strikeMgr = DroneFlightManager.get(serverLevel);
+                    Munition strikeMun = ((DroneFlight)object).releaseMunition(strikeMgr.nextNetId());
+                    if (strikeMun == null) {
+                        ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_munitions");
+                        break;
+                    }
+                    strikeMgr.addMunition(strikeMun);
+                    serverLevel.playSound(null, ((DroneFlight)object).position().x, ((DroneFlight)object).position().y, ((DroneFlight)object).position().z, (SoundEvent)ModSounds.DRONE_LAUNCH.get(), SoundSource.NEUTRAL, 3.0f, 1.4f);
+                    break;
+                }
                 case 2: {
                     DroneFeedSessions.close(serverPlayer);
                     break;

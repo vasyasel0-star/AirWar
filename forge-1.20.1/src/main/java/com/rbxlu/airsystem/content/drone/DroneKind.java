@@ -147,6 +147,7 @@ public enum DroneKind {
             case 13 -> 6;
             case 12, 22, 23 -> 4;
             case 30 -> 2;
+            case 39 -> 3;
             default -> 0;
         }) * 2;
     }

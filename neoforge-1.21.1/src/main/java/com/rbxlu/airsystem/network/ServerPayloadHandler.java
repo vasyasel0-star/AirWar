@@ -137,6 +137,31 @@ public final class ServerPayloadHandler {
                            break;
                         case 7:
                            leadGroup(var2, var7);
+                           break;
+                        case 8:
+                           if (var7.kind() == DroneKind.BABA_YAGA) {
+                              if (!var7.state().isAirborne()) {
+                                 fail(var2, "message.airwar.drone.drop_ground");
+                              } else {
+                                 DroneFlightManager strikeMgr = DroneFlightManager.get(var4);
+                                 Munition strikeMun = var7.releaseMunition(strikeMgr.nextNetId());
+                                 if (strikeMun == null) {
+                                    fail(var2, "message.airwar.drone.no_munitions");
+                                 } else {
+                                    strikeMgr.addMunition(strikeMun);
+                                    var4.playSound(
+                                       null,
+                                       var7.position().x,
+                                       var7.position().y,
+                                       var7.position().z,
+                                       (SoundEvent)ModSounds.DRONE_LAUNCH.get(),
+                                       SoundSource.NEUTRAL,
+                                       3.0F,
+                                       1.4F
+                                    );
+                                 }
+                              }
+                           }
                      }
                   }
                }

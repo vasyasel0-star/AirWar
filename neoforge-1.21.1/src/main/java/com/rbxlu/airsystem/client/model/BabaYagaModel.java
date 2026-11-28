@@ -67,19 +67,26 @@ public final class BabaYagaModel {
       box(hub, DARKER, -5.15F, 6.3F, -5.35F, 10.3F, 0.5F, 10.7F);
             box(hub, METAL, -0.9F, 4.2F, -5.45F, 1.8F, 1.4F, 0.3F);
 
-      // landing gear: four struts to two cross skids
-      for (float sz : new float[]{-1.0F, 1.0F}) {
-         float z = sz * 7.8F;
-         box(hub, BLACK, -11.0F, 9.9F, z - 0.7F, 22.0F, 1.1F, 1.4F);
-         box(hub, DARKER, -11.2F, 9.7F, z - 0.9F, 0.9F, 1.5F, 1.8F);
-         box(hub, DARKER, 10.3F, 9.7F, z - 0.9F, 0.9F, 1.5F, 1.8F);
-         for (float sx : new float[]{-1.0F, 1.0F}) {
-            float x = sx * 4.5F;
-            box(hub, CARBON, x - 0.5F, -1.0F, z - 0.5F, 1.0F, 11.2F, 1.0F);
-            box(hub, DARKG, x - 0.6F, 0.6F, z - 0.6F, 1.2F, 0.9F, 1.2F);
-         }
+      // landing gear: two skids running front-to-back (like the real machine), each on two splayed struts
+      for (float sx : new float[]{-1.0F, 1.0F}) {
+         float x = sx * 8.4F;
+         box(hub, BLACK, x - 0.7F, 9.9F, -11.0F, 1.4F, 1.1F, 22.0F);
+         box(hub, DARKER, x - 0.9F, 9.7F, -11.2F, 1.8F, 1.5F, 0.9F);
+         box(hub, DARKER, x - 0.9F, 9.7F, 10.3F, 1.8F, 1.5F, 0.9F);
       }
       PartDefinition body = root.addOrReplaceChild("body", hub, PartPose.offset(0.0F, -11.0F, 0.0F));
+
+      // splayed struts: top at the hull, bottom out on the skid
+      int sidx = 0;
+      for (float sx : new float[]{-1.0F, 1.0F}) {
+         for (float sz : new float[]{-1.0F, 1.0F}) {
+            CubeListBuilder strut = CubeListBuilder.create();
+            box(strut, CARBON, -0.5F, 0.0F, -0.5F, 1.0F, 11.9F, 1.0F);
+            box(strut, DARKG, -0.6F, 1.6F, -0.6F, 1.2F, 0.9F, 1.2F);
+            body.addOrReplaceChild("strut" + sidx, strut, PartPose.offsetAndRotation(sx * 4.5F, -1.0F, sz * 7.8F, 0.0F, 0.0F, -sx * 0.35F));
+            sidx++;
+         }
+      }
 
       PartDefinition dome = body.addOrReplaceChild("dome", box(CubeListBuilder.create(), WHITE, -1.6F, -4.9F, -1.6F, 3.2F, 1.5F, 3.2F), PartPose.offset(0.0F, 0.0F, 0.0F));
       dome.addOrReplaceChild("domer", box(CubeListBuilder.create(), WHITE, -1.58F, -4.88F, -1.58F, 3.16F, 1.46F, 3.16F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F));

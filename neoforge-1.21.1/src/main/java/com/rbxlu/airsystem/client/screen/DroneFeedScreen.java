@@ -92,6 +92,12 @@ public class DroneFeedScreen extends Screen {
          );
       }
 
+      if (var2 != null && var2.kind() == DroneKind.BABA_YAGA) {
+         this.addRenderableWidget(
+            Button.builder(Component.translatable("screen.airwar.feed.strike"), var1x -> this.command(8)).bounds(var1 + 84, 56, 70, 20).build()
+         );
+      }
+
       this.addRenderableWidget(
          Button.builder(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.onClose()).bounds(var1 - 154, 8, 70, 20).build()
       );
@@ -385,7 +391,7 @@ public class DroneFeedScreen extends Screen {
          );
          this.line(var1, var3, var4 + var5 * 5, "screen.airwar.feed.distance", var9 && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(var11, var13) : "—");
          this.line(var1, var3, var4 + var5 * 6, "screen.airwar.feed.fuel", var9 ? var15 + " %" : "—");
-         if (var9 && var2.kind().getRole() == DroneKind.Role.STRIKE) {
+         if (var9 && (var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA)) {
             this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
          } else if (var9 && ClientTelemetry.followers() > 0) {
             this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
@@ -469,6 +475,8 @@ public class DroneFeedScreen extends Screen {
       }
    }
 
+   private static long lastStrikeKey;
+
    public boolean keyPressed(int var1, int var2, int var3) {
       ClientDroneStore.ClientDrone var4 = this.drone();
       if (var1 == 82 && var4 != null && QuadSpec.of(var4.kind()) != null) {
@@ -476,6 +484,14 @@ public class DroneFeedScreen extends Screen {
          return true;
       } else if (var1 == 71 && this.groupButton != null) {
          this.command(7);
+         return true;
+      } else if (var1 == 66 && var4 != null && var4.kind() == DroneKind.BABA_YAGA) {
+         long strikeNow = System.currentTimeMillis();
+         if (strikeNow - lastStrikeKey >= 500L) {
+            lastStrikeKey = strikeNow;
+            this.command(8);
+         }
+
          return true;
       } else {
          return isControlKey(var1) || super.keyPressed(var1, var2, var3);

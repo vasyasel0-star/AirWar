@@ -1010,7 +1010,7 @@ public class DroneFlight {
 
    @Nullable
    public Munition releaseMunition(int var1) {
-      if (this.kind.getRole() == DroneKind.Role.STRIKE && this.munitions > 0 && this.state.isAirborne()) {
+      if ((this.kind.getRole() == DroneKind.Role.STRIKE || this.kind == DroneKind.BABA_YAGA) && this.munitions > 0 && this.state.isAirborne()) {
          this.munitions--;
          Vec3 var2 = this.hasTarget() ? Vec3.atCenterOf(this.target) : null;
          return new Munition(var1, this.position.subtract(0.0, 0.6, 0.0), this.velocity.scale(0.9), this.yaw, this.pitch, var2);

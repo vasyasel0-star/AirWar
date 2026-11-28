@@ -115,6 +115,9 @@ extends Screen {
         if (bl) {
             this.addRenderableWidget(Button.builder((Component)Component.translatable((String)(clientDrone.kind() == DroneKind.BABA_YAGA ? "screen.airwar.feed.drop" : "screen.airwar.feed.strike")), button -> this.command(1)).bounds(n + 84, 8, 70, 20).build());
         }
+        if (clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
+            this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.strike"), button -> this.command(8)).bounds(n + 84, 56, 70, 20).build());
+        }
         this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.disconnect"), button -> this.onClose()).bounds(n - 154, 8, 70, 20).build());
         if (clientDrone != null && clientDrone.kind().canRecover()) {
             this.landButton = Button.builder((Component)Component.translatable((String)"screen.airwar.feed.land"), button -> this.command(4)).bounds(n - 154, 32, 70, 20).build();
@@ -358,7 +361,7 @@ extends Screen {
         this.line(guiGraphics, n, n2 + n3 * 4, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
         this.line(guiGraphics, n, n2 + n3 * 5, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");
         this.line(guiGraphics, n, n2 + n3 * 6, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
-        if (bl && clientDrone.kind().getRole() == DroneKind.Role.STRIKE) {
+        if (bl && (clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA)) {
             this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
         } else if (bl && ClientTelemetry.followers() > 0) {
             this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
@@ -415,6 +418,8 @@ extends Screen {
         guiGraphics.fill(n, n2, n + 1, n2 + 1, Theme.map(-43691));
     }
 
+    private static long lastStrikeKey;
+
     public boolean keyPressed(int n, int n2, int n3) {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (n == 82 && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
@@ -423,6 +428,14 @@ extends Screen {
         }
         if (n == 71 && this.groupButton != null) {
             this.command(7);
+            return true;
+        }
+        if (n == 66 && clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
+            long strikeNow = System.currentTimeMillis();
+            if (strikeNow - lastStrikeKey >= 500L) {
+                lastStrikeKey = strikeNow;
+                this.command(8);
+            }
             return true;
         }
         return DroneFeedScreen.isControlKey(n) || super.keyPressed(n, n2, n3);

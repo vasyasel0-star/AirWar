@@ -35,6 +35,8 @@ public final class FeedUi {
          return 5;
       } else if (var1 == 32 && var0 == -100) {
          return 6;
+      } else if (var1 == 56 && var0 == 84) {
+         return 9;
       } else if (var1 == 32 && var0 == -76) {
          return 7;
       } else {

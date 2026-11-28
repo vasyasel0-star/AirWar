@@ -1029,7 +1029,7 @@ public class DroneFlight {
 
     @Nullable
     public Munition releaseMunition(int n) {
-        if (this.kind.getRole() != DroneKind.Role.STRIKE || this.munitions <= 0 || !this.state.isAirborne()) {
+        if (!(this.kind.getRole() == DroneKind.Role.STRIKE || this.kind == DroneKind.BABA_YAGA) || this.munitions <= 0 || !this.state.isAirborne()) {
             return null;
         }
         --this.munitions;

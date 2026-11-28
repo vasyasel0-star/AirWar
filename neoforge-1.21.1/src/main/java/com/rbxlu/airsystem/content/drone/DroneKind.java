@@ -154,6 +154,7 @@ public enum DroneKind {
             case ORION, SHAHED_129, BAYRAKTAR_TB2 -> 4;
             case S_70 -> 6;
             case VAMPIRE -> 2;
+            case BABA_YAGA -> 3;
             default -> 0;
          } * 2;
       }
