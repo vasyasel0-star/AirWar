@@ -490,7 +490,7 @@
   "thirdperson_righthand": {
    "rotation": [
     90,
-    0,
+    90,
     0
    ],
    "translation": [
@@ -507,7 +507,7 @@
   "thirdperson_lefthand": {
    "rotation": [
     90,
-    0,
+    90,
     0
    ],
    "translation": [
@@ -523,36 +523,36 @@
   },
   "firstperson_righthand": {
    "rotation": [
-    0,
-    45,
+    15,
+    60,
     0
    ],
    "translation": [
-    -2,
-    6,
+    -3,
+    5,
     0
    ],
    "scale": [
-    0.35,
-    0.35,
-    0.35
+    0.28,
+    0.28,
+    0.28
    ]
   },
   "firstperson_lefthand": {
    "rotation": [
-    0,
-    225,
+    15,
+    240,
     0
    ],
    "translation": [
-    2,
-    6,
+    3,
+    5,
     0
    ],
    "scale": [
-    0.35,
-    0.35,
-    0.35
+    0.28,
+    0.28,
+    0.28
    ]
   },
   "ground": {

@@ -368,8 +368,9 @@ public final class FlightMode {
                   512,
                   1920
                );
-               boolean var11 = ovl(var3.kind()) && var3.kind().hasWarhead()
-                  || var3.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(var3.netId()) && ClientTelemetry.munitions() > 0;
+               boolean var11 = ovl(var3.kind())
+                  && (var3.kind().hasWarhead()
+                  || var3.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(var3.netId()) && ClientTelemetry.munitions() > 0);
                if (var11) {
                   int var12 = (int)((float)var2 * 0.206F);
                   int var13 = var12 * 620 / 412;
@@ -388,11 +389,11 @@ public final class FlightMode {
       return var0 - lastApplyNs < 300000000L && var0 - lastScreenNs < 300000000L;
    }
 
-   /** Drones that do NOT get the spinning-blade overlay in the camera view. */
-   private static final java.util.Set<String> NO_BLADES = java.util.Set.of("STRIZH");
+   /** Drones that get the spinning-blade overlay in the camera view (FPV, Mavic 3, Queen Hornet, cargo). */
+   private static final java.util.Set<String> WITH_BLADES = java.util.Set.of("FPV_7", "FPV_10", "FPV_SCOUT", "VAMPIRE", "QUEEN_HORNET", "CARGO");
 
    private static boolean blades(Object var0) {
-      return var0 instanceof Enum && !NO_BLADES.contains(((Enum)var0).name());
+      return var0 instanceof Enum && WITH_BLADES.contains(((Enum)var0).name());
    }
 
    private static boolean ovl(Object var0) {
