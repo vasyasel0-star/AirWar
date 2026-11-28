@@ -789,6 +789,9 @@ public class DroneFlight {
             droneBlockEntity.setTarget(this.target);
         }
         serverLevel.playSound(null, blockPos2, ModSounds.touchdown(this.kind), SoundSource.NEUTRAL, 3.0f, 1.0f);
+        if (QuadSpec.of(this.kind) != null) {
+            serverLevel.playSound(null, blockPos2, ModSounds.LAND_FPV_OFF.get(), SoundSource.NEUTRAL, 4.0f, 1.0f);
+        }
     }
 
     public boolean beginReturn(ServerLevel serverLevel) {

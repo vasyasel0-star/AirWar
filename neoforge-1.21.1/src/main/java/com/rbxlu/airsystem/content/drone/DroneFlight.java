@@ -738,6 +738,9 @@ public class DroneFlight {
             }
 
             var1.playSound(null, var3, ModSounds.touchdown(this.kind), SoundSource.NEUTRAL, 3.0F, 1.0F);
+            if (QuadSpec.of(this.kind) != null) {
+                var1.playSound(null, var3, ModSounds.LAND_FPV_OFF.get(), SoundSource.NEUTRAL, 4.0f, 1.0f);
+            }
          }
       }
    }

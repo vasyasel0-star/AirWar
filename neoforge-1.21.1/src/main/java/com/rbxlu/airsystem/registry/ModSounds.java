@@ -47,6 +47,12 @@ public final class ModSounds {
    public static final DeferredHolder<SoundEvent, SoundEvent> FPV_CAM = register("fpv_cam");
    public static final DeferredHolder<SoundEvent, SoundEvent> FPV_SHARP_ENGINE = register("fpv_sharp_engine");
    public static final DeferredHolder<SoundEvent, SoundEvent> FPV_SHARP_CAM = register("fpv_sharp_cam");
+   public static final DeferredHolder<SoundEvent, SoundEvent> RC_JET_ENGINE = register("rc_jet_engine");
+   public static final DeferredHolder<SoundEvent, SoundEvent> RC_JET_CAM = register("rc_jet_cam");
+   public static final DeferredHolder<SoundEvent, SoundEvent> RC_PISTON_ENGINE = register("rc_piston_engine");
+   public static final DeferredHolder<SoundEvent, SoundEvent> RC_PISTON_CAM = register("rc_piston_cam");
+   public static final DeferredHolder<SoundEvent, SoundEvent> REMOTE_LINK = register("remote_link");
+   public static final DeferredHolder<SoundEvent, SoundEvent> LAND_FPV_OFF = register("land_fpv_off");
 
    public static SoundEvent engine(DroneKind var0) {
         int rcx = recordedClass(var0);
@@ -55,6 +61,12 @@ public final class ModSounds {
         }
         if (rcx == 2) {
             return (SoundEvent)FPV_ENGINE.get();
+        }
+        if (rcx == 4) {
+            return (SoundEvent)RC_JET_ENGINE.get();
+        }
+        if (rcx == 5) {
+            return (SoundEvent)RC_PISTON_ENGINE.get();
         }
       if (var0 == DroneKind.BABA_YAGA) {
             return (SoundEvent)DRONE_HEX.get();
@@ -87,8 +99,12 @@ public final class ModSounds {
             case FPV_7: case FPV_10: case STRIZH:
                 return 3;
             default:
-                // every other electric drone (Mavic-class quads, Baba Yaga, Queen Hornet, electric wings)
-                return kind.getEngineSound() == DroneKind.EngineSound.ELECTRIC ? 2 : 0;
+                // electric drones -> recorded FPV loop; jets -> RC jet recording; piston planes -> An-2 recording
+                switch (kind.getEngineSound()) {
+                    case ELECTRIC: return 2;
+                    case JET: return 4;
+                    default: return 5;
+                }
         }
     }
 
@@ -105,6 +121,16 @@ public final class ModSounds {
             case VAMPIRE: return 0.85f;
             case QUEEN_HORNET: return 0.85f;
             case BABA_YAGA: return 0.78f;
+            // jets
+            case S_70: return 1.0f;
+            case SHAHED_238: case GERAN_3: return 1.05f;
+            case PALIANYTSIA: return 1.15f;
+            // piston planes: bigger airframe -> lower tone
+            case SHAHED_129: case BAYRAKTAR_TB2: case ORION: return 0.88f;
+            case LIUTYI: return 0.95f;
+            case ORLAN_10: case GRANAT_4: return 1.08f;
+            case ORLAN_30: return 1.02f;
+            case BOBER: case GERBERA: return 1.12f;
             default:
                 return recordedClass(kind) == 2 ? 0.62f : 1.0f;
         }
@@ -113,13 +139,13 @@ public final class ModSounds {
    /** In-camera loop (heard while the player watches through this drone) or null for other drones. */
    public static SoundEvent camera(DroneKind var0) {
       int var1 = recordedClass(var0);
-      return var1 == 1 ? (SoundEvent)SHAHED_CAM.get() : (var1 == 3 ? (SoundEvent)FPV_SHARP_CAM.get() : (var1 == 2 ? (SoundEvent)FPV_CAM.get() : null));
+      return var1 == 1 ? (SoundEvent)SHAHED_CAM.get() : (var1 == 3 ? (SoundEvent)FPV_SHARP_CAM.get() : (var1 == 2 ? (SoundEvent)FPV_CAM.get() : (var1 == 4 ? (SoundEvent)RC_JET_CAM.get() : (var1 == 5 ? (SoundEvent)RC_PISTON_CAM.get() : null))));
    }
 
    /** Initial volume of the outside loop = how far (x16 blocks) it can be heard. */
    public static float range(DroneKind var0) {
       int var1 = recordedClass(var0);
-      return var1 == 1 ? 5.0F : (var1 == 3 ? 3.0f : (var1 == 2 ? 2.5f : 1.0f));
+      return var1 == 1 ? 5.0F : (var1 == 3 ? 3.0f : (var1 == 2 ? 2.5f : (var1 == 4 ? 5.0f : (var1 == 5 ? 4.0f : 1.0f))));
    }
 
    public static SoundEvent launch(DroneKind var0) {

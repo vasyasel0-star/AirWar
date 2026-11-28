@@ -348,5 +348,59 @@
         "stream": false
       }
     ]
+  },
+  "rc_jet_engine": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:rc_jet_engine",
+        "stream": false
+      }
+    ]
+  },
+  "rc_jet_cam": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:rc_jet_cam",
+        "stream": false
+      }
+    ]
+  },
+  "rc_piston_engine": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:rc_piston_engine",
+        "stream": false
+      }
+    ]
+  },
+  "rc_piston_cam": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:rc_piston_cam",
+        "stream": false
+      }
+    ]
+  },
+  "remote_link": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "airwar:remote_link",
+        "stream": false
+      }
+    ]
+  },
+  "land_fpv_off": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:land_fpv_off",
+        "stream": false
+      }
+    ]
   }
 }

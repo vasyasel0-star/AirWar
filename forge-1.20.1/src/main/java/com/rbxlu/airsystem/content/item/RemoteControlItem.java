@@ -82,7 +82,7 @@ extends Item {
         if (targetPoint != null) {
             droneBlockEntity.setTarget(targetPoint.pos());
         }
-        level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0f, 1.2f);
+        level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_LINK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         if (useOnContext.getPlayer() != null) {
             useOnContext.getPlayer().displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.linked", (Object[])new Object[]{Component.translatable((String)droneBlockEntity.getKind().getTranslationKey())}), true);
         }

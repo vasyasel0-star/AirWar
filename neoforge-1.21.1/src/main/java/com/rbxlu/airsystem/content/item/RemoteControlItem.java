@@ -56,7 +56,7 @@ public class RemoteControlItem extends Item {
                   var4.setTarget(var6.pos());
                }
 
-               var2.playSound(null, var3, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0F, 1.2F);
+               var2.playSound(null, var3, (SoundEvent)ModSounds.REMOTE_LINK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
                if (var1.getPlayer() != null) {
                   var1.getPlayer()
                      .displayClientMessage(
