@@ -339,7 +339,7 @@ public final class FlightMode {
    public static void drawOverlay(GuiGraphics var0, int var1, int var2, ClientDroneStore.ClientDrone var3) {
       if (!JamClient.locked()) {
          if (mode == mode) {
-            if (var3 != null && ovl(var3.kind())) {
+            if (var3 != null && blades(var3.kind())) {
                if (texBladeL == null) {
                   texBladeL = ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_blade_left.png");
                   texBladeR = ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_blade_right.png");
@@ -368,7 +368,7 @@ public final class FlightMode {
                   512,
                   1920
                );
-               boolean var11 = var3.kind().hasWarhead()
+               boolean var11 = ovl(var3.kind()) && var3.kind().hasWarhead()
                   || var3.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(var3.netId()) && ClientTelemetry.munitions() > 0;
                if (var11) {
                   int var12 = (int)((float)var2 * 0.206F);
@@ -386,6 +386,13 @@ public final class FlightMode {
    private static boolean freshAny() {
       long var0 = System.nanoTime();
       return var0 - lastApplyNs < 300000000L && var0 - lastScreenNs < 300000000L;
+   }
+
+   /** Drones that do NOT get the spinning-blade overlay in the camera view. */
+   private static final java.util.Set<String> NO_BLADES = java.util.Set.of("STRIZH");
+
+   private static boolean blades(Object var0) {
+      return var0 instanceof Enum && !NO_BLADES.contains(((Enum)var0).name());
    }
 
    private static boolean ovl(Object var0) {

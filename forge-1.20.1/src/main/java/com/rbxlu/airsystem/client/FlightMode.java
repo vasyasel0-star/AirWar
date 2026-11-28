@@ -344,7 +344,7 @@ public final class FlightMode {
         if (mode != mode) {
             return;
         }
-        if (clientDrone == null || !FlightMode.ovl((Object)clientDrone.kind())) {
+        if (clientDrone == null || !FlightMode.blades((Object)clientDrone.kind())) {
             return;
         }
         if (texBladeL == null) {
@@ -362,7 +362,7 @@ public final class FlightMode {
         int n7 = (int)((float)n2 * 0.3f);
         guiGraphics.blit(texBladeL, 0, n7 + n5, n3, n4, 0.0f, (float)((int)(System.nanoTime() / 20000000L) % 12 * 160), 512, 160, 512, 1920);
         guiGraphics.blit(texBladeR, n - n3, n7 + (int)((float)n2 * 0.03f) + n6, n3, n4, 0.0f, (float)(((int)(System.nanoTime() / 20000000L) + 5) % 12 * 160), 512, 160, 512, 1920);
-        boolean bl2 = bl = clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(clientDrone.netId()) && ClientTelemetry.munitions() > 0;
+        boolean bl2 = bl = FlightMode.ovl((Object)clientDrone.kind()) && clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(clientDrone.netId()) && ClientTelemetry.munitions() > 0;
         if (bl) {
             int n8 = (int)((float)n2 * 0.206f);
             int n9 = n8 * 620 / 412;
@@ -379,6 +379,13 @@ public final class FlightMode {
     private static boolean freshAny() {
         long l = System.nanoTime();
         return l - lastApplyNs < 300000000L && l - lastScreenNs < 300000000L;
+    }
+
+    /** Drones that do NOT get the spinning-blade overlay in the camera view. */
+    private static final java.util.Set<String> NO_BLADES = java.util.Set.of("STRIZH");
+
+    private static boolean blades(Object object) {
+        return object instanceof Enum && !NO_BLADES.contains(((Enum)object).name());
     }
 
     private static boolean ovl(Object object) {
