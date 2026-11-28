@@ -64,6 +64,7 @@ public class AirSystemClient {
       var1.addListener(AirSystemClient::registerLayerDefinitions);
       var1.addListener(AirSystemClient::registerScreens);
       var1.addListener(AirSystemClient::registerRenderers);
+      var1.addListener(com.rbxlu.airsystem.chuika.ThermalLayer::onAddLayers);
       var1.addListener(AirSystemClient::registerGuiLayers);
       var1.addListener(AirSystemClient::registerReloadListeners);
       NeoForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);

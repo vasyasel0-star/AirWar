@@ -120,6 +120,10 @@ public final class JamClient {
         pre.setCanceled(true);
     }
 
+    public static boolean isThermalOn() {
+        return fxOn;
+    }
+
     public static void tick() {
         Minecraft var0 = Minecraft.getInstance();
         Screen var1_1 = var0.screen;
@@ -145,7 +149,7 @@ public final class JamClient {
                 JamClient.unglow();
             }
         }
-        if (var2_2 && var0.level != null && var3_3 != null && ++JamClient.glowTimer >= 10) {
+        if (var2_2 && var0.level != null && var3_3 != null && false && ++JamClient.glowTimer >= 10) {
             JamClient.glowTimer = 0;
             Vec3 var4_pos = var3_3.position();
             for (Entity var6_7 : var0.level.entitiesForRendering()) {

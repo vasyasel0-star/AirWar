@@ -89,7 +89,11 @@ public final class JamClient {
       }
    }
 
-   public static void tick() {
+   public static boolean isThermalOn() {
+        return fxOn;
+    }
+
+    public static void tick() {
       Minecraft var0;
       boolean var2;
       ClientDroneStore.ClientDrone var3;
@@ -124,7 +128,7 @@ public final class JamClient {
          }
       }
 
-      if (var2 && var0.level != null && var3 != null && ++glowTimer >= 10) {
+      if (var2 && var0.level != null && var3 != null && false && ++glowTimer >= 10) {
          glowTimer = 0;
          Vec3 var13 = var3.position();
 
