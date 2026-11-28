@@ -60,6 +60,12 @@ public final class GeranModels {
       }
    }
 
+   // Each wing slice owns its own group of atlas columns (8 px = 2 UV units per slice), so the wing
+   // texture is painted in real wing coordinates: see tools/gen_geran_textures.py
+   // (WING_V / WING_U0 there must match these constants).
+   static final int WING_V = 353;
+   static final int WING_U0 = 40;
+
    private static CubeListBuilder wing() {
       CubeListBuilder var0 = CubeListBuilder.create();
 
@@ -68,7 +74,9 @@ public final class GeranModels {
          float var3 = Math.abs(var2 + 0.125F);
          float var4 = -26.0F + 1.57F * var3;
          float var5 = 2.0F - Math.min(1.0F, Math.max(0.0F, (var3 - 6.0F) / 18.0F));
-         var0.texOffs(0, (int)(346.0F + -26.0F + 33.0F)).addBox(var2, -4.0F - var5 / 2.0F, var4, 0.25F, var5, 14.0F - var4);
+         float depth = 14.0F - var4;
+         int u = WING_U0 + 2 * (var1 + 96) - (int)Math.floor(depth);
+         var0.texOffs(u, WING_V).addBox(var2, -4.0F - var5 / 2.0F, var4, 0.25F, var5, depth);
       }
 
       return var0;
@@ -108,9 +116,9 @@ public final class GeranModels {
          prism(var4, 0.0F, var5, 4.5F, 0.3F, 0.85F, 4, 0, 420);
          rings(var4, var5, new float[][]{{13.0F, 1.0F, 1.6F}, {14.0F, 0.8F, 1.1F}});
       } else {
-         PartDefinition var6 = var4.addOrReplaceChild("propeller", cubes(GeranData.G2_PROP, 0, 2), PartPose.offset(0.0F, -4.0F, 19.5F));
-         prism(var6, 0.0F, 0.0F, -1.0F, 2.0F, 1.5F, 4, 0, 400);
-         prism(var6, 0.0F, 0.0F, 1.0F, 0.8F, 0.9F, 3, 0, 400);
+         PartDefinition var6 = var4.addOrReplaceChild("propeller", cubes(GeranData.G2_PROP, 0, 2), PartPose.offset(0.0F, -4.0F, 20.0F));
+         prism(var6, 0.0F, 0.0F, -1.0F, 1.4F, 1.5F, 4, 0, 400);
+         prism(var6, 0.0F, 0.0F, 0.7F, 1.0F, 0.9F, 3, 0, 400);
          prism(var6, 0.0F, 0.0F, -1.7F, 0.7F, 1.0F, 3, 0, 400);
       }
 

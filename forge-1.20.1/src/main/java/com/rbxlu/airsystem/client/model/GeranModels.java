@@ -67,6 +67,12 @@ public final class GeranModels {
         }
     }
 
+    // Каждому срезу крыла выдана своя группа колонок атласа (8 px = 2 ед. UV на срез),
+    // поэтому текстура крыла рисуется в реальных координатах: см. tools/gen_geran_textures.py
+    // (константы WING_V / WING_U0 там должны совпадать с этими).
+    static final int WING_V = 353;
+    static final int WING_U0 = 40;
+
     private static CubeListBuilder wing() {
         CubeListBuilder cubeListBuilder = CubeListBuilder.create();
         for (int i = -96; i < 96; ++i) {
@@ -74,7 +80,9 @@ public final class GeranModels {
             float f2 = Math.abs(f + 0.125f);
             float f3 = -26.0f + 1.57f * f2;
             float f4 = 2.0f - Math.min(1.0f, Math.max(0.0f, (f2 - 6.0f) / 18.0f));
-            cubeListBuilder.texOffs(0, (int)(346.0f + (-26.0f + 33.0f))).addBox(f, -4.0f - f4 / 2.0f, f3, 0.25f, f4, 14.0f - f3);
+            float depth = 14.0f - f3;
+            int u = WING_U0 + 2 * (i + 96) - (int)Math.floor(depth);
+            cubeListBuilder.texOffs(u, WING_V).addBox(f, -4.0f - f4 / 2.0f, f3, 0.25f, f4, depth);
         }
         return cubeListBuilder;
     }
@@ -108,9 +116,9 @@ public final class GeranModels {
             GeranModels.prism(partDefinition2, 0.0f, f, 4.5f, 0.3f, 0.85f, 4, 0, 420);
             GeranModels.rings(partDefinition2, f, new float[][]{{13.0f, 1.0f, 1.6f}, {14.0f, 0.8f, 1.1f}});
         } else {
-            PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("propeller", GeranModels.cubes(GeranData.G2_PROP, 0, 2), PartPose.offset((float)0.0f, (float)-4.0f, (float)19.5f));
-            GeranModels.prism(partDefinition3, 0.0f, 0.0f, -1.0f, 2.0f, 1.5f, 4, 0, 400);
-            GeranModels.prism(partDefinition3, 0.0f, 0.0f, 1.0f, 0.8f, 0.9f, 3, 0, 400);
+            PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("propeller", GeranModels.cubes(GeranData.G2_PROP, 0, 2), PartPose.offset((float)0.0f, (float)-4.0f, (float)20.0f));
+            GeranModels.prism(partDefinition3, 0.0f, 0.0f, -1.0f, 1.4f, 1.5f, 4, 0, 400);
+            GeranModels.prism(partDefinition3, 0.0f, 0.0f, 0.7f, 1.0f, 0.9f, 3, 0, 400);
             GeranModels.prism(partDefinition3, 0.0f, 0.0f, -1.7f, 0.7f, 1.0f, 3, 0, 400);
         }
         return LayerDefinition.create((MeshDefinition)meshDefinition, (int)512, (int)512);

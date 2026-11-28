@@ -60,8 +60,8 @@ public final class GeranData {
       {450.0F, 143.0F, -2.0F, -6.0F, 17.0F, 4.0F, 4.0F, 2.0F}
    };
    public static final float[][] G2_PROP = new float[][]{
-      {488.0F, 143.0F, -4.0F, -1.0F, 0.0F, 8.0F, 2.0F, 1.0F},
-      {0.0F, 161.0F, -8.0F, -0.5F, 0.0F, 16.0F, 1.0F, 1.0F},
+      {488.0F, 143.0F, -4.0F, -1.0F, 0.2F, 8.0F, 2.0F, 0.7F},
+      {0.0F, 161.0F, -8.0F, -0.5F, 0.3F, 16.0F, 1.0F, 0.5F},
       {478.0F, 143.0F, -1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F}
    };
    public static final float[][] G3_BODY = new float[][]{

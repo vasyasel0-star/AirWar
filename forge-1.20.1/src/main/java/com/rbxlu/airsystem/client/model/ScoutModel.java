@@ -17,6 +17,11 @@ public final class ScoutModel {
    }
 
    public static LayerDefinition create() {
+      return LayerDefinition.create(buildMesh(0F), 128, 8);
+   }
+
+   /** lift = how far the whole airframe is raised (used by VampireModel for legs/ordnance). */
+   static MeshDefinition buildMesh(float lift) {
       MeshDefinition mesh = new MeshDefinition();
       PartDefinition root = mesh.getRoot();
 
@@ -52,7 +57,7 @@ public final class ScoutModel {
       cl_body.texOffs(23, 3).addBox(-1.5F, 0.9F, 1.65F, 0.7F, 0.4F, 0.9F);
       cl_body.texOffs(27, 3).addBox(0.8F, 0.9F, -1.35F, 0.7F, 0.4F, 0.9F);
       cl_body.texOffs(31, 3).addBox(0.8F, 0.9F, 1.65F, 0.7F, 0.4F, 0.9F);
-      PartDefinition pd_body = root.addOrReplaceChild("body", cl_body, PartPose.offsetAndRotation(0F, -1.3F, 0F, 0F, 0F, 0F));
+      PartDefinition pd_body = root.addOrReplaceChild("body", cl_body, PartPose.offsetAndRotation(0F, -1.3F - lift, 0F, 0F, 0F, 0F));
 
       CubeListBuilder cl_gimbal = CubeListBuilder.create();
       cl_gimbal.texOffs(35, 3).addBox(-0.75F, -1F, -1.2F, 1.5F, 0.3F, 1.3F);
@@ -226,6 +231,6 @@ public final class ScoutModel {
       cl_bl3b.texOffs(99, 7).addBox(2.7F, -0.04F, -0.09F, 0.45F, 0.1F, 0.4F);
       PartDefinition pd_bl3b = pd_rotor3.addOrReplaceChild("bl3b", cl_bl3b, PartPose.offsetAndRotation(0F, 0F, 0F, 0.15F, 3.1416F, 0F));
 
-      return LayerDefinition.create(mesh, 128, 8);
+      return mesh;
    }
 }

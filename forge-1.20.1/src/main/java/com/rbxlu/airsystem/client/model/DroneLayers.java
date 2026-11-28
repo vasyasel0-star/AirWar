@@ -322,7 +322,7 @@ public final class DroneLayers {
     }
 
     public static LayerDefinition createVampire() {
-        return MavicModel.create(2.2f);
+        return VampireModel.create();
     }
 
     public static LayerDefinition createGeran2() {
@@ -455,7 +455,7 @@ public final class DroneLayers {
             case FPV_7 -> new Vector3f(0.0f, 3.4f, -6.2f);
             case FPV_10 -> new Vector3f(0.0f, 4.76f, -8.679999f);
             case FPV_SCOUT -> new Vector3f(0.0f, 1.03f, -3.95f);
-            case VAMPIRE -> new Vector3f(0.0f, 7.4800005f, -13.64f);
+            case VAMPIRE -> new Vector3f(0.0F, 1.544F, -3.16F);
             case GERAN_2 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
