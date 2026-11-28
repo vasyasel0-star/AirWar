@@ -318,7 +318,7 @@ public final class DroneLayers {
     }
 
     public static LayerDefinition createFpvScout() {
-        return QuadModels.create(0.9f);
+        return ScoutModel.create();
     }
 
     public static LayerDefinition createVampire() {
@@ -422,7 +422,7 @@ public final class DroneLayers {
             droneKind = DroneKind.BOBER;
         }
         if (DroneKind.isCargo(droneKind) || droneKind == DroneKind.STRIZH || droneKind == DroneKind.QUEEN_HORNET) {
-            droneKind = DroneKind.FPV_SCOUT;
+            return new Vector3f(0.0f, 3.06f, -5.5799994f);
         }
         return switch (droneKind) {
             case SHAHED_131 -> new Vector3f(0.0f, 6.5f, -33.75f);
@@ -454,7 +454,7 @@ public final class DroneLayers {
             case SUPERCAM_S350 -> new Vector3f(0.0f, 2.5f, -15.5f);
             case FPV_7 -> new Vector3f(0.0f, 3.4f, -6.2f);
             case FPV_10 -> new Vector3f(0.0f, 4.76f, -8.679999f);
-            case FPV_SCOUT -> new Vector3f(0.0f, 3.06f, -5.5799994f);
+            case FPV_SCOUT -> new Vector3f(0.0f, 1.03f, -3.95f);
             case VAMPIRE -> new Vector3f(0.0f, 7.4800005f, -13.64f);
             case GERAN_2 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -40.5f);

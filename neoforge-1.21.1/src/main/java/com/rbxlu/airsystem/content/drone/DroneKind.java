@@ -161,7 +161,7 @@ public enum DroneKind {
    }
 
    public boolean canRecover() {
-      return this.role.canRecover();
+      return this.role.canRecover() || this == BOBER || this == UJ_22;
    }
 
    public DroneKind.Launch getLaunch() {
@@ -175,7 +175,7 @@ public enum DroneKind {
          return switch (target) {
             case SHAHED_131, SHAHED_136, SHAHED_238, GERAN_2, GERAN_3, GARPIYA_A1, GERBERA -> DroneKind.Launch.ROCKET;
             default -> DroneKind.Launch.CATAPULT;
-            case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2 -> DroneKind.Launch.RUNWAY;
+            case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2, BOBER -> DroneKind.Launch.RUNWAY;
          };
       }
    }
@@ -191,7 +191,7 @@ public enum DroneKind {
          return DroneKind.Recovery.VERTICAL;
       } else {
          return switch (target) {
-            case ORION, S_70, SHAHED_129, BAYRAKTAR_TB2 -> DroneKind.Recovery.RUNWAY;
+            case ORION, S_70, SHAHED_129, BAYRAKTAR_TB2, BOBER, UJ_22 -> DroneKind.Recovery.RUNWAY;
             default -> DroneKind.Recovery.PARACHUTE;
          };
       }

@@ -25,7 +25,7 @@ public final class ModCreativeTabs {
             .icon(() -> new ItemStack((ItemLike)ModItems.droneItem(DroneKind.SHAHED_136).get()))
             .displayItems((var0, var1) -> {
                header(var1, "itemGroup.airwar.section.drones");
-               DroneKind[] var2 = Tweaks.kinds();
+               DroneKind[] var2 = ordered();
 
                for (DroneKind var6 : var2) {
                   var1.accept((ItemLike)ModItems.droneItem(var6).get());
@@ -51,6 +51,31 @@ public final class ModCreativeTabs {
             })
             .build()
    );
+
+
+   private static DroneKind[] ordered() {
+      DroneKind[] all = Tweaks.kinds();
+      String[] order = new String[]{
+         "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "cargo_drone", "baba_yaga",
+         "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_2", "geran_3", "garpiya_a1", "gerbera",
+         "shahed_129", "s_70", "orion", "bayraktar_tb2", "bober", "uj_22",
+         "lancet_1", "lancet_3", "orlan_10", "orlan_30", "palianytsia"
+      };
+      java.util.List<DroneKind> out = new java.util.ArrayList<>();
+      for (String id : order) {
+         for (DroneKind k : all) {
+            if (k.getId().equals(id) && !out.contains(k)) {
+               out.add(k);
+            }
+         }
+      }
+      for (DroneKind k : all) {
+         if (!out.contains(k)) {
+            out.add(k);
+         }
+      }
+      return out.toArray(new DroneKind[0]);
+   }
 
    private static void header(Output var0, String var1) {
       for (int var2 = 0; var2 < 9; var2++) {

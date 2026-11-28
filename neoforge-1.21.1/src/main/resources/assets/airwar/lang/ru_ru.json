@@ -187,7 +187,7 @@
   "message.airwar.remote.error_no_drone": "Ошибка: аппарат не подключён к пульту",
   "message.airwar.remote.error_no_target": "Ошибка: не заданы координаты цели",
   "message.airwar.remote.error_not_grounded": "Ошибка: аппарат должен стоять на земле",
-  "block.airwar.shahed_launcher": "Пусковая установка Шахедов",
+  "block.airwar.shahed_launcher": "Пусковая установка",
   "message.airwar.remote.misfire": "§cНет пусковой установки! Ускоритель загорелся на земле, дрон взорвался",
   "message.airwar.remote.error_range": "Ошибка: аппарат вне зоны действия пульта",
   "message.airwar.remote.error_too_many": "Ошибка: в воздухе слишком много аппаратов",

@@ -42,7 +42,7 @@ public final class ModCreativeTabs {
     public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main", () -> CreativeModeTab.builder().title((Component)Component.translatable((String)"itemGroup.airwar.main")).icon(() -> new ItemStack((ItemLike)ModItems.droneItem(DroneKind.SHAHED_136).get())).displayItems((itemDisplayParameters, output) -> {
         DroneKind[] droneKindArray;
         ModCreativeTabs.header(output, "itemGroup.airwar.section.drones");
-        for (DroneKind droneKind : droneKindArray = Tweaks.kinds()) {
+        for (DroneKind droneKind : droneKindArray = ModCreativeTabs.ordered()) {
             output.accept((ItemLike)ModItems.droneItem(droneKind).get());
         }
         ModCreativeTabs.pad(output, (9 - droneKindArray.length % 9) % 9);
@@ -63,6 +63,30 @@ public final class ModCreativeTabs {
         output.accept((ItemLike)ModItems.CAMERA_MODULE.get());
         output.accept((ItemLike)ModItems.GUIDANCE_MODULE.get());
     }).build());
+
+    private static DroneKind[] ordered() {
+        DroneKind[] all = Tweaks.kinds();
+        String[] order = new String[]{
+            "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "cargo_drone", "baba_yaga",
+            "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_2", "geran_3", "garpiya_a1", "gerbera",
+            "shahed_129", "s_70", "orion", "bayraktar_tb2", "bober", "uj_22",
+            "lancet_1", "lancet_3", "orlan_10", "orlan_30", "palianytsia"
+        };
+        java.util.List<DroneKind> out = new java.util.ArrayList<>();
+        for (String id : order) {
+            for (DroneKind k : all) {
+                if (k.getId().equals(id) && !out.contains(k)) {
+                    out.add(k);
+                }
+            }
+        }
+        for (DroneKind k : all) {
+            if (!out.contains(k)) {
+                out.add(k);
+            }
+        }
+        return out.toArray(new DroneKind[0]);
+    }
 
     private static void header(CreativeModeTab.Output output, String string) {
         for (int i = 0; i < 9; ++i) {

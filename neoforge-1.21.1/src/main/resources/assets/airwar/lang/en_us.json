@@ -187,7 +187,7 @@
   "message.airwar.remote.error_no_drone": "Error: no drone linked to this remote",
   "message.airwar.remote.error_no_target": "Error: target coordinates are not set",
   "message.airwar.remote.error_not_grounded": "Error: the drone must be on the ground",
-  "block.airwar.shahed_launcher": "Shahed Launcher",
+  "block.airwar.shahed_launcher": "Launcher",
   "message.airwar.remote.misfire": "§cNo launcher! The booster ignited on the ground and the drone blew up",
   "message.airwar.remote.error_range": "Error: the drone is out of control range",
   "message.airwar.remote.error_too_many": "Error: too many UAVs airborne",

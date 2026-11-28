@@ -153,7 +153,7 @@ public enum DroneKind {
     }
 
     public boolean canRecover() {
-        return this.role.canRecover();
+        return this.role.canRecover() || this == BOBER || this == UJ_22;
     }
 
     public Launch getLaunch() {
@@ -169,7 +169,7 @@ public enum DroneKind {
         }
         return switch (droneKind.ordinal()) {
             case 0, 1, 2, 31, 32, 33, 34 -> Launch.ROCKET;
-            case 12, 13, 17, 18, 22, 23 -> Launch.RUNWAY;
+            case 12, 13, 17, 18, 22, 23, 24 -> Launch.RUNWAY;
             default -> Launch.CATAPULT;
         };
     }
@@ -189,7 +189,7 @@ public enum DroneKind {
             return Recovery.VERTICAL;
         }
         return switch (droneKind.ordinal()) {
-            case 12, 13, 22, 23 -> Recovery.RUNWAY;
+            case 12, 13, 18, 22, 23, 24 -> Recovery.RUNWAY;
             default -> Recovery.PARACHUTE;
         };
     }
