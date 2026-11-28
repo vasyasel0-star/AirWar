@@ -59,7 +59,6 @@ public final class BabaYagaModel {
       box(hub, GLASS, -1.2F, -1.0F, -7.6F, 2.4F, 1.8F, 0.5F);
       // rear battery bay
       box(hub, DARKER, -3.0F, -1.8F, 6.0F, 6.0F, 3.6F, 1.4F);
-      box(hub, LEDG, -0.6F, -0.4F, 7.35F, 1.2F, 0.8F, 0.2F);
 
       // cargo bay under the hub (blue box + straps + yellow sensor pod)
       box(hub, DARKG, -4.6F, 2.5F, -4.6F, 9.2F, 0.8F, 9.2F);
