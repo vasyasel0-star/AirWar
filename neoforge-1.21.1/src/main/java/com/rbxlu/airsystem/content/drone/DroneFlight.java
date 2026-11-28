@@ -870,6 +870,9 @@ public class DroneFlight {
    }
 
    private void emitEngineSound(ServerLevel var1) {
+      if (ModSounds.camera(this.kind) != null) {
+         return;
+      }
       if (this.age % 200 == 0) {
          if (!this.chute) {
             var1.playSound(null, this.position.x, this.position.y, this.position.z, ModSounds.engine(this.kind), SoundSource.NEUTRAL, 3.0F, 1.0F);

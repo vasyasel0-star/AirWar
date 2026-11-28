@@ -906,6 +906,9 @@ public class DroneFlight {
     }
 
     private void emitEngineSound(ServerLevel serverLevel) {
+        if (ModSounds.camera(this.kind) != null) {
+            return;
+        }
         if (this.age % 200 != 0) {
             return;
         }

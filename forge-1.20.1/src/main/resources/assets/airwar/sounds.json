@@ -294,5 +294,41 @@
         "stream": false
       }
     ]
+  },
+  "shahed_engine": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:shahed_engine",
+        "stream": false
+      }
+    ]
+  },
+  "shahed_cam": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:shahed_cam",
+        "stream": false
+      }
+    ]
+  },
+  "fpv_engine": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:fpv_engine",
+        "stream": false
+      }
+    ]
+  },
+  "fpv_cam": {
+    "category": "neutral",
+    "sounds": [
+      {
+        "name": "airwar:fpv_cam",
+        "stream": false
+      }
+    ]
   }
 }

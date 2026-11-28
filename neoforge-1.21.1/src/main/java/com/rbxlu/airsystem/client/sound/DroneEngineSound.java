@@ -23,10 +23,10 @@ public class DroneEngineSound extends AbstractTickableSoundInstance {
    private DroneEngineSound(ClientDroneStore.ClientDrone var1) {
       super(ModSounds.engine(var1.kind()), SoundSource.NEUTRAL, RandomSource.create());
       this.drone = var1;
-      this.basePitch = basePitchFor(var1.kind());
+      this.basePitch = ModSounds.camera(var1.kind()) != null ? 1.0F : basePitchFor(var1.kind());
       this.looping = true;
       this.delay = 0;
-      this.volume = 1.0F;
+      this.volume = ModSounds.range(var1.kind());
       this.x = var1.position().x;
       this.y = var1.position().y;
       this.z = var1.position().z;
@@ -38,6 +38,7 @@ public class DroneEngineSound extends AbstractTickableSoundInstance {
 
    public static void start(ClientDroneStore.ClientDrone var0) {
       Minecraft.getInstance().getSoundManager().play(new DroneEngineSound(var0));
+      DroneCamSound.start(var0);
    }
 
    public void tick() {
@@ -90,6 +91,12 @@ public class DroneEngineSound extends AbstractTickableSoundInstance {
             return 1.0F + Mth.clamp(var8, -0.35F, 0.35F);
          }
       }
+   }
+
+   /** While the player watches through a drone that has an in-camera loop, the outside loop is muted. */
+   @Override
+   public float getVolume() {
+      return ModSounds.camera(this.drone.kind()) != null && DroneCamSound.viewing(this.drone) ? 0.0F : super.getVolume();
    }
 
    public boolean canPlaySound() {
