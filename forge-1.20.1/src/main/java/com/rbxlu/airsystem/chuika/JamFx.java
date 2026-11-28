@@ -1,53 +1,73 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.resources.ResourceLocation
- */
 package com.rbxlu.airsystem.chuika;
 
 import com.rbxlu.airsystem.util.RC;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.ResourceLocation;
 
+/** Loads / unloads the thermal post-effect. Members are located by type so it works with any runtime mapping. */
 public final class JamFx {
+    private static Method load;
+    private static Field chain;
+
     private JamFx() {
     }
 
-    private static boolean active(Object object) throws Throwable {
-        Field field = RC.getDeclaredField(object.getClass(), "postEffect");
-        Field field2 = RC.getDeclaredField(object.getClass(), "effectActive");
-        field.setAccessible(true);
-        field2.setAccessible(true);
-        return field.get(object) != null && field2.getBoolean(object);
+    private static void resolve() throws Throwable {
+        if (load == null) {
+            for (Method m : GameRenderer.class.getDeclaredMethods()) {
+                Class<?>[] p = m.getParameterTypes();
+                if (p.length == 1 && p[0] == ResourceLocation.class && m.getReturnType() == Void.TYPE && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                    load = m;
+                    break;
+                }
+            }
+            if (load == null) {
+                throw new NoSuchMethodException("GameRenderer.loadEffect");
+            }
+            load.setAccessible(true);
+        }
+        if (chain == null) {
+            for (Field f : GameRenderer.class.getDeclaredFields()) {
+                if (f.getType() == PostChain.class) {
+                    chain = f;
+                    break;
+                }
+            }
+            if (chain == null) {
+                throw new NoSuchFieldException("GameRenderer.postEffect");
+            }
+            chain.setAccessible(true);
+        }
     }
 
-    public static boolean fx(boolean bl) {
+    private static boolean active(GameRenderer gr) throws Throwable {
+        return chain.get(gr) != null;
+    }
+
+    public static boolean fx(boolean on) {
         try {
-            Object object = RC.getField(Minecraft.class, "gameRenderer").get(Minecraft.getInstance());
-            Class<?> clazz = Class.forName("net.minecraft.client.renderer.GameRenderer");
-            if (bl) {
-                Method method = RC.getDeclaredMethod(clazz, "loadEffect", new Class[]{ResourceLocation.class});
-                method.setAccessible(true);
-                method.invoke(object, new ResourceLocation((String)"airwar", (String)"shaders/post/thermal.json"));
-                if (JamFx.active(object)) {
+            GameRenderer gr = Minecraft.getInstance().gameRenderer;
+            if (on) {
+                resolve();
+                load.invoke(gr, RLOC);
+                if (active(gr)) {
                     return true;
                 }
-                method.invoke(object, new ResourceLocation((String)"minecraft", (String)"shaders/post/desaturate.json"));
-                return JamFx.active(object);
+                load.invoke(gr, FALLBACK);
+                return active(gr);
             }
-            Method method = RC.getDeclaredMethod(clazz, "shutdownEffect", new Class[0]);
-            method.setAccessible(true);
-            method.invoke(object, new Object[0]);
+            gr.shutdownEffect();
         }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
+        catch (Throwable t) {
+            RC.log(t);
         }
         return false;
     }
-}
 
+    private static final ResourceLocation RLOC = new ResourceLocation("airwar", "shaders/post/thermal.json");
+    private static final ResourceLocation FALLBACK = new ResourceLocation("minecraft", "shaders/post/desaturate.json");
+}

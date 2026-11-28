@@ -150,7 +150,7 @@ public final class JamClient {
             Vec3 var4_pos = var3_3.position();
             for (Entity var6_7 : var0.level.entitiesForRendering()) {
                 double var7_8, var9_9, var11_10;
-                if (!(var6_7 instanceof LivingEntity) || var6_7 == var0.player || var6_7.getClass().getSimpleName().equals("ArmorStand") || (var7_8 = var6_7.getX() - var4_pos.x) * var7_8 + (var9_9 = var6_7.getY() - var4_pos.y) * var9_9 + (var11_10 = var6_7.getZ() - var4_pos.z) * var11_10 > 22500.0) continue;
+                if (!(var6_7 instanceof LivingEntity) || var6_7 == var0.player || var6_7.getClass().getSimpleName().equals("ArmorStand") || (var7_8 = var6_7.getX() - var4_pos.x) * var7_8 + (var9_9 = var6_7.getY() - var4_pos.y) * var9_9 + (var11_10 = var6_7.getZ() - var4_pos.z) * var11_10 > 90000.0) continue;
                 var6_7.setGlowingTag(true);
                 if (JamClient.GLOWED.contains(var6_7)) continue;
                 JamClient.GLOWED.add(var6_7);

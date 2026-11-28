@@ -133,7 +133,7 @@ public final class JamClient {
                double var7 = var6.getX() - var13.x;
                double var9 = var6.getY() - var13.y;
                double var11 = var6.getZ() - var13.z;
-               if (!(var7 * var7 + var9 * var9 + var11 * var11 > 22500.0)) {
+               if (!(var7 * var7 + var9 * var9 + var11 * var11 > 90000.0)) {
                   var6.setGlowingTag(true);
                   if (!GLOWED.contains(var6)) {
                      GLOWED.add(var6);

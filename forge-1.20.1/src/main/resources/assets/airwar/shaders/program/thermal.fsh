@@ -1,6 +1,7 @@
 #version 150
 
-uniform sampler2D DiffuseSampler;
+uniform sampler2D DiffuseSampler;   // propagated outline mask
+uniform sampler2D SceneSampler;     // original frame
 uniform vec2 InSize;
 uniform float Time;
 
@@ -11,60 +12,77 @@ float hash(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-// iron/rainbow palette: cold blue -> cyan -> green -> yellow -> red -> white
-vec3 palette(float t) {
+// FLIR "ironbow": black -> violet -> magenta -> red -> orange -> yellow -> white
+vec3 iron(float t) {
     t = clamp(t, 0.0, 1.0);
-    vec3 c0 = vec3(0.02, 0.0, 0.35);
-    vec3 c1 = vec3(0.0, 0.1, 1.0);
-    vec3 c2 = vec3(0.0, 0.9, 0.9);
-    vec3 c3 = vec3(0.2, 1.0, 0.1);
-    vec3 c4 = vec3(1.0, 1.0, 0.0);
-    vec3 c5 = vec3(1.0, 0.1, 0.0);
-    vec3 c6 = vec3(1.0, 0.85, 0.85);
-    if (t < 0.17) return mix(c0, c1, t / 0.17);
-    if (t < 0.34) return mix(c1, c2, (t - 0.17) / 0.17);
-    if (t < 0.5)  return mix(c2, c3, (t - 0.34) / 0.16);
-    if (t < 0.66) return mix(c3, c4, (t - 0.5) / 0.16);
+    const vec3 c0 = vec3(0.00, 0.00, 0.03);
+    const vec3 c1 = vec3(0.13, 0.00, 0.38);
+    const vec3 c2 = vec3(0.47, 0.02, 0.55);
+    const vec3 c3 = vec3(0.86, 0.10, 0.34);
+    const vec3 c4 = vec3(1.00, 0.44, 0.03);
+    const vec3 c5 = vec3(1.00, 0.84, 0.10);
+    const vec3 c6 = vec3(1.00, 0.98, 0.82);
+    if (t < 0.14) return mix(c0, c1, t / 0.14);
+    if (t < 0.32) return mix(c1, c2, (t - 0.14) / 0.18);
+    if (t < 0.50) return mix(c2, c3, (t - 0.32) / 0.18);
+    if (t < 0.66) return mix(c3, c4, (t - 0.50) / 0.16);
     if (t < 0.84) return mix(c4, c5, (t - 0.66) / 0.18);
     return mix(c5, c6, (t - 0.84) / 0.16);
 }
 
+// 1.0 when an outline exists on all four sides (= inside a glowing body)
+float inside(vec2 uv) {
+    vec4 v = texture(DiffuseSampler, uv);
+    return v.r * v.g * v.b * v.a;
+}
+
+float lumAt(vec2 uv) {
+    return dot(texture(SceneSampler, uv).rgb, vec3(0.299, 0.587, 0.114));
+}
+
 void main() {
-    vec2 grid = max(InSize / 2.5, vec2(1.0));
+    float sc = max(InSize.y / 540.0, 1.0);
+    vec2 px = 1.0 / InSize;
+    vec2 grid = max(InSize / (1.2 * sc + 0.8), vec2(1.0));
     vec2 uv = (floor(texCoord * grid) + 0.5) / grid;
-    vec2 px = 1.5 / InSize;
 
-    vec3 c = texture(DiffuseSampler, uv).rgb * 0.40
-           + texture(DiffuseSampler, uv + vec2(px.x, 0.0)).rgb * 0.15
-           + texture(DiffuseSampler, uv - vec2(px.x, 0.0)).rgb * 0.15
-           + texture(DiffuseSampler, uv + vec2(0.0, px.y)).rgb * 0.15
-           + texture(DiffuseSampler, uv - vec2(0.0, px.y)).rgb * 0.15;
+    // scenery: independent of daylight so it stays readable at night
+    float l0 = lumAt(uv);
+    float l1 = lumAt(uv + vec2(px.x * 2.0, 0.0));
+    float l2 = lumAt(uv - vec2(px.x * 2.0, 0.0));
+    float l3 = lumAt(uv + vec2(0.0, px.y * 2.0));
+    float l4 = lumAt(uv - vec2(0.0, px.y * 2.0));
+    float lum = l0 * 0.6 + (l1 + l2 + l3 + l4) * 0.1;
+    float edge = clamp(abs(l1 - l2) + abs(l3 - l4), 0.0, 1.0);
+    float base = clamp(0.10 + 0.30 * pow(clamp(lum, 0.0, 1.0), 0.45) + edge * 0.35, 0.0, 0.46);
 
-    float lum = dot(c, vec3(0.299, 0.587, 0.114));
-    float warm = clamp(c.r - c.b * 0.8, 0.0, 1.0);
-    float cold = clamp(c.b - max(c.r, c.g) * 0.9, 0.0, 1.0);
-    float base = clamp(lum * 0.85 + warm * 0.55 - cold * 0.5, 0.0, 1.0);
-    base = smoothstep(0.02, 0.95, base) * 0.60;   // scenery: blue .. yellow
-
-    // glowing entities (players, mobs, drones) are drawn as pure white outlines:
-    // grow them into warm "body heat" blobs
-    float cnt = 0.0;
-    for (int i = -2; i <= 2; i++) {
-        for (int j = -2; j <= 2; j++) {
-            vec3 s = texture(DiffuseSampler, uv + vec2(float(i), float(j)) * 3.5 / InSize).rgb;
-            cnt += step(0.965, min(s.r, min(s.g, s.b)));
+    // body heat: how deep inside the silhouette are we?
+    float self = inside(uv);
+    float acc = 0.0;
+    for (int ring = 0; ring < 3; ring++) {
+        float r = (4.0 + 5.5 * float(ring)) * sc;
+        for (int i = 0; i < 8; i++) {
+            float a = float(i) * 0.785398;
+            acc += inside(uv + vec2(cos(a), sin(a)) * r * px);
         }
     }
-    float hot = smoothstep(0.0, 5.0, cnt);
+    acc /= 24.0;
 
-    float t = mix(base, 0.80 + 0.2 * smoothstep(5.0, 25.0, cnt), hot);
+    float t = base;
+    float halo = 0.0;
+    if (self > 0.5) {
+        float core = smoothstep(0.50, 0.95, acc);
+        t = 0.70 + 0.27 * core + (hash(floor(texCoord * InSize * 0.5)) - 0.5) * 0.04;
+    } else {
+        halo = clamp(acc * 2.4, 0.0, 1.0);
+        t = mix(base, 0.62, halo * 0.55);
+    }
 
-    float n = hash(floor(texCoord * InSize * 0.5) + floor(Time * 400.0));
-    t += (n - 0.5) * 0.03;
-    vec3 col = palette(t);
-    col *= 0.96 + 0.04 * sin(texCoord.y * InSize.y * 1.6);
-    vec2 d = texCoord - 0.5;
-    col *= 1.0 - dot(d, d) * 0.9;
-
+    t += (hash(floor(texCoord * InSize * 0.5) + floor(Time * 400.0)) - 0.5) * 0.03;
+    vec3 col = iron(t);
+    col += vec3(1.0, 0.45, 0.08) * halo * 0.22;
+    col *= 0.95 + 0.05 * sin(texCoord.y * InSize.y * 1.6);
+    vec2 v = texCoord - 0.5;
+    col *= 1.0 - dot(v, v) * 0.8;
     fragColor = vec4(col, 1.0);
 }
