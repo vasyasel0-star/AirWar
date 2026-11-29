@@ -209,7 +209,7 @@
   "screen.airwar.drone_feed": "Onboard Feed",
   "screen.airwar.feed.altitude": "Altitude",
   "screen.airwar.feed.controls": "W/S — pitch, A/D — heading, Space — throttle up, Shift — throttle down",
-  "screen.airwar.feed.controls_fpv": "W/S — forward/back, A/D — strafe, mouse — head look, ALT — toggle cursor, Space/Shift — up/down, R — mode (ARCADE/ACRO)",
+  "screen.airwar.feed.controls_fpv": "W/S — forward/back, A/D — strafe, mouse — head look, Space/Shift — up/down",
   "screen.airwar.feed.damage": "Airframe damage, hits left: %s",
   "screen.airwar.feed.disconnect": "Disconnect",
   "screen.airwar.feed.distance": "Distance",

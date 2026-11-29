@@ -325,7 +325,15 @@ extends Screen {
         }
         int n = this.width - 30 - 127;
         int n2 = 84;
-        guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.hint_mode", (Object[])new Object[]{KeyBinds.name(KeyBinds.get(8))}), n + 92, n2 - 12, Theme.map(-1184275));
+        Component hintMode = Component.translatable((String)"screen.airwar.feed.hint_mode", (Object[])new Object[]{KeyBinds.name(KeyBinds.get(8))});
+        float hintScale = 0.75f;
+        int hintW = Math.round((float)this.font.width(hintMode) * hintScale);
+        int hintX = Math.min(n + 92, this.width - 30 - hintW);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate((float)hintX, (float)(n2 - 11), 0.0f);
+        guiGraphics.pose().scale(hintScale, hintScale, 1.0f);
+        guiGraphics.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+        guiGraphics.pose().popPose();
         this.line(guiGraphics, n, n2, "screen.airwar.feed.throttle", Math.round(Mth.clamp((float)clientDrone.throttle(), (float)0.0f, (float)1.0f) * 100.0f) + " %");
         this.line(guiGraphics, n, n2 + 11, "screen.airwar.feed.flight_mode", Component.translatable((String)(this.angleMode(clientDrone) ? FlightMode.angleKey() : MouseAcro.acroKey())).getString());
         int n3 = this.width - 30;

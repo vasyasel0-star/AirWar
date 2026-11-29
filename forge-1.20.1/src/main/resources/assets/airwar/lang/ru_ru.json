@@ -207,7 +207,7 @@
   "screen.airwar.drone_feed": "Трансляция с борта",
   "screen.airwar.feed.altitude": "Высота",
   "screen.airwar.feed.controls": "W/S — тангаж, A/D — курс, пробел — газ, Shift — сброс газа",
-  "screen.airwar.feed.controls_fpv": "W/S — вперёд/назад, A/D — вбок, мышь — голова, ALT — курсор вкл/выкл, пробел/Shift — вверх/вниз, R — режим (АРКАДА/АКРО)",
+  "screen.airwar.feed.controls_fpv": "W/S — вперёд/назад, A/D — вбок, мышь — голова, пробел/Shift — вверх/вниз",
   "screen.airwar.feed.damage": "Повреждения корпуса, запас: %s",
   "screen.airwar.feed.disconnect": "Отключиться",
   "screen.airwar.feed.distance": "До цели",

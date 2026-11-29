@@ -340,7 +340,15 @@ public class DroneFeedScreen extends Screen {
       if (!ChuikaClient.isChuika(this)) {
          int var3 = this.width - 30 - 127;
          byte var4 = 84;
-         var1.drawString(this.font, Component.translatable("screen.airwar.feed.hint_mode", KeyBinds.name(KeyBinds.get(8))), var3 + 92, var4 - 12, Theme.map(-1184275));
+         Component hintMode = Component.translatable("screen.airwar.feed.hint_mode", KeyBinds.name(KeyBinds.get(8)));
+         float hintScale = 0.75F;
+         int hintW = Math.round((float)this.font.width(hintMode) * hintScale);
+         int hintX = Math.min(var3 + 92, this.width - 30 - hintW);
+         var1.pose().pushPose();
+         var1.pose().translate((float)hintX, (float)(var4 - 11), 0.0F);
+         var1.pose().scale(hintScale, hintScale, 1.0F);
+         var1.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+         var1.pose().popPose();
          this.line(var1, var3, var4, "screen.airwar.feed.throttle", Math.round(Mth.clamp(var2.throttle(), 0.0F, 1.0F) * 100.0F) + " %");
          this.line(
             var1,
