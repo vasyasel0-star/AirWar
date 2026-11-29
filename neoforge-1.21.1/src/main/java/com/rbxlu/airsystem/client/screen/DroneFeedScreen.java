@@ -291,7 +291,7 @@ public class DroneFeedScreen extends Screen {
         }
       super.render(var1, var2, var3, var4);
         if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
-            var1.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 22, 0xFFFFFFFF);
+            var1.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 13, 0xFFFFFFFF);
         }
       ClientDroneStore.ClientDrone var5 = this.drone();
       if (var5 == null) {
@@ -385,8 +385,8 @@ public class DroneFeedScreen extends Screen {
 
    private void renderTelemetry(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
       if (!JamClient.locked()) {
-         byte var3 = 30;
-         byte var4 = 46;
+         int var3 = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
+         int var4 = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 58 : 46;
          byte var5 = 11;
          Vec3 var6 = var2.position();
          double var7 = var2.speed() * 20.0 * 3.6;

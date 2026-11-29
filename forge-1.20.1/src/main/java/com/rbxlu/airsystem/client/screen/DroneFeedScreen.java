@@ -288,7 +288,7 @@ extends Screen {
         }
         super.render(guiGraphics, n, n2, f);
         if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
-            guiGraphics.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 22, 0xFFFFFFFF);
+            guiGraphics.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 13, 0xFFFFFFFF);
         }
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (clientDrone == null) {
@@ -361,8 +361,8 @@ extends Screen {
         if (JamClient.locked()) {
             return;
         }
-        int n = 30;
-        int n2 = 46;
+        int n = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
+        int n2 = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 58 : 46;
         int n3 = 11;
         Vec3 vec3 = clientDrone.position();
         double d = clientDrone.speed() * 20.0 * 3.6;

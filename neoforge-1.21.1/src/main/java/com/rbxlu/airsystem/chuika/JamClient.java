@@ -244,7 +244,7 @@ public final class JamClient {
             camera(var6, var1.width, var1.height);
             if (var5 != null) {
                Vec3 var15 = var5.position();
-               var6.drawString(var7.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", var15.x, var15.y, var15.z), 10, 10, Theme.map(-1644826));
+               var6.drawString(var7.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", var15.x, var15.y, var15.z), 52, 42, Theme.map(-1644826));
             }
          }
 
@@ -308,8 +308,8 @@ public final class JamClient {
       }
 
       var0.drawString(var3.font, "REC", var1 - 54, 24, Theme.map(-1644826));
-      var0.drawString(var3.font, "CAM 01", 10, 22, Theme.map(-4210753));
-      var0.drawString(var3.font, LocalDateTime.now().format(FMT), 24, var2 - 30, Theme.map(-1644826));
+      var0.drawString(var3.font, "CAM 01", 52, 30, Theme.map(-4210753));
+      var0.drawString(var3.font, LocalDateTime.now().format(FMT), 52, var2 - 40, Theme.map(-1644826));
    }
 
    private static void button(GuiGraphics var0, Screen var1) {

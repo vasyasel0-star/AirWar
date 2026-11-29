@@ -62,18 +62,38 @@ public final class ChuikaClient {
         return false;
     }
 
+    private static boolean cursorHidden;
+
+    /** ALT in the Chuika view: hide / show the mouse cursor. */
+    private static void setCursorHidden(boolean hidden) {
+        cursorHidden = hidden;
+        try {
+            org.lwjgl.glfw.GLFW.glfwSetInputMode(Minecraft.getInstance().getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_CURSOR, hidden ? org.lwjgl.glfw.GLFW.GLFW_CURSOR_HIDDEN : org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL);
+        } catch (Throwable ignored) {
+            cursorHidden = false;
+        }
+    }
+
     @SubscribeEvent
     public static void onKey(ScreenEvent.KeyPressed.Pre pre) {
+        boolean chuikaKey = isChuika(pre.getScreen());
         JamClient.onKey(pre);
-        if (ChuikaClient.isChuika(pre.getScreen()) && pre.getKeyCode() != 256) {
+        if (chuikaKey && (pre.getKeyCode() == 342 || pre.getKeyCode() == 346)) {
+            setCursorHidden(!cursorHidden);
+            pre.setCanceled(true);
+            return;
+        }
+        if ((chuikaKey && pre.getKeyCode() != 256) || Minecraft.getInstance().screen != pre.getScreen()) {
             pre.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onMouse(ScreenEvent.MouseButtonPressed.Pre pre) {
+        boolean chuikaClick = isChuika(pre.getScreen());
         JamClient.onMouse(pre);
-        if (ChuikaClient.isChuika(pre.getScreen())) {
+        // the screen may have been closed by the Chuika button: cancel the click so it is not passed to a null screen (crash)
+        if (chuikaClick || Minecraft.getInstance().screen != pre.getScreen()) {
             pre.setCanceled(true);
         }
     }
@@ -109,6 +129,9 @@ public final class ChuikaClient {
     @SubscribeEvent
     public static void onClosing(ScreenEvent.Closing closing) {
         JamPanel.beforeClosing();
+        if (cursorHidden) {
+            setCursorHidden(false);
+        }
         if (bound != null && closing.getScreen() == bound) {
             bound = null;
             ModNetwork.sendToServer(new ChuikaExitPayload());

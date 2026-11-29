@@ -47,20 +47,40 @@ public final class ChuikaClient {
       }
    }
 
+    private static boolean cursorHidden;
+
+    /** ALT in the Chuika view: hide / show the mouse cursor. */
+    private static void setCursorHidden(boolean hidden) {
+        cursorHidden = hidden;
+        try {
+            org.lwjgl.glfw.GLFW.glfwSetInputMode(Minecraft.getInstance().getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_CURSOR, hidden ? org.lwjgl.glfw.GLFW.GLFW_CURSOR_HIDDEN : org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL);
+        } catch (Throwable ignored) {
+            cursorHidden = false;
+        }
+    }
+
    @SubscribeEvent
    public static void onKey(Pre var0) {
-      JamClient.onKey(var0);
-      if (isChuika(var0.getScreen()) && var0.getKeyCode() != 256) {
-         var0.setCanceled(true);
-      }
+      boolean chuikaKey = isChuika(var0.getScreen());
+        JamClient.onKey(var0);
+        if (chuikaKey && (var0.getKeyCode() == 342 || var0.getKeyCode() == 346)) {
+            setCursorHidden(!cursorHidden);
+            var0.setCanceled(true);
+            return;
+        }
+        if ((chuikaKey && var0.getKeyCode() != 256) || Minecraft.getInstance().screen != var0.getScreen()) {
+            var0.setCanceled(true);
+        }
    }
 
    @SubscribeEvent
    public static void onMouse(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre var0) {
-      JamClient.onMouse(var0);
-      if (isChuika(var0.getScreen())) {
-         var0.setCanceled(true);
-      }
+      boolean chuikaClick = isChuika(var0.getScreen());
+        JamClient.onMouse(var0);
+        // the screen may have been closed by the Chuika button: cancel the click so it is not passed to a null screen (crash)
+        if (chuikaClick || Minecraft.getInstance().screen != var0.getScreen()) {
+            var0.setCanceled(true);
+        }
    }
 
    @SubscribeEvent
@@ -87,6 +107,9 @@ public final class ChuikaClient {
    @SubscribeEvent
    public static void onClosing(Closing var0) {
       JamPanel.beforeClosing();
+        if (cursorHidden) {
+            setCursorHidden(false);
+        }
       if (bound != null && var0.getScreen() == bound) {
          bound = null;
          PacketDistributor.sendToServer(new ChuikaExitPayload(), new CustomPacketPayload[0]);

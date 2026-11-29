@@ -255,7 +255,7 @@ public final class JamClient {
             JamClient.camera(guiGraphics, screen.width, screen.height);
             if (clientDrone != null) {
                 Vec3 vec3 = clientDrone.position();
-                guiGraphics.drawString(minecraft.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", vec3.x, vec3.y, vec3.z), 10, 10, Theme.map(-1644826));
+                guiGraphics.drawString(minecraft.font, String.format("X: %.0f   Y: %.0f   Z: %.0f", vec3.x, vec3.y, vec3.z), 52, 42, Theme.map(-1644826));
             }
         }
         if (!bl && JamClient.eligible(clientDrone)) {
@@ -311,8 +311,8 @@ public final class JamClient {
             guiGraphics.fill(n - 66, 24, n - 58, 32, Theme.map(-2088928));
         }
         guiGraphics.drawString(minecraft.font, "REC", n - 54, 24, Theme.map(-1644826));
-        guiGraphics.drawString(minecraft.font, "CAM 01", 10, 22, Theme.map(-4210753));
-        guiGraphics.drawString(minecraft.font, LocalDateTime.now().format(FMT), 24, n2 - 30, Theme.map(-1644826));
+        guiGraphics.drawString(minecraft.font, "CAM 01", 52, 30, Theme.map(-4210753));
+        guiGraphics.drawString(minecraft.font, LocalDateTime.now().format(FMT), 52, n2 - 40, Theme.map(-1644826));
     }
 
     private static void button(GuiGraphics guiGraphics, Screen screen) {
