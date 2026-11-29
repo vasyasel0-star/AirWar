@@ -310,6 +310,9 @@ extends Screen {
         if (clientDrone.manual()) {
             boolean bl = QuadSpec.of(clientDrone.kind()) != null;
             FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)(bl ? "screen.airwar.feed.controls_fpv" : "screen.airwar.feed.controls")), this.width / 2, this.height - 40, Theme.map(-1184275));
+            if (!com.stxmods.airwar.chuika.JamClient.locked()) {
+                guiGraphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.hint_alt"), this.width / 2, this.height - 22, Theme.map(-1184275));
+            }
             if (bl) {
                 this.renderSticks(guiGraphics, clientDrone);
             }
@@ -322,6 +325,7 @@ extends Screen {
         }
         int n = this.width - 30 - 127;
         int n2 = 84;
+        guiGraphics.drawString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.hint_mode", (Object[])new Object[]{KeyBinds.name(KeyBinds.get(8))}), n + 92, n2 - 12, Theme.map(-1184275));
         this.line(guiGraphics, n, n2, "screen.airwar.feed.throttle", Math.round(Mth.clamp((float)clientDrone.throttle(), (float)0.0f, (float)1.0f) * 100.0f) + " %");
         this.line(guiGraphics, n, n2 + 11, "screen.airwar.feed.flight_mode", Component.translatable((String)(this.angleMode(clientDrone) ? FlightMode.angleKey() : MouseAcro.acroKey())).getString());
         int n3 = this.width - 30;

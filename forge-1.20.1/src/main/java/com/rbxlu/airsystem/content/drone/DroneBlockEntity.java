@@ -1,10 +1,4 @@
 /*
- * AirWar - based on Project AirSystem
- * Copyright (C) RBXLU (Project AirSystem)
- * Modifications Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -32,9 +26,9 @@
 package com.rbxlu.airsystem.content.drone;
 
 import com.mojang.serialization.DynamicOps;
-import com.stxmods.airwar.content.drone.CargoStore;
+import com.rbxlu.airsystem.content.drone.CargoStore;
 import com.rbxlu.airsystem.content.drone.DroneBlock;
-import com.stxmods.airwar.content.drone.DroneFit;
+import com.rbxlu.airsystem.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.registry.ModDataComponents;

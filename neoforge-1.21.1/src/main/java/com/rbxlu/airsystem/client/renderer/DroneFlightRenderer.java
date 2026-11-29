@@ -1,19 +1,11 @@
-/*
- * AirWar - based on Project AirSystem
- * Copyright (C) RBXLU (Project AirSystem)
- * Modifications Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
 package com.rbxlu.airsystem.client.renderer;
-
-import com.stxmods.airwar.client.renderer.ParachuteRenderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.rbxlu.airsystem.client.ClientDroneStore;
-import com.stxmods.airwar.client.FeedCamFix;
-import com.stxmods.airwar.client.FlightMode;
+import com.rbxlu.airsystem.client.FeedCamFix;
+import com.rbxlu.airsystem.client.FlightMode;
 import com.rbxlu.airsystem.client.model.AerialBombModel;
 import com.rbxlu.airsystem.client.model.DroneModel;
 import com.rbxlu.airsystem.client.model.ModModelLayers;
@@ -91,7 +83,7 @@ public final class DroneFlightRenderer {
 
             float yaw = ((net.minecraft.core.Direction)be.getBlockState().getValue((net.minecraft.world.level.block.state.properties.Property)com.rbxlu.airsystem.content.drone.DroneBlock.FACING)).toYRot();
             ps.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-            if (com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
+            if (com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
                ps.translate(0.0, 0.0125, 0.0);
                ps.mulPose(Axis.XP.rotationDegrees(22.5F));
             }

@@ -1,30 +1,20 @@
-/*
- * AirWar - based on Project AirSystem
- * Copyright (C) RBXLU (Project AirSystem)
- * Modifications Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
 package com.rbxlu.airsystem.content.drone;
 
-import com.stxmods.airwar.content.drone.CargoStore;
-import com.stxmods.airwar.content.drone.DroneFit;
-import com.stxmods.airwar.content.drone.QuadSpec;
-
-import com.stxmods.airwar.client.Spin;
+import com.rbxlu.airsystem.client.Spin;
 import com.rbxlu.airsystem.content.net.DroneNetBlock;
-import com.stxmods.airwar.network.payload.DebrisPayload;
+import com.rbxlu.airsystem.network.payload.DebrisPayload;
 import com.rbxlu.airsystem.registry.ModBlocks;
 import com.rbxlu.airsystem.registry.ModSounds;
-import com.stxmods.airwar.util.AcroQuat;
+import com.rbxlu.airsystem.util.AcroQuat;
 import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.stxmods.airwar.util.AutoPilot;
-import com.stxmods.airwar.util.AcroNet;
-import com.stxmods.airwar.util.FlightAssist;
+import com.rbxlu.airsystem.util.AutoPilot;
+import com.rbxlu.airsystem.util.AcroNet;
+import com.rbxlu.airsystem.util.FlightAssist;
 import com.rbxlu.airsystem.util.ImpactEffects;
-import com.stxmods.airwar.util.KeyboardAcro;
-import com.stxmods.airwar.util.Lift;
-import com.stxmods.airwar.util.Tweaks;
-import com.stxmods.airwar.util.WAssist;
+import com.rbxlu.airsystem.util.KeyboardAcro;
+import com.rbxlu.airsystem.util.Lift;
+import com.rbxlu.airsystem.util.Tweaks;
+import com.rbxlu.airsystem.util.WAssist;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;

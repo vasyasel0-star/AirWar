@@ -326,6 +326,9 @@ public class DroneFeedScreen extends Screen {
                this.height - 40,
                Theme.map(-1184275)
             );
+            if (!com.stxmods.airwar.chuika.JamClient.locked()) {
+               var1.drawCenteredString(this.font, Component.translatable("screen.airwar.feed.hint_alt"), this.width / 2, this.height - 22, Theme.map(-1184275));
+            }
             if (var6) {
                this.renderSticks(var1, var5);
             }
@@ -337,6 +340,7 @@ public class DroneFeedScreen extends Screen {
       if (!ChuikaClient.isChuika(this)) {
          int var3 = this.width - 30 - 127;
          byte var4 = 84;
+         var1.drawString(this.font, Component.translatable("screen.airwar.feed.hint_mode", KeyBinds.name(KeyBinds.get(8))), var3 + 92, var4 - 12, Theme.map(-1184275));
          this.line(var1, var3, var4, "screen.airwar.feed.throttle", Math.round(Mth.clamp(var2.throttle(), 0.0F, 1.0F) * 100.0F) + " %");
          this.line(
             var1,

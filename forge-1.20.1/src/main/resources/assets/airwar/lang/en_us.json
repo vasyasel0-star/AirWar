@@ -314,6 +314,8 @@
   "tooltip.airwar.remote.not_linked": "No drone linked",
   "tooltip.airwar.remote.target": "Target: %s",
   "screen.airwar.feed.mode_arcade": "ARCADE",
+  "screen.airwar.feed.hint_alt": "ALT — toggle cursor",
+  "screen.airwar.feed.hint_mode": "%s — switch mode",
   "screen.airwar.feed.mode_acro_mouse": "ACRO (MOUSE)",
   "death.attack.airwar_drone_kill": "%1$s was killed by a drone",
   "death.attack.airwar_uav_kill": "%1$s was killed by a UAV",

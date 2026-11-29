@@ -316,6 +316,8 @@
   "tooltip.airwar.remote.not_linked": "Аппарат не подключён",
   "tooltip.airwar.remote.target": "Цель: %s",
   "screen.airwar.feed.mode_arcade": "АРКАДА",
+  "screen.airwar.feed.hint_alt": "ALT — вкл/выкл курсор",
+  "screen.airwar.feed.hint_mode": "%s — смена режима",
   "screen.airwar.feed.mode_acro_mouse": "АКРО (МЫШЬ)",
   "death.attack.airwar_drone_kill": "%1$s был убит дроном",
   "death.attack.airwar_uav_kill": "%1$s был убит БПЛА",
