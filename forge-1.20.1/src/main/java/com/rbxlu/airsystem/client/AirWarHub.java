@@ -64,7 +64,8 @@ extends Screen {
         this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.hub.main"), button -> this.openFull()).bounds(n - 110, n2, 220, 20).build());
         this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.hub.pad"), button -> this.minecraft.setScreen((Screen)new PadScreen(this, null))).bounds(n - 110, n2 + 26, 220, 20).build());
         this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.hub.color"), button -> this.minecraft.setScreen((Screen)new ColorScreen(this))).bounds(n - 110, n2 + 52, 220, 20).build());
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.hub.done"), button -> this.onClose()).bounds(n - 110, n2 + 88, 220, 20).build());
+        this.addRenderableWidget(Button.builder((Component)Component.literal((String)"Бинды дальнобойных БПЛА / Drone keybinds"), button -> this.minecraft.setScreen((Screen)new KeyBindScreen(this))).bounds(n - 110, n2 + 78, 220, 20).build());
+        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.hub.done"), button -> this.onClose()).bounds(n - 110, n2 + 114, 220, 20).build());
     }
 
     public void onClose() {

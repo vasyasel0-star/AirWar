@@ -32,7 +32,7 @@ public final class CompassHud {
       disk(var0, var4, var5, var6, 1426063360);
       ring(var0, var4, var5, var6, 1, -1429680942);
 
-      for (byte var7 = 0; var7 < 360; var7 += 30) {
+      for (int var7 = 0; var7 < 360; var7 += 30) {
          if (var7 % 90 != 0) {
             double var8 = Math.toRadians((double)((float)var7 - var3));
             int var10 = var4 + (int)Math.round(Math.sin(var8) * (double)(var6 - 3));

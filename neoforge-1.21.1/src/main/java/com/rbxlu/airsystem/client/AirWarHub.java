@@ -46,7 +46,12 @@ public final class AirWarHub extends Screen {
             .build()
       );
       this.addRenderableWidget(
-         Button.builder(Component.translatable("airwar.hub.done"), var1x -> this.onClose()).bounds(var1 - 110, var2 + 88, 220, 20).build()
+         Button.builder(Component.literal("Бинды дальнобойных БПЛА / Drone keybinds"), var1x -> this.minecraft.setScreen(new KeyBindScreen(this)))
+            .bounds(var1 - 110, var2 + 78, 220, 20)
+            .build()
+      );
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("airwar.hub.done"), var1x -> this.onClose()).bounds(var1 - 110, var2 + 114, 220, 20).build()
       );
    }
 

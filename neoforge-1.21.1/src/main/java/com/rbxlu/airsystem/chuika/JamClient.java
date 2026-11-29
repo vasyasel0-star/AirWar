@@ -277,7 +277,7 @@ public final class JamClient {
    private static void camera(GuiGraphics var0, int var1, int var2) {
       Minecraft var3 = Minecraft.getInstance();
 
-      for (byte var4 = 0; var4 < var2; var4 += 3) {
+      for (int var4 = 0; var4 < var2; var4 += 3) {
          var0.fill(0, var4, var1, var4 + 1, Theme.map(369098752));
       }
 
@@ -291,9 +291,9 @@ public final class JamClient {
          var0.fill(var1 - var7 - 3, 0, var1 - var7, var2, var6);
       }
 
-      byte var9 = 16;
-      byte var10 = 28;
-      byte var11 = 2;
+      int var9 = 16;
+      int var10 = 28;
+      int var11 = 2;
       int var12 = Theme.map(-855638017);
       var0.fill(var9, var9, var9 + var10, var9 + var11, var12);
       var0.fill(var9, var9, var9 + var11, var9 + var10, var12);

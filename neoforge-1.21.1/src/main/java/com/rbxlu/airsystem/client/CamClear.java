@@ -10,8 +10,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * that touches the ground or a wall clips the faces of nearby blocks and shows what is behind them (caves, mines).
  */
 final class CamClear {
-   private static final double R = 0.16;
-   private static final double MAX_PUSH = 0.35;
+   private static final double R = 0.3;
+   private static final double MAX_PUSH = 1.0;
 
    private CamClear() {
    }
@@ -26,7 +26,7 @@ final class CamClear {
          double y = pos.y;
          double z = pos.z;
 
-         for (int pass = 0; pass < 3; pass++) {
+         for (int pass = 0; pass < 6; pass++) {
             boolean moved = false;
             AABB box = new AABB(x - R, y - R, z - R, x + R, y + R, z + R);
 

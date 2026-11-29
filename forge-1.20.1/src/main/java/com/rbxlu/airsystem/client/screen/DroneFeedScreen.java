@@ -24,6 +24,7 @@
  */
 package com.rbxlu.airsystem.client.screen;
 
+import com.rbxlu.airsystem.client.KeyBinds;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.rbxlu.airsystem.chuika.ChuikaClient;
 import com.rbxlu.airsystem.chuika.JamClient;
@@ -240,28 +241,28 @@ extends Screen {
         }
         long l = this.minecraft.getWindow().getWindow();
         int n = 0;
-        if (PadInput.keyDown(l, 87)) {
+        if (PadInput.keyDown(l, KeyBinds.get(0))) {
             n |= 1;
         }
-        if (PadInput.keyDown(l, 83)) {
+        if (PadInput.keyDown(l, KeyBinds.get(2))) {
             n |= 4;
         }
-        if (PadInput.keyDown(l, 65)) {
+        if (PadInput.keyDown(l, KeyBinds.get(1))) {
             n |= 2;
         }
-        if (PadInput.keyDown(l, 68)) {
+        if (PadInput.keyDown(l, KeyBinds.get(3))) {
             n |= 8;
         }
-        if (PadInput.keyDown(l, 32)) {
+        if (PadInput.keyDown(l, KeyBinds.get(4))) {
             n |= 0x10;
         }
-        if (PadInput.keyDown(l, 340)) {
+        if (PadInput.keyDown(l, KeyBinds.get(5))) {
             n |= 0x20;
         }
-        if (PadInput.keyDown(l, 81)) {
+        if (PadInput.keyDown(l, KeyBinds.get(6))) {
             n |= 0x40;
         }
-        if (PadInput.keyDown(l, 69)) {
+        if (PadInput.keyDown(l, KeyBinds.get(7))) {
             n |= 0x80;
         }
         if (this.angleMode(clientDrone)) {
@@ -440,15 +441,15 @@ extends Screen {
 
     public boolean keyPressed(int n, int n2, int n3) {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
-        if (n == 82 && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
+        if (n == KeyBinds.get(KeyBinds.MODE) && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
             this.angleMode = FlightMode.next();
             return true;
         }
-        if (n == 71 && this.groupButton != null) {
+        if (n == KeyBinds.get(KeyBinds.GROUP) && this.groupButton != null) {
             this.command(7);
             return true;
         }
-        if (n == 66 && clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
+        if (n == KeyBinds.get(KeyBinds.STRIKE) && clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
             long strikeNow = System.currentTimeMillis();
             if (strikeNow - lastStrikeKey >= 500L) {
                 lastStrikeKey = strikeNow;
@@ -464,7 +465,7 @@ extends Screen {
     }
 
     private static boolean isControlKey(int n) {
-        return n == 87 || n == 65 || n == 83 || n == 68 || n == 32 || n == 340 || n == 81 || n == 69;
+        return KeyBinds.isControl(n);
     }
 
     public void onClose() {
