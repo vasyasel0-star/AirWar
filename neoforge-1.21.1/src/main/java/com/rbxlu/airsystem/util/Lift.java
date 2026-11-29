@@ -76,7 +76,7 @@ public final class Lift {
       return (double)thrust / 100.0;
    }
 
-   /** 1.0 near the ground, fading to 0.45 by ~12 blocks of height: space lifts gently when high, as before when low. */
+   /** Full space power within 3 blocks of the ground, normal flight above (switches over ~0.4 block). */
    public static double spaceScale(net.minecraft.world.level.Level level, Vec3 pos) {
       try {
          if (level == null || pos == null) {
@@ -90,8 +90,8 @@ public final class Lift {
             )
          );
          double agl = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 14.0 : pos.y - hit.getLocation().y;
-         double f = Math.max(0.0, Math.min(1.0, (agl - 3.0) / 9.0));
-         return 1.0 - 0.55 * f;
+         double f = Math.max(0.0, Math.min(1.0, (agl - 3.0) / 0.4));
+         return 1.0 - f;
       } catch (Throwable t) {
          return 1.0;
       }

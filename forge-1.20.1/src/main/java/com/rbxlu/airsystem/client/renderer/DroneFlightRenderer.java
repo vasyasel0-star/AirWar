@@ -72,6 +72,60 @@ public final class DroneFlightRenderer {
         return bombModel;
     }
 
+
+   private static void renderBlocks(
+      net.minecraft.world.level.Level level, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, Vec3 cam, Frustum frustum
+   ) {
+      java.util.Iterator<com.rbxlu.airsystem.content.drone.DroneBlockEntity> it = com.rbxlu.airsystem.content.drone.DroneBlockEntity.CLIENT.iterator();
+
+      while (it.hasNext()) {
+         com.rbxlu.airsystem.content.drone.DroneBlockEntity be = it.next();
+         if (be.isRemoved()) {
+            it.remove();
+            continue;
+         }
+
+         if (be.getLevel() != level) {
+            continue;
+         }
+
+         net.minecraft.core.BlockPos pos = be.getBlockPos();
+         double dx = (double)pos.getX() + 0.5 - cam.x;
+         double dy = (double)pos.getY() + 0.5 - cam.y;
+         double dz = (double)pos.getZ() + 0.5 - cam.z;
+         if (dx * dx + dy * dy + dz * dz > 16384.0 || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
+            continue;
+         }
+
+         ps.pushPose();
+
+         try {
+            ps.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
+            ps.translate(0.5, 0.05, 0.5);
+            if (be.getKind() == DroneKind.STRIZH) {
+               ps.translate(0.0, 0.26, 0.0);
+            }
+
+            float yaw = ((net.minecraft.core.Direction)be.getBlockState().getValue((net.minecraft.world.level.block.state.properties.Property)com.rbxlu.airsystem.content.drone.DroneBlock.FACING)).toYRot();
+            ps.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            if (com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
+               ps.translate(0.0, 0.0125, 0.0);
+               ps.mulPose(Axis.XP.rotationDegrees(22.5F));
+            }
+
+            ps.scale(-1.0F, -1.0F, 1.0F);
+            DroneModel m = model(be.getKind());
+            m.setup(com.rbxlu.airsystem.content.drone.DroneState.IDLE, false, 0.0F, 0.0F);
+            int light = LevelRenderer.getLightColor(level, pos);
+            m.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(be.getKind().texture())), light, OverlayTexture.NO_OVERLAY, -1);
+         } catch (Throwable t) {
+            System.err.println("[AirWar] block drone render failed: " + t);
+         } finally {
+            ps.popPose();
+         }
+      }
+   }
+
     public static void render(RenderLevelStageEvent renderLevelStageEvent) {
         Vec3 vec3;
         if (renderLevelStageEvent.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
@@ -81,7 +135,7 @@ public final class DroneFlightRenderer {
         if (minecraft.level == null) {
             return;
         }
-        if (ClientDroneStore.drones().isEmpty() && ClientDroneStore.munitions().isEmpty()) {
+        if (ClientDroneStore.drones().isEmpty() && ClientDroneStore.munitions().isEmpty() && com.rbxlu.airsystem.content.drone.DroneBlockEntity.CLIENT.isEmpty()) {
             return;
         }
         float f = renderLevelStageEvent.getPartialTick();
@@ -115,6 +169,7 @@ public final class DroneFlightRenderer {
             droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
             poseStack.popPose();
         }
+        DroneFlightRenderer.renderBlocks((net.minecraft.world.level.Level)minecraft.level, poseStack, (MultiBufferSource)bufferSource, vec32, frustum);
         for (ClientDroneStore.ClientMunition clientMunition : ClientDroneStore.munitions()) {
             vec3 = clientMunition.lerpPosition(f);
             if (!frustum.isVisible(new AABB(vec3.x - 2.0, vec3.y - 2.0, vec3.z - 2.0, vec3.x + 2.0, vec3.y + 2.0, vec3.z + 2.0))) continue;

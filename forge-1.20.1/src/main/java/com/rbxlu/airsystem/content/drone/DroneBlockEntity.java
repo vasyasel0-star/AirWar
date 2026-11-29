@@ -55,6 +55,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class DroneBlockEntity
 extends BlockEntity {
+   /** Client-side drone blocks, rendered by DroneFlightRenderer in the same pass as flying drones (keeps shader packs consistent). */
+   public static final java.util.Set<DroneBlockEntity> CLIENT = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
     private DroneKind kind = DroneKind.SHAHED_136;
     private DroneFit fit = DroneFit.complete(DroneKind.SHAHED_136);
     private BlockPos target = BlockPos.ZERO;
@@ -166,7 +168,22 @@ extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create((BlockEntity)this);
     }
 
-    public void setRemoved() {
+    public void onLoad() {
+      super.onLoad();
+      if (this.level != null && this.level.isClientSide) {
+         CLIENT.add(this);
+      }
+   }
+
+   public void clearRemoved() {
+      super.clearRemoved();
+      if (this.level != null && this.level.isClientSide) {
+         CLIENT.add(this);
+      }
+   }
+
+   public void setRemoved() {
+      CLIENT.remove(this);
         CargoStore.onRemoved(this);
         super.setRemoved();
     }

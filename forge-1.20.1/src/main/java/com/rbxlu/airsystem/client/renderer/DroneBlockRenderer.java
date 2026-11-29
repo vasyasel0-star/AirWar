@@ -48,6 +48,10 @@ implements BlockEntityRenderer<DroneBlockEntity> {
     }
 
     public void render(DroneBlockEntity droneBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int n, int n2) {
+      if (true) {
+         return; // drawn by DroneFlightRenderer.renderBlocks (same render pass as flying drones)
+      }
+
         poseStack.pushPose();
         poseStack.translate(0.5, 0.05, 0.5);
         if (droneBlockEntity.getKind() == DroneKind.STRIZH) {
