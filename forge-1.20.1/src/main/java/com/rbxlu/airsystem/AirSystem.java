@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -27,11 +33,11 @@
  */
 package com.rbxlu.airsystem;
 
-import com.rbxlu.airsystem.Merged;
+import com.stxmods.airwar.Merged;
 import com.rbxlu.airsystem.command.AirSystemCommands;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
-import com.rbxlu.airsystem.content.drone.OperatorEntity;
+import com.stxmods.airwar.content.drone.OperatorEntity;
 import com.rbxlu.airsystem.network.ModNetwork;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.registry.ModBlocks;
@@ -39,15 +45,15 @@ import com.rbxlu.airsystem.registry.ModCreativeTabs;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModEntities;
 import com.rbxlu.airsystem.registry.ModItems;
-import com.rbxlu.airsystem.registry.ModMenus;
+import com.stxmods.airwar.registry.ModMenus;
 import com.rbxlu.airsystem.registry.ModSounds;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.ChunkForcing;
 import com.rbxlu.airsystem.util.DroneFeedSessions;
-import com.rbxlu.airsystem.util.DroneKill;
+import com.stxmods.airwar.util.DroneKill;
 import com.rbxlu.airsystem.util.ImpactEffects;
-import com.rbxlu.airsystem.worldgen.RuinedWorld;
-import com.rbxlu.airsystem.worldgen.SettlementLife;
+import com.stxmods.airwar.worldgen.RuinedWorld;
+import com.stxmods.airwar.worldgen.SettlementLife;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;

@@ -1,6 +1,11 @@
+/*
+ * AirWar
+ * Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.airsbw;
 
-import com.rbxlu.airsystem.util.RC;
+import com.stxmods.airwar.util.RC;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;

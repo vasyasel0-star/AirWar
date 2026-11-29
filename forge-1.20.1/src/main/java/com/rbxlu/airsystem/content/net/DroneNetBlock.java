@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -33,8 +39,8 @@
 package com.rbxlu.airsystem.content.net;
 
 import com.mojang.serialization.MapCodec;
-import com.rbxlu.airsystem.util.NetPlace;
-import com.rbxlu.airsystem.util.NetZone;
+import com.stxmods.airwar.util.NetPlace;
+import com.stxmods.airwar.util.NetZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;

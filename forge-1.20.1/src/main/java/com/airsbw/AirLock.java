@@ -1,4 +1,9 @@
 /*
+ * AirWar
+ * Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -18,7 +23,7 @@
 package com.airsbw;
 
 import com.airsbw.AirLockPlace;
-import com.rbxlu.airsystem.client.FeedCamFix;
+import com.stxmods.airwar.client.FeedCamFix;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import java.util.ArrayList;

@@ -1,4 +1,13 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client.model;
+
+import com.stxmods.airwar.client.model.AxialSpin;
+import com.stxmods.airwar.client.model.ShahedScale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

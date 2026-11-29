@@ -1,3 +1,9 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.util;
 
 import java.util.Locale;

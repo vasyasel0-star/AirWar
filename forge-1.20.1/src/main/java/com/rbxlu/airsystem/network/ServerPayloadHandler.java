@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -19,24 +25,24 @@
  *  net.minecraft.world.entity.player.Player
  *  net.minecraft.world.item.ItemStack
  *  net.minecraft.world.level.block.entity.BlockEntity
- *  com.rbxlu.airsystem.network.IPayloadContext
+ *  com.stxmods.airwar.network.IPayloadContext
  */
 package com.rbxlu.airsystem.network;
 
-import com.rbxlu.airsystem.chuika.JamMod;
+import com.stxmods.airwar.chuika.JamMod;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
-import com.rbxlu.airsystem.content.drone.DroneFit;
+import com.stxmods.airwar.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
+import com.stxmods.airwar.content.drone.LauncherBlock;
 import net.minecraft.world.level.BlockGetter;
 import com.rbxlu.airsystem.content.drone.DroneState;
 import com.rbxlu.airsystem.content.drone.Munition;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
 import com.rbxlu.airsystem.content.item.WorldMapItem;
 import com.rbxlu.airsystem.content.radar.RadarScreenBlockEntity;
-import com.rbxlu.airsystem.network.SelectDrone;
+import com.stxmods.airwar.network.SelectDrone;
 import com.rbxlu.airsystem.network.payload.DroneCommandPayload;
 import com.rbxlu.airsystem.network.payload.DroneInputPayload;
 import com.rbxlu.airsystem.network.payload.RadarContactsPayload;
@@ -44,13 +50,13 @@ import com.rbxlu.airsystem.network.payload.RadarQueryPayload;
 import com.rbxlu.airsystem.network.payload.RemoteActionPayload;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModSounds;
-import com.rbxlu.airsystem.util.AcroNet;
+import com.stxmods.airwar.util.AcroNet;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.DroneFeedSessions;
-import com.rbxlu.airsystem.util.DroneKill;
-import com.rbxlu.airsystem.util.HornetGun;
-import com.rbxlu.airsystem.util.RadarStation;
-import com.rbxlu.airsystem.util.Salvo;
+import com.stxmods.airwar.util.DroneKill;
+import com.stxmods.airwar.util.HornetGun;
+import com.stxmods.airwar.util.RadarStation;
+import com.stxmods.airwar.util.Salvo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -70,7 +76,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import com.rbxlu.airsystem.network.IPayloadContext;
+import com.stxmods.airwar.network.IPayloadContext;
 
 public final class ServerPayloadHandler {
     private static final double SCREEN_REACH = 12.0;
@@ -138,7 +144,7 @@ public final class ServerPayloadHandler {
                     break;
                 }
                 case 1: {
-                    if (com.rbxlu.airsystem.content.drone.CargoStore.dropCommand((DroneFlight)object, serverPlayer)) {
+                    if (com.stxmods.airwar.content.drone.CargoStore.dropCommand((DroneFlight)object, serverPlayer)) {
                         break;
                     }
                     if (((DroneFlight)object).kind().getRole() == DroneKind.Role.STRIKE) {

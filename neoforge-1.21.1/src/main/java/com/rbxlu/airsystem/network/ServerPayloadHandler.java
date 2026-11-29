@@ -1,8 +1,16 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.network;
 
-import com.rbxlu.airsystem.chuika.JamMod;
+import com.stxmods.airwar.network.SelectDrone;
+
+import com.stxmods.airwar.chuika.JamMod;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
-import com.rbxlu.airsystem.content.drone.DroneFit;
+import com.stxmods.airwar.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
@@ -18,13 +26,13 @@ import com.rbxlu.airsystem.network.payload.RadarQueryPayload;
 import com.rbxlu.airsystem.network.payload.RemoteActionPayload;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModSounds;
-import com.rbxlu.airsystem.util.AcroNet;
+import com.stxmods.airwar.util.AcroNet;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.DroneFeedSessions;
-import com.rbxlu.airsystem.util.DroneKill;
-import com.rbxlu.airsystem.util.HornetGun;
-import com.rbxlu.airsystem.util.RadarStation;
-import com.rbxlu.airsystem.util.Salvo;
+import com.stxmods.airwar.util.DroneKill;
+import com.stxmods.airwar.util.HornetGun;
+import com.stxmods.airwar.util.RadarStation;
+import com.stxmods.airwar.util.Salvo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -88,7 +96,7 @@ public final class ServerPayloadHandler {
                            var2.displayClientMessage(Component.translatable(var8 ? "message.airwar.drone.manual_on" : "message.airwar.drone.manual_off"), true);
                            break;
                         case 1:
-                           if (com.rbxlu.airsystem.content.drone.CargoStore.dropCommand(var7, var2)) {
+                           if (com.stxmods.airwar.content.drone.CargoStore.dropCommand(var7, var2)) {
                               break;
                            }
 
@@ -284,9 +292,9 @@ public final class ServerPayloadHandler {
                   fail(var0, "message.airwar.remote.error_range");
                } else if (var3.flights().size() >= AirSystemConfig.maxFlights()) {
                   fail(var0, "message.airwar.remote.error_too_many");
-               } else if (com.rbxlu.airsystem.content.drone.LauncherBlock.groundBlocked(var9.getKind())
-                  && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var2, var17)) {
-                  com.rbxlu.airsystem.content.drone.LauncherBlock.misfire(var2, var17, var9);
+               } else if (com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(var9.getKind())
+                  && !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var2, var17)) {
+                  com.stxmods.airwar.content.drone.LauncherBlock.misfire(var2, var17, var9);
                   var1.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
                   fail(var0, "message.airwar.remote.misfire");
                } else {
@@ -350,9 +358,9 @@ public final class ServerPayloadHandler {
             if (var3.flights().size() < AirSystemConfig.maxFlights() && var2.getBlockEntity(var10) instanceof DroneBlockEntity var11) {
                DroneFit var16 = var11.getFit();
                if (var16.hasFuel() && var16.guidance()
-                  && com.rbxlu.airsystem.content.drone.LauncherBlock.groundBlocked(var11.getKind())
-                  && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var2, var10)) {
-                  com.rbxlu.airsystem.content.drone.LauncherBlock.misfire(var2, var10, var11);
+                  && com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(var11.getKind())
+                  && !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var2, var10)) {
+                  com.stxmods.airwar.content.drone.LauncherBlock.misfire(var2, var10, var11);
                   var8++;
                   continue;
                }

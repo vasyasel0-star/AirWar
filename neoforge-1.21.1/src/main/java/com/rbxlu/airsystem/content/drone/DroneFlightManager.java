@@ -1,4 +1,12 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.content.drone;
+
+import com.stxmods.airwar.content.drone.CargoStore;
 
 import com.rbxlu.airsystem.network.payload.DroneRemovePayload;
 import com.rbxlu.airsystem.network.payload.DroneSyncPayload;
@@ -6,7 +14,7 @@ import com.rbxlu.airsystem.network.payload.DroneTelemetryPayload;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.ChunkForcing;
-import com.rbxlu.airsystem.util.DroneKill;
+import com.stxmods.airwar.util.DroneKill;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;

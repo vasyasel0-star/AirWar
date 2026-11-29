@@ -1,4 +1,12 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.util;
+
+import com.stxmods.airwar.util.SbwCompat;
 
 import com.rbxlu.airsystem.network.payload.ImpactPayload;
 import com.rbxlu.airsystem.registry.ModSounds;

@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -59,7 +65,7 @@ implements BlockEntityRenderer<DroneBlockEntity> {
         }
         boolean onLauncher = false;
         if (droneBlockEntity.getLevel() != null && droneBlockEntity.getBlockPos() != null) {
-            onLauncher = com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(droneBlockEntity.getLevel(), droneBlockEntity.getBlockPos());
+            onLauncher = com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(droneBlockEntity.getLevel(), droneBlockEntity.getBlockPos());
         }
         float f2 = ((Direction)droneBlockEntity.getBlockState().getValue((Property)DroneBlock.FACING)).toYRot();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - f2));

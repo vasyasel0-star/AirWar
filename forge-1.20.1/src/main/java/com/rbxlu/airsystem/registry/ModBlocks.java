@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -18,14 +24,14 @@ package com.rbxlu.airsystem.registry;
 
 import com.rbxlu.airsystem.content.alarm.AirRaidSirenBlock;
 import com.rbxlu.airsystem.content.alarm.AlarmButtonBlock;
-import com.rbxlu.airsystem.content.assembly.AssemblyBenchBlock;
+import com.stxmods.airwar.content.assembly.AssemblyBenchBlock;
 import com.rbxlu.airsystem.content.drone.DroneBlock;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
+import com.stxmods.airwar.content.drone.LauncherBlock;
 import com.rbxlu.airsystem.content.net.DroneNetBlock;
 import com.rbxlu.airsystem.content.net.NetMountBlock;
 import com.rbxlu.airsystem.content.radar.RadarBlock;
 import com.rbxlu.airsystem.content.radar.RadarScreenBlock;
-import com.rbxlu.airsystem.registry.NetRoofReg;
+import com.stxmods.airwar.registry.NetRoofReg;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;

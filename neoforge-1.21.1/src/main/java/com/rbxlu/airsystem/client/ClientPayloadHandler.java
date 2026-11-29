@@ -1,14 +1,20 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client;
 
 import com.rbxlu.airsystem.client.handler.AlarmHud;
-import com.rbxlu.airsystem.client.handler.DebrisField;
+import com.stxmods.airwar.client.handler.DebrisField;
 import com.rbxlu.airsystem.client.handler.ImpactVisuals;
 import com.rbxlu.airsystem.client.handler.PendingFeed;
 import com.rbxlu.airsystem.client.handler.TracerRenderer;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
 import com.rbxlu.airsystem.client.screen.RadarScreen;
 import com.rbxlu.airsystem.network.payload.AlarmPayload;
-import com.rbxlu.airsystem.network.payload.DebrisPayload;
+import com.stxmods.airwar.network.payload.DebrisPayload;
 import com.rbxlu.airsystem.network.payload.DroneFeedPayload;
 import com.rbxlu.airsystem.network.payload.DroneRemovePayload;
 import com.rbxlu.airsystem.network.payload.DroneSyncPayload;

@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -36,39 +42,42 @@
  */
 package com.rbxlu.airsystem.client;
 
+import com.stxmods.airwar.client.AirWarHub;
+import com.stxmods.airwar.client.CamClear;
+
 import com.mojang.math.Axis;
-import com.rbxlu.airsystem.client.AirSystemClientConfig;
+import com.stxmods.airwar.client.AirSystemClientConfig;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.ClientTelemetry;
-import com.rbxlu.airsystem.client.ConfigScreenHook;
-import com.rbxlu.airsystem.client.FeedCamFix;
-import com.rbxlu.airsystem.client.FlightMode;
-import com.rbxlu.airsystem.client.FreeLook;
+import com.stxmods.airwar.client.ConfigScreenHook;
+import com.stxmods.airwar.client.FeedCamFix;
+import com.stxmods.airwar.client.FlightMode;
+import com.stxmods.airwar.client.FreeLook;
 import com.rbxlu.airsystem.client.handler.AlarmHud;
 import com.rbxlu.airsystem.client.handler.BlastOverlay;
-import com.rbxlu.airsystem.client.handler.DebrisField;
-import com.rbxlu.airsystem.client.handler.Fireballs;
+import com.stxmods.airwar.client.handler.DebrisField;
+import com.stxmods.airwar.client.handler.Fireballs;
 import com.rbxlu.airsystem.client.handler.ImpactVisuals;
 import com.rbxlu.airsystem.client.handler.PendingFeed;
 import com.rbxlu.airsystem.client.handler.ScreenShakeHandler;
 import com.rbxlu.airsystem.client.handler.TracerRenderer;
-import com.rbxlu.airsystem.client.model.DebrisModel;
+import com.stxmods.airwar.client.model.DebrisModel;
 import com.rbxlu.airsystem.client.model.DroneLayers;
 import com.rbxlu.airsystem.client.model.ModModelLayers;
 import com.rbxlu.airsystem.client.model.RadarLayers;
 import com.rbxlu.airsystem.client.renderer.DroneBlockRenderer;
 import com.rbxlu.airsystem.client.renderer.DroneFlightRenderer;
-import com.rbxlu.airsystem.client.renderer.OperatorRenderer;
+import com.stxmods.airwar.client.renderer.OperatorRenderer;
 import com.rbxlu.airsystem.client.renderer.RadarRenderer;
-import com.rbxlu.airsystem.client.screen.AssemblyScreen;
+import com.stxmods.airwar.client.screen.AssemblyScreen;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
-import com.rbxlu.airsystem.client.sound.SoundGroups;
+import com.stxmods.airwar.client.sound.SoundGroups;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.QuadSpec;
+import com.stxmods.airwar.content.drone.QuadSpec;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.registry.ModEntities;
-import com.rbxlu.airsystem.registry.ModMenus;
-import com.rbxlu.airsystem.util.AcroQuat;
+import com.stxmods.airwar.registry.ModMenus;
+import com.stxmods.airwar.util.AcroQuat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.resources.ResourceLocation;
@@ -116,7 +125,7 @@ public class AirSystemClient {
         iEventBus.addListener(AirSystemClient::registerLayerDefinitions);
         iEventBus.addListener(AirSystemClient::registerScreens);
         iEventBus.addListener(AirSystemClient::registerRenderers);
-        iEventBus.addListener(com.rbxlu.airsystem.chuika.ThermalLayers::onAddLayers);
+        iEventBus.addListener(com.stxmods.airwar.chuika.ThermalLayers::onAddLayers);
         iEventBus.addListener(AirSystemClient::registerGuiLayers);
         iEventBus.addListener(AirSystemClient::registerReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);

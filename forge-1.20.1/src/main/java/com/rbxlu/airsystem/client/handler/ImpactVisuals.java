@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -23,7 +29,7 @@
 package com.rbxlu.airsystem.client.handler;
 
 import com.rbxlu.airsystem.client.handler.BlastOverlay;
-import com.rbxlu.airsystem.client.handler.Fireballs;
+import com.stxmods.airwar.client.handler.Fireballs;
 import com.rbxlu.airsystem.client.handler.ScreenShakeHandler;
 import com.rbxlu.airsystem.registry.ModSounds;
 import java.util.ArrayList;
@@ -59,9 +65,9 @@ public final class ImpactVisuals {
             return;
         }
         double d = minecraft.player.position().distanceTo(vec3);
-        try { ScreenShakeHandler.add(vec3, f * (bl2 ? 0.5f : 1.0f)); } catch (Throwable t) { com.rbxlu.airsystem.util.RC.log(t); }
-        try { ImpactVisuals.queueSounds(vec3, f, d); } catch (Throwable t) { com.rbxlu.airsystem.util.RC.log(t); }
-        try { Fireballs.spawn(vec3, f, bl, bl2, clientLevel.random); } catch (Throwable t) { com.rbxlu.airsystem.util.RC.log(t); }
+        try { ScreenShakeHandler.add(vec3, f * (bl2 ? 0.5f : 1.0f)); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
+        try { ImpactVisuals.queueSounds(vec3, f, d); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
+        try { Fireballs.spawn(vec3, f, bl, bl2, clientLevel.random); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
         float f2 = (float)Mth.clamp((double)(1.35 - d / 130.0), (double)0.0, (double)1.0);
         if (f2 <= 0.0f) {
             return;

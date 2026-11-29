@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -7,21 +13,21 @@
  *  net.minecraft.sounds.SoundEvent
  *  net.minecraft.sounds.SoundSource
  *  net.minecraft.world.phys.Vec3
- *  com.rbxlu.airsystem.network.IPayloadContext
+ *  com.stxmods.airwar.network.IPayloadContext
  */
 package com.rbxlu.airsystem.client;
 
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.ClientTelemetry;
 import com.rbxlu.airsystem.client.handler.AlarmHud;
-import com.rbxlu.airsystem.client.handler.DebrisField;
+import com.stxmods.airwar.client.handler.DebrisField;
 import com.rbxlu.airsystem.client.handler.ImpactVisuals;
 import com.rbxlu.airsystem.client.handler.PendingFeed;
 import com.rbxlu.airsystem.client.handler.TracerRenderer;
 import com.rbxlu.airsystem.client.screen.DroneFeedScreen;
 import com.rbxlu.airsystem.client.screen.RadarScreen;
 import com.rbxlu.airsystem.network.payload.AlarmPayload;
-import com.rbxlu.airsystem.network.payload.DebrisPayload;
+import com.stxmods.airwar.network.payload.DebrisPayload;
 import com.rbxlu.airsystem.network.payload.DroneFeedPayload;
 import com.rbxlu.airsystem.network.payload.DroneRemovePayload;
 import com.rbxlu.airsystem.network.payload.DroneSyncPayload;
@@ -35,7 +41,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
-import com.rbxlu.airsystem.network.IPayloadContext;
+import com.stxmods.airwar.network.IPayloadContext;
 
 public final class ClientPayloadHandler {
     public static void handleImpact(ImpactPayload impactPayload, IPayloadContext iPayloadContext) {

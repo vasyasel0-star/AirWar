@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -24,10 +30,10 @@
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.client.ClientHooks;
-import com.rbxlu.airsystem.client.RemoteExt;
+import com.stxmods.airwar.client.RemoteExt;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.network.SelectDrone;
+import com.stxmods.airwar.network.SelectDrone;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModSounds;
 import java.util.ArrayList;
@@ -66,7 +72,7 @@ extends Item {
             return InteractionResult.PASS;
         }
         DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
-        if (!level.isClientSide && com.rbxlu.airsystem.content.drone.LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(level, blockPos)) {
+        if (!level.isClientSide && com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, blockPos)) {
             level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_ERROR.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
             if (useOnContext.getPlayer() != null) {
                 useOnContext.getPlayer().displayClientMessage((Component)Component.translatable((String)"message.airwar.drone.need_launcher").withStyle(ChatFormatting.RED), true);

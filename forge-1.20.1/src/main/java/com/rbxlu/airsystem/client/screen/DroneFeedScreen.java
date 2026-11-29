@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -24,27 +30,27 @@
  */
 package com.rbxlu.airsystem.client.screen;
 
-import com.rbxlu.airsystem.client.KeyBinds;
+import com.stxmods.airwar.client.KeyBinds;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.rbxlu.airsystem.chuika.ChuikaClient;
-import com.rbxlu.airsystem.chuika.JamClient;
+import com.stxmods.airwar.chuika.ChuikaClient;
+import com.stxmods.airwar.chuika.JamClient;
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.client.ClientTelemetry;
-import com.rbxlu.airsystem.client.FeedUi;
-import com.rbxlu.airsystem.client.FlightMode;
-import com.rbxlu.airsystem.client.HornetClient;
-import com.rbxlu.airsystem.client.KeyboardAcroClient;
-import com.rbxlu.airsystem.client.MouseAcro;
-import com.rbxlu.airsystem.client.PadInput;
-import com.rbxlu.airsystem.client.Theme;
-import com.rbxlu.airsystem.content.drone.CargoStore;
+import com.stxmods.airwar.client.FeedUi;
+import com.stxmods.airwar.client.FlightMode;
+import com.stxmods.airwar.client.HornetClient;
+import com.stxmods.airwar.client.KeyboardAcroClient;
+import com.stxmods.airwar.client.MouseAcro;
+import com.stxmods.airwar.client.PadInput;
+import com.stxmods.airwar.client.Theme;
+import com.stxmods.airwar.content.drone.CargoStore;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.QuadSpec;
+import com.stxmods.airwar.content.drone.QuadSpec;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
 import com.rbxlu.airsystem.network.payload.DroneCommandPayload;
 import com.rbxlu.airsystem.network.payload.DroneInputPayload;
 import com.rbxlu.airsystem.registry.ModDataComponents;
-import com.rbxlu.airsystem.util.AcroQuat;
+import com.stxmods.airwar.util.AcroQuat;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -279,7 +285,7 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
-        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+        if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
                 if (hideChild instanceof net.minecraft.client.gui.components.AbstractWidget) {
                     ((net.minecraft.client.gui.components.AbstractWidget)hideChild).visible = false;
@@ -288,7 +294,7 @@ extends Screen {
             }
         }
         super.render(guiGraphics, n, n2, f);
-        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+        if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             guiGraphics.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 13, 0xFFFFFFFF);
         }
         ClientDroneStore.ClientDrone clientDrone = this.drone();
@@ -362,8 +368,8 @@ extends Screen {
         if (JamClient.locked()) {
             return;
         }
-        int n = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
-        int n2 = com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this) ? 58 : 46;
+        int n = com.stxmods.airwar.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
+        int n2 = com.stxmods.airwar.chuika.ChuikaClient.isChuika(this) ? 58 : 46;
         int n3 = 11;
         Vec3 vec3 = clientDrone.position();
         double d = clientDrone.speed() * 20.0 * 3.6;
@@ -483,7 +489,7 @@ extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (com.rbxlu.airsystem.client.FeedCamExt.scrolled(delta)) {
+        if (com.stxmods.airwar.client.FeedCamExt.scrolled(delta)) {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);

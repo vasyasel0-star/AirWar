@@ -1,7 +1,15 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.content.drone;
 
+import com.stxmods.airwar.content.drone.CargoStore;
+
 import com.mojang.serialization.MapCodec;
-import com.rbxlu.airsystem.content.assembly.DroneFuel;
+import com.stxmods.airwar.content.assembly.DroneFuel;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

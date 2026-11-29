@@ -1,0 +1,120 @@
+/*
+ * AirWar
+ * Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package com.stxmods.airwar.util;
+
+import com.rbxlu.airsystem.content.drone.DroneFlight;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+
+public final class ArcadeFlight {
+   public static final int INPUT_ARCADE = 512;
+   private static final float TURN_DEG = 4.0F;
+   private static final Map<DroneFlight, float[]> STATE = new WeakHashMap<>();
+
+   private ArcadeFlight() {
+   }
+
+   private static float wrap180(float var0) {
+      var0 %= 360.0F;
+      if (var0 >= 180.0F) {
+         var0 -= 360.0F;
+      }
+
+      if (var0 < -180.0F) {
+         var0 += 360.0F;
+      }
+
+      return var0;
+   }
+
+   public static void apply(DroneFlight var0, ServerLevel var1) {
+      int var2 = var0.input;
+      if ((var2 & 512) == 0) {
+         if (!STATE.isEmpty()) {
+            STATE.remove(var0);
+         }
+      } else {
+         Vec3 var3 = var0.velocity;
+         float[] var4 = STATE.get(var0);
+         if (var4 == null) {
+            var4 = new float[]{var0.pitch, var0.roll, (float)var3.x, (float)var3.y, (float)var3.z};
+            STATE.put(var0, var4);
+         } else {
+            double var5 = var3.x - (double)var4[2];
+            double var7 = var3.y - (double)var4[3];
+            double var9 = var3.z - (double)var4[4];
+            if (var5 * var5 + var7 * var7 + var9 * var9 > 0.0625) {
+               var4[2] = (float)var3.x;
+               var4[3] = (float)var3.y;
+               var4[4] = (float)var3.z;
+            }
+         }
+
+         float var41 = ((var2 & 1) != 0 ? 1.0F : 0.0F) - ((var2 & 4) != 0 ? 1.0F : 0.0F);
+         float var6 = ((var2 & 8) != 0 ? 1.0F : 0.0F) - ((var2 & 2) != 0 ? 1.0F : 0.0F);
+         float var42 = ((var2 & 16) != 0 ? 1.0F : 0.0F) - ((var2 & 32) != 0 ? 1.0F : 0.0F);
+         boolean var8 = var2 < 0;
+         double var43 = (double)var0.kind().getCruiseSpeed() * 0.6;
+         double var11 = var41 > 0.0F ? var43 : var43 * 0.5;
+         float var19 = 0.0F;
+         double var13;
+         double var15;
+         double var17;
+         if (var8) {
+            float var20 = (float)(var2 >>> 10 & 2047) * 0.17578125F;
+            float var21 = (float)(var2 >>> 21 & 1023) * 0.17595308F - 90.0F;
+            var21 = Math.max(-85.0F, Math.min(85.0F, var21));
+            var19 = wrap180(var20 - var0.yaw) * 0.5F;
+            var19 = Math.max(-45.0F, Math.min(45.0F, var19));
+            var0.yaw += var19;
+            var4[0] += (var21 - var4[0]) * 0.5F;
+            double var22 = Math.toRadians((double)var0.yaw);
+            double var24 = Math.toRadians((double)var4[0]);
+            double var26 = 1.0;
+            double var28 = -Math.sin(var22) * var26;
+            double var30 = 0.0;
+            double var32 = Math.cos(var22) * var26;
+            double var34 = -Math.cos(var22);
+            double var36 = -Math.sin(var22);
+            double var38 = var43 * 0.7;
+            var13 = var28 * (double)var41 * var11 + var34 * (double)var6 * var38;
+            var15 = var30 * (double)var41 * var11 + (double)var42 * 0.42;
+            var17 = var32 * (double)var41 * var11 + var36 * (double)var6 * var38;
+            float var40 = Math.max(-40.0F, Math.min(40.0F, var19 * 3.0F + var6 * 10.0F));
+            var4[1] += (var40 - var4[1]) * 0.3F;
+         } else {
+            var0.yaw += var6 * 4.0F;
+            double var46 = Math.toRadians((double)var0.yaw);
+            var13 = -Math.sin(var46) * (double)var41 * var11;
+            var15 = (double)var42 * 0.42;
+            var17 = Math.cos(var46) * (double)var41 * var11;
+            var4[0] += (var41 * 14.0F - var4[0]) * 0.25F;
+            var4[1] += (var6 * 12.0F - var4[1]) * 0.2F;
+         }
+
+         if (var15 > 0.0 && var0.position.y > (double)(var1.getMaxBuildHeight() - 4)) {
+            var15 = 0.0;
+         }
+
+         double var47 = var8 ? 0.07 : 0.12;
+         double var49 = var8 ? 0.16 : 0.12;
+         double var50 = var8 ? 0.2 : 0.2;
+         double var51 = var8 ? 0.25 : 0.2;
+         var4[2] = (float)((double)var4[2] + (var13 - (double)var4[2]) * (Math.abs(var13) > (double)Math.abs(var4[2]) ? var47 : var49));
+         var4[3] = (float)((double)var4[3] + (var15 - (double)var4[3]) * (Math.abs(var15) > (double)Math.abs(var4[3]) ? var50 : var51));
+         var4[4] = (float)((double)var4[4] + (var17 - (double)var4[4]) * (Math.abs(var17) > (double)Math.abs(var4[4]) ? var47 : var49));
+         var0.pitch = var4[0];
+         var0.roll = var4[1];
+         var0.pitchRate = 0.0F;
+         var0.rollRate = 0.0F;
+         var0.yawRate = 0.0F;
+         var0.velocity = new Vec3((double)var4[2], (double)var4[3], (double)var4[4]);
+         var0.thrust = var0.throttle = 0.5F + 0.3F * var42;
+      }
+   }
+}

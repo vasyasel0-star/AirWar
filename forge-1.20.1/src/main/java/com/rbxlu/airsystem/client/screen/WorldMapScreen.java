@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -27,8 +33,8 @@
 package com.rbxlu.airsystem.client.screen;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.rbxlu.airsystem.client.MapLink;
-import com.rbxlu.airsystem.client.Theme;
+import com.stxmods.airwar.client.MapLink;
+import com.stxmods.airwar.client.Theme;
 import com.rbxlu.airsystem.network.payload.RemoteActionPayload;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;

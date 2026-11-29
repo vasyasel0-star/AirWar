@@ -1,9 +1,18 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client.sound;
+
+import com.stxmods.airwar.client.sound.DroneCamSound;
+import com.stxmods.airwar.client.sound.SoundGroups;
 
 import com.rbxlu.airsystem.client.ClientDroneStore;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.drone.DroneState;
-import com.rbxlu.airsystem.content.drone.QuadSpec;
+import com.stxmods.airwar.content.drone.QuadSpec;
 import com.rbxlu.airsystem.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;

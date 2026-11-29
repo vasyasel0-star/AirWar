@@ -1,13 +1,21 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.network;
 
-import com.rbxlu.airsystem.chuika.ChuikaExitPayload;
-import com.rbxlu.airsystem.chuika.ChuikaMod;
-import com.rbxlu.airsystem.chuika.JamMod;
-import com.rbxlu.airsystem.chuika.JamPayload;
-import com.rbxlu.airsystem.chuika.SwitchPayload;
+import com.stxmods.airwar.network.IPayloadContext;
+
+import com.stxmods.airwar.chuika.ChuikaExitPayload;
+import com.stxmods.airwar.chuika.ChuikaMod;
+import com.stxmods.airwar.chuika.JamMod;
+import com.stxmods.airwar.chuika.JamPayload;
+import com.stxmods.airwar.chuika.SwitchPayload;
 import com.rbxlu.airsystem.client.ClientPayloadHandler;
 import com.rbxlu.airsystem.network.payload.AlarmPayload;
-import com.rbxlu.airsystem.network.payload.DebrisPayload;
+import com.stxmods.airwar.network.payload.DebrisPayload;
 import com.rbxlu.airsystem.network.payload.DroneCommandPayload;
 import com.rbxlu.airsystem.network.payload.DroneFeedPayload;
 import com.rbxlu.airsystem.network.payload.DroneInputPayload;

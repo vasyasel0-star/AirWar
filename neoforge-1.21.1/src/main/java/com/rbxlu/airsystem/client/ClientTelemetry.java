@@ -1,3 +1,8 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client;
 
 import com.rbxlu.airsystem.network.payload.DroneTelemetryPayload;

@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -15,7 +21,7 @@ package com.rbxlu.airsystem.registry;
 
 import com.rbxlu.airsystem.content.alarm.AirRaidSirenBlockEntity;
 import com.rbxlu.airsystem.content.alarm.AlarmButtonBlockEntity;
-import com.rbxlu.airsystem.content.assembly.AssemblyBenchBlockEntity;
+import com.stxmods.airwar.content.assembly.AssemblyBenchBlockEntity;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
 import com.rbxlu.airsystem.content.radar.RadarBlockEntity;
 import com.rbxlu.airsystem.content.radar.RadarScreenBlockEntity;

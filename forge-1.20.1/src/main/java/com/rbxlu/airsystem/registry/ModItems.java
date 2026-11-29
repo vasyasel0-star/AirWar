@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -20,7 +26,7 @@ import com.rbxlu.airsystem.content.item.LinkingCableItem;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
 import com.rbxlu.airsystem.content.item.WorldMapItem;
 import com.rbxlu.airsystem.registry.ModBlocks;
-import com.rbxlu.airsystem.registry.NetRoofReg;
+import com.stxmods.airwar.registry.NetRoofReg;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.core.Registry;

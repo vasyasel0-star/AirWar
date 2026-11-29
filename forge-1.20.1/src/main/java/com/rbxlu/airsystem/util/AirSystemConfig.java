@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -10,7 +16,7 @@
  */
 package com.rbxlu.airsystem.util;
 
-import com.rbxlu.airsystem.util.Lift;
+import com.stxmods.airwar.util.Lift;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class AirSystemConfig {

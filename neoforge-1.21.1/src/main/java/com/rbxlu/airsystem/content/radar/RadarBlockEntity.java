@@ -1,10 +1,16 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.content.radar;
 
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.registry.ModBlockEntities;
 import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.rbxlu.airsystem.util.RadarStation;
+import com.stxmods.airwar.util.RadarStation;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

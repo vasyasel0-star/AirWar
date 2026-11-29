@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -31,9 +37,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.util.Tweaks;
-import com.rbxlu.airsystem.worldgen.RuinedWorld;
-import com.rbxlu.airsystem.worldgen.Settlement;
+import com.stxmods.airwar.util.Tweaks;
+import com.stxmods.airwar.worldgen.RuinedWorld;
+import com.stxmods.airwar.worldgen.Settlement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;

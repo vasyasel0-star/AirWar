@@ -1,8 +1,14 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.registry;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.rbxlu.airsystem.content.drone.DroneFit;
+import com.stxmods.airwar.content.drone.DroneFit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

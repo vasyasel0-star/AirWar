@@ -1,8 +1,14 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.content.drone.DroneBlock;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
-import com.rbxlu.airsystem.content.drone.DroneFit;
+import com.stxmods.airwar.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.registry.ModBlocks;
 import com.rbxlu.airsystem.registry.ModDataComponents;
@@ -43,7 +49,7 @@ public class DroneItem extends Item {
 
    public InteractionResult useOn(UseOnContext var1) {
       Level var2 = var1.getLevel();
-      BlockPos var3 = (var2.getBlockState(var1.getClickedPos()).getBlock() instanceof com.rbxlu.airsystem.content.drone.LauncherBlock ? var1.getClickedPos().above() : var1.getClickedPos().relative(var1.getClickedFace()));
+      BlockPos var3 = (var2.getBlockState(var1.getClickedPos()).getBlock() instanceof com.stxmods.airwar.content.drone.LauncherBlock ? var1.getClickedPos().above() : var1.getClickedPos().relative(var1.getClickedFace()));
       if (!var2.getBlockState(var3).canBeReplaced()) {
          return InteractionResult.FAIL;
       } else if (!var2.getBlockState(var3.below()).isSolid()) {
@@ -53,8 +59,8 @@ public class DroneItem extends Item {
       } else {
          Direction var4 = var1.getPlayer() != null ? var1.getPlayer().getDirection().getOpposite() : Direction.NORTH;
          BlockState var4b = var2.getBlockState(var3.below());
-         if (var4b.getBlock() instanceof com.rbxlu.airsystem.content.drone.LauncherBlock) {
-            var4 = (Direction)var4b.getValue(com.rbxlu.airsystem.content.drone.LauncherBlock.FACING);
+         if (var4b.getBlock() instanceof com.stxmods.airwar.content.drone.LauncherBlock) {
+            var4 = (Direction)var4b.getValue(com.stxmods.airwar.content.drone.LauncherBlock.FACING);
          }
          var2.setBlockAndUpdate(var3, (BlockState)((DroneBlock)ModBlocks.DRONE.get()).defaultBlockState().setValue(DroneBlock.FACING, var4));
          if (var2.getBlockEntity(var3) instanceof DroneBlockEntity var5) {

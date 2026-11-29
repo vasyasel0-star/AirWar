@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -25,9 +31,9 @@ package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.content.drone.DroneBlock;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
-import com.rbxlu.airsystem.content.drone.DroneFit;
+import com.stxmods.airwar.content.drone.DroneFit;
 import com.rbxlu.airsystem.content.drone.DroneKind;
-import com.rbxlu.airsystem.content.drone.LauncherBlock;
+import com.stxmods.airwar.content.drone.LauncherBlock;
 import com.rbxlu.airsystem.registry.ModBlocks;
 import com.rbxlu.airsystem.registry.ModDataComponents;
 import java.util.List;
@@ -69,7 +75,7 @@ extends Item {
     public InteractionResult useOn(UseOnContext useOnContext) {
         BlockPos blockPos;
         Level level = useOnContext.getLevel();
-        if (!level.getBlockState(blockPos = (level.getBlockState(useOnContext.getClickedPos()).getBlock() instanceof com.rbxlu.airsystem.content.drone.LauncherBlock ? useOnContext.getClickedPos().above() : useOnContext.getClickedPos().relative(useOnContext.getClickedFace()))).canBeReplaced()) {
+        if (!level.getBlockState(blockPos = (level.getBlockState(useOnContext.getClickedPos()).getBlock() instanceof com.stxmods.airwar.content.drone.LauncherBlock ? useOnContext.getClickedPos().above() : useOnContext.getClickedPos().relative(useOnContext.getClickedFace()))).canBeReplaced()) {
             return InteractionResult.FAIL;
         }
         if (!level.getBlockState(blockPos.below()).isSolid()) {

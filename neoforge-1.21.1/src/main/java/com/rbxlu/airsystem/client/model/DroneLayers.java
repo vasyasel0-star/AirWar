@@ -1,4 +1,30 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client.model;
+
+import com.stxmods.airwar.client.model.BabaYagaModel;
+import com.stxmods.airwar.client.model.CargoModel;
+import com.stxmods.airwar.client.model.CustomUavModels;
+import com.stxmods.airwar.client.model.FpvModels;
+import com.stxmods.airwar.client.model.FuseUV;
+import com.stxmods.airwar.client.model.GarpiyaModel;
+import com.stxmods.airwar.client.model.GeranModels;
+import com.stxmods.airwar.client.model.HqModels;
+import com.stxmods.airwar.client.model.LiutyiMesh;
+import com.stxmods.airwar.client.model.NewUavModels;
+import com.stxmods.airwar.client.model.PalianytsiaModel;
+import com.stxmods.airwar.client.model.PlaneModels;
+import com.stxmods.airwar.client.model.QueenHornetModel;
+import com.stxmods.airwar.client.model.ScoutModel;
+import com.stxmods.airwar.client.model.Shahed238Model;
+import com.stxmods.airwar.client.model.SmoothFin;
+import com.stxmods.airwar.client.model.StrizhModel;
+import com.stxmods.airwar.client.model.VampireModel;
+import com.stxmods.airwar.client.model.WheelSwap;
 
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import net.minecraft.client.model.geom.PartPose;

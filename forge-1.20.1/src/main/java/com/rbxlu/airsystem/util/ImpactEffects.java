@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -33,7 +39,7 @@ import com.rbxlu.airsystem.network.payload.ImpactPayload;
 import com.rbxlu.airsystem.registry.ModSounds;
 import com.rbxlu.airsystem.registry.ModTags;
 import com.rbxlu.airsystem.util.AirSystemConfig;
-import com.rbxlu.airsystem.util.SbwCompat;
+import com.stxmods.airwar.util.SbwCompat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;

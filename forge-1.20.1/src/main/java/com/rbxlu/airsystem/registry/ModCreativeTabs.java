@@ -1,4 +1,10 @@
 /*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
@@ -21,9 +27,9 @@ package com.rbxlu.airsystem.registry;
 
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.registry.ModItems;
-import com.rbxlu.airsystem.registry.NetRoofReg;
-import com.rbxlu.airsystem.registry.SectionMark;
-import com.rbxlu.airsystem.util.Tweaks;
+import com.stxmods.airwar.registry.NetRoofReg;
+import com.stxmods.airwar.registry.SectionMark;
+import com.stxmods.airwar.util.Tweaks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;

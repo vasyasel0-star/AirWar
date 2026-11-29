@@ -1,6 +1,11 @@
+/*
+ * AirWar
+ * Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.airsbw;
 
-import com.rbxlu.airsystem.client.FeedCamFix;
+import com.stxmods.airwar.client.FeedCamFix;
 import com.rbxlu.airsystem.content.drone.DroneFlight;
 import com.rbxlu.airsystem.content.drone.DroneFlightManager;
 import java.util.ArrayList;
