@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -24,6 +25,16 @@ public final class ForgeConfigScreen extends Screen {
             this.value = value; this.path = path; this.spec = spec;
         }
         String name() { return String.join(".", path); }
+        String key() { return "airwar.configuration." + path.get(path.size() - 1); }
+        /** Human readable name in the current language, falls back to the raw path. */
+        String label() { return I18n.exists(key()) ? I18n.get(key()) : name(); }
+        /** Tooltip in the current language, falls back to the English comment, then to the raw path. */
+        String tip() {
+            if (I18n.exists(key() + ".tooltip")) {
+                return I18n.get(key() + ".tooltip");
+            }
+            return spec != null && spec.getComment() != null ? spec.getComment() : name();
+        }
     }
 
     private final Screen parent;
@@ -62,9 +73,9 @@ public final class ForgeConfigScreen extends Screen {
     protected void init() {
         this.clearWidgets();
         int cx = this.width / 2;
-        this.addRenderableWidget(Button.builder(Component.literal((showClient ? "> " : "") + "Клиент"), b -> { showClient = true; page = 0; init(); })
+        this.addRenderableWidget(Button.builder(Component.literal((showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.client.toml")), b -> { showClient = true; page = 0; init(); })
                 .bounds(cx - 155, 8, 150, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal((!showClient ? "> " : "") + "Мир / сервер"), b -> { showClient = false; page = 0; init(); })
+        this.addRenderableWidget(Button.builder(Component.literal((!showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.common.toml")), b -> { showClient = false; page = 0; init(); })
                 .bounds(cx + 5, 8, 150, 20).build());
         List<Entry> list = current();
         int from = page * PER_PAGE;
@@ -98,14 +109,14 @@ public final class ForgeConfigScreen extends Screen {
         } catch (Throwable t) {
             return;
         }
-        String tip = e.spec != null && e.spec.getComment() != null ? e.spec.getComment() : e.name();
-        int wx = cx + 20;
-        int ww = 135;
+        String tip = e.tip();
+        int wx = cx + 45;
+        int ww = 110;
         if (cur instanceof Boolean b0) {
             final boolean[] state = {b0};
-            Button real = Button.builder(Component.literal(b0 ? "Вкл" : "Выкл"), b -> {
+            Button real = Button.builder(Component.literal(I18n.get(b0 ? "airwar.configuration.on" : "airwar.configuration.off")), b -> {
                 state[0] = !state[0];
-                b.setMessage(Component.literal(state[0] ? "Вкл" : "Выкл"));
+                b.setMessage(Component.literal(I18n.get(state[0] ? "airwar.configuration.on" : "airwar.configuration.off")));
                 save(e, state[0]);
             }).bounds(wx, y, ww, 20).tooltip(Tooltip.create(Component.literal(tip))).build();
             this.addRenderableWidget(real);
@@ -118,7 +129,7 @@ public final class ForgeConfigScreen extends Screen {
                 save(e, consts[idx[0]]);
             }).bounds(wx, y, ww, 20).tooltip(Tooltip.create(Component.literal(tip))).build());
         } else {
-            EditBox box = new EditBox(this.font, wx, y, ww, 20, Component.literal(e.name()));
+            EditBox box = new EditBox(this.font, wx, y, ww, 20, Component.literal(e.label()));
             box.setMaxLength(256);
             box.setValue(String.valueOf(cur));
             box.setTooltip(Tooltip.create(Component.literal(tip)));
@@ -157,9 +168,9 @@ public final class ForgeConfigScreen extends Screen {
         int cx = this.width / 2;
         int y = 40;
         for (int i = page * PER_PAGE; i < Math.min(list.size(), page * PER_PAGE + PER_PAGE); i++) {
-            String n = list.get(i).name();
-            if (this.font.width(n) > 175) {
-                n = this.font.plainSubstrByWidth(n, 168) + "..";
+            String n = list.get(i).label();
+            if (this.font.width(n) > 198) {
+                n = this.font.plainSubstrByWidth(n, 188) + "..";
             }
             g.drawString(this.font, n, cx - 155, y + 6, 0xFFFFFF);
             y += 24;

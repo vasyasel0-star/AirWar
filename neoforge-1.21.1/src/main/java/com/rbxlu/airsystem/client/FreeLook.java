@@ -422,6 +422,8 @@ public final class FreeLook {
       double var12 = clamp(remPitch, var8);
       remRoll -= var10;
       remPitch -= var12;
+      remRoll = clamp(remRoll, 6.0);
+      remPitch = clamp(remPitch, 6.0);
       var10 += padRoll * padMaxRate * var4;
       var12 += padPitch * (invertPitch ? -1.0 : 1.0) * padMaxRate * var4;
       double var14 = Math.max(-1.0, Math.min(1.0, (double)yawDir + padYaw)) * yawSpeed;
@@ -454,7 +456,7 @@ public final class FreeLook {
          speedPitch = var13;
       }
 
-      double var15 = Math.min(3.0, var13 / Math.max(var4, 1.0));
+      double var15 = Math.min(2.0, var13 / Math.max(var4, 1.0));
       return var0 * (1.0 - expo + expo * var15 * var15);
    }
 

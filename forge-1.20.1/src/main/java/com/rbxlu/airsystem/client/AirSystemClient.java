@@ -223,6 +223,7 @@ public class AirSystemClient {
         }
         float f = pre.renderTickTime;
         Vec3 vec3 = AcroQuat.fixCam(((ClientDroneStore.ClientDrone)object).lerpPosition(f).add(AirSystemClient.cameraMount((ClientDroneStore.ClientDrone)object, f)));
+        vec3 = CamClear.push((net.minecraft.world.level.Level)minecraft.level, vec3);
         vec3 = new Vec3(vec3.x, vec3.y - (double)minecraft.player.getEyeHeight(), vec3.z);
         minecraft.player.setPos(vec3.x, vec3.y, vec3.z);
         minecraft.player.xOld = vec3.x;

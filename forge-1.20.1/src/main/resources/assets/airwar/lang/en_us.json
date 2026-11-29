@@ -565,5 +565,7 @@
   "message.airwar.drone.drop_empty": "Cargo bay is empty",
   "message.airwar.drone.drop_ground": "Can only drop while airborne",
   "message.airwar.drone.need_launcher": "Can't connect: this drone launches only from a launcher. Place it on a launcher first.",
-  "screen.airwar.chuika.exit_hint": "Press Esc to exit"
+  "screen.airwar.chuika.exit_hint": "Press Esc to exit",
+  "airwar.configuration.on": "On",
+  "airwar.configuration.off": "Off"
 }

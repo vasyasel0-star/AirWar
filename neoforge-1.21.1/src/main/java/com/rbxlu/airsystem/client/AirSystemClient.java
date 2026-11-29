@@ -156,6 +156,7 @@ public class AirSystemClient {
          if (var6 != null) {
             float var4 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
             Vec3 var5 = AcroQuat.fixCam(var6.lerpPosition(var4).add(cameraMount(var6, var4)));
+            var5 = CamClear.push(var1.level, var5);
             var5 = new Vec3(var5.x, var5.y - (double)var1.player.getEyeHeight(), var5.z);
             var1.player.setPos(var5.x, var5.y, var5.z);
             var1.player.xOld = var5.x;

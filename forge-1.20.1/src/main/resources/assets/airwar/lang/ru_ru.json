@@ -565,5 +565,7 @@
   "message.airwar.drone.drop_empty": "Хранилище пусто",
   "message.airwar.drone.drop_ground": "Сброс возможен только в полёте",
   "message.airwar.drone.need_launcher": "Нельзя подключиться: этот аппарат запускается только с пусковой установки. Поставь его на пусковую.",
-  "screen.airwar.chuika.exit_hint": "Esc - выйти"
+  "screen.airwar.chuika.exit_hint": "Esc - выйти",
+  "airwar.configuration.on": "Вкл",
+  "airwar.configuration.off": "Выкл"
 }

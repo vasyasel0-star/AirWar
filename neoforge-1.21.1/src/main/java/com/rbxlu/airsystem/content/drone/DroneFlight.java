@@ -8,6 +8,7 @@ import com.rbxlu.airsystem.registry.ModSounds;
 import com.rbxlu.airsystem.util.AcroQuat;
 import com.rbxlu.airsystem.util.AirSystemConfig;
 import com.rbxlu.airsystem.util.AutoPilot;
+import com.rbxlu.airsystem.util.AcroNet;
 import com.rbxlu.airsystem.util.FlightAssist;
 import com.rbxlu.airsystem.util.ImpactEffects;
 import com.rbxlu.airsystem.util.KeyboardAcro;
@@ -494,25 +495,28 @@ public class DroneFlight {
          }
 
          this.throttle = Mth.clamp(this.throttle, 0.0F, 1.0F);
-         this.thrust += (this.throttle - this.thrust) * ((this.input & 0x10) != 0 ? 0.6f : 0.3f);
+         boolean acroUp = AcroNet.up(this);
+         boolean spaceHeld = (this.input & 0x10) != 0 || acroUp;
+         int liftInput = spaceHeld ? this.input | 16 : this.input;
+         this.thrust += (this.throttle - this.thrust) * (spaceHeld ? 0.6f : 0.3f);
          Vector3f var10 = var8.transform(new Vector3f(0.0F, 1.0F, 0.0F));
          double var11 = (double)(this.thrust * var2.thrustToWeight()) * 0.024525;
-        if ((this.input & 0x10) != 0 && !var2.selfLevel()) {
-            var11 *= 1.45;
-        }
+         if (spaceHeld && !var2.selfLevel()) {
+            var11 *= AcroNet.BOOST;
+         }
          var11 *= Lift.thrustScale();
          double var13 = (double)this.kind.getCruiseSpeed() * 1.3;
          double var15 = (double)var2.thrustToWeight() * 0.024525 / (var13 * var13) * Lift.dragScale();
          this.velocity = this.velocity
             .add(
                (double)var10.x * var11,
-               (double)var10.y * var11 + Lift.extra(var11, var10.y, this.input) - 0.024525 * Lift.gravityScale(),
+               (double)var10.y * var11 + Lift.extra(var11, var10.y, liftInput) - 0.024525 * Lift.gravityScale(),
                (double)var10.z * var11
             )
             .subtract(this.velocity.scale(var15 * this.velocity.length()));
          double var45 = this.velocity.y;
          WAssist.assist(this, var8, var2.thrustToWeight());
-         this.velocity = Lift.fixVy(this.velocity, var45, this.input);
+         this.velocity = Lift.fixVy(this.velocity, var45, liftInput);
          AcroQuat.vehicleHit(this, var1);
          FlightAssist.apply(this, var1);
          if (this.velocity.length() >= 0.625) {

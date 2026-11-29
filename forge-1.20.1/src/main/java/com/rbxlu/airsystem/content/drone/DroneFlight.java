@@ -59,6 +59,7 @@ import com.rbxlu.airsystem.util.AutoPilot;
 import com.rbxlu.airsystem.util.FlightAssist;
 import com.rbxlu.airsystem.util.ImpactEffects;
 import com.rbxlu.airsystem.util.KeyboardAcro;
+import com.rbxlu.airsystem.util.AcroNet;
 import com.rbxlu.airsystem.util.Lift;
 import com.rbxlu.airsystem.util.Tweaks;
 import com.rbxlu.airsystem.util.WAssist;
@@ -552,18 +553,21 @@ public class DroneFlight {
             this.throttle -= 0.06f;
         }
         this.throttle = Mth.clamp((float)this.throttle, (float)0.0f, (float)1.0f);
-        this.thrust += (this.throttle - this.thrust) * ((this.input & 0x10) != 0 ? 0.6f : 0.3f);
+        boolean acroUp = AcroNet.up(this);
+        boolean spaceHeld = (this.input & 0x10) != 0 || acroUp;
+        int liftInput = spaceHeld ? this.input | 0x10 : this.input;
+        this.thrust += (this.throttle - this.thrust) * (spaceHeld ? 0.6f : 0.3f);
         Vector3f vector3f2 = quaternionf.transform(new Vector3f(0.0f, 1.0f, 0.0f));
         double d = (double)(this.thrust * quadSpec.thrustToWeight()) * 0.024525;
-        if ((this.input & 0x10) != 0 && !quadSpec.selfLevel()) {
-            d *= 1.45;
+        if (spaceHeld && !quadSpec.selfLevel()) {
+            d *= AcroNet.BOOST;
         }
         double d2 = (double)this.kind.getCruiseSpeed() * 1.3;
         double d3 = (double)quadSpec.thrustToWeight() * 0.024525 / (d2 * d2) * Lift.dragScale();
-        this.velocity = this.velocity.add((double)vector3f2.x * (d *= Lift.thrustScale()), (double)vector3f2.y * d + Lift.extra(d, vector3f2.y, this.input) - 0.024525 * Lift.gravityScale(), (double)vector3f2.z * d).subtract(this.velocity.scale(d3 * this.velocity.length()));
+        this.velocity = this.velocity.add((double)vector3f2.x * (d *= Lift.thrustScale()), (double)vector3f2.y * d + Lift.extra(d, vector3f2.y, liftInput) - 0.024525 * Lift.gravityScale(), (double)vector3f2.z * d).subtract(this.velocity.scale(d3 * this.velocity.length()));
         double d4 = this.velocity.y;
         WAssist.assist(this, quaternionf, quadSpec.thrustToWeight());
-        this.velocity = Lift.fixVy(this.velocity, d4, this.input);
+        this.velocity = Lift.fixVy(this.velocity, d4, liftInput);
         AcroQuat.vehicleHit(this, serverLevel);
         FlightAssist.apply(this, serverLevel);
         if (this.velocity.length() >= 0.625) {

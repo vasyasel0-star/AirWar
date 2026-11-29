@@ -457,6 +457,8 @@ public final class FreeLook {
         double d7 = FreeLook.clamp(remPitch, d5);
         remRoll -= d6;
         remPitch -= d7;
+        remRoll = FreeLook.clamp(remRoll, 6.0);
+        remPitch = FreeLook.clamp(remPitch, 6.0);
         d6 += padRoll * padMaxRate * d3;
         d7 += padPitch * (invertPitch ? -1.0 : 1.0) * padMaxRate * d3;
         double d8 = Math.max(-1.0, Math.min(1.0, (double)yawDir + padYaw)) * yawSpeed;
@@ -487,7 +489,7 @@ public final class FreeLook {
         } else {
             speedPitch = d7;
         }
-        double d8 = Math.min(3.0, d7 / Math.max(d3, 1.0));
+        double d8 = Math.min(2.0, d7 / Math.max(d3, 1.0));
         return d * (1.0 - expo + expo * d8 * d8);
     }
 

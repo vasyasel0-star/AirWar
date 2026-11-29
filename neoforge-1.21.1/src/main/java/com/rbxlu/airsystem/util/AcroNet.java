@@ -12,6 +12,7 @@ public final class AcroNet {
    public static final int TAG = 1073741824;
    private static final long FRESH_NS = 500000000L;
    private static final float INV = 0.70710677F;
+   public static final double BOOST = 2.9;
    private static final Map<DroneFlight, AcroNet.Q> M = Collections.synchronizedMap(new WeakHashMap<>());
 
    private AcroNet() {
@@ -58,6 +59,11 @@ public final class AcroNet {
          var14.w = var5[3];
          var14.ns = System.nanoTime();
       }
+   }
+
+   public static boolean up(DroneFlight var0) {
+      AcroNet.Q var1 = M.get(var0);
+      return var1 != null && var1.active && var1.up;
    }
 
    public static void pre(DroneFlight var0) {
@@ -131,14 +137,20 @@ public final class AcroNet {
                }
 
                double var5 = var1.up ? 1.0 : (var1.down ? -1.0 : 0.0);
-               double var7 = var5 * ((double)var1.mag / 15.0) * (var5 > 0.0 ? 0.3 : 0.22);
-               var1.vt = var1.vt + (var7 - var1.vt) * 0.25;
+               double var7 = var5 * ((double)var1.mag / 15.0) * (var5 > 0.0 ? 0.6 : 0.22);
+               var1.vt = var1.vt + (var7 - var1.vt) * (var1.up ? 0.6 : 0.25);
                double var9 = Math.cos(Math.toRadians((double)var0.pitch)) * Math.cos(Math.toRadians((double)var0.roll));
                if (var9 < 0.3) {
+                  if (var1.up && var9 > 0.0) {
+                     var0.throttle = 1.0F;
+                     var0.thrust = Math.max(var0.thrust, 0.6F);
+                  }
+
                   return true;
                } else {
-                  double var11 = 0.2 / ((double)var3 * 0.024525);
-                  double var13 = 1.0 / (double)var3 / var9 + (var1.vt - var4.y) * var11;
+                  double var15 = var1.up ? BOOST : 1.0;
+                  double var11 = (var1.up ? 0.45 : 0.2) / 0.024525;
+                  double var13 = (1.0 / var9 + (var1.vt - var4.y) * var11) / ((double)var3 * var15);
                   var13 = Math.max(0.0, Math.min(1.0, var13));
                   var0.throttle = (float)var13;
                   var0.thrust = (float)var13;
