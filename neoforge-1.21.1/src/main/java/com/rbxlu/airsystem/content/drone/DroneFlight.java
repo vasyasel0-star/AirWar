@@ -498,11 +498,12 @@ public class DroneFlight {
          boolean acroUp = AcroNet.up(this);
          boolean spaceHeld = (this.input & 0x10) != 0 || acroUp;
          int liftInput = spaceHeld ? this.input | 16 : this.input;
+         double spaceScale = Lift.spaceScale(var1, this.position);
          this.thrust += (this.throttle - this.thrust) * (spaceHeld ? 0.6f : 0.3f);
          Vector3f var10 = var8.transform(new Vector3f(0.0F, 1.0F, 0.0F));
          double var11 = (double)(this.thrust * var2.thrustToWeight()) * 0.024525;
          if (spaceHeld && !var2.selfLevel()) {
-            var11 *= AcroNet.BOOST;
+            var11 *= 1.0 + (AcroNet.BOOST - 1.0) * spaceScale;
          }
          var11 *= Lift.thrustScale();
          double var13 = (double)this.kind.getCruiseSpeed() * 1.3;
@@ -510,13 +511,13 @@ public class DroneFlight {
          this.velocity = this.velocity
             .add(
                (double)var10.x * var11,
-               (double)var10.y * var11 + Lift.extra(var11, var10.y, liftInput) - 0.024525 * Lift.gravityScale(),
+               (double)var10.y * var11 + Lift.extra(var11, var10.y, liftInput) * spaceScale - 0.024525 * Lift.gravityScale(),
                (double)var10.z * var11
             )
             .subtract(this.velocity.scale(var15 * this.velocity.length()));
          double var45 = this.velocity.y;
          WAssist.assist(this, var8, var2.thrustToWeight());
-         this.velocity = Lift.fixVy(this.velocity, var45, liftInput);
+         this.velocity = Lift.fixVy(this.velocity, var45, liftInput, spaceScale);
          AcroQuat.vehicleHit(this, var1);
          FlightAssist.apply(this, var1);
          if (this.velocity.length() >= 0.625) {

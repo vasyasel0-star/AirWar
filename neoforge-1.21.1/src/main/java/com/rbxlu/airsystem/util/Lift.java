@@ -75,4 +75,35 @@ public final class Lift {
       refresh();
       return (double)thrust / 100.0;
    }
+
+   /** 1.0 near the ground, fading to 0.45 by ~12 blocks of height: space lifts gently when high, as before when low. */
+   public static double spaceScale(net.minecraft.world.level.Level level, Vec3 pos) {
+      try {
+         if (level == null || pos == null) {
+            return 1.0;
+         }
+
+         Vec3 to = pos.add(0.0, -14.0, 0.0);
+         net.minecraft.world.phys.BlockHitResult hit = level.clip(
+            new net.minecraft.world.level.ClipContext(
+               pos, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity)null
+            )
+         );
+         double agl = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 14.0 : pos.y - hit.getLocation().y;
+         double f = Math.max(0.0, Math.min(1.0, (agl - 3.0) / 9.0));
+         return 1.0 - 0.55 * f;
+      } catch (Throwable t) {
+         return 1.0;
+      }
+   }
+
+   public static Vec3 fixVy(Vec3 v, double prevVy, int input, double scale) {
+      if ((input & 16) != 0 && !(v.y >= prevVy)) {
+         refresh();
+         double k = (double)lift / 100.0 * scale;
+         return new Vec3(v.x, v.y + (prevVy - v.y) * k, v.z);
+      } else {
+         return v;
+      }
+   }
 }

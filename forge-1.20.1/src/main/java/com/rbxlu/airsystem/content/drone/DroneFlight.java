@@ -556,18 +556,19 @@ public class DroneFlight {
         boolean acroUp = AcroNet.up(this);
         boolean spaceHeld = (this.input & 0x10) != 0 || acroUp;
         int liftInput = spaceHeld ? this.input | 0x10 : this.input;
+         double spaceScale = Lift.spaceScale(serverLevel, this.position);
         this.thrust += (this.throttle - this.thrust) * (spaceHeld ? 0.6f : 0.3f);
         Vector3f vector3f2 = quaternionf.transform(new Vector3f(0.0f, 1.0f, 0.0f));
         double d = (double)(this.thrust * quadSpec.thrustToWeight()) * 0.024525;
         if (spaceHeld && !quadSpec.selfLevel()) {
-            d *= AcroNet.BOOST;
+            d *= 1.0 + (AcroNet.BOOST - 1.0) * spaceScale;
         }
         double d2 = (double)this.kind.getCruiseSpeed() * 1.3;
         double d3 = (double)quadSpec.thrustToWeight() * 0.024525 / (d2 * d2) * Lift.dragScale();
-        this.velocity = this.velocity.add((double)vector3f2.x * (d *= Lift.thrustScale()), (double)vector3f2.y * d + Lift.extra(d, vector3f2.y, liftInput) - 0.024525 * Lift.gravityScale(), (double)vector3f2.z * d).subtract(this.velocity.scale(d3 * this.velocity.length()));
+        this.velocity = this.velocity.add((double)vector3f2.x * (d *= Lift.thrustScale()), (double)vector3f2.y * d + Lift.extra(d, vector3f2.y, liftInput) * spaceScale - 0.024525 * Lift.gravityScale(), (double)vector3f2.z * d).subtract(this.velocity.scale(d3 * this.velocity.length()));
         double d4 = this.velocity.y;
         WAssist.assist(this, quaternionf, quadSpec.thrustToWeight());
-        this.velocity = Lift.fixVy(this.velocity, d4, liftInput);
+        this.velocity = Lift.fixVy(this.velocity, d4, liftInput, spaceScale);
         AcroQuat.vehicleHit(this, serverLevel);
         FlightAssist.apply(this, serverLevel);
         if (this.velocity.length() >= 0.625) {

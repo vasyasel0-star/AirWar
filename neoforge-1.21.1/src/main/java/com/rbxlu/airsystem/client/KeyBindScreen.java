@@ -83,7 +83,7 @@ public final class KeyBindScreen extends Screen {
    }
 
    public void render(GuiGraphics g, int mx, int my, float pt) {
-      this.renderBackground(g, mx, my, pt);
+      super.render(g, mx, my, pt);
       int cx = this.width / 2;
       g.drawCenteredString(this.font, Component.literal(this.ru() ? "Управление дальнобойными БПЛА" : "Long-range drone controls"), cx, 18, -1);
       g.drawCenteredString(
@@ -103,6 +103,5 @@ public final class KeyBindScreen extends Screen {
          g.drawString(this.font, this.label(i), x, y + 6, i == this.listening ? -256 : -1);
       }
 
-      super.render(g, mx, my, pt);
    }
 }
