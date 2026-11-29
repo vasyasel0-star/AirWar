@@ -494,9 +494,12 @@ public class DroneFlight {
          }
 
          this.throttle = Mth.clamp(this.throttle, 0.0F, 1.0F);
-         this.thrust = this.thrust + (this.throttle - this.thrust) * 0.3F;
+         this.thrust += (this.throttle - this.thrust) * ((this.input & 0x10) != 0 ? 0.6f : 0.3f);
          Vector3f var10 = var8.transform(new Vector3f(0.0F, 1.0F, 0.0F));
          double var11 = (double)(this.thrust * var2.thrustToWeight()) * 0.024525;
+        if ((this.input & 0x10) != 0 && !var2.selfLevel()) {
+            var11 *= 1.45;
+        }
          var11 *= Lift.thrustScale();
          double var13 = (double)this.kind.getCruiseSpeed() * 1.3;
          double var15 = (double)var2.thrustToWeight() * 0.024525 / (var13 * var13) * Lift.dragScale();

@@ -36,6 +36,7 @@ import com.rbxlu.airsystem.util.RadarStation;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -98,6 +99,10 @@ extends BaseEntityBlock {
             return null;
         }
         return RadarBlock.createTickerHelper(blockEntityType, (BlockEntityType)((BlockEntityType)ModBlockEntities.RADAR.get()), (level, blockPos, blockState, radarBlockEntity) -> ((RadarBlockEntity)radarBlockEntity).serverTick());
+    }
+
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        return RadarStation.use(blockState, level, blockPos, player, blockHitResult);
     }
 
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {

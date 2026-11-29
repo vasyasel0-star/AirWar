@@ -99,7 +99,7 @@ public class DroneFeedScreen extends Screen {
       }
 
       this.addRenderableWidget(
-         Button.builder(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.onClose()).bounds(var1 - 154, 8, 70, 20).build()
+         Button.builder(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.pendingClose = true).bounds(var1 - 154, 8, 70, 20).build()
       );
       if (var2 != null && var2.kind().canRecover()) {
          this.landButton = Button.builder(Component.translatable("screen.airwar.feed.land"), var1x -> this.command(4)).bounds(var1 - 154, 32, 70, 20).build();
@@ -174,7 +174,14 @@ public class DroneFeedScreen extends Screen {
    public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
    }
 
+   private boolean pendingClose;
+
    public void tick() {
+        if (this.pendingClose) {
+            this.pendingClose = false;
+            this.onClose();
+            return;
+        }
       HornetClient.tick(this.drone());
       FlightMode.screenTick();
       if (this.destructArmed != 0L && System.currentTimeMillis() - this.destructArmed >= 3000L) {
@@ -274,7 +281,18 @@ public class DroneFeedScreen extends Screen {
    }
 
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+            for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
+                if (hideChild instanceof net.minecraft.client.gui.components.AbstractWidget) {
+                    ((net.minecraft.client.gui.components.AbstractWidget)hideChild).visible = false;
+                    ((net.minecraft.client.gui.components.AbstractWidget)hideChild).active = false;
+                }
+            }
+        }
       super.render(var1, var2, var3, var4);
+        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+            var1.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 22, 0xFFFFFFFF);
+        }
       ClientDroneStore.ClientDrone var5 = this.drone();
       if (var5 == null) {
          FeedUi.hint(

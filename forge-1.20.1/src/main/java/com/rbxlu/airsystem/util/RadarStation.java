@@ -60,8 +60,8 @@ public final class RadarStation {
     private static AirRaidSirenBlockEntity siren(RadarBlockEntity radarBlockEntity, boolean bl) {
         AirRaidSirenBlockEntity airRaidSirenBlockEntity = SIREN.get((Object)radarBlockEntity);
         if (airRaidSirenBlockEntity == null && bl) {
-            new AirRaidSirenBlockEntity(radarBlockEntity.getBlockPos(), ScreenAlarm.sirenState()).virtualFlag = true;
             airRaidSirenBlockEntity = new AirRaidSirenBlockEntity(radarBlockEntity.getBlockPos(), ScreenAlarm.sirenState());
+            airRaidSirenBlockEntity.virtualFlag = true;
             airRaidSirenBlockEntity.setLevel(radarBlockEntity.getLevel());
             SIREN.put((Object)radarBlockEntity, airRaidSirenBlockEntity);
         }

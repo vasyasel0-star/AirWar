@@ -118,7 +118,7 @@ extends Screen {
         if (clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
             this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.strike"), button -> this.command(8)).bounds(n + 84, 56, 70, 20).build());
         }
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.disconnect"), button -> this.onClose()).bounds(n - 154, 8, 70, 20).build());
+        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.feed.disconnect"), button -> this.pendingClose = true).bounds(n - 154, 8, 70, 20).build());
         if (clientDrone != null && clientDrone.kind().canRecover()) {
             this.landButton = Button.builder((Component)Component.translatable((String)"screen.airwar.feed.land"), button -> this.command(4)).bounds(n - 154, 32, 70, 20).build();
             this.addRenderableWidget(this.landButton);
@@ -186,7 +186,14 @@ extends Screen {
     public void renderBackground(GuiGraphics guiGraphics) {
     }
 
+    private boolean pendingClose;
+
     public void tick() {
+        if (this.pendingClose) {
+            this.pendingClose = false;
+            this.onClose();
+            return;
+        }
         ClientDroneStore.ClientDrone clientDrone;
         HornetClient.tick(this.drone());
         FlightMode.screenTick();
@@ -271,7 +278,18 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
+        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+            for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
+                if (hideChild instanceof net.minecraft.client.gui.components.AbstractWidget) {
+                    ((net.minecraft.client.gui.components.AbstractWidget)hideChild).visible = false;
+                    ((net.minecraft.client.gui.components.AbstractWidget)hideChild).active = false;
+                }
+            }
+        }
         super.render(guiGraphics, n, n2, f);
+        if (com.rbxlu.airsystem.chuika.ChuikaClient.isChuika(this)) {
+            guiGraphics.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 22, 0xFFFFFFFF);
+        }
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (clientDrone == null) {
             FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)"screen.airwar.feed.no_signal").withStyle(ChatFormatting.BOLD), this.width / 2, this.height / 2, Theme.map(-43691));
