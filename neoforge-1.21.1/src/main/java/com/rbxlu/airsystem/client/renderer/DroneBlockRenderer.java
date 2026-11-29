@@ -1,3 +1,9 @@
+/*
+ * AirWar - based on Project AirSystem
+ * Copyright (C) RBXLU (Project AirSystem)
+ * Modifications Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package com.rbxlu.airsystem.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -42,7 +48,7 @@ public class DroneBlockRenderer implements BlockEntityRenderer<DroneBlockEntity>
 
       float var7 = ((Direction)var1.getBlockState().getValue(DroneBlock.FACING)).toYRot();
       var3.mulPose(Axis.YP.rotationDegrees(180.0F - var7));
-      if (var1.getLevel() != null && var1.getBlockPos() != null && com.rbxlu.airsystem.content.drone.LauncherBlock.isOnLauncher(var1.getLevel(), var1.getBlockPos())) {
+      if (var1.getLevel() != null && var1.getBlockPos() != null && com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var1.getLevel(), var1.getBlockPos())) {
          var3.translate(0.0, 0.0125, 0.0);
          var3.mulPose(Axis.XP.rotationDegrees(22.5F));
       }
