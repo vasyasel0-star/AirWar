@@ -1,11 +1,11 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "GPL-3.0-or-later"
-issueTrackerURL = "https://github.com/RBXLU/Project-AirSystem/issues"
+issueTrackerURL = "https://github.com/vasyasel0-star/AirWar/issues"
 
 [[mods]]
 modId = "airwar"
-version = "1.1.1"
+version = "1.2.0"
 displayName = "AirWar"
 logoFile = "logo.png"
 authors = "STX"
