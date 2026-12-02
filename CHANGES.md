@@ -1,5 +1,11 @@
 # Что изменено
 
+## Версия 1.5.0
+* Версия мода поднята с 1.2.0 до **1.5.0** (Forge 1.20.1 и NeoForge 1.21.1): `gradle.properties`, `mods.toml`, `neoforge.mods.toml`.
+* Имя jar теперь содержит версию игры и загрузчик:
+  * `AirWar-1.5.0-forge-1.20.1.jar` (Forge 1.20.1)
+  * `AirWar-1.5.0-neoforge-1.21.1.jar` (NeoForge 1.21.1)
+
 ## Шахед / Герань (Forge 1.20.1 и NeoForge 1.21.1 - одинаково)
 Затронуты: shahed_101 / 107 / 131 / 136, geran_2, geran_3 (одна и та же модель `GeranModels`).
 
