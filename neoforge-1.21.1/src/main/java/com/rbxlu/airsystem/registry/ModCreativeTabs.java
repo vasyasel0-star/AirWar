@@ -45,7 +45,6 @@ public final class ModCreativeTabs {
                var1.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
                var1.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
                acceptById(var1, "chuika");
-               acceptById(var1, "flight_manual");
                acceptById(var1, "signal_jammer");
                var1.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
                var1.accept((ItemLike)ModItems.RADAR.get());

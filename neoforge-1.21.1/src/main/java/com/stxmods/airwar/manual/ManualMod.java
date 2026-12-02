@@ -31,7 +31,7 @@ public class ManualMod {
    }
 
    private static void onTab(BuildCreativeModeTabContentsEvent var0) {
-      if (item != null && "airwar".equals(var0.getTabKey().location().getNamespace()) && "main_disabled".equals(var0.getTabKey().location().getPath())) {
+      if (item != null && "airwar".equals(var0.getTabKey().location().getNamespace()) && "main".equals(var0.getTabKey().location().getPath())) {
          var0.accept(item);
       }
    }
