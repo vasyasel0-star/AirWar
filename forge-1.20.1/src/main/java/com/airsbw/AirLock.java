@@ -10,7 +10,7 @@
  *  net.minecraft.server.level.ServerLevel
  *  net.minecraft.world.entity.Entity
  *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.animal.Bee
+ *  net.minecraft.world.entity.animal.ProxyEntity
  *  net.minecraft.world.level.Level
  *  net.minecraft.world.phys.Vec3
  *  net.minecraft.world.scores.PlayerTeam
@@ -35,8 +35,8 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Bee;
+import com.rbxlu.airsystem.registry.ModEntities;
+import com.stxmods.airwar.content.drone.ProxyEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -49,7 +49,7 @@ import net.minecraftforge.event.TickEvent;
 public class AirLock {
     static final String TAG = "airsbw_proxy";
     static final String TEAM = "airsbw_drone";
-    static final Map<UUID, Bee> PROXY = new HashMap<UUID, Bee>();
+    static final Map<UUID, ProxyEntity> PROXY = new HashMap<UUID, ProxyEntity>();
     static final Set<UUID> KNOWN = new HashSet<UUID>();
 
     static void register() {
@@ -78,7 +78,7 @@ public class AirLock {
             int n2 = (int)Math.floor(vec3.z) >> 4;
             if (serverLevel.getChunkSource().getChunkNow(n, n2) == null) continue;
             UUID uUID = object2.id();
-            Bee bee = PROXY.get(uUID);
+            ProxyEntity bee = PROXY.get(uUID);
             if (bee != null && (bee.isRemoved() || bee.level() != serverLevel)) {
                 AirLock.forget(scoreboard, (Entity)bee);
                 PROXY.remove(uUID);
@@ -100,10 +100,10 @@ public class AirLock {
             AirLockPlace.place(bee, vec3, object2.velocity(), object2.box());
             bee.setDeltaMovement(object2.velocity());
         }
-        Iterator<Map.Entry<UUID, Bee>> iterator = PROXY.entrySet().iterator();
+        Iterator<Map.Entry<UUID, ProxyEntity>> iterator = PROXY.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<UUID, Bee> entry = iterator.next();
-            Bee bee = entry.getValue();
+            Map.Entry<UUID, ProxyEntity> entry = iterator.next();
+            ProxyEntity bee = entry.getValue();
             if (bee.level() != serverLevel || hashSet.contains(entry.getKey())) continue;
             AirLock.forget(scoreboard, (Entity)bee);
             bee.discard();
@@ -111,18 +111,12 @@ public class AirLock {
         }
     }
 
-    private static Bee spawn(ServerLevel serverLevel, Scoreboard scoreboard, DroneFlight droneFlight, Vec3 vec3) {
-        Entity entity = EntityType.BEE.create((Level)serverLevel);
-        if (!(entity instanceof Bee)) {
+    private static ProxyEntity spawn(ServerLevel serverLevel, Scoreboard scoreboard, DroneFlight droneFlight, Vec3 vec3) {
+        Entity entity = ModEntities.PROXY.get().create((Level)serverLevel);
+        if (!(entity instanceof ProxyEntity)) {
             return null;
         }
-        Bee bee = (Bee)entity;
-        bee.setNoAi(true);
-        bee.setNoGravity(true);
-        bee.setInvisible(true);
-        bee.setSilent(true);
-        bee.setPersistenceRequired();
-        bee.noPhysics = true;
+        ProxyEntity bee = (ProxyEntity)entity;
         bee.addTag(TAG);
         AirLockPlace.place(bee, vec3, droneFlight.velocity(), droneFlight.box());
         String string = TEAM;
@@ -172,7 +166,7 @@ public class AirLock {
     }
 
     private static void onStopping(ServerStoppingEvent serverStoppingEvent) {
-        for (Bee bee : PROXY.values()) {
+        for (ProxyEntity bee : PROXY.values()) {
             bee.discard();
         }
         PROXY.clear();

@@ -569,5 +569,7 @@
   "message.airwar.drone.need_launcher": "Can't connect: this drone launches only from a launcher. Place it on a launcher first.",
   "screen.airwar.chuika.exit_hint": "Press Esc to exit",
   "airwar.configuration.on": "On",
-  "airwar.configuration.off": "Off"
+  "airwar.configuration.off": "Off",
+  "item.airwar.flight_manual": "Flight Manual",
+  "entity.airwar.drone_proxy": "Drone Proxy"
 }

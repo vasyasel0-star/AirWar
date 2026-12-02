@@ -117,6 +117,7 @@ public class AirSystemClient {
    private static void registerRenderers(RegisterRenderers var0) {
       var0.registerBlockEntityRenderer((BlockEntityType)ModBlockEntities.DRONE.get(), DroneBlockRenderer::new);
       var0.registerEntityRenderer((EntityType)ModEntities.OPERATOR.get(), OperatorRenderer::new);
+      var0.registerEntityRenderer((EntityType)ModEntities.PROXY.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
       var0.registerBlockEntityRenderer((BlockEntityType)ModBlockEntities.RADAR.get(), RadarRenderer::new);
    }
 

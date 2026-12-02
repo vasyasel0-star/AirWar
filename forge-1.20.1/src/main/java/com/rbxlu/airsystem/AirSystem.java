@@ -110,6 +110,7 @@ public class AirSystem {
 
     private static void onEntityAttributes(EntityAttributeCreationEvent entityAttributeCreationEvent) {
         entityAttributeCreationEvent.put((EntityType)ModEntities.OPERATOR.get(), OperatorEntity.attributes().build());
+        entityAttributeCreationEvent.put((EntityType)ModEntities.PROXY.get(), com.stxmods.airwar.content.drone.ProxyEntity.attributes().build());
     }
 
     private static void onConfigLoad(ModConfigEvent.Loading loading) {

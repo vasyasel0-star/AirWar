@@ -7,14 +7,14 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.world.entity.animal.Bee
+ *  net.minecraft.world.entity.animal.ProxyEntity
  *  net.minecraft.world.phys.AABB
  *  net.minecraft.world.phys.Vec3
  */
 package com.airsbw;
 
 import com.stxmods.airwar.util.RC;
-import net.minecraft.world.entity.animal.Bee;
+import com.stxmods.airwar.content.drone.ProxyEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,7 +22,7 @@ final class AirLockPlace {
     private AirLockPlace() {
     }
 
-    static void place(Bee bee, Vec3 vec3, Vec3 vec32, AABB aABB) {
+    static void place(ProxyEntity bee, Vec3 vec3, Vec3 vec32, AABB aABB) {
         double d = vec3.x;
         double d2 = vec3.y;
         double d3 = vec3.z;

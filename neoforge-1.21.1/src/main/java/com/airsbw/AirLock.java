@@ -19,8 +19,8 @@ import java.util.Map.Entry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Bee;
+import com.rbxlu.airsystem.registry.ModEntities;
+import com.stxmods.airwar.content.drone.ProxyEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent.Post;
 public class AirLock {
    static final String TAG = "airsbw_proxy";
    static final String TEAM = "airsbw_drone";
-   static final Map<UUID, Bee> PROXY = new HashMap<>();
+   static final Map<UUID, ProxyEntity> PROXY = new HashMap<>();
    static final Set<UUID> KNOWN = new HashSet<>();
 
    static void register() {
@@ -54,7 +54,7 @@ public class AirLock {
                int var9 = (int)Math.floor(var7.z) >> 4;
                if (var1.getChunkSource().getChunkNow(var8, var9) != null) {
                   UUID var10 = var6.id();
-                  Bee var11 = PROXY.get(var10);
+                  ProxyEntity var11 = PROXY.get(var10);
                   if (var11 != null && (var11.isRemoved() || var11.level() != var1)) {
                      forget(var3, var11);
                      PROXY.remove(var10);
@@ -87,7 +87,7 @@ public class AirLock {
 
          while (var13.hasNext()) {
             Entry var14 = (Entry)var13.next();
-            Bee var15 = (Bee)var14.getValue();
+            ProxyEntity var15 = (ProxyEntity)var14.getValue();
             if (var15.level() == var1 && !var4.contains(var14.getKey())) {
                forget(var3, var15);
                var15.discard();
@@ -97,14 +97,8 @@ public class AirLock {
       }
    }
 
-   private static Bee spawn(ServerLevel var0, Scoreboard var1, DroneFlight var2, Vec3 var3) {
-      if (EntityType.BEE.create(var0) instanceof Bee var5) {
-         var5.setNoAi(true);
-         var5.setNoGravity(true);
-         var5.setInvisible(true);
-         var5.setSilent(true);
-         var5.setPersistenceRequired();
-         var5.noPhysics = true;
+   private static ProxyEntity spawn(ServerLevel var0, Scoreboard var1, DroneFlight var2, Vec3 var3) {
+      if (ModEntities.PROXY.get().create(var0) instanceof ProxyEntity var5) {
          var5.addTag("airsbw_proxy");
          AirLockPlace.place(var5, var3, var2.velocity(), var2.box());
          String var6 = "airsbw_drone";
@@ -160,7 +154,7 @@ public class AirLock {
    }
 
    private static void onStopping(ServerStoppingEvent var0) {
-      for (Bee var2 : PROXY.values()) {
+      for (ProxyEntity var2 : PROXY.values()) {
          var2.discard();
       }
 

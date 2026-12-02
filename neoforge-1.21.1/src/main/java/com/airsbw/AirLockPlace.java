@@ -6,7 +6,7 @@
 package com.airsbw;
 
 import com.stxmods.airwar.util.RC;
-import net.minecraft.world.entity.animal.Bee;
+import com.stxmods.airwar.content.drone.ProxyEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -14,7 +14,7 @@ final class AirLockPlace {
    private AirLockPlace() {
    }
 
-   static void place(Bee var0, Vec3 var1, Vec3 var2, AABB var3) {
+   static void place(ProxyEntity var0, Vec3 var1, Vec3 var2, AABB var3) {
       double var4 = var1.x;
       double var6 = var1.y;
       double var8 = var1.z;

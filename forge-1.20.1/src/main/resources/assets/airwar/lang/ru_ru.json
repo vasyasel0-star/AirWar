@@ -569,5 +569,7 @@
   "message.airwar.drone.need_launcher": "Нельзя подключиться: этот аппарат запускается только с пусковой установки. Поставь его на пусковую.",
   "screen.airwar.chuika.exit_hint": "Esc - выйти",
   "airwar.configuration.on": "Вкл",
-  "airwar.configuration.off": "Выкл"
+  "airwar.configuration.off": "Выкл",
+  "item.airwar.flight_manual": "Руководство по полёту",
+  "entity.airwar.drone_proxy": "Прокси дрона"
 }

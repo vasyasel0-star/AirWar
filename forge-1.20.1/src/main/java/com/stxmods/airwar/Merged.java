@@ -21,6 +21,7 @@ public final class Merged {
         done = true;
         Merged.start("com.stxmods.airwar.chuika.ChuikaMod", object);
         Merged.start("com.airsbw.AirLockMod", object);
+        Merged.start("com.stxmods.airwar.manual.ManualMod", object);
     }
 
     private static void start(String string, Object object) {

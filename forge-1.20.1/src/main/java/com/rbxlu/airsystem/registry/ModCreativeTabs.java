@@ -57,6 +57,7 @@ public final class ModCreativeTabs {
         output.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
         output.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
         ModCreativeTabs.acceptById(output, "chuika");
+        ModCreativeTabs.acceptById(output, "flight_manual");
         ModCreativeTabs.acceptById(output, "signal_jammer");
         output.accept((ItemLike)ModItems.RADAR.get());
         output.accept((ItemLike)ModItems.DRONE_NET.get());

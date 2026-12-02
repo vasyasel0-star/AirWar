@@ -16,6 +16,7 @@ public final class Merged {
          done = true;
          start("com.stxmods.airwar.chuika.ChuikaMod", var0);
          start("com.airsbw.AirLockMod", var0);
+         start("com.stxmods.airwar.manual.ManualMod", var0);
       }
    }
 
