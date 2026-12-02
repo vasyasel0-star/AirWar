@@ -133,6 +133,23 @@ public final class ManualScreen extends Screen {
          "The radar shows air targets on its scope. The anti-drone net catches aircraft that fly into it — stretch it over important areas."), null));
       all.add(new Block(4, "", null));
 
+      all.add(new Block(0, this.t("ПУСКОВАЯ И ШАХЕДЫ", "LAUNCHER & SHAHEDS"), null));
+      all.add(new Block(1, this.t("Одноразовые дальние ударные дроны", "One-way long-range strike drones"), null));
+      all.add(new Block(3, "", new String[]{"shahed_launcher", "shahed_136", "geran_2"}));
+      all.add(new Block(5, this.t("ПУСКОВАЯ УСТАНОВКА", "LAUNCH RAIL"), null));
+      all.add(new Block(2, this.t(
+         "Рельс для старта Шахедов. Ставь на открытой площадке направляющей в сторону пуска, над ней не должно быть блоков.",
+         "A rail for launching Shaheds. Place it in the open with the rail pointing the way you launch; keep the space above clear."), null));
+      all.add(new Block(2, this.t("Крафт: 7 железных слитков и железный блок.", "Recipe: 7 iron ingots and an iron block."), null));
+      all.add(new Block(5, this.t("ШАХЕДЫ И ГЕРАНИ", "SHAHEDS & GERANS"), null));
+      all.add(new Block(2, this.t(
+         "Семейство дальних дронов-камикадзе: Shahed-101, 107, 129, 131, 136, 238 и Geran-2, 3. Летят по заданным координатам и взрываются при попадании. Возврата нет — планируй маршрут заранее.",
+         "A family of long-range kamikaze drones: Shahed-101, 107, 129, 131, 136, 238 and Geran-2, 3. They fly to set coordinates and explode on impact. There is no return — plan the route in advance."), null));
+      all.add(new Block(2, this.t(
+         "Против них работают глушилка, сеть против дронов и радар с «Чуйкой».",
+         "Jammers, the anti-drone net, and the radar with the Chuika work against them."), null));
+      all.add(new Block(4, "", null));
+
       all.add(new Block(0, this.t("ГРУЗОВЫЕ ДРОНЫ", "CARGO DRONES"), null));
       all.add(new Block(1, this.t("Mavic и Баба Яга", "Mavic and Baba Yaga"), null));
       all.add(new Block(3, "", new String[]{"mavic", "baba_yaga", "cargo_drone"}));
@@ -246,12 +263,12 @@ public final class ManualScreen extends Screen {
       int bx = PW + 6;
       if (lx >= bx && lx <= bx + SIDE) {
          if (ly >= 0 && ly < 34) {
-            this.go(this.page - 1);
+            this.go(0);
             return true;
          }
 
          if (ly >= 40 && ly < 74) {
-            this.go(0);
+            this.go(this.page - 1);
             return true;
          }
 
@@ -279,8 +296,12 @@ public final class ManualScreen extends Screen {
       int col = active ? 0xFFEAF4FF : 0xFF4A5A6C;
       g.fill(x, y, x + SIDE, y + 34, 0xB0101A26);
       g.renderOutline(x, y, SIDE, 34, active ? 0xFFBFD6EA : 0xFF33414F);
-      g.drawCenteredString(this.font, top, x + SIDE / 2, y + 6, col);
-      g.drawCenteredString(this.font, label, x + SIDE / 2, y + 21, col);
+      if (top.isEmpty()) {
+         g.drawCenteredString(this.font, label, x + SIDE / 2, y + 13, col);
+      } else {
+         g.drawCenteredString(this.font, top, x + SIDE / 2, y + 6, col);
+         g.drawCenteredString(this.font, label, x + SIDE / 2, y + 21, col);
+      }
    }
 
    public void render(GuiGraphics g, int mx, int my, float pt) {
@@ -323,10 +344,10 @@ public final class ManualScreen extends Screen {
 
       boolean hasPrev = this.page > 0;
       boolean hasNext = this.page < this.pages.size() - 1;
-      this.sideButton(g, 0, "<", this.t("НАЗАД", "BACK"), hasPrev);
-      this.sideButton(g, 40, "^", this.t("ОБЛОЖКА", "COVER"), this.page > 0);
+      this.sideButton(g, 0, "^", this.t("ОБЛОЖКА", "COVER"), this.page > 0);
+      this.sideButton(g, 40, "<", this.t("НАЗАД", "BACK"), hasPrev);
       this.sideButton(g, 80, "v", this.t("ДАЛЕЕ", "NEXT"), hasNext);
-      this.sideButton(g, PH - 34, "O", this.t("ВЫЙТИ", "EXIT"), true);
+      this.sideButton(g, PH - 34, "", this.t("ВЫЙТИ", "EXIT"), true);
       g.pose().popPose();
    }
 
