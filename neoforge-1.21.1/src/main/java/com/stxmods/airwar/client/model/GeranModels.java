@@ -129,13 +129,13 @@ public final class GeranModels {
          prism(var4, 0.0F, -6.03F, 8.6F, 0.85F, 2.44F, 16);
          prism(var4, 0.0F, -5.7F, 9.4F, 0.85F, 2.54F, 16);
          prism(var4, 0.0F, -5.36F, 10.2F, 0.85F, 2.64F, 16);
-         prism(var4, 0.0F, var5, 11.0F, 3.0F, 2.8F, 16, 0, 440);
-         prism(var4, 0.0F, var5, 14.0F, 0.5F, 3.05F, 16, 0, 400);
-         prism(var4, 0.0F, var5, 14.5F, 2.4F, 2.8F, 16, 0, 440);
-         prism(var4, 0.0F, var5, 16.9F, 1.3F, 2.5F, 16, 0, 400);
-         prism(var4, 0.0F, var5, 18.2F, 1.1F, 2.15F, 16, 0, 400);
-         prism(var4, 0.0F, var5, 19.3F, 0.9F, 1.8F, 16, 0, 400);
-         prism(var4, 0.0F, var5, 20.2F, 0.4F, 1.5F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 11.0F, 3.02F, 2.8F, 16, 0, 440);
+         prism(var4, 0.0F, var5, 14.0F, 0.52F, 3.05F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 14.5F, 2.42F, 2.8F, 16, 0, 440);
+         prism(var4, 0.0F, var5, 16.9F, 1.32F, 2.5F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 18.2F, 1.12F, 2.15F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 19.3F, 0.92F, 1.8F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 20.2F, 0.42F, 1.5F, 16, 0, 400);
          prism(var4, 0.0F, var5, 20.6F, 0.3F, 1.15F, 12, 0, 420);
       } else {
          PartDefinition var6 = var4.addOrReplaceChild("propeller", cubes(GeranData.G2_PROP, 0, 2), PartPose.offset(0.0F, -4.0F, 20.0F));

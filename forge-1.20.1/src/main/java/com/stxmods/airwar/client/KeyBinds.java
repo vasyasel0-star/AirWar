@@ -62,11 +62,6 @@ public final class KeyBinds {
                   keys[i] = Integer.parseInt(v.trim());
                }
             }
-
-            // migrate old default: flight-mode key used to be K (75), now R (82)
-            if (keys[MODE] == 75) {
-               keys[MODE] = DEF[MODE];
-            }
          }
       } catch (Throwable t) {
          System.err.println("[AirWar] cannot read keybinds: " + t);
@@ -131,6 +126,10 @@ public final class KeyBinds {
    }
 
    public static String name(int key) {
+      // Latin letters/digits always shown as on the keycap (GLFW would return Cyrillic "К" for R on a Russian layout)
+      if ((key >= 65 && key <= 90) || (key >= 48 && key <= 57)) {
+         return String.valueOf((char)key);
+      }
       try {
          return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
       } catch (Throwable t) {

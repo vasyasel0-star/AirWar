@@ -129,13 +129,13 @@ public final class GeranModels {
             GeranModels.prism(partDefinition2, 0.0f, -6.03f, 8.6f, 0.85f, 2.44f, 16);
             GeranModels.prism(partDefinition2, 0.0f, -5.7f, 9.4f, 0.85f, 2.54f, 16);
             GeranModels.prism(partDefinition2, 0.0f, -5.36f, 10.2f, 0.85f, 2.64f, 16);
-            GeranModels.prism(partDefinition2, 0.0f, f, 11.0f, 3.0f, 2.8f, 16, 0, 440);
-            GeranModels.prism(partDefinition2, 0.0f, f, 14.0f, 0.5f, 3.05f, 16, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, f, 14.5f, 2.4f, 2.8f, 16, 0, 440);
-            GeranModels.prism(partDefinition2, 0.0f, f, 16.9f, 1.3f, 2.5f, 16, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, f, 18.2f, 1.1f, 2.15f, 16, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, f, 19.3f, 0.9f, 1.8f, 16, 0, 400);
-            GeranModels.prism(partDefinition2, 0.0f, f, 20.2f, 0.4f, 1.5f, 16, 0, 400);
+            GeranModels.prism(partDefinition2, 0.0f, f, 11.0f, 3.02f, 2.8f, 16, 0, 440);
+            GeranModels.prism(partDefinition2, 0.0f, f, 14.0f, 0.52f, 3.05f, 16, 0, 400);
+            GeranModels.prism(partDefinition2, 0.0f, f, 14.5f, 2.42f, 2.8f, 16, 0, 440);
+            GeranModels.prism(partDefinition2, 0.0f, f, 16.9f, 1.32f, 2.5f, 16, 0, 400);
+            GeranModels.prism(partDefinition2, 0.0f, f, 18.2f, 1.12f, 2.15f, 16, 0, 400);
+            GeranModels.prism(partDefinition2, 0.0f, f, 19.3f, 0.92f, 1.8f, 16, 0, 400);
+            GeranModels.prism(partDefinition2, 0.0f, f, 20.2f, 0.42f, 1.5f, 16, 0, 400);
             GeranModels.prism(partDefinition2, 0.0f, f, 20.6f, 0.3f, 1.15f, 12, 0, 420);
         } else {
             PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("propeller", GeranModels.cubes(GeranData.G2_PROP, 0, 2), PartPose.offset((float)0.0f, (float)-4.0f, (float)20.0f));
