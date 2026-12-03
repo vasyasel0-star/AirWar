@@ -146,7 +146,7 @@ public final class ScreenAlarm {
                 airRaidSirenBlockEntity2.sound(false, null);
                 ++n2;
             }
-            serverPlayer.displayClientMessage((Component)Component.literal((String)((bl ? "\u0412\u041e\u0417\u0414\u0423\u0428\u041d\u0410\u042f \u0422\u0420\u0415\u0412\u041e\u0413\u0410" : "\u041e\u0442\u0431\u043e\u0439 \u0442\u0440\u0435\u0432\u043e\u0433\u0438") + " \u2014 \u0441\u0438\u0440\u0435\u043d: " + n2)), true);
+            serverPlayer.displayClientMessage((Component)Component.translatable(bl ? "msg.airwar.alarm.on" : "msg.airwar.alarm.off", new Object[]{n2}), true);
             return true;
         }
         catch (Throwable throwable) {

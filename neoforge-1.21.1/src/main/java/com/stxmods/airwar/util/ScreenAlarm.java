@@ -129,7 +129,7 @@ public final class ScreenAlarm {
                      }
                   }
 
-                  var4.displayClientMessage(Component.literal((var15 ? "ВОЗДУШНАЯ ТРЕВОГА" : "Отбой тревоги") + " — сирен: " + var16), true);
+                  var4.displayClientMessage(Component.translatable(var15 ? "msg.airwar.alarm.on" : "msg.airwar.alarm.off", var16), true);
                   return true;
                }
             }

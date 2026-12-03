@@ -208,7 +208,7 @@ public final class RadarStation {
                         RadarStation.toggle(blockEntity2, null);
                         bl = true;
                     }
-                    serverPlayer.displayClientMessage((Component)Component.literal((String)(bl ? "\u0421\u0442\u0430\u043d\u0446\u0438\u0438: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0435\u043d\u0430" : "\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0441\u0442\u0430\u043d\u0446\u0438\u0439")), true);
+                    serverPlayer.displayClientMessage((Component)Component.translatable(bl ? "msg.airwar.radar.auto_toggled" : "msg.airwar.radar.no_stations"), true);
                 }
                 return true;
             }
@@ -234,7 +234,7 @@ public final class RadarStation {
                 airRaidSirenBlockEntity.sound(false, null);
                 ++n2;
             }
-            serverPlayer.displayClientMessage((Component)Component.literal((String)((n == 100 ? "\u0422\u0440\u0435\u0432\u043e\u0433\u0430: \u0441\u0438\u0440\u0435\u043d \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e " : "\u041e\u0442\u0431\u043e\u0439: \u0441\u0438\u0440\u0435\u043d \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u043e ") + n2)), true);
+            serverPlayer.displayClientMessage((Component)Component.translatable(n == 100 ? "msg.airwar.radar.alarm_on" : "msg.airwar.radar.alarm_off", new Object[]{n2}), true);
         }
         catch (Throwable throwable) {
             throwable.printStackTrace();
@@ -252,17 +252,17 @@ public final class RadarStation {
             bl = true;
         }
         if (serverPlayer != null) {
-            serverPlayer.displayClientMessage((Component)Component.literal((String)(bl ? "\u0420\u0430\u0434\u0430\u0440: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0412\u042b\u041a\u041b" : "\u0420\u0430\u0434\u0430\u0440: \u0430\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0412\u041a\u041b")), true);
+            serverPlayer.displayClientMessage((Component)Component.translatable(bl ? "msg.airwar.radar.auto_off" : "msg.airwar.radar.auto_on"), true);
         }
     }
 
     public static Button button(int n, BlockPos blockPos, int n2, int n3) {
         try {
             int n4 = 100 + n;
-            String string = n == 0 ? "\u0422\u0440\u0435\u0432\u043e\u0433\u0430" : (n == 1 ? "\u041e\u0442\u0431\u043e\u0439" : "\u0410\u0432\u0442\u043e\u0442\u0440\u0435\u0432\u043e\u0433\u0430 \u0432\u043a\u043b/\u0432\u044b\u043a\u043b");
+            String string = n == 0 ? "screen.airwar.radar.alert" : (n == 1 ? "screen.airwar.radar.clear" : "screen.airwar.radar.auto");
             int n5 = n2 - 168 + 8;
             int n6 = n3 - 66 + n * 21;
-            return Button.builder((Component)Component.literal((String)string), button -> ModNetwork.sendToServer(new RemoteActionPayload(n4, blockPos, ""))).bounds(n5, n6, 152, 19).build();
+            return Button.builder((Component)Component.translatable(string), button -> ModNetwork.sendToServer(new RemoteActionPayload(n4, blockPos, ""))).bounds(n5, n6, 152, 19).build();
         }
         catch (Throwable throwable) {
             return null;

@@ -197,7 +197,7 @@ public final class SelectDrone {
                      }
 
                      var2.set(lf(), var7);
-                     var0.displayClientMessage(Component.literal("Выбран дрон в полёте"), true);
+                     var0.displayClientMessage(Component.translatable("msg.airwar.select.flying"), true);
                   }
                } else if (var3 == 'P') {
                   String[] var12 = var4.split(" ");
@@ -219,7 +219,7 @@ public final class SelectDrone {
                      }
 
                      var2.set(ld(), var13);
-                     var0.displayClientMessage(Component.literal("Выбран дрон на площадке " + var12[0] + " " + var12[1] + " " + var12[2]), true);
+                     var0.displayClientMessage(Component.translatable("msg.airwar.select.pad", var12[0] + " " + var12[1] + " " + var12[2]), true);
                   }
                }
             } catch (Exception var11) {

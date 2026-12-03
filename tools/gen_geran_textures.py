@@ -24,7 +24,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX_DIRS = [os.path.join(ROOT, v, 'src/main/resources/assets/airwar/textures/entity/drone')
             for v in ('forge-1.20.1', 'neoforge-1.21.1')]
-NAMES = ['shahed_101', 'shahed_107', 'shahed_131', 'shahed_136', 'geran_2', 'geran_3']
+NAMES = ['geran_3']   # only Geran-3 is being reworked now
 
 SCALE = 4                      # 2048 px / 512 ед. UV
 # --- должны совпадать с GeranModels.java ---
@@ -43,15 +43,16 @@ BODY_TOP_Z = 14.0
 # ---------------- раскладка панелей (для x >= 0) ----------------
 # прямоугольники: (x0, x1, z0, z1)  - рамка, линия 2 px
 PANELS = [
-    (4.4,  11.2,  2.6, 10.9),      # большая внутренняя панель
-    (12.6, 17.8,  3.4, 10.9),      # внешняя панель у законцовки
-    (4.4,   9.6, -6.4,  1.2),      # нижняя панель ближе к носу (равномерно по крылу)
+    (4.4,  11.2,  3.6, 10.6),
+    (7.4,  11.4, -6.8,  1.0),
+    (7.4,  11.4, -15.3, -8.9),
+    (14.8, 19.8,  4.0, 10.6),
+    (13.4, 17.0, -3.2,  0.8),
 ]
 # отрезки: (x0,z0,x1,z1)
 LINES = [
-    (3.35, -20.5, 3.35, 14.0),      # шов у фюзеляжа
-    (3.35, 12.5, 21.5, 12.5),       # шарнир элевона (тонкая линия вдоль задней кромки)
-    (11.4, 12.5, 11.4, 14.0),       # разделение элевона
+    (3.35, -20.5, 3.35, 14.0),
+    (3.35, 12.4, 22.5, 12.4),
 ]
 LE_SEAM = 0                         # шов вдоль передней кромки убран (как на рисунке)
 
@@ -71,7 +72,8 @@ def palette(base):
         band = (128, 132, 138)           # цвет "стали" из этого же атласа
         panel = tuple(min(255, int(v + 3)) for v in b)
     c4 = lambda c: tuple(int(v) for v in c) + (255,)
-    return dict(base=c4(b), line=c4(line), band=c4(band), panel=c4(panel))
+    return dict(base=c4(b), line=c4(line), band=c4(band), panel=c4(panel),
+                rivet=c4(tuple(min(255, int(v) + 55) for v in b)), yellow=(225, 185, 40, 255))
 
 
 def d_seg(px, pz, x0, z0, x1, z1):
@@ -91,6 +93,22 @@ def wing_color(x, z, pal):
     for (x0, z0, x1, z1) in LINES:
         if d_seg(ax, z, x0, z0, x1, z1) <= half:
             return pal['line']
+    # rivets just inside every panel corner / along edges
+    for (x0, x1, z0, z1) in PANELS:
+        for rx in np.arange(x0 + 0.6, x1, 1.3):
+            for rz in (z0 + 0.6, z1 - 0.6):
+                if math.hypot(ax - rx, z - rz) <= 0.17:
+                    return pal['rivet']
+        for rz in np.arange(z0 + 0.6, z1, 1.3):
+            for rx in (x0 + 0.6, x1 - 0.6):
+                if math.hypot(ax - rx, z - rz) <= 0.17:
+                    return pal['rivet']
+    # yellow stencil marks near trailing edge
+    if 12.8 <= z <= 13.5:
+        for (a0, a1) in ((5.2, 9.4), (14.4, 19.0)):
+            k = int((ax - a0) * 4)
+            if a0 <= ax <= a1 and k % 3 != 2 and (k * 7 + int(z * 9)) % 5 != 0:
+                return pal['yellow']
     if LE_SEAM and 3.35 < ax < 23.0:
         # шов, параллельный передней кромке (расстояние по z)
         if abs(z - (le_z(ax) + LE_SEAM)) <= half * 1.3 and z < TRAIL_Z - 1:
@@ -169,6 +187,12 @@ if __name__ == '__main__':
         im = Image.open(src).convert('RGBA')
         a = np.array(im)
         base = tuple(int(v) for v in a[5, 5])
+        if name == 'geran_3':   # black airframe
+            for old, new in (((51,52,52),(46,48,50)), ((54,55,55),(49,51,53)), ((87,88,88),(70,72,76))):
+                m = np.all(a[:, :, :3] == old, axis=2)
+                a[m, :3] = new
+            base = (46, 48, 50, 255)
+            a[440*SCALE:470*SCALE, 0:40*SCALE] = (168, 173, 182, 255)   # silver engine housing
         pal = palette(base)
         pal_global = pal
         paint_wing(a, pal)

@@ -62,6 +62,11 @@ public final class KeyBinds {
                   keys[i] = Integer.parseInt(v.trim());
                }
             }
+
+            // migrate old default: flight-mode key used to be K (75), now R (82)
+            if (keys[MODE] == 75) {
+               keys[MODE] = DEF[MODE];
+            }
          }
       } catch (Throwable t) {
          System.err.println("[AirWar] cannot read keybinds: " + t);

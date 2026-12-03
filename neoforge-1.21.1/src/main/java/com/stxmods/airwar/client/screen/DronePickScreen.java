@@ -35,7 +35,7 @@ public class DronePickScreen extends Screen {
    private int count = 0;
 
    public DronePickScreen(InteractionHand var1) {
-      super(Component.literal("Выбор дрона"));
+      super(Component.translatable("screen.airwar.pick.title"));
       this.hand = var1;
    }
 
@@ -67,8 +67,8 @@ public class DronePickScreen extends Screen {
 
       for (UUID var8 : var3) {
          String var9 = var6 == null ? "" : var6.getString("air_" + var8);
-         MutableComponent var10 = var9.isEmpty() ? Component.literal("Дрон") : Component.translatable(var9);
-         var2.add(new Object[]{Component.literal("").append(var10).append(Component.literal("  - в полёте")), "F" + var8});
+         MutableComponent var10 = var9.isEmpty() ? Component.translatable("screen.airwar.pick.drone") : Component.translatable(var9);
+         var2.add(new Object[]{Component.literal("").append(var10).append(Component.translatable("screen.airwar.pick.in_flight")), "F" + var8});
       }
 
       LinkedHashSet<String> var17 = new LinkedHashSet<>();
@@ -83,7 +83,7 @@ public class DronePickScreen extends Screen {
       for (BlockPos var11 : var18) {
          String var12 = var11.getX() + " " + var11.getY() + " " + var11.getZ();
          if (var17.add(var12)) {
-            MutableComponent var13 = Component.literal("Дрон");
+            MutableComponent var13 = Component.translatable("screen.airwar.pick.drone");
 
             try {
                if (Minecraft.getInstance().level.getBlockEntity(var11) instanceof DroneBlockEntity var15) {
@@ -120,11 +120,11 @@ public class DronePickScreen extends Screen {
 
       int var8 = var4 + Math.max(var5, 1) * 24 + 8;
       if (var1.isEmpty()) {
-         this.addRenderableWidget(Button.builder(Component.literal("Открыть карту"), var1x -> this.open()).bounds(var3, var8, var2 / 2 - 2, 20).build());
+         this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.pick.open_map"), var1x -> this.open()).bounds(var3, var8, var2 / 2 - 2, 20).build());
       }
 
       this.addRenderableWidget(
-         Button.builder(Component.literal("Закрыть"), var1x -> this.onClose())
+         Button.builder(Component.translatable("screen.airwar.pick.close"), var1x -> this.onClose())
             .bounds(var1.isEmpty() ? var3 + var2 / 2 + 2 : var3, var8, var1.isEmpty() ? var2 / 2 - 2 : var2, 20)
             .build()
       );
@@ -156,9 +156,9 @@ public class DronePickScreen extends Screen {
       }
 
       super.render(var1, var2, var3, var4);
-      var1.drawCenteredString(this.font, Component.literal("Каким дроном управлять?"), this.width / 2, this.height / 2 - 68, -1);
+      var1.drawCenteredString(this.font, Component.translatable("screen.airwar.pick.question"), this.width / 2, this.height / 2 - 68, -1);
       if (var5.isEmpty()) {
-         var1.drawCenteredString(this.font, Component.literal("У вас нет привязанных дронов"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
+         var1.drawCenteredString(this.font, Component.translatable("screen.airwar.pick.none"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
       }
    }
 

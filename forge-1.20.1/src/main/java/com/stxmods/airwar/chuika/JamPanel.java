@@ -323,12 +323,12 @@ public final class JamPanel {
             guiGraphics.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
             guiGraphics.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
             guiGraphics.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
-            guiGraphics.drawString(font, "\u041f\u0423\u041b\u042c\u0422 \u0427\u0423\u0419\u041a\u0410  \u2014  \u0412\u042b\u0411\u041e\u0420 \u0414\u0420\u041e\u041d\u0410", lx + 8, ly + 6, Theme.map(-6297441));
+            guiGraphics.drawString(font, net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.panel_title", new Object[0]), lx + 8, ly + 6, Theme.map(-6297441));
             String string = shown + " / 200 m";
             guiGraphics.drawString(font, string, lx + lw - 8 - font.width(string), ly + 6, Theme.map(-7362417));
             ClientDroneStore.ClientDrone clientDrone = droneFeedScreen.drone();
             if (shown == 0) {
-                String string2 = "\u041d\u0435\u0442 \u0434\u0440\u043e\u043d\u043e\u0432 \u0432 \u0437\u043e\u043d\u0435 200 \u0431\u043b\u043e\u043a\u043e\u0432";
+                String string2 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.no_drones", new Object[0]);
                 guiGraphics.drawString(font, string2, lx + (lw - font.width(string2)) / 2, ly + 40, Theme.map(-4144960));
             }
             int n = JamPanel.cols();
@@ -363,7 +363,7 @@ public final class JamPanel {
                 String string5 = (int)Math.sqrt(JamPanel.dist2(clientDrone2)) + " m";
                 guiGraphics.drawString(font, string5, n4 + (74 - font.width(string5)) / 2, n5 + 57, bl ? Theme.map(-6297441) : Theme.map(-7362417));
             }
-            String string6 = "[TAB] \u0437\u0430\u043a\u0440\u044b\u0442\u044c / \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0443\u043b\u044c\u0442   \u2022   \u041a\u043b\u0438\u043a \u043f\u043e \u0434\u0440\u043e\u043d\u0443 \u2014 \u043a\u0430\u043c\u0435\u0440\u0430";
+            String string6 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.tab_hint", new Object[0]);
             guiGraphics.drawString(font, string6, lx + (lw - font.width(string6)) / 2, ly + lh - 12, Theme.map(-9404304));
         }
         catch (Throwable throwable) {

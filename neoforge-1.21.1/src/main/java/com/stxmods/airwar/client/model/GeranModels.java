@@ -61,7 +61,7 @@ public final class GeranModels {
 
    private static void rings(PartDefinition var0, float var1, float[][] var2) {
       for (float[] var6 : var2) {
-         prism(var0, 0.0F, var1, var6[0], var6[1], var6[2], sides(var6[2]));
+         prism(var0, 0.0F, var1, var6[0], var6[1] + 0.02F, var6[2], sides(var6[2])); // +0.02 depth: avoids coplanar faces (z-fighting gray/black seams)
       }
    }
 
@@ -97,17 +97,16 @@ public final class GeranModels {
       PartDefinition var2 = var1.getRoot();
       float[][] var3 = var0 ? GeranData.G3_BODY : GeranData.G2_BODY;
       PartDefinition var4 = var2.addOrReplaceChild("body", wing(), PartPose.offset(0.0F, -3.0F, 0.0F));
-      prism(var4, 0.0F, -4.0F, -26.0F, 40.0F, 3.0F, 8);
+      prism(var4, 0.0F, -4.0F, -26.0F, 40.02F, 3.0F, 8);
       rings(
          var4,
          -4.0F,
          new float[][]{{-27.5F, 1.5F, 2.92F}, {-29.0F, 1.5F, 2.65F}, {-30.2F, 1.2F, 2.25F}, {-31.3F, 1.1F, 1.75F}, {-32.2F, 0.9F, 1.15F}, {-32.8F, 0.6F, 0.6F}}
       );
-      rings(var4, -4.0F, new float[][]{{14.0F, 1.6F, 2.9F}, {15.6F, 1.3F, 2.5F}});
+      if (!var0) {
+         rings(var4, -4.0F, new float[][]{{14.0F, 1.6F, 2.9F}, {15.6F, 1.3F, 2.5F}});
+      }
       if (var0) {
-         prism(var4, 0.0F, -4.0F, 16.9F, 1.4F, 2.0F, 6, 0, 400);
-         prism(var4, 0.0F, -4.0F, 18.0F, 0.6F, 2.2F, 6, 0, 400);
-         prism(var4, 0.0F, -4.0F, 17.4F, 1.22F, 1.5F, 5, 0, 420);
       } else {
          rings(var4, -4.0F, new float[][]{{16.9F, 1.0F, 1.9F}, {17.9F, 0.7F, 1.2F}});
       }
@@ -115,11 +114,29 @@ public final class GeranModels {
       fin(var4, 24.0F);
       fin(var4, -25.0F);
       if (var0) {
-         float var5 = -7.0F;
-         prism(var4, 0.0F, var5, 6.0F, 7.0F, 2.0F, 6);
-         prism(var4, 0.0F, var5, 4.6F, 1.4F, 1.3F, 5);
-         prism(var4, 0.0F, var5, 4.5F, 0.3F, 0.85F, 4, 0, 420);
-         rings(var4, var5, new float[][]{{13.0F, 1.0F, 1.6F}, {14.0F, 0.8F, 1.1F}});
+         // Geran-3: smooth snorkel intake (tall at the front opening, sloping down into the engine), engine continues the fuselage tube
+         float var5 = -4.7F;
+         prism(var4, 0.0F, -7.7F, 1.9F, 0.35F, 2.1F, 16);
+         prism(var4, 0.0F, -7.7F, 1.88F, 0.5F, 1.7F, 16, 0, 420);
+         prism(var4, 0.0F, -7.7F, 2.2F, 0.85F, 2.1F, 16);
+         prism(var4, 0.0F, -7.63F, 3.0F, 0.85F, 2.11F, 16);
+         prism(var4, 0.0F, -7.49F, 3.8F, 0.85F, 2.12F, 16);
+         prism(var4, 0.0F, -7.32F, 4.6F, 0.85F, 2.15F, 16);
+         prism(var4, 0.0F, -7.11F, 5.4F, 0.85F, 2.19F, 16);
+         prism(var4, 0.0F, -6.87F, 6.2F, 0.85F, 2.23F, 16);
+         prism(var4, 0.0F, -6.61F, 7.0F, 0.85F, 2.29F, 16);
+         prism(var4, 0.0F, -6.33F, 7.8F, 0.85F, 2.36F, 16);
+         prism(var4, 0.0F, -6.03F, 8.6F, 0.85F, 2.44F, 16);
+         prism(var4, 0.0F, -5.7F, 9.4F, 0.85F, 2.54F, 16);
+         prism(var4, 0.0F, -5.36F, 10.2F, 0.85F, 2.64F, 16);
+         prism(var4, 0.0F, var5, 11.0F, 3.0F, 2.8F, 16, 0, 440);
+         prism(var4, 0.0F, var5, 14.0F, 0.5F, 3.05F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 14.5F, 2.4F, 2.8F, 16, 0, 440);
+         prism(var4, 0.0F, var5, 16.9F, 1.3F, 2.5F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 18.2F, 1.1F, 2.15F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 19.3F, 0.9F, 1.8F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 20.2F, 0.4F, 1.5F, 16, 0, 400);
+         prism(var4, 0.0F, var5, 20.6F, 0.3F, 1.15F, 12, 0, 420);
       } else {
          PartDefinition var6 = var4.addOrReplaceChild("propeller", cubes(GeranData.G2_PROP, 0, 2), PartPose.offset(0.0F, -4.0F, 20.0F));
          prism(var6, 0.0F, 0.0F, -1.0F, 1.4F, 1.5F, 4, 0, 400);

@@ -10,7 +10,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = mod_name
 }
 
 // Minecraft 1.21.1 requires Java 21
@@ -48,6 +48,11 @@ repositories {
 }
 
 dependencies {
+}
+
+// Имя файла: AirWar-1.5.0-neoforge-1.21.1.jar
+tasks.named('jar', Jar).configure {
+    archiveClassifier = "neoforge-${minecraft_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {

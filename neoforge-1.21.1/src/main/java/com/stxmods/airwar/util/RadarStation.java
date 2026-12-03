@@ -206,7 +206,7 @@ public final class RadarStation {
                      }
                   }
 
-                  var4.displayClientMessage(Component.literal(var28 ? "Станции: автотревога переключена" : "Нет связанных станций"), true);
+                  var4.displayClientMessage(Component.translatable(var28 ? "msg.airwar.radar.auto_toggled" : "msg.airwar.radar.no_stations"), true);
                }
 
                return true;
@@ -237,7 +237,7 @@ public final class RadarStation {
                }
             }
 
-            var4.displayClientMessage(Component.literal((var2 == 100 ? "Тревога: сирен включено " : "Отбой: сирен выключено ") + var14), true);
+            var4.displayClientMessage(Component.translatable(var2 == 100 ? "msg.airwar.radar.alarm_on" : "msg.airwar.radar.alarm_off", var14), true);
          } catch (Throwable var25) {
             var25.printStackTrace();
          }
@@ -257,18 +257,18 @@ public final class RadarStation {
       }
 
       if (var1 != null) {
-         var1.displayClientMessage(Component.literal(var2 ? "Радар: автотревога ВЫКЛ" : "Радар: автотревога ВКЛ"), true);
+         var1.displayClientMessage(Component.translatable(var2 ? "msg.airwar.radar.auto_off" : "msg.airwar.radar.auto_on"), true);
       }
    }
 
    public static Button button(int var0, BlockPos var1, int var2, int var3) {
       try {
          int var4 = 100 + var0;
-         String var5 = var0 == 0 ? "Тревога" : (var0 == 1 ? "Отбой" : "Автотревога вкл/выкл");
+         String var5 = var0 == 0 ? "screen.airwar.radar.alert" : (var0 == 1 ? "screen.airwar.radar.clear" : "screen.airwar.radar.auto");
          int var6 = var2 - 168 + 8;
          int var7 = var3 - 66 + var0 * 21;
          return Button.builder(
-               Component.literal(var5), var2x -> PacketDistributor.sendToServer(new RemoteActionPayload(var4, var1, ""), new CustomPacketPayload[0])
+               Component.translatable(var5), var2x -> PacketDistributor.sendToServer(new RemoteActionPayload(var4, var1, ""), new CustomPacketPayload[0])
             )
             .bounds(var6, var7, 152, 19)
             .build();

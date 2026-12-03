@@ -375,12 +375,12 @@ public final class JamPanel {
          var4.fill(lx - 2, ly - 2, lx + lw + 2, ly + lh + 2, Theme.map(-12624065));
          var4.fill(lx, ly, lx + lw, ly + lh, Theme.map(-267381488));
          var4.fill(lx, ly, lx + lw, ly + 20, Theme.map(-14996709));
-         var4.drawString(var5, "ПУЛЬТ ЧУЙКА  —  ВЫБОР ДРОНА", lx + 8, ly + 6, Theme.map(-6297441));
+         var4.drawString(var5, net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.panel_title"), lx + 8, ly + 6, Theme.map(-6297441));
          String var6 = shown + " / 200 m";
          var4.drawString(var5, var6, lx + lw - 8 - var5.width(var6), ly + 6, Theme.map(-7362417));
          ClientDroneStore.ClientDrone var7 = var3.drone();
          if (shown == 0) {
-            String var8 = "Нет дронов в зоне 200 блоков";
+            String var8 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.no_drones");
             var4.drawString(var5, var8, lx + (lw - var5.width(var8)) / 2, ly + 40, Theme.map(-4144960));
          }
 
@@ -423,7 +423,7 @@ public final class JamPanel {
             var4.drawString(var5, var19, var13 + (74 - var5.width(var19)) / 2, var14 + 57, var16 ? Theme.map(-6297441) : Theme.map(-7362417));
          }
 
-         String var23 = "[TAB] закрыть / открыть пульт   •   Клик по дрону — камера";
+         String var23 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.tab_hint");
          var4.drawString(var5, var23, lx + (lw - var5.width(var23)) / 2, ly + lh - 12, Theme.map(-9404304));
       } catch (Throwable var21) {
          RC.log(var21);

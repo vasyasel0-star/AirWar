@@ -258,7 +258,7 @@ public final class JamClient {
                var6.fill(0, 0, var1.width, var1.height, Theme.map(-1872732064));
             }
 
-            String var14 = "[T] ТЕПЛОВИЗОР: " + (thermal ? "ВКЛ" : "ВЫКЛ");
+            String var14 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.thermal", net.minecraft.client.resources.language.I18n.get(thermal ? "screen.airwar.chuika.on" : "screen.airwar.chuika.off"));
             var6.drawString(var7.font, var14, (var1.width - var7.font.width(var14)) / 2, var1.height - 34, thermal ? -1 : Theme.map(-5592406));
             if (thermal) {
                var6.drawString(var7.font, "THERMAL  WHT", var1.width - 90, 10, -1);
@@ -324,9 +324,9 @@ public final class JamClient {
       boolean var5 = overButton(var1);
       var0.fill(var3 - 1, var4 - 1, var3 + 120 + 1, var4 + 20 + 1, Theme.map(-5592406));
       var0.fill(var3, var4, var3 + 120, var4 + 20, var5 ? Theme.map(-11918814) : Theme.map(-15329770));
-      String var6 = "[TAB]  Пульт: выбор дрона";
+      String var6 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.tab_pick");
       var0.drawString(var2.font, var6, (var1.width - var2.font.width(var6)) / 2, var4 - 14, Theme.map(-4210753));
-      String var7 = "ОТКЛЮЧИТЬ";
+      String var7 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.disconnect");
       var0.drawString(var2.font, var7, var3 + (120 - var2.font.width(var7)) / 2, var4 + 6, Theme.map(-986896));
    }
 }

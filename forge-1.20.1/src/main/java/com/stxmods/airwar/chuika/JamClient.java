@@ -267,7 +267,7 @@ public final class JamClient {
             if (thermal && !fxOk) {
                 guiGraphics.fill(0, 0, screen.width, screen.height, Theme.map(-1872732064));
             }
-            object = "[T] \u0422\u0415\u041f\u041b\u041e\u0412\u0418\u0417\u041e\u0420: " + (thermal ? "\u0412\u041a\u041b" : "\u0412\u042b\u041a\u041b");
+            object = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.thermal", new Object[]{net.minecraft.client.resources.language.I18n.get(thermal ? "screen.airwar.chuika.on" : "screen.airwar.chuika.off", new Object[0])});
             guiGraphics.drawString(minecraft.font, (String)object, (screen.width - minecraft.font.width((String)object)) / 2, screen.height - 34, thermal ? -1 : Theme.map(-5592406));
             if (thermal) {
                 guiGraphics.drawString(minecraft.font, "THERMAL  WHT", screen.width - 90, 10, -1);
@@ -327,9 +327,9 @@ public final class JamClient {
         boolean bl = JamClient.overButton(screen);
         guiGraphics.fill(n - 1, n2 - 1, n + 120 + 1, n2 + 20 + 1, Theme.map(-5592406));
         guiGraphics.fill(n, n2, n + 120, n2 + 20, bl ? Theme.map(-11918814) : Theme.map(-15329770));
-        String string = "[TAB]  \u041f\u0443\u043b\u044c\u0442: \u0432\u044b\u0431\u043e\u0440 \u0434\u0440\u043e\u043d\u0430";
+        String string = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.tab_pick", new Object[0]);
         guiGraphics.drawString(minecraft.font, string, (screen.width - minecraft.font.width(string)) / 2, n2 - 14, Theme.map(-4210753));
-        String string2 = "\u041e\u0422\u041a\u041b\u042e\u0427\u0418\u0422\u042c";
+        String string2 = net.minecraft.client.resources.language.I18n.get("screen.airwar.chuika.disconnect", new Object[0]);
         guiGraphics.drawString(minecraft.font, string2, n + (120 - minecraft.font.width(string2)) / 2, n2 + 6, Theme.map(-986896));
     }
 

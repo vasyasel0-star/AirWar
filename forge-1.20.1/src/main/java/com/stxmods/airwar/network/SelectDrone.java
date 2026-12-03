@@ -191,7 +191,7 @@ public final class SelectDrone {
                         SelectDrone.addFlight(itemStack, uUID2);
                     }
                     ModDataComponents.set(itemStack, SelectDrone.lf(), uUID);
-                    serverPlayer.displayClientMessage((Component)Component.literal((String)"\u0412\u044b\u0431\u0440\u0430\u043d \u0434\u0440\u043e\u043d \u0432 \u043f\u043e\u043b\u0451\u0442\u0435"), true);
+                    serverPlayer.displayClientMessage((Component)Component.translatable("msg.airwar.select.flying"), true);
                 }
             } else if (c == 'P' && SelectDrone.pad(serverLevel, blockPos = new BlockPos(Integer.parseInt((stringArray = string2.split(" "))[0]), Integer.parseInt(stringArray[1]), Integer.parseInt(stringArray[2])))) {
                 BlockPos blockPos3 = ModDataComponents.get(itemStack, SelectDrone.ld());
@@ -207,7 +207,7 @@ public final class SelectDrone {
                     ModDataComponents.remove(itemStack, SelectDrone.lf());
                 }
                 ModDataComponents.set(itemStack, SelectDrone.ld(), blockPos);
-                serverPlayer.displayClientMessage((Component)Component.literal((String)("\u0412\u044b\u0431\u0440\u0430\u043d \u0434\u0440\u043e\u043d \u043d\u0430 \u043f\u043b\u043e\u0449\u0430\u0434\u043a\u0435 " + stringArray[0] + " " + stringArray[1] + " " + stringArray[2])), true);
+                serverPlayer.displayClientMessage((Component)Component.translatable("msg.airwar.select.pad", new Object[]{stringArray[0] + " " + stringArray[1] + " " + stringArray[2]}), true);
             }
         }
         catch (Exception exception) {

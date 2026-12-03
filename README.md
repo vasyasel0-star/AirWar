@@ -22,3 +22,4 @@ See [NOTICE.md](NOTICE.md) for the full list of systems, models, drones and soun
 The Mojang EULA applies on top of the license: the mod may not be sold.
 
 Source code: this repository. Jars are built by GitHub Actions (Actions -> latest run -> Artifacts).
+File names: `AirWar-<version>-forge-1.20.1.jar` and `AirWar-<version>-neoforge-1.21.1.jar` (current version: 1.5.0).

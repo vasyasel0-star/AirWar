@@ -58,7 +58,7 @@ extends Screen {
     private int count = 0;
 
     public DronePickScreen(InteractionHand interactionHand) {
-        super((Component)Component.literal((String)"\u0412\u044b\u0431\u043e\u0440 \u0434\u0440\u043e\u043d\u0430"));
+        super((Component)Component.translatable("screen.airwar.pick.title"));
         this.hand = interactionHand;
     }
 
@@ -88,8 +88,8 @@ extends Screen {
         CompoundTag compoundTag = itemStack.getTag();
         for (UUID serializable2 : linkedHashSet) {
             string = compoundTag == null ? "" : compoundTag.getString("air_" + String.valueOf(serializable2));
-            MutableComponent mutableComponent = string.isEmpty() ? Component.literal((String)"\u0414\u0440\u043e\u043d") : Component.translatable((String)string);
-            arrayList.add(new Object[]{Component.literal((String)"").append((Component)mutableComponent).append((Component)Component.literal((String)"  - \u0432 \u043f\u043e\u043b\u0451\u0442\u0435")), "F" + String.valueOf(serializable2)});
+            MutableComponent mutableComponent = string.isEmpty() ? Component.translatable("screen.airwar.pick.drone") : Component.translatable((String)string);
+            arrayList.add(new Object[]{Component.literal((String)"").append((Component)mutableComponent).append((Component)Component.translatable("screen.airwar.pick.in_flight")), "F" + String.valueOf(serializable2)});
         }
         LinkedHashSet linkedHashSet2 = new LinkedHashSet();
         ArrayList<BlockPos> arrayList2 = new ArrayList<BlockPos>();
@@ -101,7 +101,7 @@ extends Screen {
         for (BlockPos blockPos : arrayList2) {
             String string2 = blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ();
             if (!linkedHashSet2.add(string2)) continue;
-            MutableComponent mutableComponent = Component.literal((String)"\u0414\u0440\u043e\u043d");
+            MutableComponent mutableComponent = Component.translatable("screen.airwar.pick.drone");
             try {
                 BlockEntity exception = Minecraft.getInstance().level.getBlockEntity(blockPos);
                 if (exception instanceof DroneBlockEntity) {
@@ -137,9 +137,9 @@ extends Screen {
         }
         n = n4 + Math.max(n5, 1) * 24 + 8;
         if (list.isEmpty()) {
-            this.addRenderableWidget(Button.builder((Component)Component.literal((String)"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043a\u0430\u0440\u0442\u0443"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
+            this.addRenderableWidget(Button.builder((Component)Component.translatable("screen.airwar.pick.open_map"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
         }
-        this.addRenderableWidget(Button.builder((Component)Component.literal((String)"\u0417\u0430\u043a\u0440\u044b\u0442\u044c"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
+        this.addRenderableWidget(Button.builder((Component)Component.translatable("screen.airwar.pick.close"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
     }
 
     @Override
@@ -167,9 +167,9 @@ extends Screen {
         }
         this.renderBackground(guiGraphics);
         super.render(guiGraphics, n, n2, f);
-        guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)"\u041a\u0430\u043a\u0438\u043c \u0434\u0440\u043e\u043d\u043e\u043c \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0442\u044c?"), this.width / 2, this.height / 2 - 68, -1);
+        guiGraphics.drawCenteredString(this.font, (Component)Component.translatable("screen.airwar.pick.question"), this.width / 2, this.height / 2 - 68, -1);
         if (list.isEmpty()) {
-            guiGraphics.drawCenteredString(this.font, (Component)Component.literal((String)"\u0423 \u0432\u0430\u0441 \u043d\u0435\u0442 \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0434\u0440\u043e\u043d\u043e\u0432"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
+            guiGraphics.drawCenteredString(this.font, (Component)Component.translatable("screen.airwar.pick.none"), this.width / 2, this.height / 2 - 48, Theme.map(-36752));
         }
     }
 
