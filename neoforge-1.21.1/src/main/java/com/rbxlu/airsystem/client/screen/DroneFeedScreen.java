@@ -498,17 +498,27 @@ public class DroneFeedScreen extends Screen {
       }
    }
 
+   private static final int[][] RETICLE = new int[][]{
+            // ring (small octagon, r=2)
+            {-1,-2},{0,-2},{1,-2},{-1,2},{0,2},{1,2},{-2,-1},{-2,0},{-2,1},{2,-1},{2,0},{2,1},
+            // side dots
+            {-5,0},{5,0},
+            // top / bottom ticks
+            {0,-5},{0,5}
+        };
+
+   /** small minimalist reticle: thin octagon ring, red centre dot, side dots and top/bottom ticks, with a soft shadow */
    private void renderReticle(GuiGraphics var1) {
       if (!JamClient.locked()) {
          int var2 = this.width / 2;
          int var3 = this.height / 2;
-         byte var4 = 6;
-         byte var5 = 10;
-         var1.fill(var2 - var4 - var5, var3, var2 - var4, var3 + 1, Theme.map(-1184275));
-         var1.fill(var2 + var4, var3, var2 + var4 + var5, var3 + 1, Theme.map(-1184275));
-         var1.fill(var2, var3 - var4 - var5, var2 + 1, var3 - var4, Theme.map(-1184275));
-         var1.fill(var2, var3 + var4, var2 + 1, var3 + var4 + var5, Theme.map(-1184275));
-         var1.fill(var2, var3, var2 + 1, var3 + 1, Theme.map(-43691));
+         for (int[] var6 : RETICLE) {
+            var1.fill(var2 + var6[0] + 1, var3 + var6[1] + 1, var2 + var6[0] + 2, var3 + var6[1] + 2, 0x66000000);
+         }
+         for (int[] var6 : RETICLE) {
+            var1.fill(var2 + var6[0], var3 + var6[1], var2 + var6[0] + 1, var3 + var6[1] + 1, Theme.map(-1184275));
+         }
+         var1.fill(var2, var3, var2 + 1, var3 + 1, Theme.map(-1184275));
       }
    }
 

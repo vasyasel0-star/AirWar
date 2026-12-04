@@ -829,9 +829,9 @@ public class DroneFlight {
         ++this.fallTicks;
         if (this.kind.isHeavy()) {
             // heavy UAV: slow lazy spiral and a gradual nose-down instead of a fast tumble
-            this.yaw += 0.5f + Math.min((float)this.fallTicks * 0.012f, 0.9f);
-            this.roll = (this.roll + 0.9f + Math.min((float)this.fallTicks * 0.012f, 1.1f)) % 360.0f;
-            this.pitch = DroneFlight.approach(this.pitch, 55.0f, 0.55f);
+            this.yaw += 0.2f + Math.min((float)this.fallTicks * 0.004f, 0.3f);
+            this.roll = (this.roll + 0.3f + Math.min((float)this.fallTicks * 0.005f, 0.5f)) % 360.0f;
+            this.pitch = DroneFlight.approach(this.pitch, 50.0f, 0.3f);
         } else {
             this.yaw += 3.0f + Math.min((float)this.fallTicks * 0.12f, 5.0f);
             this.roll = (this.roll + Spin.step(this)) % 360.0f;

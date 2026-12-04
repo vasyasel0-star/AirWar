@@ -440,19 +440,29 @@ extends Screen {
         guiGraphics.fill(n - 1, n2 - 8, n + 1, n2 + 1, Theme.map(-43691));
     }
 
+    private static final int[][] RETICLE = new int[][]{
+            // ring (small octagon, r=2)
+            {-1,-2},{0,-2},{1,-2},{-1,2},{0,2},{1,2},{-2,-1},{-2,0},{-2,1},{2,-1},{2,0},{2,1},
+            // side dots
+            {-5,0},{5,0},
+            // top / bottom ticks
+            {0,-5},{0,5}
+        };
+
+    /** small minimalist reticle: thin octagon ring, red centre dot, side dots and top/bottom ticks, with a soft shadow */
     private void renderReticle(GuiGraphics guiGraphics) {
         if (JamClient.locked()) {
             return;
         }
-        int n = this.width / 2;
-        int n2 = this.height / 2;
-        int n3 = 6;
-        int n4 = 10;
-        guiGraphics.fill(n - n3 - n4, n2, n - n3, n2 + 1, Theme.map(-1184275));
-        guiGraphics.fill(n + n3, n2, n + n3 + n4, n2 + 1, Theme.map(-1184275));
-        guiGraphics.fill(n, n2 - n3 - n4, n + 1, n2 - n3, Theme.map(-1184275));
-        guiGraphics.fill(n, n2 + n3, n + 1, n2 + n3 + n4, Theme.map(-1184275));
-        guiGraphics.fill(n, n2, n + 1, n2 + 1, Theme.map(-43691));
+        int cx = this.width / 2;
+        int cy = this.height / 2;
+        for (int[] p : RETICLE) {
+            guiGraphics.fill(cx + p[0] + 1, cy + p[1] + 1, cx + p[0] + 2, cy + p[1] + 2, 0x66000000);
+        }
+        for (int[] p : RETICLE) {
+            guiGraphics.fill(cx + p[0], cy + p[1], cx + p[0] + 1, cy + p[1] + 1, Theme.map(-1184275));
+        }
+        guiGraphics.fill(cx, cy, cx + 1, cy + 1, Theme.map(-1184275));
     }
 
     private static long lastStrikeKey;

@@ -161,7 +161,7 @@ public final class HqModels {
         CubeListBuilder cubeListBuilder2 = CubeListBuilder.create();
         HqModels.bx(cubeListBuilder2, 216, 101, -8.0f, -1.0f, 0.0f, 16.0f, 2.0f, 1.0f);
         HqModels.bx(cubeListBuilder2, 188, 101, -1.5f, -1.5f, -1.0f, 3.0f, 3.0f, 3.0f);
-        partDefinition.addOrReplaceChild("propeller", cubeListBuilder2, PartPose.offset((float)0.0f, (float)-13.5f, (float)22.0f));
+        partDefinition2.addOrReplaceChild("propeller", cubeListBuilder2, PartPose.offset((float)0.0f, (float)-10.5f, (float)22.0f)); // child of body (was root -> never spun)
         CubeListBuilder cubeListBuilder3 = CubeListBuilder.create();
         HqModels.bx(cubeListBuilder3, 176, 89, -21.0f, -0.5f, -4.5f, 24.0f, 1.0f, 9.0f);
         partDefinition.addOrReplaceChild("tail_r", cubeListBuilder3, PartPose.offsetAndRotation((float)18.0f, (float)-12.0f, (float)29.0f, (float)0.0f, (float)0.0f, (float)0.5235988f));
