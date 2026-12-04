@@ -22,6 +22,11 @@ public final class PalianytsiaModel {
    private static final int PLAIN_V = 60;
    private static final int DARK_U = 0;
    private static final int DARK_V = 64;
+   // dark-grey nozzle lip and the pure-black exhaust hole (patches painted into palianytsia.png)
+   private static final int LIP_U = 0;
+   private static final int LIP_V = 80;
+   private static final int HOLE_U = 0;
+   private static final int HOLE_V = 92;
 
    private PalianytsiaModel() {
    }
@@ -76,8 +81,10 @@ public final class PalianytsiaModel {
       kit.ring(body, 0.0F, 0.0F, 5.0F, 0.25F, R + 0.04F, 8, 0, 0);
       kit.ring(body, 0.0F, 0.0F, 11.0F, 0.25F, R + 0.04F, 8, 0, 0);
       // nozzle: dark rim + dark throat
-      kit.ring(body, 0.0F, 0.0F, 16.9F, 0.7F, 1.95F, 8, DARK_U, DARK_V);
+      kit.ring(body, 0.0F, 0.0F, 16.9F, 0.7F, 1.95F, 8, LIP_U, LIP_V);
       kit.ring(body, 0.0F, 0.0F, 17.5F, 0.6F, 1.5F, 8, DARK_U, DARK_V);
+      // small black circle in the centre of the nozzle: the exhaust hole
+      kit.ring(body, 0.0F, 0.0F, 17.6F, 0.54F, 0.95F, 8, HOLE_U, HOLE_V);
 
       for (int s = -1; s <= 1; s += 2) {
          CubeListBuilder wing = CubeListBuilder.create();

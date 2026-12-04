@@ -12,6 +12,27 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class NewUavModels {
+   private static final int NOSE_U = 196;
+   private static final int NOSE_V = 150;
+
+   /** Orion nose: long pointed ogive (tip slightly drooped), all-white radome with no dark tip. */
+   private static void orionNose(PartDefinition body) {
+      RoundKit kit = new RoundKit();
+      float tip = -45.0F;
+      float base = -35.0F;
+      float rBase = 3.85F;
+      int slices = 12;
+      float step = (base - tip) / (float)slices;
+      for (int i = 0; i < slices; i++) {
+         float z = tip + (float)i * step;
+         float t = ((float)i + 0.5F) / (float)slices;
+         double ogive = 1.0 - (1.0 - t) * (1.0 - t);
+         float r = rBase * (float)Math.pow(ogive, 0.85);
+         float cy = -7.0F + 1.5F * (float)Math.pow(1.0 - t, 1.5);
+         kit.ring(body, 0.0F, cy, z, step + 0.02F, r, 8, NOSE_U, NOSE_V);
+      }
+   }
+
    public static LayerDefinition createOrion() {
       MeshDefinition var0 = new MeshDefinition();
       PartDefinition var1 = var0.getRoot();
@@ -63,25 +84,17 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "propeller",
          CubeListBuilder.create()
-            .texOffs(80, 134)
-            .addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F)
+            .texOffs(80, 134).addBox(-1.1F, -1.1F, -0.8F, 2.2F, 2.2F, 1.6F)
             .texOffs(0, 0)
-            .addBox(-11.0F, -0.5F, -0.5F, 22.0F, 1.0F, 1.0F)
+            .addBox(-7.0F, -0.5F, -0.5F, 14.0F, 1.0F, 1.0F)
             .texOffs(48, 0)
-            .addBox(-0.5F, -11.0F, -0.5F, 1.0F, 22.0F, 1.0F),
+            .addBox(-0.5F, -7.0F, -0.5F, 1.0F, 14.0F, 1.0F),
          PartPose.offset(0.0F, -7.0F, 37.0F)
       );
       var2.addOrReplaceChild(
          "hull8_0",
          CubeListBuilder.create()
-            .texOffs(66, 0)
-            .addBox(-0.9F, -0.3728F, -44.0F, 1.8F, 0.7456F, 0.4F)
-            .texOffs(73, 0)
-            .addBox(-1.35F, -0.5592F, -43.6F, 2.7F, 1.1184F, 0.6F)
-            .texOffs(82, 0)
-            .addBox(-1.8F, -0.7456F, -43.0F, 3.6F, 1.4912F, 1.0F)
-            .texOffs(94, 0)
-            .addBox(-2.25F, -0.932F, -42.0F, 4.5F, 1.864F, 0.8F)
+            
             .texOffs(238, 7)
             .addBox(-2.2F, -0.9113F, 28.0F, 4.4F, 1.8225F, 2.0F)
             .texOffs(188, 8)
@@ -99,14 +112,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull8_1",
          CubeListBuilder.create()
-            .texOffs(66, 0)
-            .addBox(-0.9F, -0.3728F, -44.0F, 1.8F, 0.7456F, 0.4F)
-            .texOffs(73, 0)
-            .addBox(-1.35F, -0.5592F, -43.6F, 2.7F, 1.1184F, 0.6F)
-            .texOffs(82, 0)
-            .addBox(-1.8F, -0.7456F, -43.0F, 3.6F, 1.4912F, 1.0F)
-            .texOffs(94, 0)
-            .addBox(-2.25F, -0.932F, -42.0F, 4.5F, 1.864F, 0.8F)
+            
             .texOffs(238, 7)
             .addBox(-2.2F, -0.9113F, 28.0F, 4.4F, 1.8225F, 2.0F)
             .texOffs(188, 8)
@@ -124,14 +130,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull8_2",
          CubeListBuilder.create()
-            .texOffs(66, 0)
-            .addBox(-0.9F, -0.3728F, -44.0F, 1.8F, 0.7456F, 0.4F)
-            .texOffs(73, 0)
-            .addBox(-1.35F, -0.5592F, -43.6F, 2.7F, 1.1184F, 0.6F)
-            .texOffs(82, 0)
-            .addBox(-1.8F, -0.7456F, -43.0F, 3.6F, 1.4912F, 1.0F)
-            .texOffs(94, 0)
-            .addBox(-2.25F, -0.932F, -42.0F, 4.5F, 1.864F, 0.8F)
+            
             .texOffs(238, 7)
             .addBox(-2.2F, -0.9113F, 28.0F, 4.4F, 1.8225F, 2.0F)
             .texOffs(188, 8)
@@ -149,14 +148,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull8_3",
          CubeListBuilder.create()
-            .texOffs(66, 0)
-            .addBox(-0.9F, -0.3728F, -44.0F, 1.8F, 0.7456F, 0.4F)
-            .texOffs(73, 0)
-            .addBox(-1.35F, -0.5592F, -43.6F, 2.7F, 1.1184F, 0.6F)
-            .texOffs(82, 0)
-            .addBox(-1.8F, -0.7456F, -43.0F, 3.6F, 1.4912F, 1.0F)
-            .texOffs(94, 0)
-            .addBox(-2.25F, -0.932F, -42.0F, 4.5F, 1.864F, 0.8F)
+            
             .texOffs(238, 7)
             .addBox(-2.2F, -0.9113F, 28.0F, 4.4F, 1.8225F, 2.0F)
             .texOffs(188, 8)
@@ -174,16 +166,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_0",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -215,16 +198,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_1",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -256,16 +230,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_2",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -297,16 +262,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_3",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -338,16 +294,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_4",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -379,16 +326,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_5",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -420,16 +358,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_6",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -461,16 +390,7 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "hull16_7",
          CubeListBuilder.create()
-            .texOffs(107, 0)
-            .addBox(-2.6F, -0.5172F, -41.2F, 5.2F, 1.0343F, 1.0F)
-            .texOffs(122, 0)
-            .addBox(-2.9F, -0.5768F, -40.2F, 5.8F, 1.1537F, 1.2F)
-            .texOffs(139, 0)
-            .addBox(-3.2F, -0.6365F, -39.0F, 6.4F, 1.273F, 1.2F)
-            .texOffs(157, 0)
-            .addBox(-3.45F, -0.6862F, -37.8F, 6.9F, 1.3725F, 0.8F)
-            .texOffs(175, 0)
-            .addBox(-3.7F, -0.736F, -37.0F, 7.4F, 1.472F, 2.0F)
+            
             .texOffs(196, 0)
             .addBox(-3.85F, -0.7658F, -35.0F, 7.7F, 1.5316F, 4.0F)
             .texOffs(222, 0)
@@ -1359,6 +1279,7 @@ public class NewUavModels {
             .addBox(-0.8F, -0.3314F, 5.5F, 1.6F, 0.6627F, 0.5F),
          PartPose.offsetAndRotation(-29.5F, -5.3F, 0.0F, 0.0F, 0.0F, 2.3562F)
       );
+      NewUavModels.orionNose(var2);
       return WheelSwap.orion(var0, 256, 256);
    }
 
@@ -1400,7 +1321,7 @@ public class NewUavModels {
       );
       var2.addOrReplaceChild(
          "propeller",
-         CubeListBuilder.create().texOffs(18, 20).addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F).texOffs(0, 0).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F),
+         CubeListBuilder.create().texOffs(18, 20).addBox(-0.9F, -0.9F, -0.7F, 1.8F, 1.8F, 1.4F).texOffs(0, 0).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F),
          PartPose.offset(0.0F, -1.0F, 11.6F)
       );
       var2.addOrReplaceChild(
@@ -1816,7 +1737,7 @@ public class NewUavModels {
       );
       var2.addOrReplaceChild(
          "propeller",
-         CubeListBuilder.create().texOffs(112, 27).addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F).texOffs(0, 0).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F),
+         CubeListBuilder.create().texOffs(112, 27).addBox(-0.9F, -0.9F, -0.7F, 1.8F, 1.8F, 1.4F).texOffs(0, 0).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F),
          PartPose.offset(0.0F, -2.0F, 14.1F)
       );
       var2.addOrReplaceChild(
@@ -2287,12 +2208,10 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "propeller",
          CubeListBuilder.create()
-            .texOffs(64, 30)
-            .addBox(-5.5F, -0.5F, 0.0F, 11.0F, 1.0F, 1.0F)
+            .texOffs(64, 30).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 1.0F, 1.0F)
             .texOffs(88, 30)
             .addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F)
-            .texOffs(98, 30)
-            .addBox(-0.5F, -3.5F, 0.0F, 1.0F, 7.0F, 1.0F),
+            .texOffs(98, 30).addBox(-0.5F, -4.5F, 0.0F, 1.0F, 9.0F, 1.0F),
          PartPose.offsetAndRotation(0.0F, -3.0F, -16.5F, 0.0F, 0.0F, 0.0F)
       );
       return LayerDefinition.create(var0, 128, 128);
@@ -2359,12 +2278,10 @@ public class NewUavModels {
       var2.addOrReplaceChild(
          "propeller",
          CubeListBuilder.create()
-            .texOffs(0, 52)
-            .addBox(-6.5F, -0.5F, 0.0F, 13.0F, 1.0F, 1.0F)
+            .texOffs(0, 52).addBox(-5.25F, -0.5F, 0.0F, 10.5F, 1.0F, 1.0F)
             .texOffs(28, 52)
             .addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F)
-            .texOffs(38, 52)
-            .addBox(-0.5F, -4.0F, 0.0F, 1.0F, 8.0F, 1.0F),
+            .texOffs(38, 52).addBox(-0.5F, -5.25F, 0.0F, 1.0F, 10.5F, 1.0F),
          PartPose.offsetAndRotation(0.0F, -4.0F, -20.0F, 0.0F, 0.0F, 0.0F)
       );
       return LayerDefinition.create(var0, 128, 128);

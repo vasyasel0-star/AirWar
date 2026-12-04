@@ -17,6 +17,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 public final class RoundKit {
    private int count;
 
+   /** Per-slab depth stagger: stops the coplanar end faces of the crossing slabs from z-fighting (nose / tail artifacts). */
+   private static final float STAGGER = 0.006F;
+
    /** One round slice: apothem r, centre (cx, cy), from z to z+d, 2n facets. */
    public void ring(PartDefinition parent, float cx, float cy, float z, float d, float r, int n, int u, int v) {
       if (r < 0.12F) {
@@ -24,9 +27,10 @@ public final class RoundKit {
       }
       float w = (float)(2.0 * (double)r * Math.tan(Math.PI / (2.0 * (double)n))) + 0.03F;
       for (int i = 0; i < n; i++) {
+         float e = STAGGER * (float)i;
          parent.addOrReplaceChild(
             "k" + count++,
-            CubeListBuilder.create().texOffs(u, v).addBox(-w / 2.0F, -r, z, w, 2.0F * r, d),
+            CubeListBuilder.create().texOffs(u, v).addBox(-w / 2.0F, -r, z - e, w, 2.0F * r, d + 2.0F * e),
             PartPose.offsetAndRotation(cx, cy, 0.0F, 0.0F, 0.0F, (float)(Math.PI * (double)i / (double)n))
          );
       }
@@ -38,16 +42,18 @@ public final class RoundKit {
       if (bv < 0 || r < 0.5F) {
          return;
       }
-      float ro = r + 0.04F;
+      float ro = r + 0.09F;
       float ws = (float)(2.0 * (double)ro * Math.tan(Math.PI / (2.0 * (double)n))) + 0.03F;
       for (int k = 0; k < 2 * n; k++) {
          double phi = Math.PI * (double)k / (double)n;
          if (Math.cos(phi) > -0.5) {
             continue;
          }
+         float e = STAGGER * (float)(k % n);
+         // overlay is inset from the slab ends so its end faces never share a plane with the hull slab
          parent.addOrReplaceChild(
             "b" + count++,
-            CubeListBuilder.create().texOffs(bu, bv).addBox(-ws / 2.0F, -ro, z, ws, 0.5F, d),
+            CubeListBuilder.create().texOffs(bu, bv).addBox(-ws / 2.0F, -ro, z - e + 0.03F, ws, 0.5F, Math.max(0.05F, d + 2.0F * e - 0.06F)),
             PartPose.offsetAndRotation(cx, cy, 0.0F, 0.0F, 0.0F, (float)phi)
          );
       }

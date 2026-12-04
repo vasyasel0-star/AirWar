@@ -28,7 +28,7 @@ public enum DroneKind {
     LANCET_1("lancet_1", Role.KAMIKAZE, 1.1f, 1.0f, 1.3f, 0.06f, 180, 3, 3.0f, false, 18, EngineSound.ELECTRIC, 5135172),
     LANCET_3("lancet_3", Role.KAMIKAZE, 1.6f, 1.4f, 1.4f, 0.058f, 200, 3, 4.0f, true, 24, EngineSound.ELECTRIC, 4476988),
     KUB_BLA("kub_bla", Role.KAMIKAZE, 1.3f, 1.5f, 1.25f, 0.055f, 180, 3, 3.5f, false, 20, EngineSound.ELECTRIC, 5922642),
-    ORION("orion", Role.STRIKE, 5.0f, 8.0f, 1.1f, 0.035f, 300, 4, 0.0f, false, 0, EngineSound.PISTON, 11580580),
+    ORION("orion", Role.STRIKE, 5.3f, 8.5f, 1.1f, 0.035f, 300, 4, 0.0f, false, 0, EngineSound.PISTON, 11580580),
     S_70("s_70", Role.STRIKE, 7.0f, 9.0f, 2.8f, 0.025f, 320, 5, 0.0f, false, 0, EngineSound.JET, 3027512),
     LELEKA_100("leleka_100", Role.RECON, 1.6f, 2.0f, 0.95f, 0.055f, 220, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 12633268),
     SHARK("shark", Role.RECON, 2.2f, 3.0f, 1.05f, 0.05f, 260, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 0xA6AA9A),

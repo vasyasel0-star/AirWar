@@ -182,9 +182,9 @@ public final class Shahed129Model {
       gearLeg(body, "gear-1", -5.2F, 0.4F);
 
       CubeListBuilder prop = CubeListBuilder.create()
-         .texOffs(0, DARK_V).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F)
-         .texOffs(0, 40).addBox(-18.0F, -1.4F, 0.0F, 36.0F, 2.8F, 0.8F)
-         .texOffs(0, 70).addBox(-1.4F, -18.0F, 0.2F, 2.8F, 36.0F, 0.8F);
+         .texOffs(0, DARK_V).addBox(-1.6F, -1.6F, -2.0F, 3.2F, 3.2F, 4.0F)
+         .texOffs(0, 40).addBox(-12.5F, -1.2F, 0.0F, 25.0F, 2.4F, 0.8F)
+         .texOffs(0, 70).addBox(-1.2F, -12.5F, 0.2F, 2.4F, 25.0F, 0.8F);
       PartDefinition pp = body.addOrReplaceChild("propeller", prop, PartPose.offset(0.0F, -20.0F, 72.8F));
       kit.run(pp, 1.6F, 4.4F, 0.8F, z -> 1.8 * Math.sqrt(Math.max(0.0, 1.0 - Math.pow((z - 1.6) / 2.8, 2.0))), z -> 0.0, 4, 0, DARK_V);
 

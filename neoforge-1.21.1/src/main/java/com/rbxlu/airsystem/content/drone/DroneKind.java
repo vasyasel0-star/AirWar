@@ -22,7 +22,7 @@ public enum DroneKind {
    LANCET_1("lancet_1", DroneKind.Role.KAMIKAZE, 1.1F, 1.0F, 1.3F, 0.06F, 180, 3, 3.0F, false, 18, DroneKind.EngineSound.ELECTRIC, 5135172),
    LANCET_3("lancet_3", DroneKind.Role.KAMIKAZE, 1.6F, 1.4F, 1.4F, 0.058F, 200, 3, 4.0F, true, 24, DroneKind.EngineSound.ELECTRIC, 4476988),
    KUB_BLA("kub_bla", DroneKind.Role.KAMIKAZE, 1.3F, 1.5F, 1.25F, 0.055F, 180, 3, 3.5F, false, 20, DroneKind.EngineSound.ELECTRIC, 5922642),
-   ORION("orion", DroneKind.Role.STRIKE, 5.0F, 8.0F, 1.1F, 0.035F, 300, 4, 0.0F, false, 0, DroneKind.EngineSound.PISTON, 11580580),
+   ORION("orion", DroneKind.Role.STRIKE, 5.3F, 8.5F, 1.1F, 0.035F, 300, 4, 0.0F, false, 0, DroneKind.EngineSound.PISTON, 11580580),
    S_70("s_70", DroneKind.Role.STRIKE, 7.0F, 9.0F, 2.8F, 0.025F, 320, 5, 0.0F, false, 0, DroneKind.EngineSound.JET, 3027512),
    LELEKA_100("leleka_100", DroneKind.Role.RECON, 1.6F, 2.0F, 0.95F, 0.055F, 220, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 12633268),
    SHARK("shark", DroneKind.Role.RECON, 2.2F, 3.0F, 1.05F, 0.05F, 260, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 10922650),

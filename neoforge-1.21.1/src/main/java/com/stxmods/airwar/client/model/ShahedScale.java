@@ -21,6 +21,9 @@ public final class ShahedScale {
             return 0.915F;
          case "shahed_238":
             return 0.92F;
+         case "orion": {
+             return 1.25f;
+         }
          case "vampire":
             return 1.55f;
          default:
