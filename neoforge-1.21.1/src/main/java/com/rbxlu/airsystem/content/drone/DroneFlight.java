@@ -783,9 +783,16 @@ public class DroneFlight {
    private void tickFalling(ServerLevel var1) {
       double var2 = Tweaks.decay(this.glideDecay);
       this.fallTicks++;
-      this.yaw = this.yaw + 3.0F + Math.min((float)this.fallTicks * 0.12F, 5.0F);
-      this.roll = (this.roll + Spin.step(this)) % 360.0F;
-      this.pitch = approach(this.pitch, 60.0F, 1.8F);
+      if (this.kind.isHeavy()) {
+         // heavy UAV: slow lazy spiral and a gradual nose-down instead of a fast tumble
+         this.yaw = this.yaw + 0.5F + Math.min((float)this.fallTicks * 0.012F, 0.9F);
+         this.roll = (this.roll + 0.9F + Math.min((float)this.fallTicks * 0.012F, 1.1F)) % 360.0F;
+         this.pitch = approach(this.pitch, 55.0F, 0.55F);
+      } else {
+         this.yaw = this.yaw + 3.0F + Math.min((float)this.fallTicks * 0.12F, 5.0F);
+         this.roll = (this.roll + Spin.step(this)) % 360.0F;
+         this.pitch = approach(this.pitch, 60.0F, 1.8F);
+      }
       this.velocity = this.velocity.multiply(var2, 0.0, var2).add(0.0, Tweaks.sinkAt(this.glideK, this.fallTicks), 0.0);
       this.move(var1, this.velocity);
    }

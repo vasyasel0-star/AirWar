@@ -114,8 +114,13 @@ public enum DroneKind {
         return this.ceiling;
     }
 
+    /** large UAVs: 15 hits to shoot down and a slow, heavy fall animation */
+    public boolean isHeavy() {
+        return this == ORION || this == SHAHED_129 || this == S_70 || this == BAYRAKTAR_TB2 || this == LIUTYI;
+    }
+
     public int getCoreHits() {
-        return 9 - (this.isMultirotor() ? 7 : 0);
+        return this.isMultirotor() ? 2 : (this.isHeavy() ? 15 : 9);
     }
 
     public float getWarheadPower() {

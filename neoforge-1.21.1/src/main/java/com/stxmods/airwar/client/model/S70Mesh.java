@@ -25,7 +25,7 @@ public final class S70Mesh {
 
     /** solid grey-blue patch painted into s_70.png (UV 0..230 x 108..215 was empty) - used for the whole underside */
     private static final int BOT_U = 2, BOT_V = 110;
-    private static final float TIP_X0 = 4.1f, TIP_X1 = 8.6f, TIP_Z = 59.0f;
+    private static final float TIP_X0 = 4.1f, TIP_X1 = 10.5f, TIP_Z = 59.0f;
 
     private static final float WING_MID_Y = -2.5f;
     private static final float WING_STEP = 0.5f;
@@ -120,6 +120,12 @@ public final class S70Mesh {
     }
 
     private static float wingThickness(float ax) {
+        if (ax < TIP_X1) {
+            return 3.0f; // thicker wing-plane tips beside the nozzle (bottom flush with the fuselage)
+        }
+        if (ax < TIP_X1 + 3.0f) {
+            return lerp(3.0f, 2.0f, (ax - TIP_X1) / 3.0f);
+        }
         return ax <= 14.0f ? 2.0f : lerp(2.0f, 0.85f, clamp01((ax - 14.0f) / (WING_HALF_SPAN - 14.0f)));
     }
 
@@ -177,7 +183,9 @@ public final class S70Mesh {
 
     private static void fuselage(CubeListBuilder b) {
         for (float[] r : NOSE) {
-            b.texOffs((int) r[0], (int) r[1]).addBox(r[2], r[3], r[4], r[5], r[6], r[7]);
+            // the two front loft rows used to sample the old black intake paint: use the solid grey-blue patch instead
+            boolean front = r[4] >= -29.6f && r[4] <= -27.9f;
+            b.texOffs(front ? BOT_U : (int) r[0], front ? BOT_V : (int) r[1]).addBox(r[2], r[3], r[4], r[5], r[6], r[7]);
             sole(b, r[2], r[5], r[3] + r[6], r[4], r[4] + r[7]);
         }
         // front ramp + recessed trapezoid intake (z -26 .. -14)
@@ -196,7 +204,7 @@ public final class S70Mesh {
                 planar(b, -ht, ht - pocket, topT, -1.0f, zA, zB);
                 planar(b, pocket, ht - pocket, topT, -1.0f, zA, zB);
                 // grey ramp floor rising to the surface at the front; only the throat stays black
-                float fy = lerp(-6.7f, -4.0f, clamp01((zc + 25.0f) / 11.0f));
+                float fy = lerp(-5.0f, -4.0f, clamp01((zc + 25.0f) / 11.0f)); // starts flush with the nose surface (-5.0 at z=-25)
                 patch(b, GRY_U, GRY_V, -pocket, fy, zA, 2.0f * pocket, -1.0f - fy, step + 0.005f);
             }
             planar(b, -hw, hw - ht, topW, -1.0f, zA, zB);
