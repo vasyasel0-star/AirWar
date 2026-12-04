@@ -131,7 +131,7 @@ public final class FeedCamFix {
                 if (f13 > 1.6f) {
                     f2 += 330.0f * (f13 - 1.6f);
                 }
-                f12 = ((clientDrone.netId() & 1) == 0 ? 1.0f : -1.0f) * f2;
+                f12 = ((clientDrone.netId() & 1) == 0 ? 1.0f : -1.0f) * f2 * com.stxmods.airwar.util.FallTune.clientSpin(clientDrone.kind());
             } else {
                 st.fall = 0L;
             }

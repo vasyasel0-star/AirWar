@@ -14,6 +14,8 @@ import com.stxmods.airwar.client.model.FpvModels;
 import com.stxmods.airwar.client.model.FuseUV;
 import com.stxmods.airwar.client.model.GarpiyaModel;
 import com.stxmods.airwar.client.model.GeranModels;
+import com.stxmods.airwar.client.model.Shahed101Model;
+import com.stxmods.airwar.client.model.Shahed107Model;
 import com.stxmods.airwar.client.model.HqModels;
 import com.stxmods.airwar.client.model.LiutyiMesh;
 import com.stxmods.airwar.client.model.NewUavModels;
@@ -2989,8 +2991,8 @@ public final class DroneLayers {
             case LIUTYI -> createLiutyi();
             case UJ_22 -> createUj22();
             case RAM_II -> createRamIi();
-            case SHAHED_101 -> createGeran2();
-            case SHAHED_107 -> createGeran2();
+            case SHAHED_101 -> Shahed101Model.create();
+            case SHAHED_107 -> Shahed107Model.create();
             case SHAHED_129 -> NewUavModels.createShahed129();
             case BAYRAKTAR_TB2 -> createBayraktarTb2();
             case BOBER -> createBober();
@@ -3043,7 +3045,7 @@ public final class DroneLayers {
          case UJ_22 -> new Vector3f(0.0F, -5.2F, -30.5F);
          case RAM_II -> new Vector3f(0.0F, 1.5F, -14.5F);
          case SHAHED_101 -> new Vector3f(0.0F, 6.5F, -26.0F);
-         case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -23.0F);
+         case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -20.0F);
          case SHAHED_129 -> new Vector3f(0.0F, 23.5F, -73.5F);
          case BAYRAKTAR_TB2 -> new Vector3f(0.0F, 3.5F, -46.0F);
          case BOBER -> new Vector3f(0.0F, 1.0F, -12.0F);

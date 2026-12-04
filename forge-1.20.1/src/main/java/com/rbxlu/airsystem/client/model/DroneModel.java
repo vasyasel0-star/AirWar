@@ -18,6 +18,7 @@ package com.rbxlu.airsystem.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stxmods.airwar.client.model.AxialSpin;
+import com.stxmods.airwar.client.model.MeshModel;
 import com.stxmods.airwar.client.model.ShahedScale;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.drone.DroneState;
@@ -31,6 +32,8 @@ public class DroneModel {
     private final ModelPart rotor;
     private final ModelPart[] rotors;
     private float scale = 1.0f;
+    private MeshModel mesh;
+    private float spinRad;
 
     public DroneModel(ModelPart modelPart) {
         this.root = modelPart;
@@ -53,6 +56,7 @@ public class DroneModel {
 
     public void setup(DroneState droneState, boolean bl, float f, float f2) {
         float f3 = f * ((float)Math.PI / 180);
+        this.spinRad = f3;
         if (this.propeller != null) {
             this.propeller.zRot = f3;
         }
@@ -78,12 +82,18 @@ public class DroneModel {
         poseStack.pushPose();
         float f = this.scale;
         poseStack.scale(f, f, f);
-        this.root.render(poseStack, vertexConsumer, n, n2, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (this.mesh != null) {
+            this.body.translateAndRotate(poseStack);
+            this.mesh.render(poseStack, vertexConsumer, n, n2, this.spinRad);
+        } else {
+            this.root.render(poseStack, vertexConsumer, n, n2, 1.0f, 1.0f, 1.0f, 1.0f);
+        }
         poseStack.popPose();
     }
 
     public DroneModel(ModelPart modelPart, DroneKind droneKind) {
         this(modelPart);
+        this.mesh = MeshModel.forKind(droneKind);
         float f = ShahedScale.of(droneKind.getId());
         if (droneKind == DroneKind.STRIZH) {
             f = f * 0.7f;

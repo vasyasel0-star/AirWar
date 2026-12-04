@@ -128,7 +128,7 @@ public final class FeedCamFix {
                   var25 += 330.0F * (var23 - 1.6F);
                }
 
-               var22 = ((var0.netId() & 1) == 0 ? 1.0F : -1.0F) * var25;
+               var22 = ((var0.netId() & 1) == 0 ? 1.0F : -1.0F) * var25 * com.stxmods.airwar.util.FallTune.clientSpin(var0.kind());
             } else {
                var2.fall = 0L;
             }

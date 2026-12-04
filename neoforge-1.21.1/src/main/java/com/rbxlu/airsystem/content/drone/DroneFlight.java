@@ -23,6 +23,7 @@ import com.stxmods.airwar.util.FlightAssist;
 import com.rbxlu.airsystem.util.ImpactEffects;
 import com.stxmods.airwar.util.KeyboardAcro;
 import com.stxmods.airwar.util.Lift;
+import com.stxmods.airwar.util.FallTune;
 import com.stxmods.airwar.util.Tweaks;
 import com.stxmods.airwar.util.WAssist;
 import java.util.UUID;
@@ -786,11 +787,11 @@ public class DroneFlight {
       if (this.kind.isHeavy()) {
          // heavy UAV: slow lazy spiral and a gradual nose-down instead of a fast tumble
          this.yaw = this.yaw + 0.2F + Math.min((float)this.fallTicks * 0.004F, 0.3F);
-         this.roll = (this.roll + 0.3F + Math.min((float)this.fallTicks * 0.005F, 0.5F)) % 360.0F;
+         this.roll = (this.roll + FallTune.heavyRoll(this.fallTicks)) % 360.0F;
          this.pitch = approach(this.pitch, 50.0F, 0.3F);
       } else {
          this.yaw = this.yaw + 3.0F + Math.min((float)this.fallTicks * 0.12F, 5.0F);
-         this.roll = (this.roll + Spin.step(this)) % 360.0F;
+         this.roll = (this.roll + (FallTune.isLight(this.kind) ? FallTune.LIGHT_ROLL : Spin.step(this))) % 360.0F;
          this.pitch = approach(this.pitch, 60.0F, 1.8F);
       }
       this.velocity = this.velocity.multiply(var2, 0.0, var2).add(0.0, Tweaks.sinkAt(this.glideK, this.fallTicks), 0.0);
@@ -995,7 +996,7 @@ public class DroneFlight {
          this.state = DroneState.FALLING;
          this.fallTicks = 0;
          this.glideDecay = Tweaks.glideDecay(this.velocity.x, this.velocity.z);
-         this.glideK = Tweaks.sinkK(
+         this.glideK = FallTune.sinkMul(this.kind) * Tweaks.sinkK(
             this.position.y
                - terrainUnder(
                   var1,

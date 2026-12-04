@@ -1,0 +1,132 @@
+/*
+ * AirWar
+ * Copyright (C) 2026 stx-mods
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package com.stxmods.airwar.client.model;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.rbxlu.airsystem.content.drone.DroneKind;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * Triangle-mesh model for a drone (the vanilla ModelPart can only draw boxes).
+ * The mesh lives in assets/airwar/meshes/NAME.mesh (see tools/build_mesh.py for the format).
+ * Coordinates are in model space: 16 px = 1 block, +y is down, the nose looks to -z.
+ * Triangles from {@code propStart} on form the propeller; it is rotated around the z axis through (0, 0).
+ */
+public final class MeshModel {
+   private static MeshModel shahed107;
+   private final ResourceLocation file;
+   private boolean tried;
+   private boolean ok;
+   private int tris;
+   private int propStart;
+   private float[] pos;
+   private byte[] nrm;
+   private float[] uv;
+   private int[] idx;
+
+   private MeshModel(ResourceLocation file) {
+      this.file = file;
+   }
+
+   /** Mesh model of the drone kind, or null when the kind still uses the box model. */
+   public static MeshModel forKind(DroneKind kind) {
+      if (kind == DroneKind.SHAHED_107) {
+         if (shahed107 == null) {
+            shahed107 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/shahed_107.mesh"));
+         }
+
+         return shahed107;
+      }
+
+      return null;
+   }
+
+   private void load() {
+      this.tried = true;
+
+      try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(this.file).orElseThrow().open()) {
+         ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+         if (b.getInt() != 0x48534D41) {
+            throw new IllegalStateException("bad magic");
+         }
+
+         int nv = b.getInt();
+         this.tris = b.getInt();
+         this.propStart = b.getInt();
+         b.getFloat();
+         b.getFloat();
+         this.pos = new float[nv * 3];
+         for (int i = 0; i < this.pos.length; i++) {
+            this.pos[i] = b.getFloat();
+         }
+
+         this.nrm = new byte[nv * 3];
+         b.get(this.nrm);
+         this.uv = new float[nv * 2];
+         for (int i = 0; i < this.uv.length; i++) {
+            this.uv[i] = b.getFloat();
+         }
+
+         this.idx = new int[this.tris * 3];
+         for (int i = 0; i < this.idx.length; i++) {
+            this.idx[i] = b.getShort() & 0xFFFF;
+         }
+
+         this.ok = true;
+      } catch (Throwable t) {
+         System.err.println("[AirWar] cannot load mesh " + this.file + ": " + t);
+      }
+   }
+
+   public void render(PoseStack ps, VertexConsumer vc, int light, int overlay, int color, float propRad) {
+      if (!this.tried) {
+         this.load();
+      }
+
+      if (!this.ok) {
+         return;
+      }
+
+      PoseStack.Pose pose = ps.last();
+      float cs = (float)Math.cos(propRad);
+      float sn = (float)Math.sin(propRad);
+
+      for (int t = 0; t < this.tris; t++) {
+         boolean prop = t >= this.propStart;
+         for (int k = 0; k < 4; k++) {
+            int v = this.idx[t * 3 + (k < 3 ? k : 2)];
+            float x = this.pos[v * 3];
+            float y = this.pos[v * 3 + 1];
+            float z = this.pos[v * 3 + 2];
+            float nx = this.nrm[v * 3] / 127.0F;
+            float ny = this.nrm[v * 3 + 1] / 127.0F;
+            float nz = this.nrm[v * 3 + 2] / 127.0F;
+            if (prop) {
+               float rx = x * cs - y * sn;
+               float ry = x * sn + y * cs;
+               x = rx;
+               y = ry;
+               float rnx = nx * cs - ny * sn;
+               float rny = nx * sn + ny * cs;
+               nx = rnx;
+               ny = rny;
+            }
+
+            vc.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F)
+               .setColor(color)
+               .setUv(this.uv[v * 2], this.uv[v * 2 + 1])
+               .setOverlay(overlay)
+               .setLight(light)
+               .setNormal(pose, nx, ny, nz);
+         }
+      }
+   }
+}

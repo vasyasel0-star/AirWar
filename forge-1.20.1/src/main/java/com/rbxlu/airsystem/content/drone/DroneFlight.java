@@ -67,6 +67,7 @@ import com.rbxlu.airsystem.util.ImpactEffects;
 import com.stxmods.airwar.util.KeyboardAcro;
 import com.stxmods.airwar.util.AcroNet;
 import com.stxmods.airwar.util.Lift;
+import com.stxmods.airwar.util.FallTune;
 import com.stxmods.airwar.util.Tweaks;
 import com.stxmods.airwar.util.WAssist;
 import java.util.UUID;
@@ -830,11 +831,11 @@ public class DroneFlight {
         if (this.kind.isHeavy()) {
             // heavy UAV: slow lazy spiral and a gradual nose-down instead of a fast tumble
             this.yaw += 0.2f + Math.min((float)this.fallTicks * 0.004f, 0.3f);
-            this.roll = (this.roll + 0.3f + Math.min((float)this.fallTicks * 0.005f, 0.5f)) % 360.0f;
+            this.roll = (this.roll + FallTune.heavyRoll(this.fallTicks)) % 360.0f;
             this.pitch = DroneFlight.approach(this.pitch, 50.0f, 0.3f);
         } else {
             this.yaw += 3.0f + Math.min((float)this.fallTicks * 0.12f, 5.0f);
-            this.roll = (this.roll + Spin.step(this)) % 360.0f;
+            this.roll = (this.roll + (FallTune.isLight(this.kind) ? FallTune.LIGHT_ROLL : Spin.step(this))) % 360.0f;
             this.pitch = DroneFlight.approach(this.pitch, 60.0f, 1.8f);
         }
         this.velocity = this.velocity.multiply(d, 0.0, d).add(0.0, Tweaks.sinkAt(this.glideK, this.fallTicks), 0.0);
@@ -1031,7 +1032,7 @@ public class DroneFlight {
         this.state = DroneState.FALLING;
         this.fallTicks = 0;
         this.glideDecay = Tweaks.glideDecay(this.velocity.x, this.velocity.z);
-        this.glideK = Tweaks.sinkK(this.position.y - DroneFlight.terrainUnder(serverLevel, new Vec3(this.position.x + Tweaks.aheadX(this.velocity.x, this.velocity.z), this.position.y, this.position.z + Tweaks.aheadZ(this.velocity.x, this.velocity.z))), this.velocity.x, this.velocity.z);
+        this.glideK = FallTune.sinkMul(this.kind) * Tweaks.sinkK(this.position.y - DroneFlight.terrainUnder(serverLevel, new Vec3(this.position.x + Tweaks.aheadX(this.velocity.x, this.velocity.z), this.position.y, this.position.z + Tweaks.aheadZ(this.velocity.x, this.velocity.z))), this.velocity.x, this.velocity.z);
         serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.ENGINE_FAILURE.get(), SoundSource.NEUTRAL, 5.0f, 1.0f);
     }
 

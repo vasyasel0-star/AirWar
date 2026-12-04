@@ -15,7 +15,7 @@ public final class ShahedScale {
     public static float of(String string) {
         switch (string) {
             case "shahed_107": {
-                return 0.57f;
+                return 1.0f; // own mesh model, baked at final size (tools/build_mesh.py)
             }
             case "shahed_101": {
                 return 0.688f;
