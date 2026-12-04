@@ -26,6 +26,11 @@ import org.joml.Vector4f;
  */
 public final class MeshModel {
     private static MeshModel shahed107;
+   private static MeshModel fpvScout;
+   /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
+   private int[] rotEnd;
+   private float[] rotCx;
+   private float[] rotCz;
     private final ResourceLocation file;
     private boolean tried;
     private boolean ok;
@@ -48,6 +53,13 @@ public final class MeshModel {
             }
             return shahed107;
         }
+        if (kind == DroneKind.FPV_SCOUT) {
+            if (fpvScout == null) {
+                fpvScout = new MeshModel(new ResourceLocation("airwar", "meshes/fpv_scout.mesh"));
+            }
+            return fpvScout;
+        }
+
         return null;
     }
 
@@ -55,14 +67,35 @@ public final class MeshModel {
         this.tried = true;
         try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(this.file).orElseThrow().open();){
             ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
-            if (b.getInt() != 0x48534D41) {
-                throw new IllegalStateException("bad magic");
+            int magic = b.getInt();
+            if (magic != 0x48534D41 && magic != 0x32534D41) {
+               throw new IllegalStateException("bad magic");
             }
+
             int nv = b.getInt();
             this.tris = b.getInt();
             this.propStart = b.getInt();
-            b.getFloat();
-            b.getFloat();
+            if (magic == 0x32534D41) {
+               this.rotEnd = new int[4];
+               int acc = this.propStart;
+               for (int i = 0; i < 4; i++) {
+                  acc += b.getInt();
+                  this.rotEnd[i] = acc;
+               }
+
+               this.rotCx = new float[4];
+               this.rotCz = new float[4];
+               for (int i = 0; i < 4; i++) {
+                  this.rotCx[i] = b.getFloat();
+               }
+
+               for (int i = 0; i < 4; i++) {
+                  this.rotCz[i] = b.getFloat();
+               }
+            } else {
+               b.getFloat();
+               b.getFloat();
+            }
             this.pos = new float[nv * 3];
             for (int i = 0; i < this.pos.length; ++i) {
                 this.pos[i] = b.getFloat();
@@ -100,6 +133,19 @@ public final class MeshModel {
         float sn = (float)Math.sin(propRad);
         for (int t = 0; t < this.tris; ++t) {
             boolean prop = t >= this.propStart;
+         int grp = 0;
+         float gcs = cs;
+         float gsn = sn;
+         if (prop && this.rotEnd != null) {
+            while (grp < 3 && t >= this.rotEnd[grp]) {
+               grp++;
+            }
+
+            if ((grp & 1) != 0) {
+               gsn = -sn;
+            }
+         }
+
             for (int k = 0; k < 4; ++k) {
                 int v = this.idx[t * 3 + (k < 3 ? k : 2)];
                 float x = this.pos[v * 3];
@@ -108,7 +154,15 @@ public final class MeshModel {
                 float nx = (float)this.nrm[v * 3] / 127.0f;
                 float ny = (float)this.nrm[v * 3 + 1] / 127.0f;
                 float nz = (float)this.nrm[v * 3 + 2] / 127.0f;
-                if (prop) {
+                if (prop && this.rotEnd != null) {
+               float dx = x - this.rotCx[grp];
+               float dz = z - this.rotCz[grp];
+               x = this.rotCx[grp] + dx * gcs - dz * gsn;
+               z = this.rotCz[grp] + dx * gsn + dz * gcs;
+               float rnx = nx * gcs - nz * gsn;
+               nz = nx * gsn + nz * gcs;
+               nx = rnx;
+            } else if (prop) {
                     float rx = x * cs - y * sn;
                     float ry = x * sn + y * cs;
                     x = rx;

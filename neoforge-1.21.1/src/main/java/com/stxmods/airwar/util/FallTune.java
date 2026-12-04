@@ -18,16 +18,18 @@ import com.rbxlu.airsystem.content.drone.DroneKind;
  */
 public final class FallTune {
    /** Light UAV: how long the glide takes compared to the old one (0.6 = 40% shorter). */
-   public static final double LIGHT_FALL_TIME = 0.6;
+   /** Heavy UAV: glide duration multiplier (1.35 = 35% longer = slower sink). */
+   public static final double HEAVY_FALL_TIME = 1.35;
+   public static final double LIGHT_FALL_TIME = 1.0;
    /** Light UAV: roll step, degrees per tick (was 4.0). */
-   public static final float LIGHT_ROLL = 5.5F;
+   public static final float LIGHT_ROLL = 5.0F;
    /** Heavy UAV: roll step at the start / extra gained over time, degrees per tick (was 0.3 .. 0.8). */
-   public static final float HEAVY_ROLL_START = 3.0F;
-   public static final float HEAVY_ROLL_GAIN = 0.06F;
-   public static final float HEAVY_ROLL_MAX_EXTRA = 4.0F;
+   public static final float HEAVY_ROLL_START = 0.25F;
+   public static final float HEAVY_ROLL_GAIN = 0.003F;
+   public static final float HEAVY_ROLL_MAX_EXTRA = 0.35F;
    /** Client-side extra spin (FeedCamFix) multiplier. */
-   public static final float LIGHT_CLIENT_SPIN = 1.25F;
-   public static final float HEAVY_CLIENT_SPIN = 1.4F;
+   public static final float LIGHT_CLIENT_SPIN = 1.15F;
+   public static final float HEAVY_CLIENT_SPIN = 0.10F;
 
    private FallTune() {
    }
@@ -38,6 +40,10 @@ public final class FallTune {
 
    /** Multiplier for the sink coefficient (Tweaks.sinkK). Time ~ 1/sqrt(k). */
    public static double sinkMul(DroneKind kind) {
+      if (kind != null && kind.isHeavy()) {
+         return 1.0 / (HEAVY_FALL_TIME * HEAVY_FALL_TIME);
+      }
+
       return isLight(kind) ? 1.0 / (LIGHT_FALL_TIME * LIGHT_FALL_TIME) : 1.0;
    }
 

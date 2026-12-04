@@ -150,3 +150,10 @@
 * Шахед-101: собственный класс `Shahed101Model` (геометрия пока от Geran-2).
 * `tools/build_mesh.py` собирает меш из FBX. Не публикуйте `tools/shahed107_source/`, пока не ясна лицензия модели.
 * Не собиралось и не запускалось в игре - проверить сборку.
+
+## Fall tuning / models / size
+- FallTune: heavy UAV (Orion, Shahed-129, S-70, TB2, Liutyi) now fall slower (glide x1.35) and roll very slowly (0.25..0.6 deg/tick, client spin x0.10).
+  Shaheds / light UAV: glide back to legacy speed, roll a bit faster (5.0 deg/tick, client spin x1.15).
+- FPV_SCOUT: new DJI Mavic 3 mesh (assets/airwar/meshes/fpv_scout.mesh, 4 spinning rotors) + 1024px palette texture.
+- Shahed-107: texture 925 KB -> ~275 KB (palette, 768 px); new item icon matching the straight-wing model.
+- All PNGs recompressed losslessly where possible (~0.9 MB per loader).
