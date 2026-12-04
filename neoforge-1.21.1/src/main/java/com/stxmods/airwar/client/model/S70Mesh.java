@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 /**
  * S-70 "Okhotnik" body: smooth swept wings (thin 0.5 px slices following the real planform),
  * recessed trapezoid air intake, tapering fuselage tail, long tapering exhaust nozzle and the two
- * small tail fins beside it. Shared by the Forge 1.20.1 and NeoForge 1.21.1 builds.
+ * flat wing-plane tips beside it (as on the real S-70), solid grey-blue underside. Shared by the Forge 1.20.1 and NeoForge 1.21.1 builds.
  */
 public final class S70Mesh {
     /** black patch painted into s_70.png (model UV space, 512 atlas) */
@@ -22,6 +22,10 @@ public final class S70Mesh {
     /** dark nozzle steel / light rim patches that already exist in the texture */
     private static final int NOZ_U = 360, NOZ_V = 160;
     private static final int LIP_U = 420, LIP_V = 160;
+
+    /** solid grey-blue patch painted into s_70.png (UV 0..230 x 108..215 was empty) - used for the whole underside */
+    private static final int BOT_U = 2, BOT_V = 110;
+    private static final float TIP_X0 = 4.1f, TIP_X1 = 8.6f, TIP_Z = 59.0f;
 
     private static final float WING_MID_Y = -2.5f;
     private static final float WING_STEP = 0.5f;
@@ -101,10 +105,18 @@ public final class S70Mesh {
     }
 
     /** trailing edge z for |x| (W-shaped, with a notch for the nozzle) */
-    private static float trailingEdge(float ax) {
+    private static float baseTrailingEdge(float ax) {
         float te = pw(ax, new float[][]{{0.0f, 48.5f}, {3.0f, 47.6f}, {14.0f, 46.5f}, {30.0f, 31.0f}, {WING_HALF_SPAN, 55.8f}});
         float notch = 44.0f + 0.62f * ax;
         return Math.min(te, notch);
+    }
+
+    /** trailing edge z for |x|: flat pointed wing tips on both sides of the nozzle (vertical inner edge, slanted outer edge) */
+    private static float trailingEdge(float ax) {
+        if (ax >= TIP_X0 && ax < TIP_X1) {
+            return lerp(TIP_Z, baseTrailingEdge(TIP_X1), (ax - TIP_X0) / (TIP_X1 - TIP_X0));
+        }
+        return baseTrailingEdge(ax);
     }
 
     private static float wingThickness(float ax) {
@@ -120,6 +132,16 @@ public final class S70Mesh {
         int u = Math.round(176.0f + x0 - d);
         int v = Math.max(0, Math.round(56.5f - zB));
         b.texOffs(Math.max(0, u), v).addBox(x0, yTop, zA, w, yBot - yTop, d);
+        sole(b, x0, w, yBot, zA, zB);
+    }
+
+    /** thin solid grey-blue plate under the box bottom: hides the (garbled) bottom-face UVs of the planar slices */
+    private static void sole(CubeListBuilder b, float x0, float w, float yBot, float zA, float zB) {
+        float d = zB - zA;
+        if (d < 0.02f || w < 0.02f) {
+            return;
+        }
+        b.texOffs(BOT_U, BOT_V).addBox(x0, yBot, zA, w, 0.05f, d);
     }
 
     private static void patch(CubeListBuilder b, int u, int v, float x0, float y0, float z0, float w, float h, float d) {
@@ -156,6 +178,7 @@ public final class S70Mesh {
     private static void fuselage(CubeListBuilder b) {
         for (float[] r : NOSE) {
             b.texOffs((int) r[0], (int) r[1]).addBox(r[2], r[3], r[4], r[5], r[6], r[7]);
+            sole(b, r[2], r[5], r[3] + r[6], r[4], r[4] + r[7]);
         }
         // front ramp + recessed trapezoid intake (z -26 .. -14)
         final float step = 0.5f;
@@ -172,8 +195,9 @@ public final class S70Mesh {
             } else {
                 planar(b, -ht, ht - pocket, topT, -1.0f, zA, zB);
                 planar(b, pocket, ht - pocket, topT, -1.0f, zA, zB);
-                // black intake floor
-                patch(b, BLK_U, BLK_V, -pocket, -4.0f, zA, 2.0f * pocket, 3.0f, step + 0.005f);
+                // grey ramp floor rising to the surface at the front; only the throat stays black
+                float fy = lerp(-6.7f, -4.0f, clamp01((zc + 25.0f) / 11.0f));
+                patch(b, GRY_U, GRY_V, -pocket, fy, zA, 2.0f * pocket, -1.0f - fy, step + 0.005f);
             }
             planar(b, -hw, hw - ht, topW, -1.0f, zA, zB);
             planar(b, ht, hw - ht, topW, -1.0f, zA, zB);
@@ -184,6 +208,7 @@ public final class S70Mesh {
         for (float[] r : HUMP) {
             b.texOffs((int) r[0], (int) r[1]).addBox(r[2], r[3], r[4], r[5], r[6], r[7]);
         }
+        sole(b, HUMP[0][2], HUMP[0][5], HUMP[0][3] + HUMP[0][6], HUMP[0][4], HUMP[0][4] + HUMP[0][7]);
 
         // tail taper (z 24 .. 47), smooth instead of 3 px steps
         final float ts = 0.75f;
@@ -237,18 +262,6 @@ public final class S70Mesh {
         }
     }
 
-    private static void fins(PartDefinition body) {
-        for (int side = -1; side <= 1; side += 2) {
-            CubeListBuilder b = CubeListBuilder.create();
-            for (float z = 45.0f; z < 54.0f - 0.01f; z += 0.75f) {
-                float len = lerp(7.4f, 2.0f, clamp01((z + 0.375f - 45.0f) / 9.0f));
-                patch(b, GRY_U, GRY_V, -0.3f, 0.0f, z, 0.6f, len, 0.78f);
-            }
-            body.addOrReplaceChild(side < 0 ? "tailfin_l" : "tailfin_r", b,
-                PartPose.offsetAndRotation(side * 2.8f, NOZ_CY, 0.0f, 0.0f, 0.0f, -side * 0.33f));
-        }
-    }
-
     // ---------------------------------------------------------------- entry point
 
     /** Adds the "body" part (offset y = -10.6 like the original model) to the root and returns it. */
@@ -258,7 +271,6 @@ public final class S70Mesh {
         fuselage(b);
         PartDefinition body = root.addOrReplaceChild("body", b, PartPose.offset(0.0f, -10.6f, 0.0f));
         nozzle(body);
-        fins(body);
         return body;
     }
 }

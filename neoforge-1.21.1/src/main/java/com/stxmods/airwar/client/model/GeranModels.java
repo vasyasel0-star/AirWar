@@ -82,6 +82,8 @@ public final class GeranModels {
          float depth = 14.0F - var4;
          int u = WING_U0 + 2 * (var1 + 96) - (int)Math.floor(depth);
          var0.texOffs(u, WING_V).addBox(var2, -4.0F - var5 / 2.0F, var4, 0.25F, var5, depth);
+         // solid cap on the trailing edge: the back face of a slice otherwise samples other slices' top texels (glitchy rim)
+         var0.texOffs(1, 1).addBox(var2, -4.0F - var5 / 2.0F, 14.0F, 0.25F, var5, 0.03F);
       }
 
       return var0;

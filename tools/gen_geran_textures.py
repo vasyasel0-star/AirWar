@@ -24,7 +24,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX_DIRS = [os.path.join(ROOT, v, 'src/main/resources/assets/airwar/textures/entity/drone')
             for v in ('forge-1.20.1', 'neoforge-1.21.1')]
-NAMES = ['geran_3']   # only Geran-3 is being reworked now
+NAMES = ['geran_2', 'geran_3']
 
 SCALE = 4                      # 2048 px / 512 ед. UV
 # --- должны совпадать с GeranModels.java ---
@@ -103,12 +103,6 @@ def wing_color(x, z, pal):
             for rx in (x0 + 0.6, x1 - 0.6):
                 if math.hypot(ax - rx, z - rz) <= 0.17:
                     return pal['rivet']
-    # yellow stencil marks near trailing edge
-    if 12.8 <= z <= 13.5:
-        for (a0, a1) in ((5.2, 9.4), (14.4, 19.0)):
-            k = int((ax - a0) * 4)
-            if a0 <= ax <= a1 and k % 3 != 2 and (k * 7 + int(z * 9)) % 5 != 0:
-                return pal['yellow']
     if LE_SEAM and 3.35 < ax < 23.0:
         # шов, параллельный передней кромке (расстояние по z)
         if abs(z - (le_z(ax) + LE_SEAM)) <= half * 1.3 and z < TRAIL_Z - 1:
@@ -196,7 +190,8 @@ if __name__ == '__main__':
         pal = palette(base)
         pal_global = pal
         paint_wing(a, pal)
-        paint_body(a, pal)
+        if name == 'geran_3':
+            paint_body(a, pal)
         out = Image.fromarray(a, 'RGBA')
         for d in TEX_DIRS:
             out.save(os.path.join(d, name + '.png'), optimize=True)

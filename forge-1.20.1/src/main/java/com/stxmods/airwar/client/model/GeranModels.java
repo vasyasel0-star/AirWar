@@ -88,6 +88,8 @@ public final class GeranModels {
             float depth = 14.0f - f3;
             int u = WING_U0 + 2 * (i + 96) - (int)Math.floor(depth);
             cubeListBuilder.texOffs(u, WING_V).addBox(f, -4.0f - f4 / 2.0f, f3, 0.25f, f4, depth);
+            // solid cap on the trailing edge: the back face of a slice otherwise samples other slices' top texels (glitchy rim)
+            cubeListBuilder.texOffs(1, 1).addBox(f, -4.0f - f4 / 2.0f, 14.0f, 0.25f, f4, 0.03f);
         }
         return cubeListBuilder;
     }

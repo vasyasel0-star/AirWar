@@ -448,7 +448,7 @@ public final class DroneLayers {
             case LANCET_1 -> new Vector3f(0.0f, 3.5f, -16.8f);
             case LANCET_3 -> new Vector3f(0.0f, 4.5f, -21.1f);
             case KUB_BLA -> new Vector3f(0.0f, 0.8f, -14.0f);
-            case ORION -> new Vector3f(0.0f, 10.5f, -46.0f);
+            case ORION -> new Vector3f(0.0f, 10.5f, -59.0f);
             case S_70 -> new Vector3f(0.0f, 3.5f, -44.55f);
             case LELEKA_100 -> new Vector3f(0.0f, 1.4f, -13.9f);
             case SHARK -> new Vector3f(0.0f, 1.0f, -16.0f);
