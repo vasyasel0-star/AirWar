@@ -2210,7 +2210,7 @@ public class NewUavModels {
          CubeListBuilder.create()
             .texOffs(64, 30).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 1.0F, 1.0F)
             .texOffs(88, 30)
-            .addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F)
+            .addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
             .texOffs(98, 30).addBox(-0.5F, -4.5F, 0.0F, 1.0F, 9.0F, 1.0F),
          PartPose.offsetAndRotation(0.0F, -3.0F, -16.5F, 0.0F, 0.0F, 0.0F)
       );
@@ -2280,7 +2280,7 @@ public class NewUavModels {
          CubeListBuilder.create()
             .texOffs(0, 52).addBox(-5.25F, -0.5F, 0.0F, 10.5F, 1.0F, 1.0F)
             .texOffs(28, 52)
-            .addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 2.0F)
+            .addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
             .texOffs(38, 52).addBox(-0.5F, -5.25F, 0.0F, 1.0F, 10.5F, 1.0F),
          PartPose.offsetAndRotation(0.0F, -4.0F, -20.0F, 0.0F, 0.0F, 0.0F)
       );
