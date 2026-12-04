@@ -52,7 +52,7 @@ extends WorldMapScreen {
 
     @Override
     public int mapTop() {
-        return Math.max(30, (this.height - 296) / 2 + 30);
+        return this.height < 300 ? Math.max(30, (this.height - 192) / 2) : Math.max(30, (this.height - 296) / 2 + 30);
     }
 
     private ItemStack remote() {
@@ -85,6 +85,9 @@ extends WorldMapScreen {
         int n2 = n - 148;
         int n3 = this.mapTop() + 198;
         int n4 = this.mapTop() + 240;
+      boolean side = this.height < 300;
+      int sw = Math.max(100, Math.min(150, (this.width - 192) / 2 - 8));
+      int sx = this.mapLeft() + 192 + 6;
         int n5 = 0;
         for (GuiEventListener guiEventListener : this.children()) {
             if (!(guiEventListener instanceof Button)) continue;
@@ -93,23 +96,23 @@ extends WorldMapScreen {
                 button2.visible = false;
                 button2.active = false;
             } else if (n5 == 1) {
-                button2.setX(n2 + 246);
-                button2.setY(n3);
-                button2.setWidth(50);
+                button2.setX(side ? sx : n2 + 246);
+                button2.setY(side ? this.mapTop() + 44 : n3);
+               button2.setWidth(side ? sw : 50);
             }
             ++n5;
         }
-        this.coordBox = new EditBox(this.font, n2, n3, 186, 20, (Component)Component.translatable((String)"screen.airwar.remote.coordinates"));
+        this.coordBox = new EditBox(this.font, side ? sx : n2, side ? this.mapTop() : n3, side ? sw : 186, 20, (Component)Component.translatable((String)"screen.airwar.remote.coordinates"));
         this.coordBox.setMaxLength(40);
         this.coordBox.setHint((Component)Component.literal((String)"x y z"));
         if (this.marker != null) {
             this.coordBox.setValue(this.marker.getX() + " " + this.marker.getY() + " " + this.marker.getZ());
         }
         this.addRenderableWidget(this.coordBox);
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.apply"), button -> this.applyManual()).bounds(n2 + 188, n3, 56, 20).build());
-        this.modeButton = Button.builder((Component)this.modeLabel(), button -> this.toggleMode()).bounds(n2, n4, 140, 20).build();
+        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.apply"), button -> this.applyManual()).bounds(side ? sx : n2 + 188, side ? this.mapTop() + 22 : n3, side ? sw : 56, 20).build());
+        this.modeButton = Button.builder((Component)this.modeLabel(), button -> this.toggleMode()).bounds(side ? sx : n2, side ? this.mapTop() + 68 : n4, side ? sw : 140, 20).build();
         this.addRenderableWidget(this.modeButton);
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.launch"), button -> this.launch()).bounds(n2 + 142, n4, 154, 20).build());
+        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.launch"), button -> this.launch()).bounds(side ? sx : n2 + 142, side ? this.mapTop() + 92 : n4, side ? sw : 154, 20).build());
     }
 
     private void applyManual() {

@@ -3,16 +3,6 @@
  * Copyright (C) 2026 stx-mods
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
- */
 package com.stxmods.airwar.client.model;
 
 import net.minecraft.client.model.geom.PartPose;
@@ -21,66 +11,86 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
+/**
+ * Palianytsia: smooth round fuselage (16-gon sections, ogive nose, boat-tail, dark nozzle),
+ * swept tapered wings and tail built from thin strips instead of blocky boxes.
+ */
 public final class PalianytsiaModel {
-    private static float radius(float f) {
-        if (f < -5.0f) {
-            float f2 = (f + 19.0f) / 14.0f;
-            if (f2 < 0.0f) {
-                f2 = 0.0f;
-            }
-            return Math.max(1.0f, 2.7f * (float)Math.sqrt(Math.max(0.0f, 1.0f - (1.0f - f2) * (1.0f - f2))));
-        }
-        if (f < 6.0f) {
-            return 2.7f;
-        }
-        return 2.7f - (f - 6.0f) / 11.0f * 0.5f;
-    }
+   private static final float R = 2.7F;
+   // plain brushed-metal area of the texture (no panel lines), panel-line tile and the dark nozzle patch
+   private static final int PLAIN_U = 60;
+   private static final int PLAIN_V = 60;
+   private static final int DARK_U = 0;
+   private static final int DARK_V = 64;
 
-    private static void ring(CubeListBuilder cubeListBuilder, float f, float f2, float f3, int n, int n2) {
-        float f4 = f * 0.414f;
-        float f5 = f - f4;
-        cubeListBuilder.texOffs(n, n2).addBox(-f, -f5, f2, 2.0f * f, 2.0f * f5, f3).texOffs(n, n2).addBox(-f5, -f, f2, 2.0f * f5, f4, f3).texOffs(n, n2).addBox(-f5, f5, f2, 2.0f * f5, f4, f3);
-    }
+   private PalianytsiaModel() {
+   }
 
-    public static LayerDefinition create() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create();
-        int n = 0;
-        float f = -19.0f;
-        while (f < -13.0f) {
-            PalianytsiaModel.ring(cubeListBuilder, PalianytsiaModel.radius(f + 0.5f), f, 1.0f, n % 2 * 22, n / 2 % 2 * 12);
-            f += 1.0f;
-            ++n;
-        }
-        f = -13.0f;
-        while (f < 17.0f) {
-            PalianytsiaModel.ring(cubeListBuilder, PalianytsiaModel.radius(f + 1.0f), f, 2.0f, n % 2 * 22, n / 2 % 2 * 12);
-            f += 2.0f;
-            ++n;
-        }
-        PalianytsiaModel.ring(cubeListBuilder, 1.9f, 17.0f, 1.0f, 0, 64);
-        PalianytsiaModel.ring(cubeListBuilder, 1.4f, 18.0f, 0.5f, 0, 64);
-        cubeListBuilder.texOffs(0, 30).addBox(-0.35f, -7.2f, 9.5f, 0.7f, 5.0f, 5.5f).texOffs(0, 30).addBox(-0.35f, -9.4f, 12.0f, 0.7f, 2.4f, 3.0f);
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", cubeListBuilder, PartPose.offsetAndRotation((float)0.0f, (float)-6.5f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-        for (int i = -1; i <= 1; i += 2) {
-            CubeListBuilder cubeListBuilder2 = CubeListBuilder.create();
-            CubeListBuilder cubeListBuilder3 = CubeListBuilder.create();
-            CubeListBuilder cubeListBuilder4 = CubeListBuilder.create();
-            if (i > 0) {
-                cubeListBuilder2.texOffs(0, 30).addBox(0.0f, -0.25f, -2.8f, 6.0f, 0.5f, 5.6f).texOffs(0, 30).addBox(6.0f, -0.22f, -2.3f, 5.0f, 0.44f, 4.6f);
-                cubeListBuilder3.texOffs(0, 30).addBox(0.0f, -0.3f, -1.5f, 3.5f, 0.6f, 3.0f).texOffs(0, 30).addBox(3.5f, -0.25f, -1.2f, 2.0f, 0.5f, 2.4f);
-                cubeListBuilder4.texOffs(0, 30).addBox(0.0f, -0.2f, -1.9f, 3.0f, 0.4f, 3.8f);
-            } else {
-                cubeListBuilder2.texOffs(0, 30).addBox(-6.0f, -0.25f, -2.8f, 6.0f, 0.5f, 5.6f).texOffs(0, 30).addBox(-11.0f, -0.22f, -2.3f, 5.0f, 0.44f, 4.6f);
-                cubeListBuilder3.texOffs(0, 30).addBox(-3.5f, -0.3f, -1.5f, 3.5f, 0.6f, 3.0f).texOffs(0, 30).addBox(-5.5f, -0.25f, -1.2f, 2.0f, 0.5f, 2.4f);
-                cubeListBuilder4.texOffs(0, 30).addBox(-3.0f, -0.2f, -1.9f, 3.0f, 0.4f, 3.8f);
-            }
-            PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(i > 0 ? "wingR" : "wingL", cubeListBuilder2, PartPose.offsetAndRotation((float)((float)i * 2.2f), (float)0.3f, (float)-3.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-            partDefinition3.addOrReplaceChild("tip" + (i > 0 ? "R" : "L"), cubeListBuilder4, PartPose.offsetAndRotation((float)((float)i * 11.0f), (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)((float)(-i) * 0.6f)));
-            partDefinition2.addOrReplaceChild(i > 0 ? "tailR" : "tailL", cubeListBuilder3, PartPose.offsetAndRotation((float)((float)i * 2.1f), (float)0.0f, (float)13.5f, (float)0.0f, (float)0.0f, (float)0.0f));
-        }
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)128, (int)128);
-    }
+   private static double radius(double z) {
+      if (z < -4.0) {
+         double t = Math.max(0.0, (z + 19.0) / 15.0);
+         return (double)R * Math.pow(Math.max(0.0, 1.0 - (1.0 - t) * (1.0 - t)), 0.62);
+      } else if (z < 11.0) {
+         return R;
+      } else {
+         double s = (z - 11.0) / 7.0;
+         return (double)R - 0.75 * s * s;
+      }
+   }
+
+   /** Swept, tapered, flat wing made of thin strips along +X (mirror = -1 builds towards -X). */
+   private static void strips(CubeListBuilder b, float side, float length, float chord0, float chord1, float sweep, float z0, float thick0, float thick1, int u, int v) {
+      int n = Math.max(1, Math.round(length / 1.0F));
+      float step = length / (float)n;
+      for (int i = 0; i < n; i++) {
+         float x = (float)i * step;
+         float m = (x + step / 2.0F) / length;
+         float chord = chord0 + (chord1 - chord0) * m;
+         float th = thick0 + (thick1 - thick0) * m;
+         float zle = z0 + sweep * (x + step / 2.0F);
+         float x0 = side > 0.0F ? x : -(x + step);
+         b.texOffs(u, v).addBox(x0, -th / 2.0F, zle, step + 0.02F, th, chord);
+      }
+   }
+
+   public static LayerDefinition create() {
+      MeshDefinition mesh = new MeshDefinition();
+      PartDefinition root = mesh.getRoot();
+
+      // dorsal fin: swept, tapered, thin
+      CubeListBuilder fin = CubeListBuilder.create();
+      for (int i = 0; i < 6; i++) {
+         float y = -2.0F - 1.2F * (float)(i + 1);
+         float m = (float)i / 5.0F;
+         fin.texOffs(PLAIN_U, PLAIN_V).addBox(-0.35F, y, 9.3F + 1.1F * (float)i + 0.4F * m, 0.7F, 1.22F, 5.8F - 2.6F * m);
+      }
+      PartDefinition body = root.addOrReplaceChild("body", fin, PartPose.offset(0.0F, -6.5F, 0.0F));
+
+      RoundKit kit = new RoundKit();
+      // ogive nose + cylinder + boat-tail (16-gon: 8 rotated slabs per slice)
+      kit.run(body, -19.0F, -9.0F, 0.6F, PalianytsiaModel::radius, z -> 0.0, 8, PLAIN_U, PLAIN_V);
+      kit.run(body, -9.0F, 11.0F, 2.0F, PalianytsiaModel::radius, z -> 0.0, 8, PLAIN_U, PLAIN_V);
+      kit.run(body, 11.0F, 17.0F, 1.0F, PalianytsiaModel::radius, z -> 0.0, 8, PLAIN_U, PLAIN_V);
+      // panel seams
+      kit.ring(body, 0.0F, 0.0F, -3.0F, 0.25F, R + 0.04F, 8, 0, 0);
+      kit.ring(body, 0.0F, 0.0F, 5.0F, 0.25F, R + 0.04F, 8, 0, 0);
+      kit.ring(body, 0.0F, 0.0F, 11.0F, 0.25F, R + 0.04F, 8, 0, 0);
+      // nozzle: dark rim + dark throat
+      kit.ring(body, 0.0F, 0.0F, 16.9F, 0.7F, 1.95F, 8, DARK_U, DARK_V);
+      kit.ring(body, 0.0F, 0.0F, 17.5F, 0.6F, 1.5F, 8, DARK_U, DARK_V);
+
+      for (int s = -1; s <= 1; s += 2) {
+         CubeListBuilder wing = CubeListBuilder.create();
+         strips(wing, (float)s, 11.0F, 5.6F, 4.4F, 0.16F, -2.8F, 0.5F, 0.4F, PLAIN_U, PLAIN_V);
+         CubeListBuilder tip = CubeListBuilder.create();
+         strips(tip, (float)s, 3.2F, 4.2F, 2.6F, 0.2F, -1.04F, 0.4F, 0.3F, PLAIN_U, PLAIN_V);
+         CubeListBuilder tail = CubeListBuilder.create();
+         strips(tail, (float)s, 5.6F, 3.0F, 1.9F, 0.18F, -1.5F, 0.6F, 0.4F, PLAIN_U, PLAIN_V);
+
+         PartDefinition w = body.addOrReplaceChild(s > 0 ? "wingR" : "wingL", wing, PartPose.offset((float)s * 2.2F, 0.3F, -3.0F));
+         w.addOrReplaceChild(s > 0 ? "tipR" : "tipL", tip, PartPose.offsetAndRotation((float)s * 11.0F, 0.0F, 0.0F, 0.0F, 0.0F, (float)(-s) * 0.6F));
+         body.addOrReplaceChild(s > 0 ? "tailR" : "tailL", tail, PartPose.offset((float)s * 2.1F, 0.0F, 13.5F));
+      }
+      return LayerDefinition.create(mesh, 128, 128);
+   }
 }
-

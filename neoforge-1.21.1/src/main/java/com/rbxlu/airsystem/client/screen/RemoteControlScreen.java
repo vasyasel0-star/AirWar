@@ -26,8 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RemoteControlScreen extends Screen {
-   private static final int PANEL_WIDTH = 230;
-   private static final int PANEL_HEIGHT = 184;
+   private static final int PANEL_WIDTH = 200;
+   private static final int PANEL_HEIGHT = 154;
    private final InteractionHand hand;
    private EditBox coordinatesBox;
    private Button startButton;
@@ -44,12 +44,28 @@ public class RemoteControlScreen extends Screen {
       this.hand = var1;
    }
 
+   private boolean compact() {
+      return this.height < 164;
+   }
+
+   private int panelW() {
+      return 200;
+   }
+
+   private int panelH() {
+      return this.compact() ? 132 : 154;
+   }
+
+   private int ry(int normal, int compactValue) {
+      return this.compact() ? compactValue : normal;
+   }
+
    private int left() {
-      return (this.width - 230) / 2;
+      return (this.width - this.panelW()) / 2;
    }
 
    private int top() {
-      return (this.height - 184) / 2;
+      return Math.max(2, (this.height - this.panelH()) / 2);
    }
 
    protected void init() {
@@ -57,9 +73,9 @@ public class RemoteControlScreen extends Screen {
       int var2 = this.top();
       Boolean var3 = (Boolean)this.remoteStack().get((DataComponentType)ModDataComponents.REQUIRE_TARGET.get());
       this.requireTarget = var3 == null || var3;
-      this.modeButton = Button.builder(this.modeLabel(), var1x -> this.toggleMode()).bounds(var1 + 12, var2 + 30, 206, 20).build();
+      this.modeButton = Button.builder(this.modeLabel(), var1x -> this.toggleMode()).bounds(var1 + 10, var2 + this.ry(30, 26), 180, this.ry(18, 16)).build();
       this.addRenderableWidget(this.modeButton);
-      this.coordinatesBox = new EditBox(this.font, var1 + 12, var2 + 80, 206, 20, Component.translatable("screen.airwar.remote.coordinates"));
+      this.coordinatesBox = new EditBox(this.font, var1 + 10, var2 + this.ry(72, 62), 180, this.ry(18, 16), Component.translatable("screen.airwar.remote.coordinates"));
       this.coordinatesBox.setMaxLength(48);
       this.coordinatesBox.setHint(Component.literal("x y z"));
       ModDataComponents.TargetPoint var4 = this.savedTarget();
@@ -69,15 +85,15 @@ public class RemoteControlScreen extends Screen {
 
       this.addRenderableWidget(this.coordinatesBox);
       this.pasteButton = Button.builder(Component.translatable("screen.airwar.remote.paste"), var1x -> this.pasteFromClipboard())
-         .bounds(var1 + 12, var2 + 106, 104, 20)
+         .bounds(var1 + 10, var2 + this.ry(94, 80), 88, this.ry(18, 16))
          .build();
       this.addRenderableWidget(this.pasteButton);
       this.saveButton = Button.builder(Component.translatable("screen.airwar.remote.save"), var1x -> this.saveTarget())
-         .bounds(var1 + 122, var2 + 106, 96, 20)
+         .bounds(var1 + 102, var2 + this.ry(94, 80), 88, this.ry(18, 16))
          .build();
       this.addRenderableWidget(this.saveButton);
       this.startButton = Button.builder(Component.translatable("screen.airwar.remote.start"), var1x -> this.start())
-         .bounds(var1 + 12, var2 + 132, 206, 24)
+         .bounds(var1 + 10, var2 + this.ry(116, 98), 180, this.ry(22, 18))
          .build();
       this.addRenderableWidget(this.startButton);
       this.applyMode();
@@ -174,10 +190,10 @@ public class RemoteControlScreen extends Screen {
    private void renderPanel(GuiGraphics var1) {
       int var2 = this.left();
       int var3 = this.top();
-      var1.fill(var2 - 2, var3 - 2, var2 + 230 + 2, var3 + 184 + 2, Theme.map(-15394790));
-      var1.fill(var2, var3, var2 + 230, var3 + 184, Theme.map(-14407637));
-      var1.fill(var2, var3, var2 + 230, var3 + 20, Theme.map(-14987986));
-      var1.drawCenteredString(this.font, this.title, var2 + 115, var3 + 6, Theme.map(-2039584));
+      var1.fill(var2 - 2, var3 - 2, var2 + this.panelW() + 2, var3 + this.panelH() + 2, Theme.map(-15394790));
+      var1.fill(var2, var3, var2 + this.panelW(), var3 + this.panelH(), Theme.map(-14407637));
+      var1.fill(var2, var3, var2 + this.panelW(), var3 + this.ry(20, 14), Theme.map(-14987986));
+      var1.drawCenteredString(this.font, this.title, var2 + this.panelW() / 2, var3 + this.ry(6, 3), Theme.map(-2039584));
       BlockPos var4 = (BlockPos)this.remoteStack().get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
       UUID var5 = (UUID)this.remoteStack().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
       MutableComponent var6;
@@ -189,7 +205,7 @@ public class RemoteControlScreen extends Screen {
          var6 = Component.translatable("screen.airwar.remote.drone_missing").withStyle(ChatFormatting.RED);
       }
 
-      var1.drawString(this.font, var6, var2 + 12, var3 + 22, -1, false);
+      var1.drawString(this.font, var6, var2 + 10, var3 + this.ry(22, 16), -1, false);
       ModDataComponents.TargetPoint var7 = this.savedTarget();
       MutableComponent var8 = !this.requireTarget
          ? Component.translatable("screen.airwar.remote.target_not_needed").withStyle(ChatFormatting.AQUA)
@@ -198,20 +214,20 @@ public class RemoteControlScreen extends Screen {
                ? Component.translatable("screen.airwar.remote.current_target", new Object[]{var7.toString()}).withStyle(ChatFormatting.GOLD)
                : Component.translatable("screen.airwar.remote.no_target").withStyle(ChatFormatting.GRAY)
          );
-      var1.drawString(this.font, var8, var2 + 12, var3 + 56, -1, false);
+      var1.drawString(this.font, var8, var2 + 10, var3 + this.ry(54, 44), -1, false);
       var1.drawString(
          this.font,
          Component.translatable(this.requireTarget ? "screen.airwar.remote.coordinates" : "screen.airwar.remote.manual_hint"),
-         var2 + 12,
-         var3 + 68,
+         var2 + 10,
+         var3 + this.ry(63, 54),
          Theme.map(-5592406),
          false
       );
       if (this.status != null) {
-         var1.drawCenteredString(this.font, this.status, var2 + 115, var3 + 162, this.statusColor);
+         var1.drawCenteredString(this.font, this.status, var2 + this.panelW() / 2, var3 + this.ry(142, 120), this.statusColor);
       } else {
          var1.drawCenteredString(
-            this.font, Component.translatable("screen.airwar.remote.hint").withStyle(ChatFormatting.DARK_GRAY), var2 + 115, var3 + 162, Theme.map(-8947849)
+            this.font, Component.translatable("screen.airwar.remote.hint").withStyle(ChatFormatting.DARK_GRAY), var2 + this.panelW() / 2, var3 + this.ry(142, 120), Theme.map(-8947849)
          );
       }
    }
