@@ -305,7 +305,7 @@ public final class ClientDroneStore {
                case PISTON -> 2.4F;
                case ELECTRIC -> 3.0F;
             };
-            this.propellerSpin = (this.propellerSpin + var1 * 12.0F * (this.engineDead ? 0.15F : this.throttle)) % 360.0F;
+            this.propellerSpin = (this.propellerSpin + var1 * 12.0F * (this.kind.getId().startsWith("fpv") ? 1.8F : 1.0F) * (this.engineDead ? 0.15F : this.throttle)) % 360.0F;
          }
       }
 

@@ -23,6 +23,9 @@ import net.minecraft.resources.ResourceLocation;
 public final class MeshModel {
    private static MeshModel shahed107;
    private static MeshModel fpvScout;
+   private static MeshModel orlan10;
+   private static MeshModel fpv10;
+   private static MeshModel orlan30;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
    private int[] rotEnd;
    private float[] rotCx;
@@ -37,8 +40,17 @@ public final class MeshModel {
    private float[] uv;
    private int[] idx;
 
+   private float propCx;
+   private float propCy;
+   private final float scale;
+
    private MeshModel(ResourceLocation file) {
+      this(file, 1.0f);
+   }
+
+   private MeshModel(ResourceLocation file, float scale) {
       this.file = file;
+      this.scale = scale;
    }
 
    /** Mesh model of the drone kind, or null when the kind still uses the box model. */
@@ -51,6 +63,35 @@ public final class MeshModel {
          return shahed107;
       }
 
+      if (kind == DroneKind.FPV_10) {
+
+          if (fpv10 == null) {
+
+              fpv10 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/fpv_10.mesh"));
+
+          }
+
+          return fpv10;
+
+      }
+
+
+      if (kind == DroneKind.ORLAN_10) {
+         if (orlan10 == null) {
+            orlan10 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/orlan.mesh"), 1.0f);
+         }
+
+         return orlan10;
+      }
+
+      if (kind == DroneKind.ORLAN_30) {
+         if (orlan30 == null) {
+            orlan30 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/orlan.mesh"), 1.2f);
+         }
+
+         return orlan30;
+      }
+
       if (kind == DroneKind.FPV_SCOUT) {
          if (fpvScout == null) {
             fpvScout = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/fpv_scout.mesh"));
@@ -58,13 +99,6 @@ public final class MeshModel {
 
          return fpvScout;
       }
-        if (kind == DroneKind.FPV_SCOUT) {
-            if (fpvScout == null) {
-                fpvScout = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/fpv_scout.mesh"));
-            }
-            return fpvScout;
-        }
-
 
       return null;
    }
@@ -75,7 +109,7 @@ public final class MeshModel {
       try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(this.file).orElseThrow().open()) {
          ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
          int magic = b.getInt();
-            if (magic != 0x48534D41 && magic != 0x32534D41) {
+            if (magic != 0x48534D41 && magic != 0x32534D41 && magic != 0x33534D41) {
                throw new IllegalStateException("bad magic");
             }
 
@@ -99,6 +133,9 @@ public final class MeshModel {
                for (int i = 0; i < 4; i++) {
                   this.rotCz[i] = b.getFloat();
                }
+            } else if (magic == 0x33534D41) {
+               this.propCx = b.getFloat();
+               this.propCy = b.getFloat();
             } else {
                b.getFloat();
                b.getFloat();
@@ -106,6 +143,17 @@ public final class MeshModel {
          this.pos = new float[nv * 3];
          for (int i = 0; i < this.pos.length; i++) {
             this.pos[i] = b.getFloat();
+         }
+
+         if (this.scale != 1.0f) {
+            for (int i = 0; i < this.pos.length; i += 3) {
+               this.pos[i] *= this.scale;
+               this.pos[i + 1] = (this.pos[i + 1] - 3.0f) * this.scale + 3.0f;
+               this.pos[i + 2] *= this.scale;
+            }
+
+            this.propCx *= this.scale;
+            this.propCy = (this.propCy - 3.0f) * this.scale + 3.0f;
          }
 
          this.nrm = new byte[nv * 3];
@@ -171,10 +219,10 @@ public final class MeshModel {
                nz = nx * gsn + nz * gcs;
                nx = rnx;
             } else if (prop) {
-               float rx = x * cs - y * sn;
-               float ry = x * sn + y * cs;
-               x = rx;
-               y = ry;
+               float pdx = x - this.propCx;
+               float pdy = y - this.propCy;
+               x = this.propCx + pdx * cs - pdy * sn;
+               y = this.propCy + pdx * sn + pdy * cs;
                float rnx = nx * cs - ny * sn;
                float rny = nx * sn + ny * cs;
                nx = rnx;
