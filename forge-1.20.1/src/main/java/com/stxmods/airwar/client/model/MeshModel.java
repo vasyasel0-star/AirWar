@@ -30,6 +30,7 @@ public final class MeshModel {
    private static MeshModel orlan10;
    private static MeshModel fpv10;
    private static MeshModel orlan30;
+   private static MeshModel granat4;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
    private int[] rotEnd;
    private float[] rotCx;
@@ -84,6 +85,13 @@ public final class MeshModel {
             }
             return orlan30;
         }
+        if (kind == DroneKind.GRANAT_4) {
+            if (granat4 == null) {
+                granat4 = new MeshModel(new ResourceLocation("airwar", "meshes/granat_4.mesh"));
+            }
+            return granat4;
+        }
+
         if (kind == DroneKind.FPV_SCOUT) {
             if (fpvScout == null) {
                 fpvScout = new MeshModel(new ResourceLocation("airwar", "meshes/fpv_scout.mesh"));
