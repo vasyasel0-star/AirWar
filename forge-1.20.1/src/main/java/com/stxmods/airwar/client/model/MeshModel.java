@@ -75,13 +75,13 @@ public final class MeshModel {
 
         if (kind == DroneKind.ORLAN_10) {
             if (orlan10 == null) {
-                orlan10 = new MeshModel(new ResourceLocation("airwar", "meshes/orlan.mesh"), 1.0f);
+                orlan10 = new MeshModel(new ResourceLocation("airwar", "meshes/orlan_10.mesh"), 1.0f);
             }
             return orlan10;
         }
         if (kind == DroneKind.ORLAN_30) {
             if (orlan30 == null) {
-                orlan30 = new MeshModel(new ResourceLocation("airwar", "meshes/orlan.mesh"), 1.2f);
+                orlan30 = new MeshModel(new ResourceLocation("airwar", "meshes/orlan_30.mesh"), 1.2f);
             }
             return orlan30;
         }
