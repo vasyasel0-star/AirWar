@@ -3054,7 +3054,7 @@ public final class DroneLayers {
          case FPV_7 -> new Vector3f(0.0F, 3.4F, -6.2F);
          case FPV_10 -> new Vector3f(0.0f, 7.3f, -9.0f);
          case STRIZH -> new Vector3f(0.0F, 4.76F, -8.679999F);
-         case FPV_SCOUT -> new Vector3f(0.0F, 1.03F, -3.95F);
+         case FPV_SCOUT -> new Vector3f(0.0F, 0.30F, -2.21F);
          case VAMPIRE -> new Vector3f(0.0F, 2.22F, -6.12F);
          case GERAN_2 -> new Vector3f(0.0F, 6.5F, -40.5F);
          case GERAN_3 -> new Vector3f(0.0F, 6.5F, -40.5F);

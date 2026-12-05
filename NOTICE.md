@@ -289,4 +289,3 @@ Original: Project AirSystem by RBXLU (radar, sirens, map, impact effects, drone 
 ## Ресурсы
 Текстуры, модели и звуки оригинала (также GPL-3.0) частично заменены; новые - stx-mods. 
 Из оригинала удалены зенитные установки (Gepard, Slinger, Terrahawk, MANTIS).
-

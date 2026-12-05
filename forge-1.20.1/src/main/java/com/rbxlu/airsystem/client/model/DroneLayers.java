@@ -467,7 +467,7 @@ public final class DroneLayers {
             case SUPERCAM_S350 -> new Vector3f(0.0f, 2.5f, -15.5f);
             case FPV_7 -> new Vector3f(0.0f, 3.4f, -6.2f);
             case FPV_10 -> new Vector3f(0.0f, 7.3f, -9.0f);
-            case FPV_SCOUT -> new Vector3f(0.0f, 1.03f, -3.95f);
+            case FPV_SCOUT -> new Vector3f(0.0f, 0.30f, -2.21f);
             case VAMPIRE -> new Vector3f(0.0F, 2.22F, -6.12F);
             case GERAN_2 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -40.5f);
