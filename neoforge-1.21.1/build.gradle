@@ -50,7 +50,7 @@ repositories {
 dependencies {
 }
 
-// Имя файла: AirWar-1.5.0-neoforge-1.21.1.jar
+// Имя файла: AirWar-1.8.0-neoforge-1.21.1.jar
 tasks.named('jar', Jar).configure {
     archiveClassifier = "neoforge-${minecraft_version}"
 }

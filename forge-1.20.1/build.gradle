@@ -167,7 +167,7 @@ tasks.named('processResources', ProcessResources).configure {
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar).configure {
-    // Имя файла: AirWar-1.5.0-forge-1.20.1.jar
+    // Имя файла: AirWar-1.8.0-forge-1.20.1.jar
     archiveClassifier = "forge-${minecraft_version}"
     manifest {
         attributes([

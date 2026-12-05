@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/vasyasel0-star/AirWar/issues"
 
 [[mods]]
 modId = "airwar"
-version = "1.5.0"
+version = "1.8.0"
 displayName = "AirWar"
 logoFile = "logo.png"
 authors = "STX"
