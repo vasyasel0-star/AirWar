@@ -30,7 +30,7 @@ public enum DroneKind {
    LIUTYI("liutyi", DroneKind.Role.KAMIKAZE, 4.4F, 4.2F, 1.3F, 0.03F, 260, 3, 6.0F, true, 34, DroneKind.EngineSound.PISTON, 2764339),
    UJ_22("uj_22", DroneKind.Role.KAMIKAZE, 3.4F, 4.0F, 1.25F, 0.035F, 240, 3, 5.0F, false, 30, DroneKind.EngineSound.PISTON, 6054228),
    RAM_II("ram_ii", DroneKind.Role.KAMIKAZE, 1.7F, 2.0F, 1.35F, 0.055F, 200, 3, 3.5F, true, 22, DroneKind.EngineSound.ELECTRIC, 7371362),
-   SHAHED_101("shahed_101", DroneKind.Role.KAMIKAZE, 2.6F, 2.4F, 1.0F, 0.038F, 200, 3, 3.5F, false, 22, DroneKind.EngineSound.PISTON, 12629134),
+   SHAHED_101("shahed_101", DroneKind.Role.KAMIKAZE, 1.9f, 1.7f, 1.0F, 0.038F, 200, 3, 3.5F, false, 22, DroneKind.EngineSound.PISTON, 12629134),
    SHAHED_107("shahed_107", DroneKind.Role.KAMIKAZE, 2.2F, 2.0F, 0.95F, 0.042F, 190, 3, 3.0F, false, 20, DroneKind.EngineSound.PISTON, 12365962),
    SHAHED_129("shahed_129", DroneKind.Role.STRIKE, 6.0F, 9.0F, 1.15F, 0.032F, 300, 4, 0.0F, false, 0, DroneKind.EngineSound.PISTON, 13354932),
    BAYRAKTAR_TB2("bayraktar_tb2", DroneKind.Role.STRIKE, 5.0F, 8.5F, 1.2F, 0.034F, 300, 4, 0.0F, false, 0, DroneKind.EngineSound.PISTON, 15131868),
@@ -48,7 +48,7 @@ public enum DroneKind {
    STRIZH("strizh", DroneKind.Role.KAMIKAZE, 0.9F, 0.85F, 3.4F, 0.07F, 160, 1, 3.5F, false, 16, DroneKind.EngineSound.ELECTRIC, 2105376),
    QUEEN_HORNET("queen_hornet", DroneKind.Role.STRIKE, 1.2F, 1.4F, 1.45F, 0.07F, 140, 2, 0.0F, false, 16, DroneKind.EngineSound.ELECTRIC, 4868666),
    CARGO("cargo_drone", DroneKind.Role.RECON, 1.2F, 1.4F, 1.1F, 0.07F, 140, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568),
-   PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.0F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241),
+   PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.605F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241),
    BABA_YAGA("baba_yaga", DroneKind.Role.RECON, 1.6F, 1.8F, 1.5F, 0.07F, 200, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568);
    private final String id;
    private final DroneKind.Role role;

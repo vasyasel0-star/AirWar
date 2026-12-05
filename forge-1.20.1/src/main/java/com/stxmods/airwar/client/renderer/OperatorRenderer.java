@@ -34,6 +34,8 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -55,6 +57,10 @@ extends LivingEntityRenderer<OperatorEntity, PlayerModel<OperatorEntity>> {
         UUID uUID = operatorEntity.owner();
         if (uUID == null) {
             return DefaultPlayerSkin.getDefaultSkin();
+        }
+        Player player = operatorEntity.level().getPlayerByUUID(uUID);
+        if (player instanceof AbstractClientPlayer clientPlayer) {
+            return clientPlayer.getSkinTextureLocation();
         }
         PlayerInfo playerInfo = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(uUID);
         return playerInfo != null ? playerInfo.getSkinLocation() : DefaultPlayerSkin.getDefaultSkin(uUID);

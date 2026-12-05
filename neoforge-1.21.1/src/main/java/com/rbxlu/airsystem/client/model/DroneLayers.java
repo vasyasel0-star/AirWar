@@ -3044,7 +3044,7 @@ public final class DroneLayers {
          case LIUTYI -> new Vector3f(0.0F, 1.5F, -26.5F);
          case UJ_22 -> new Vector3f(0.0F, -5.2F, -30.5F);
          case RAM_II -> new Vector3f(0.0F, 1.5F, -14.5F);
-         case SHAHED_101 -> new Vector3f(0.0F, 6.5F, -26.0F);
+         case SHAHED_101 -> new Vector3f(0.0F, 5.5f, -17.0f);
          case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -20.0F);
          case SHAHED_129 -> new Vector3f(0.0F, 23.5F, -73.5F);
          case BAYRAKTAR_TB2 -> new Vector3f(0.0F, 3.5F, -46.0F);

@@ -26,6 +26,7 @@ import org.joml.Vector4f;
  */
 public final class MeshModel {
     private static MeshModel shahed107;
+    private static MeshModel shahed101;
    private static MeshModel fpvScout;
    private static MeshModel orlan10;
    private static MeshModel fpv10;
@@ -60,6 +61,12 @@ public final class MeshModel {
 
     /** Mesh model of the drone kind, or null when the kind still uses the box model. */
     public static MeshModel forKind(DroneKind kind) {
+        if (kind == DroneKind.SHAHED_101) {
+            if (shahed101 == null) {
+                shahed101 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_107.mesh"));
+            }
+            return shahed101;
+        }
         if (kind == DroneKind.SHAHED_107) {
             if (shahed107 == null) {
                 shahed107 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_107.mesh"));

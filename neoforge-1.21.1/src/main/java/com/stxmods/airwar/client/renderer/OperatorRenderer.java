@@ -11,6 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -32,6 +34,11 @@ public class OperatorRenderer extends LivingEntityRenderer<OperatorEntity, Playe
       if (var2 == null) {
          return DefaultPlayerSkin.getDefaultTexture();
       } else {
+         Player var4 = var1.level().getPlayerByUUID(var2);
+         if (var4 instanceof AbstractClientPlayer var5) {
+            return var5.getSkin().texture();
+         }
+
          PlayerInfo var3 = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(var2);
          return var3 != null ? var3.getSkin().texture() : DefaultPlayerSkin.get(var2).texture();
       }

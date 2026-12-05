@@ -18,7 +18,7 @@ public final class ShahedScale {
                 return 1.0f; // own mesh model, baked at final size (tools/build_mesh.py)
             }
             case "shahed_101": {
-                return 0.688f;
+                return 0.85f;
             }
             case "shahed_131": {
                 return 0.806f;

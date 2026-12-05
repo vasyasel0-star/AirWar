@@ -8,15 +8,14 @@ package com.stxmods.airwar.client.model;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 
 /**
- * Shahed-101. Own class, so Shahed-131/136/Geran can be changed without touching it (and vice versa).
- * For now the geometry is still the old Geran-2 body (scale: {@link ShahedScale}, texture: shahed_101.png);
- * replace the body of {@link #create()} when a dedicated model exists.
+ * Shahed-101: same triangle mesh as Shahed-107 (shahed_107.mesh), drawn smaller (ShahedScale),
+ * with its own texture without the red stripes (shahed_101.png).
  */
 public final class Shahed101Model {
     private Shahed101Model() {
     }
 
     public static LayerDefinition create() {
-        return GeranModels.create(false);
+        return Shahed107Model.create();
     }
 }
