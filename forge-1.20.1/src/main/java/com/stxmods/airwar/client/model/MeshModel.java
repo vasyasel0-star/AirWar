@@ -26,6 +26,7 @@ import org.joml.Vector4f;
  */
 public final class MeshModel {
     private static MeshModel shahed107;
+    private static MeshModel shahed136;
     private static MeshModel shahed101;
    private static MeshModel fpvScout;
    private static MeshModel orlan10;
@@ -61,6 +62,13 @@ public final class MeshModel {
 
     /** Mesh model of the drone kind, or null when the kind still uses the box model. */
     public static MeshModel forKind(DroneKind kind) {
+        // Shahed-131 / Shahed-136: shared triangle mesh, sized per kind by ShahedScale (131 is drawn smaller)
+        if (kind == DroneKind.SHAHED_131 || kind == DroneKind.SHAHED_136) {
+            if (shahed136 == null) {
+                shahed136 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_136.mesh"));
+            }
+            return shahed136;
+        }
         if (kind == DroneKind.SHAHED_101) {
             if (shahed101 == null) {
                 shahed101 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_107.mesh"));
