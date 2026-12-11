@@ -26,6 +26,9 @@ import org.joml.Vector4f;
  */
 public final class MeshModel {
     private static MeshModel shahed107;
+    private static MeshModel supercamS350;
+    private static MeshModel shahed129;
+    private static MeshModel orionHybrid;
     private static MeshModel shahed136;
     private static MeshModel shahed101;
    private static MeshModel fpvScout;
@@ -105,6 +108,27 @@ public final class MeshModel {
                 granat4 = new MeshModel(new ResourceLocation("airwar", "meshes/granat_4.mesh"));
             }
             return granat4;
+        }
+
+        if (kind == DroneKind.SUPERCAM_S350) {
+            if (supercamS350 == null) {
+                supercamS350 = new MeshModel(new ResourceLocation("airwar", "meshes/supercam_s350.mesh"));
+            }
+            return supercamS350;
+        }
+
+        if (kind == DroneKind.SHAHED_129) {
+            if (shahed129 == null) {
+                shahed129 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_129.mesh"));
+            }
+            return shahed129;
+        }
+
+        if (kind == DroneKind.ORION) {
+            if (orionHybrid == null) {
+                orionHybrid = new MeshModel(new ResourceLocation("airwar", "meshes/orion.mesh"));
+            }
+            return orionHybrid;
         }
 
         if (kind == DroneKind.FPV_SCOUT) {

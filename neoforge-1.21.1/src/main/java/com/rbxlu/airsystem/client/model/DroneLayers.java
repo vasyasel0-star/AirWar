@@ -3036,7 +3036,7 @@ public final class DroneLayers {
          case LANCET_1 -> new Vector3f(0.0F, 3.5F, -16.8F);
          case LANCET_3 -> new Vector3f(0.0F, 4.5F, -21.1F);
          case KUB_BLA -> new Vector3f(0.0F, 0.8F, -14.0F);
-         case ORION -> new Vector3f(0.0F, 10.5F, -59.0F);
+         case ORION -> new Vector3f(0.0F, 10.9F, -40.6F);
          case S_70 -> new Vector3f(0.0F, 3.5F, -44.55F);
          case LELEKA_100 -> new Vector3f(0.0F, 1.4F, -13.9F);
          case SHARK -> new Vector3f(0.0F, 1.0F, -16.0F);
@@ -3046,11 +3046,11 @@ public final class DroneLayers {
          case RAM_II -> new Vector3f(0.0F, 1.5F, -14.5F);
          case SHAHED_101 -> new Vector3f(0.0F, 5.5f, -17.0f);
          case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -20.0F);
-         case SHAHED_129 -> new Vector3f(0.0F, 23.5F, -73.5F);
+         case SHAHED_129 -> new Vector3f(0.0F, 11.8F, -47.0F);
          case BAYRAKTAR_TB2 -> new Vector3f(0.0F, 3.5F, -46.0F);
          case BOBER -> new Vector3f(0.0F, 1.0F, -12.0F);
          case FURIA -> new Vector3f(0.0F, 1.5F, -13.5F);
-         case SUPERCAM_S350 -> new Vector3f(0.0F, 2.5F, -15.5F);
+         case SUPERCAM_S350 -> new Vector3f(0.0F, 3.2F, -7.0F);
          case FPV_7 -> new Vector3f(0.0F, 3.4F, -6.2F);
          case FPV_10 -> new Vector3f(0.0f, 7.3f, -9.0f);
          case STRIZH -> new Vector3f(0.0F, 4.76F, -8.679999F);
