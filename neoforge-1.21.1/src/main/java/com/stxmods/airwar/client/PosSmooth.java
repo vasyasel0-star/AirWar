@@ -10,127 +10,141 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * Adaptive jitter buffer for drone positions. The buffer depth follows the measured packet jitter (e4mc / internet
+ * hosts deliver packets in bursts), playback speed is only gently adjusted and the view never snaps back, so the
+ * drone no longer "teleports" in the camera on laggy connections.
+ */
 public final class PosSmooth {
-   private static final int CAP = 16;
-   private static final double DELAY = 3.0; // jitter buffer in ticks (was 1.0): smooths uneven packets over e4mc / internet
-   private static final double TPS = 20.0;
-   private static final Map<Object, S> STATES = new WeakHashMap<>();
+    private static final int CAP = 16;
+    private static final double DELAY_MIN = 2.0;
+    private static final double DELAY_MAX = 7.0;
+    private static final Map<Object, S> STATES = new WeakHashMap<Object, S>();
 
-   private static final class S {
-      final double[] x = new double[16];
-      final double[] y = new double[16];
-      final double[] z = new double[16];
-      long newest;
-      int count;
-      double clock;
-      boolean clockInit;
-      long lastNs;
-      boolean haveR;
-      double rx;
-      double ry;
-      double rz;
-   }
+    private PosSmooth() {
+    }
 
-   private PosSmooth() {
-   }
+    private static final class S {
+        final double[] x = new double[CAP];
+        final double[] y = new double[CAP];
+        final double[] z = new double[CAP];
+        long newest;
+        int count;
+        double clock;
+        boolean clockInit;
+        long lastNs;
+        boolean haveR;
+        double rx;
+        double ry;
+        double rz;
+        double delay = 3.0;
+        double jit;
+        long lastArrive;
+    }
 
-   public static void push(Object var0, double var1, double var3, double var5) {
-      try {
-         S var7;
-         synchronized (STATES) {
-            var7 = STATES.computeIfAbsent(var0, var0x -> new S());
-         }
-
-         if (var7.count > 0) {
-            int var17 = (int)(var7.newest % 16L);
-            double var9 = var1 - var7.x[var17];
-            double var11 = var3 - var7.y[var17];
-            double var13 = var5 - var7.z[var17];
-            if (var9 * var9 + var11 * var11 + var13 * var13 > 4096.0) {
-               var7.count = 0;
-               var7.clockInit = false;
-               var7.haveR = false;
+    public static void push(Object key, double px, double py, double pz) {
+        try {
+            S s;
+            synchronized (STATES) {
+                s = STATES.computeIfAbsent(key, k -> new S());
             }
-         }
-
-         var7.newest++;
-         int var18 = (int)(var7.newest % 16L);
-         var7.x[var18] = var1;
-         var7.y[var18] = var3;
-         var7.z[var18] = var5;
-         if (var7.count < 16) {
-            var7.count++;
-         }
-      } catch (Throwable var16) {
-         RC.log(var16);
-      }
-   }
-
-   public static Vec3 render(Object var0, Vec3 var1, Vec3 var2, float var3) {
-      Vec3 var4 = new Vec3(var1.x + (var2.x - var1.x) * (double)var3, var1.y + (var2.y - var1.y) * (double)var3, var1.z + (var2.z - var1.z) * (double)var3);
-
-      try {
-         S var5;
-         synchronized (STATES) {
-            var5 = STATES.get(var0);
-         }
-
-         if (var5 != null && var5.count >= 3) {
-            long var26 = FeedCamFix.now();
-            if (!var5.clockInit) {
-               var5.clock = (double)var5.newest - DELAY;
-               var5.clockInit = true;
-               var5.lastNs = var26;
+            long now = System.nanoTime();
+            if (s.lastArrive != 0L) {
+                double dt = (now - s.lastArrive) / 5.0E7; // in ticks
+                double dev = Math.min(6.0, Math.abs(dt - 1.0));
+                s.jit = s.jit * 0.93 + dev * 0.07;
+                double target = Math.max(DELAY_MIN, Math.min(DELAY_MAX, DELAY_MIN + s.jit * 5.0));
+                // grow quickly, shrink slowly
+                s.delay += (target - s.delay) * (target > s.delay ? 0.25 : 0.01);
             }
-
-            double var8 = (double)(var26 - var5.lastNs) / 1.0E9;
-            if (var8 > 0.002 || !var5.haveR) {
-               if (var8 > 0.25) {
-                  var8 = 0.25;
-               }
-
-               var5.lastNs = var26;
-               var5.clock += var8 * 20.0;
-               double var10 = (double)var5.newest - DELAY - var5.clock;
-               if (Math.abs(var10) > DELAY + 3.0) {
-                  var5.clock = (double)var5.newest - DELAY;
-               } else {
-                  var5.clock = var5.clock + var10 * Math.min(1.0, var8 * 1.2);
-               }
-
-               double var12 = var5.clock;
-               long var14 = var5.newest - (long)var5.count + 1L;
-               if (var12 < (double)var14) {
-                  var12 = (double)var14;
-               }
-
-               long var16 = (long)Math.floor(var12);
-               double var18 = var12 - (double)var16;
-               if (var16 >= var5.newest) {
-                  int var20 = (int)(var5.newest % 16L);
-                  int var21 = (int)((var5.newest - 1L) % 16L);
-                  double var22 = Math.min(1.0, var12 - (double)var5.newest);
-                  var5.rx = var5.x[var20] + (var5.x[var20] - var5.x[var21]) * var22;
-                  var5.ry = var5.y[var20] + (var5.y[var20] - var5.y[var21]) * var22;
-                  var5.rz = var5.z[var20] + (var5.z[var20] - var5.z[var21]) * var22;
-               } else {
-                  int var27 = (int)(var16 % 16L);
-                  int var28 = (int)((var16 + 1L) % 16L);
-                  var5.rx = var5.x[var27] + (var5.x[var28] - var5.x[var27]) * var18;
-                  var5.ry = var5.y[var27] + (var5.y[var28] - var5.y[var27]) * var18;
-                  var5.rz = var5.z[var27] + (var5.z[var28] - var5.z[var27]) * var18;
-               }
-
-               var5.haveR = true;
+            s.lastArrive = now;
+            if (s.count > 0) {
+                int n = (int)(s.newest % CAP);
+                double dx = px - s.x[n];
+                double dy = py - s.y[n];
+                double dz = pz - s.z[n];
+                if (dx * dx + dy * dy + dz * dz > 4096.0) {
+                    s.count = 0;
+                    s.clockInit = false;
+                    s.haveR = false;
+                }
             }
+            ++s.newest;
+            int i = (int)(s.newest % CAP);
+            s.x[i] = px;
+            s.y[i] = py;
+            s.z[i] = pz;
+            if (s.count < CAP) {
+                ++s.count;
+            }
+        }
+        catch (Throwable t) {
+            RC.log(t);
+        }
+    }
 
-            return new Vec3(var5.rx, var5.ry, var5.rz);
-         } else {
-            return var4;
-         }
-      } catch (Throwable var25) {
-         RC.log(var25);
-         return var4;
-      }
-   }
+    public static Vec3 render(Object key, Vec3 prev, Vec3 cur, float pt) {
+        Vec3 fallback = new Vec3(prev.x + (cur.x - prev.x) * (double)pt, prev.y + (cur.y - prev.y) * (double)pt, prev.z + (cur.z - prev.z) * (double)pt);
+        try {
+            S s;
+            synchronized (STATES) {
+                s = STATES.get(key);
+            }
+            if (s == null || s.count < 3) {
+                return fallback;
+            }
+            long now = FeedCamFix.now();
+            double delay = s.delay;
+            if (!s.clockInit) {
+                s.clock = (double)s.newest - delay;
+                s.clockInit = true;
+                s.lastNs = now;
+            }
+            double d = (double)(now - s.lastNs) / 1.0E9;
+            if (d > 0.002 || !s.haveR) {
+                if (d > 0.25) {
+                    d = 0.25;
+                }
+                s.lastNs = now;
+                s.clock += d * 20.0;
+                double err = (double)s.newest - delay - s.clock;
+                if (Math.abs(err) > delay + 10.0) {
+                    // really lost the stream: resync
+                    s.clock = (double)s.newest - delay;
+                } else {
+                    // gentle catch-up: playback speed stays within roughly 0.6x .. 1.8x
+                    double corr = err * Math.min(1.0, d * 1.2);
+                    corr = Math.max(-d * 12.0, Math.min(d * 16.0, corr));
+                    s.clock += corr;
+                }
+                double c = s.clock;
+                long oldest = s.newest - (long)s.count + 1L;
+                if (c < (double)oldest) {
+                    c = oldest;
+                }
+                long base = (long)Math.floor(c);
+                double fr = c - (double)base;
+                if (base >= s.newest) {
+                    int a = (int)(s.newest % CAP);
+                    int b = (int)((s.newest - 1L) % CAP);
+                    double e = Math.min(2.0, c - (double)s.newest);
+                    s.rx = s.x[a] + (s.x[a] - s.x[b]) * e;
+                    s.ry = s.y[a] + (s.y[a] - s.y[b]) * e;
+                    s.rz = s.z[a] + (s.z[a] - s.z[b]) * e;
+                } else {
+                    int a = (int)(base % CAP);
+                    int b = (int)((base + 1L) % CAP);
+                    s.rx = s.x[a] + (s.x[b] - s.x[a]) * fr;
+                    s.ry = s.y[a] + (s.y[b] - s.y[a]) * fr;
+                    s.rz = s.z[a] + (s.z[b] - s.z[a]) * fr;
+                }
+                s.haveR = true;
+            }
+            return new Vec3(s.rx, s.ry, s.rz);
+        }
+        catch (Throwable t) {
+            RC.log(t);
+            return fallback;
+        }
+    }
 }

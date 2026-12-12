@@ -63,6 +63,7 @@ public class DroneBlockEntity
 extends BlockEntity {
    /** Client-side drone blocks, rendered by DroneFlightRenderer in the same pass as flying drones (keeps shader packs consistent). */
    public static final java.util.Set<DroneBlockEntity> CLIENT = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+    public boolean kindKnown;
     private DroneKind kind = DroneKind.SHAHED_136;
     private DroneFit fit = DroneFit.complete(DroneKind.SHAHED_136);
     private BlockPos target = BlockPos.ZERO;
@@ -77,6 +78,7 @@ extends BlockEntity {
 
     public void setKind(DroneKind droneKind) {
         this.kind = droneKind;
+        this.kindKnown = true;
         this.setChanged();
         this.sync();
     }
@@ -147,6 +149,7 @@ extends BlockEntity {
         CargoStore.loadBE(this, compoundTag);
         super.load(compoundTag);
         this.kind = DroneKind.byId(compoundTag.getString("Kind"));
+        this.kindKnown = true;
         this.fit = compoundTag.contains("Fit") ? DroneFit.fromTag(compoundTag.getCompound("Fit")) : DroneFit.complete(this.kind);
         this.target = new BlockPos(compoundTag.getInt("TargetX"), compoundTag.getInt("TargetY"), compoundTag.getInt("TargetZ"));
     }

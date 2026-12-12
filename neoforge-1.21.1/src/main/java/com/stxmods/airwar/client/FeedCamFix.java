@@ -78,11 +78,9 @@ public final class FeedCamFix {
          float var21 = var2.p;
 
          try {
-            Object var10 = mc();
-            Object var11 = RC.getField(var10.getClass(), "screen").get(var10);
-            if (var11 != null
-               && var11.getClass().getName().equals("com.rbxlu.airsystem.client.screen.DroneFeedScreen")
-               && RC.getMethod(var11.getClass(), "drone", new Class[0]).invoke(var11) == var0
+            Object var11 = net.minecraft.client.Minecraft.getInstance().screen;
+            if (var11 instanceof com.rbxlu.airsystem.client.screen.DroneFeedScreen dfs
+               && dfs.drone() == var0
                && headFresh()) {
                float[] var12 = head();
                if (var12 != null) {

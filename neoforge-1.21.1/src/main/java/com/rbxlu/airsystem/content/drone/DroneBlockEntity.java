@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 public class DroneBlockEntity extends BlockEntity {
    /** Client-side drone blocks, rendered by DroneFlightRenderer in the same pass as flying drones (keeps shader packs consistent). */
    public static final java.util.Set<DroneBlockEntity> CLIENT = java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+   public boolean kindKnown;
    private DroneKind kind = DroneKind.SHAHED_136;
    private DroneFit fit = DroneFit.complete(DroneKind.SHAHED_136);
    private BlockPos target = BlockPos.ZERO;
@@ -47,6 +48,7 @@ public class DroneBlockEntity extends BlockEntity {
 
    public void setKind(DroneKind var1) {
       this.kind = var1;
+      this.kindKnown = true;
       this.setChanged();
       this.sync();
    }
@@ -118,6 +120,7 @@ public class DroneBlockEntity extends BlockEntity {
       CargoStore.loadBE(this, var1, var2);
       super.loadAdditional(var1, var2);
       this.kind = DroneKind.byId(var1.getString("Kind"));
+      this.kindKnown = true;
       this.fit = var1.contains("Fit")
          ? DroneFit.CODEC.parse(NbtOps.INSTANCE, var1.get("Fit")).result().orElseGet(() -> DroneFit.complete(this.kind))
          : DroneFit.complete(this.kind);

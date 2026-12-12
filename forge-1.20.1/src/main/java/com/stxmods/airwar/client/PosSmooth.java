@@ -3,35 +3,31 @@
  * Copyright (C) 2026 stx-mods
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.stxmods.airwar.client.PosSmooth$S
- *  net.minecraft.world.phys.Vec3
- */
 package com.stxmods.airwar.client;
 
-import com.stxmods.airwar.client.FeedCamFix;
-import com.stxmods.airwar.client.PosSmooth;
 import com.stxmods.airwar.util.RC;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * Adaptive jitter buffer for drone positions. The buffer depth follows the measured packet jitter (e4mc / internet
+ * hosts deliver packets in bursts), playback speed is only gently adjusted and the view never snaps back, so the
+ * drone no longer "teleports" in the camera on laggy connections.
+ */
 public final class PosSmooth {
     private static final int CAP = 16;
-    private static final double DELAY = 3.0; // jitter buffer in ticks (was 1.0): smooths uneven packets over e4mc / internet
-    private static final double TPS = 20.0;
+    private static final double DELAY_MIN = 2.0;
+    private static final double DELAY_MAX = 7.0;
     private static final Map<Object, S> STATES = new WeakHashMap<Object, S>();
 
     private PosSmooth() {
     }
 
     private static final class S {
-        final double[] x = new double[16];
-        final double[] y = new double[16];
-        final double[] z = new double[16];
+        final double[] x = new double[CAP];
+        final double[] y = new double[CAP];
+        final double[] z = new double[CAP];
         long newest;
         int count;
         double clock;
@@ -41,101 +37,114 @@ public final class PosSmooth {
         double rx;
         double ry;
         double rz;
+        double delay = 3.0;
+        double jit;
+        long lastArrive;
     }
 
-    /*
-     * WARNING - Removed try catching itself - possible behaviour change.
-     */
-    public static void push(Object object2, double d, double d2, double d3) {
+    public static void push(Object key, double px, double py, double pz) {
         try {
-            double d4;
-            double d5;
-            int n;
-            double d6;
             S s;
-            Map<Object, S> map = STATES;
-            synchronized (map) {
-                s = STATES.computeIfAbsent(object2, object -> new S());
+            synchronized (STATES) {
+                s = STATES.computeIfAbsent(key, k -> new S());
             }
-            if (s.count > 0 && (d6 = d - s.x[n = (int)(s.newest % 16L)]) * d6 + (d5 = d2 - s.y[n]) * d5 + (d4 = d3 - s.z[n]) * d4 > 4096.0) {
-                s.count = 0;
-                s.clockInit = false;
-                s.haveR = false;
+            long now = System.nanoTime();
+            if (s.lastArrive != 0L) {
+                double dt = (now - s.lastArrive) / 5.0E7; // in ticks
+                double dev = Math.min(6.0, Math.abs(dt - 1.0));
+                s.jit = s.jit * 0.93 + dev * 0.07;
+                double target = Math.max(DELAY_MIN, Math.min(DELAY_MAX, DELAY_MIN + s.jit * 5.0));
+                // grow quickly, shrink slowly
+                s.delay += (target - s.delay) * (target > s.delay ? 0.25 : 0.01);
+            }
+            s.lastArrive = now;
+            if (s.count > 0) {
+                int n = (int)(s.newest % CAP);
+                double dx = px - s.x[n];
+                double dy = py - s.y[n];
+                double dz = pz - s.z[n];
+                if (dx * dx + dy * dy + dz * dz > 4096.0) {
+                    s.count = 0;
+                    s.clockInit = false;
+                    s.haveR = false;
+                }
             }
             ++s.newest;
-            int n2 = (int)(s.newest % 16L);
-            s.x[n2] = d;
-            s.y[n2] = d2;
-            s.z[n2] = d3;
-            if (s.count < 16) {
+            int i = (int)(s.newest % CAP);
+            s.x[i] = px;
+            s.y[i] = py;
+            s.z[i] = pz;
+            if (s.count < CAP) {
                 ++s.count;
             }
         }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
+        catch (Throwable t) {
+            RC.log(t);
         }
     }
 
-    /*
-     * WARNING - Removed try catching itself - possible behaviour change.
-     */
-    public static Vec3 render(Object object, Vec3 vec3, Vec3 vec32, float f) {
-        Vec3 vec33 = new Vec3(vec3.x + (vec32.x - vec3.x) * (double)f, vec3.y + (vec32.y - vec3.y) * (double)f, vec3.z + (vec32.z - vec3.z) * (double)f);
+    public static Vec3 render(Object key, Vec3 prev, Vec3 cur, float pt) {
+        Vec3 fallback = new Vec3(prev.x + (cur.x - prev.x) * (double)pt, prev.y + (cur.y - prev.y) * (double)pt, prev.z + (cur.z - prev.z) * (double)pt);
         try {
-            double d;
             S s;
-            Map<Object, S> map = STATES;
-            synchronized (map) {
-                s = STATES.get(object);
+            synchronized (STATES) {
+                s = STATES.get(key);
             }
             if (s == null || s.count < 3) {
-                return vec33;
+                return fallback;
             }
-            long l = FeedCamFix.now();
+            long now = FeedCamFix.now();
+            double delay = s.delay;
             if (!s.clockInit) {
-                s.clock = (double)s.newest - DELAY;
+                s.clock = (double)s.newest - delay;
                 s.clockInit = true;
-                s.lastNs = l;
+                s.lastNs = now;
             }
-            if ((d = (double)(l - s.lastNs) / 1.0E9) > 0.002 || !s.haveR) {
+            double d = (double)(now - s.lastNs) / 1.0E9;
+            if (d > 0.002 || !s.haveR) {
                 if (d > 0.25) {
                     d = 0.25;
                 }
-                s.lastNs = l;
+                s.lastNs = now;
                 s.clock += d * 20.0;
-                double d2 = (double)s.newest - DELAY - s.clock;
-                s.clock = Math.abs(d2) > DELAY + 3.0 ? (double)s.newest - DELAY : (s.clock += d2 * Math.min(1.0, d * 1.2));
-                double d3 = s.clock;
-                long l2 = s.newest - (long)s.count + 1L;
-                if (d3 < (double)l2) {
-                    d3 = l2;
-                }
-                long l3 = (long)Math.floor(d3);
-                double d4 = d3 - (double)l3;
-                if (l3 >= s.newest) {
-                    int n = (int)(s.newest % 16L);
-                    int n2 = (int)((s.newest - 1L) % 16L);
-                    double d5 = Math.min(1.0, d3 - (double)s.newest);
-                    s.rx = s.x[n] + (s.x[n] - s.x[n2]) * d5;
-                    s.ry = s.y[n] + (s.y[n] - s.y[n2]) * d5;
-                    s.rz = s.z[n] + (s.z[n] - s.z[n2]) * d5;
+                double err = (double)s.newest - delay - s.clock;
+                if (Math.abs(err) > delay + 10.0) {
+                    // really lost the stream: resync
+                    s.clock = (double)s.newest - delay;
                 } else {
-                    int n = (int)(l3 % 16L);
-                    int n3 = (int)((l3 + 1L) % 16L);
-                    s.rx = s.x[n] + (s.x[n3] - s.x[n]) * d4;
-                    s.ry = s.y[n] + (s.y[n3] - s.y[n]) * d4;
-                    s.rz = s.z[n] + (s.z[n3] - s.z[n]) * d4;
+                    // gentle catch-up: playback speed stays within roughly 0.6x .. 1.8x
+                    double corr = err * Math.min(1.0, d * 1.2);
+                    corr = Math.max(-d * 12.0, Math.min(d * 16.0, corr));
+                    s.clock += corr;
+                }
+                double c = s.clock;
+                long oldest = s.newest - (long)s.count + 1L;
+                if (c < (double)oldest) {
+                    c = oldest;
+                }
+                long base = (long)Math.floor(c);
+                double fr = c - (double)base;
+                if (base >= s.newest) {
+                    int a = (int)(s.newest % CAP);
+                    int b = (int)((s.newest - 1L) % CAP);
+                    double e = Math.min(2.0, c - (double)s.newest);
+                    s.rx = s.x[a] + (s.x[a] - s.x[b]) * e;
+                    s.ry = s.y[a] + (s.y[a] - s.y[b]) * e;
+                    s.rz = s.z[a] + (s.z[a] - s.z[b]) * e;
+                } else {
+                    int a = (int)(base % CAP);
+                    int b = (int)((base + 1L) % CAP);
+                    s.rx = s.x[a] + (s.x[b] - s.x[a]) * fr;
+                    s.ry = s.y[a] + (s.y[b] - s.y[a]) * fr;
+                    s.rz = s.z[a] + (s.z[b] - s.z[a]) * fr;
                 }
                 s.haveR = true;
             }
             return new Vec3(s.rx, s.ry, s.rz);
         }
-        catch (Throwable throwable) {
-            RC.log(throwable);
-            Throwable throwable2 = throwable;
-            return vec33;
+        catch (Throwable t) {
+            RC.log(t);
+            return fallback;
         }
     }
 }
-

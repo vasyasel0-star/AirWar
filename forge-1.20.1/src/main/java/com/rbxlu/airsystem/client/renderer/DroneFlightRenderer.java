@@ -95,6 +95,10 @@ public final class DroneFlightRenderer {
             continue;
          }
 
+         if (!be.kindKnown) {
+            continue;
+         }
+
          net.minecraft.core.BlockPos pos = be.getBlockPos();
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
@@ -150,6 +154,7 @@ public final class DroneFlightRenderer {
         PoseStack poseStack = renderLevelStageEvent.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int farCount = 0;
         for (ClientDroneStore.ClientDrone object : ClientDroneStore.drones()) {
             vec3 = object.lerpPosition(f);
             double d = Math.max(object.kind().getLength(), object.kind().getWingspan());
@@ -172,7 +177,12 @@ public final class DroneFlightRenderer {
             mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
             int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)object.kind().texture()));
-            droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
+            double lodD = vec3.distanceToSqr(vec32);
+            com.stxmods.airwar.client.model.MeshModel.far = lodD > 2304.0;
+            if (!(lodD > 9216.0 && ++farCount > 24)) {
+                droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
+            }
+            com.stxmods.airwar.client.model.MeshModel.far = false;
             poseStack.popPose();
         }
         DroneFlightRenderer.renderBlocks((net.minecraft.world.level.Level)minecraft.level, poseStack, (MultiBufferSource)bufferSource, vec32, frustum);

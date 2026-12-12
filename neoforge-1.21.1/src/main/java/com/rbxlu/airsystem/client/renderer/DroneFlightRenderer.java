@@ -72,6 +72,10 @@ public final class DroneFlightRenderer {
             continue;
          }
 
+         if (!be.kindKnown) {
+            continue;
+         }
+
          net.minecraft.core.BlockPos pos = be.getBlockPos();
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
@@ -121,6 +125,7 @@ public final class DroneFlightRenderer {
                BufferSource var6 = var1.renderBuffers().bufferSource();
                MutableBlockPos var7 = new MutableBlockPos();
 
+               int farCount = 0;
                for (ClientDroneStore.ClientDrone var9 : ClientDroneStore.drones()) {
                   Vec3 var10 = var9.lerpPosition(var2);
                   double var11 = (double)Math.max(var9.kind().getLength(), var9.kind().getWingspan());
@@ -146,7 +151,12 @@ public final class DroneFlightRenderer {
                      var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
                      int var14 = LevelRenderer.getLightColor(var1.level, var7);
                      VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));
-                     var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
+                     double lodD = var10.distanceToSqr(var3);
+                     com.stxmods.airwar.client.model.MeshModel.far = lodD > 2304.0;
+                     if (!(lodD > 9216.0 && ++farCount > 24)) {
+                        var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
+                     }
+                     com.stxmods.airwar.client.model.MeshModel.far = false;
                      var5.popPose();
                   }
                }

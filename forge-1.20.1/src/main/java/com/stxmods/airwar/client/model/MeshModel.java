@@ -25,6 +25,8 @@ import org.joml.Vector4f;
  * Triangles from {@code propStart} on form the propeller; it is rotated around the z axis through (0, 0).
  */
 public final class MeshModel {
+    /** Set by the renderer for distant drones: rotating props are skipped (saves CPU with many drones). */
+    public static boolean far;
     private static MeshModel shahed107;
     private static MeshModel supercamS350;
     private static MeshModel shahed129;
@@ -41,6 +43,8 @@ public final class MeshModel {
    private float[] rotCx;
    private float[] rotCz;
     private final ResourceLocation file;
+    /** Triangle winding is reversed at draw time (shader packs shade back-facing triangles dark). */
+    private boolean flip;
     private boolean tried;
     private boolean ok;
     private int tris;
@@ -200,6 +204,11 @@ public final class MeshModel {
             for (int i = 0; i < this.idx.length; ++i) {
                 this.idx[i] = b.getShort() & 0xFFFF;
             }
+            String fp = this.file.getPath();
+            this.flip = !fp.endsWith("shahed_136.mesh");
+            if (fp.endsWith("shahed_129.mesh")) { this.propCx = 0.0f; this.propCy = -14.004f; }
+            else if (fp.endsWith("orion.mesh")) { this.propCx = 0.0f; this.propCy = -4.748f; }
+            else if (fp.endsWith("supercam_s350.mesh")) { this.propCx = 0.0f; this.propCy = -0.203f; }
             this.ok = true;
         }
         catch (Throwable t) {
@@ -221,7 +230,8 @@ public final class MeshModel {
         Vector3f n = new Vector3f();
         float cs = (float)Math.cos(propRad);
         float sn = (float)Math.sin(propRad);
-        for (int t = 0; t < this.tris; ++t) {
+        int tEnd = far && this.propStart > 0 && this.propStart < this.tris ? this.propStart : this.tris;
+        for (int t = 0; t < tEnd; ++t) {
             boolean prop = t >= this.propStart;
          int grp = 0;
          float gcs = cs;
@@ -237,7 +247,7 @@ public final class MeshModel {
          }
 
             for (int k = 0; k < 4; ++k) {
-                int v = this.idx[t * 3 + (k < 3 ? k : 2)];
+                int v = this.idx[t * 3 + (this.flip && k > 0 ? 3 - (k < 3 ? k : 2) : (k < 3 ? k : 2))];
                 float x = this.pos[v * 3];
                 float y = this.pos[v * 3 + 1];
                 float z = this.pos[v * 3 + 2];

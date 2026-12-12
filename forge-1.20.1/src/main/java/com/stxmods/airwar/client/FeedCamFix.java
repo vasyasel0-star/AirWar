@@ -87,9 +87,8 @@ public final class FeedCamFix {
         f4 = st.y;
         f3 = st.p;
         try {
-            object2 = FeedCamFix.mc();
-            object = RC.getField(object2.getClass(), "screen").get(object2);
-            if (object != null && object.getClass().getName().equals(FEED) && RC.getMethod(object.getClass(), "drone", new Class[0]).invoke(object, new Object[0]) == clientDrone && FeedCamFix.headFresh()) {
+            object = net.minecraft.client.Minecraft.getInstance().screen;
+            if (object instanceof com.rbxlu.airsystem.client.screen.DroneFeedScreen dfs && dfs.drone() == clientDrone && FeedCamFix.headFresh()) {
                 float[] fArray = FeedCamFix.head();
                 if (fArray != null) {
                     f2 = Math.max(0.001f, Math.min(0.1f, (float)(l - st.ns2) / 1.0E9f));
