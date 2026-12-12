@@ -124,7 +124,10 @@ public final class FeedCamExt {
             Class<?> clazz3 = Class.forName("net.minecraftforge.client.event.RenderPlayerEvent$Pre");
             Class<Consumer> clazz4 = Consumer.class;
             Object object4 = Proxy.newProxyInstance(clazz4.getClassLoader(), new Class[]{clazz4}, (object, method, objectArray) -> {
-                if (method.getName().equals("accept") && FeedCamExt.feedOpen()) {
+                if (method.getName().equals("accept") && FeedCamExt.feedOpen()
+                        && objectArray[0] instanceof net.minecraftforge.client.event.RenderPlayerEvent.Pre playerEvent
+                        && playerEvent.getEntity() == net.minecraft.client.Minecraft.getInstance().player) {
+                    // hide only OUR OWN body while the drone feed is open; other players must stay visible
                     try {
                         RC.getMethod(objectArray[0].getClass(), "setCanceled", new Class[]{Boolean.TYPE}).invoke(objectArray[0], true);
                     }

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class PosSmooth {
     private static final int CAP = 16;
-    private static final double DELAY = 1.0;
+    private static final double DELAY = 3.0; // jitter buffer in ticks (was 1.0): smooths uneven packets over e4mc / internet
     private static final double TPS = 20.0;
     private static final Map<Object, S> STATES = new WeakHashMap<Object, S>();
 
@@ -94,7 +94,7 @@ public final class PosSmooth {
             }
             long l = FeedCamFix.now();
             if (!s.clockInit) {
-                s.clock = (double)s.newest - 1.0;
+                s.clock = (double)s.newest - DELAY;
                 s.clockInit = true;
                 s.lastNs = l;
             }
@@ -104,8 +104,8 @@ public final class PosSmooth {
                 }
                 s.lastNs = l;
                 s.clock += d * 20.0;
-                double d2 = (double)s.newest - 1.0 - s.clock;
-                s.clock = Math.abs(d2) > 4.0 ? (double)s.newest - 1.0 : (s.clock += d2 * Math.min(1.0, d * 1.2));
+                double d2 = (double)s.newest - DELAY - s.clock;
+                s.clock = Math.abs(d2) > DELAY + 3.0 ? (double)s.newest - DELAY : (s.clock += d2 * Math.min(1.0, d * 1.2));
                 double d3 = s.clock;
                 long l2 = s.newest - (long)s.count + 1L;
                 if (d3 < (double)l2) {
