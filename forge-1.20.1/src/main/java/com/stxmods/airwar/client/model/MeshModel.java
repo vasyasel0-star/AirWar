@@ -27,6 +27,8 @@ import org.joml.Vector4f;
 public final class MeshModel {
     /** Set by the renderer for distant drones: rotating props are skipped (saves CPU with many drones). */
     public static boolean far;
+    /** Set by the renderer for very distant drones or large swarms: draws a lightweight bounding box instead of full mesh. */
+    public static boolean lodBox;
     private static MeshModel shahed238;
     private static MeshModel geran3;
     private static MeshModel geran5;
@@ -41,6 +43,10 @@ public final class MeshModel {
    private static MeshModel fpv10;
    private static MeshModel orlan30;
    private static MeshModel granat4;
+    private static MeshModel eleron3;
+    private static MeshModel kubBla;
+    private static MeshModel zala42108;
+    private static MeshModel zala42116e;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
    private int[] rotEnd;
    private float[] rotCx;
@@ -53,9 +59,10 @@ public final class MeshModel {
     private int tris;
     private int propStart;
     private float[] pos;
-    private byte[] nrm;
+    private float[] nrmF;
     private float[] uv;
     private int[] idx;
+    private float minX, minY, minZ, maxX, maxY, maxZ, avgU, avgV;
 
     private float propCx;
     private float propCy;
@@ -163,6 +170,30 @@ public final class MeshModel {
             }
             return fpvScout;
         }
+        if (kind == DroneKind.ELERON_3) {
+            if (eleron3 == null) {
+                eleron3 = new MeshModel(new ResourceLocation("airwar", "meshes/eleron_3.mesh"));
+            }
+            return eleron3;
+        }
+        if (kind == DroneKind.KUB_BLA) {
+            if (kubBla == null) {
+                kubBla = new MeshModel(new ResourceLocation("airwar", "meshes/kub_bla.mesh"));
+            }
+            return kubBla;
+        }
+        if (kind == DroneKind.ZALA_421_08) {
+            if (zala42108 == null) {
+                zala42108 = new MeshModel(new ResourceLocation("airwar", "meshes/zala_421_08.mesh"));
+            }
+            return zala42108;
+        }
+        if (kind == DroneKind.ZALA_421_16E) {
+            if (zala42116e == null) {
+                zala42116e = new MeshModel(new ResourceLocation("airwar", "meshes/zala_421_16e.mesh"));
+            }
+            return zala42116e;
+        }
 
         return null;
     }
@@ -216,8 +247,12 @@ public final class MeshModel {
                 this.propCx *= this.scale;
                 this.propCy = (this.propCy - 3.0f) * this.scale + 3.0f;
             }
-            this.nrm = new byte[nv * 3];
-            b.get(this.nrm);
+            byte[] nrmBytes = new byte[nv * 3];
+            b.get(nrmBytes);
+            this.nrmF = new float[nv * 3];
+            for (int i = 0; i < nrmBytes.length; ++i) {
+                this.nrmF[i] = (float)nrmBytes[i] / 127.0f;
+            }
             this.uv = new float[nv * 2];
             for (int i = 0; i < this.uv.length; ++i) {
                 this.uv[i] = b.getFloat();
@@ -231,6 +266,43 @@ public final class MeshModel {
             if (fp.endsWith("shahed_129.mesh")) { this.propCx = 0.0f; this.propCy = -14.004f; }
             else if (fp.endsWith("orion.mesh")) { this.propCx = 0.0f; this.propCy = -4.748f; }
             else if (fp.endsWith("supercam_s350.mesh")) { this.propCx = 0.0f; this.propCy = -0.203f; }
+            // Pre-scale positions and pivots to blocks (/16.0f) and pre-bake flip into idx
+            float mnX = Float.MAX_VALUE, mnY = Float.MAX_VALUE, mnZ = Float.MAX_VALUE;
+            float mxX = -Float.MAX_VALUE, mxY = -Float.MAX_VALUE, mxZ = -Float.MAX_VALUE;
+            for (int i = 0; i < this.pos.length; i += 3) {
+                float px = this.pos[i] / 16.0f;
+                float py = this.pos[i + 1] / 16.0f;
+                float pz = this.pos[i + 2] / 16.0f;
+                this.pos[i] = px;
+                this.pos[i + 1] = py;
+                this.pos[i + 2] = pz;
+                if (px < mnX) mnX = px; if (px > mxX) mxX = px;
+                if (py < mnY) mnY = py; if (py > mxY) mxY = py;
+                if (pz < mnZ) mnZ = pz; if (pz > mxZ) mxZ = pz;
+            }
+            this.minX = mnX; this.minY = mnY; this.minZ = mnZ;
+            this.maxX = mxX; this.maxY = mxY; this.maxZ = mxZ;
+            if (nv > 0) {
+                this.avgU = this.uv[0];
+                this.avgV = this.uv[1];
+            }
+            this.propCx /= 16.0f;
+            this.propCy /= 16.0f;
+            if (this.rotCx != null) {
+                for (int i = 0; i < this.rotCx.length; i++) {
+                    this.rotCx[i] /= 16.0f;
+                    this.rotCz[i] /= 16.0f;
+                }
+            }
+            if (this.flip) {
+                for (int t = 0; t < this.tris; t++) {
+                    int i1 = t * 3 + 1;
+                    int i2 = t * 3 + 2;
+                    int tmp = this.idx[i1];
+                    this.idx[i1] = this.idx[i2];
+                    this.idx[i2] = tmp;
+                }
+            }
             this.ok = true;
         }
         catch (Throwable t) {
@@ -250,41 +322,51 @@ public final class MeshModel {
         Matrix3f m3 = pose.normal();
         Vector4f p = new Vector4f();
         Vector3f n = new Vector3f();
+        if (lodBox) {
+            float cy = (this.minY + this.maxY) * 0.5f;
+            float cz = (this.minZ + this.maxZ) * 0.5f;
+            float cx = (this.minX + this.maxX) * 0.5f;
+            emitQuad(vc, m4, m3, p, n, light, overlay, this.minX, cy, this.minZ, this.maxX, cy, this.minZ, this.maxX, cy, this.maxZ, this.minX, cy, this.maxZ, 0f, -1f, 0f);
+            emitQuad(vc, m4, m3, p, n, light, overlay, cx, this.minY, this.minZ, cx, this.maxY, this.minZ, cx, this.maxY, this.maxZ, cx, this.minY, this.maxZ, 1f, 0f, 0f);
+            return;
+        }
         float cs = (float)Math.cos(propRad);
         float sn = (float)Math.sin(propRad);
         int tEnd = far && this.propStart > 0 && this.propStart < this.tris ? this.propStart : this.tris;
         for (int t = 0; t < tEnd; ++t) {
             boolean prop = t >= this.propStart;
-         int grp = 0;
-         float gcs = cs;
-         float gsn = sn;
-         if (prop && this.rotEnd != null) {
-            while (grp < 3 && t >= this.rotEnd[grp]) {
-               grp++;
+            int grp = 0;
+            float gcs = cs;
+            float gsn = sn;
+            if (prop && this.rotEnd != null) {
+                while (grp < 3 && t >= this.rotEnd[grp]) {
+                    grp++;
+                }
+                if ((grp & 1) != 0) {
+                    gsn = -sn;
+                }
             }
 
-            if ((grp & 1) != 0) {
-               gsn = -sn;
-            }
-         }
-
-            for (int k = 0; k < 4; ++k) {
-                int v = this.idx[t * 3 + (this.flip && k > 0 ? 3 - (k < 3 ? k : 2) : (k < 3 ? k : 2))];
-                float x = this.pos[v * 3];
-                float y = this.pos[v * 3 + 1];
-                float z = this.pos[v * 3 + 2];
-                float nx = (float)this.nrm[v * 3] / 127.0f;
-                float ny = (float)this.nrm[v * 3 + 1] / 127.0f;
-                float nz = (float)this.nrm[v * 3 + 2] / 127.0f;
+            int base = t * 3;
+            float lastPx = 0f, lastPy = 0f, lastPz = 0f, lastNx = 0f, lastNy = 0f, lastNz = 0f, lastU = 0f, lastV = 0f;
+            for (int k = 0; k < 3; ++k) {
+                int v = this.idx[base + k];
+                int v3 = v * 3;
+                float x = this.pos[v3];
+                float y = this.pos[v3 + 1];
+                float z = this.pos[v3 + 2];
+                float nx = this.nrmF[v3];
+                float ny = this.nrmF[v3 + 1];
+                float nz = this.nrmF[v3 + 2];
                 if (prop && this.rotEnd != null) {
-               float dx = x - this.rotCx[grp];
-               float dz = z - this.rotCz[grp];
-               x = this.rotCx[grp] + dx * gcs - dz * gsn;
-               z = this.rotCz[grp] + dx * gsn + dz * gcs;
-               float rnx = nx * gcs - nz * gsn;
-               nz = nx * gsn + nz * gcs;
-               nx = rnx;
-            } else if (prop) {
+                    float dx = x - this.rotCx[grp];
+                    float dz = z - this.rotCz[grp];
+                    x = this.rotCx[grp] + dx * gcs - dz * gsn;
+                    z = this.rotCz[grp] + dx * gsn + dz * gcs;
+                    float rnx = nx * gcs - nz * gsn;
+                    nz = nx * gsn + nz * gcs;
+                    nx = rnx;
+                } else if (prop) {
                     float pdx = x - this.propCx;
                     float pdy = y - this.propCy;
                     x = this.propCx + pdx * cs - pdy * sn;
@@ -294,12 +376,36 @@ public final class MeshModel {
                     nx = rnx;
                     ny = rny;
                 }
-                p.set(x / 16.0f, y / 16.0f, z / 16.0f, 1.0f);
+                p.set(x, y, z, 1.0f);
                 m4.transform(p);
                 n.set(nx, ny, nz);
                 m3.transform(n);
-                vc.vertex(p.x(), p.y(), p.z(), 1.0f, 1.0f, 1.0f, 1.0f, this.uv[v * 2], this.uv[v * 2 + 1], overlay, light, n.x(), n.y(), n.z());
+                float u = this.uv[v * 2];
+                float tv = this.uv[v * 2 + 1];
+                vc.vertex(p.x(), p.y(), p.z(), 1.0f, 1.0f, 1.0f, 1.0f, u, tv, overlay, light, n.x(), n.y(), n.z());
+                if (k == 2) {
+                    lastPx = p.x(); lastPy = p.y(); lastPz = p.z();
+                    lastNx = n.x(); lastNy = n.y(); lastNz = n.z();
+                    lastU = u; lastV = tv;
+                }
             }
+            vc.vertex(lastPx, lastPy, lastPz, 1.0f, 1.0f, 1.0f, 1.0f, lastU, lastV, overlay, light, lastNx, lastNy, lastNz);
         }
+    }
+
+    private void emitQuad(VertexConsumer vc, Matrix4f m4, Matrix3f m3, Vector4f p, Vector3f n, int light, int overlay,
+                          float x0, float y0, float z0, float x1, float y1, float z1,
+                          float x2, float y2, float z2, float x3, float y3, float z3,
+                          float nx, float ny, float nz) {
+        n.set(nx, ny, nz);
+        m3.transform(n);
+        p.set(x0, y0, z0, 1f); m4.transform(p);
+        vc.vertex(p.x(), p.y(), p.z(), 1f, 1f, 1f, 1f, avgU, avgV, overlay, light, n.x(), n.y(), n.z());
+        p.set(x1, y1, z1, 1f); m4.transform(p);
+        vc.vertex(p.x(), p.y(), p.z(), 1f, 1f, 1f, 1f, avgU, avgV, overlay, light, n.x(), n.y(), n.z());
+        p.set(x2, y2, z2, 1f); m4.transform(p);
+        vc.vertex(p.x(), p.y(), p.z(), 1f, 1f, 1f, 1f, avgU, avgV, overlay, light, n.x(), n.y(), n.z());
+        p.set(x3, y3, z3, 1f); m4.transform(p);
+        vc.vertex(p.x(), p.y(), p.z(), 1f, 1f, 1f, 1f, avgU, avgV, overlay, light, n.x(), n.y(), n.z());
     }
 }

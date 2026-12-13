@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class MeshModel {
     /** Set by the renderer for distant drones: rotating props are skipped (saves CPU with many drones). */
     public static boolean far;
+    public static boolean lodBox;
     private static MeshModel shahed238;
     private static MeshModel geran3;
     private static MeshModel geran5;
@@ -37,6 +38,10 @@ public final class MeshModel {
    private static MeshModel fpv10;
    private static MeshModel orlan30;
    private static MeshModel granat4;
+    private static MeshModel eleron3;
+    private static MeshModel kubBla;
+    private static MeshModel zala42108;
+    private static MeshModel zala42116e;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
    private int[] rotEnd;
    private float[] rotCx;
@@ -48,9 +53,10 @@ public final class MeshModel {
    private int tris;
    private int propStart;
    private float[] pos;
-   private byte[] nrm;
+   private float[] nrmF;
    private float[] uv;
    private int[] idx;
+   private float minX, minY, minZ, maxX, maxY, maxZ, avgU, avgV;
 
    private float propCx;
    private float propCy;
@@ -174,6 +180,30 @@ public final class MeshModel {
 
          return fpvScout;
       }
+      if (kind == DroneKind.ELERON_3) {
+         if (eleron3 == null) {
+            eleron3 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/eleron_3.mesh"));
+         }
+         return eleron3;
+      }
+      if (kind == DroneKind.KUB_BLA) {
+         if (kubBla == null) {
+            kubBla = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/kub_bla.mesh"));
+         }
+         return kubBla;
+      }
+      if (kind == DroneKind.ZALA_421_08) {
+         if (zala42108 == null) {
+            zala42108 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/zala_421_08.mesh"));
+         }
+         return zala42108;
+      }
+      if (kind == DroneKind.ZALA_421_16E) {
+         if (zala42116e == null) {
+            zala42116e = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/zala_421_16e.mesh"));
+         }
+         return zala42116e;
+      }
 
       return null;
    }
@@ -231,8 +261,12 @@ public final class MeshModel {
             this.propCy = (this.propCy - 3.0f) * this.scale + 3.0f;
          }
 
-         this.nrm = new byte[nv * 3];
-         b.get(this.nrm);
+         byte[] nrmBytes = new byte[nv * 3];
+         b.get(nrmBytes);
+         this.nrmF = new float[nv * 3];
+         for (int i = 0; i < nrmBytes.length; i++) {
+            this.nrmF[i] = nrmBytes[i] / 127.0F;
+         }
          this.uv = new float[nv * 2];
          for (int i = 0; i < this.uv.length; i++) {
             this.uv[i] = b.getFloat();
@@ -248,6 +282,42 @@ public final class MeshModel {
             if (fp.endsWith("shahed_129.mesh")) { this.propCx = 0.0f; this.propCy = -14.004f; }
             else if (fp.endsWith("orion.mesh")) { this.propCx = 0.0f; this.propCy = -4.748f; }
             else if (fp.endsWith("supercam_s350.mesh")) { this.propCx = 0.0f; this.propCy = -0.203f; }
+            float mnX = Float.MAX_VALUE, mnY = Float.MAX_VALUE, mnZ = Float.MAX_VALUE;
+            float mxX = -Float.MAX_VALUE, mxY = -Float.MAX_VALUE, mxZ = -Float.MAX_VALUE;
+            for (int i = 0; i < this.pos.length; i += 3) {
+               float px = this.pos[i] / 16.0F;
+               float py = this.pos[i + 1] / 16.0F;
+               float pz = this.pos[i + 2] / 16.0F;
+               this.pos[i] = px;
+               this.pos[i + 1] = py;
+               this.pos[i + 2] = pz;
+               if (px < mnX) mnX = px; if (px > mxX) mxX = px;
+               if (py < mnY) mnY = py; if (py > mxY) mxY = py;
+               if (pz < mnZ) mnZ = pz; if (pz > mxZ) mxZ = pz;
+            }
+            this.minX = mnX; this.minY = mnY; this.minZ = mnZ;
+            this.maxX = mxX; this.maxY = mxY; this.maxZ = mxZ;
+            if (nv > 0) {
+               this.avgU = this.uv[0];
+               this.avgV = this.uv[1];
+            }
+            this.propCx /= 16.0F;
+            this.propCy /= 16.0F;
+            if (this.rotCx != null) {
+               for (int i = 0; i < this.rotCx.length; i++) {
+                  this.rotCx[i] /= 16.0F;
+                  this.rotCz[i] /= 16.0F;
+               }
+            }
+            if (this.flip) {
+               for (int t = 0; t < this.tris; t++) {
+                  int i1 = t * 3 + 1;
+                  int i2 = t * 3 + 2;
+                  int tmp = this.idx[i1];
+                  this.idx[i1] = this.idx[i2];
+                  this.idx[i2] = tmp;
+               }
+            }
             this.ok = true;
       } catch (Throwable t) {
          System.err.println("[AirWar] cannot load mesh " + this.file + ": " + t);
@@ -264,6 +334,13 @@ public final class MeshModel {
       }
 
       PoseStack.Pose pose = ps.last();
+      if (lodBox) {
+         float cy = (this.minY + this.maxY) * 0.5F;
+         float cx = (this.minX + this.maxX) * 0.5F;
+         emitQuad(vc, pose, color, light, overlay, this.minX, cy, this.minZ, this.maxX, cy, this.minZ, this.maxX, cy, this.maxZ, this.minX, cy, this.maxZ, 0F, -1F, 0F);
+         emitQuad(vc, pose, color, light, overlay, cx, this.minY, this.minZ, cx, this.maxY, this.minZ, cx, this.maxY, this.maxZ, cx, this.minY, this.maxZ, 1F, 0F, 0F);
+         return;
+      }
       float cs = (float)Math.cos(propRad);
       float sn = (float)Math.sin(propRad);
 
@@ -283,14 +360,17 @@ public final class MeshModel {
             }
          }
 
-         for (int k = 0; k < 4; k++) {
-            int v = this.idx[t * 3 + (this.flip && k > 0 ? 3 - (k < 3 ? k : 2) : (k < 3 ? k : 2))];
-            float x = this.pos[v * 3];
-            float y = this.pos[v * 3 + 1];
-            float z = this.pos[v * 3 + 2];
-            float nx = this.nrm[v * 3] / 127.0F;
-            float ny = this.nrm[v * 3 + 1] / 127.0F;
-            float nz = this.nrm[v * 3 + 2] / 127.0F;
+         int base = t * 3;
+         float lastX = 0F, lastY = 0F, lastZ = 0F, lastNx = 0F, lastNy = 0F, lastNz = 0F, lastU = 0F, lastV = 0F;
+         for (int k = 0; k < 3; k++) {
+            int v = this.idx[base + k];
+            int v3 = v * 3;
+            float x = this.pos[v3];
+            float y = this.pos[v3 + 1];
+            float z = this.pos[v3 + 2];
+            float nx = this.nrmF[v3];
+            float ny = this.nrmF[v3 + 1];
+            float nz = this.nrmF[v3 + 2];
             if (prop && this.rotEnd != null) {
                float dx = x - this.rotCx[grp];
                float dz = z - this.rotCz[grp];
@@ -310,13 +390,36 @@ public final class MeshModel {
                ny = rny;
             }
 
-            vc.addVertex(pose, x / 16.0F, y / 16.0F, z / 16.0F)
+            float u = this.uv[v * 2];
+            float tv = this.uv[v * 2 + 1];
+            vc.addVertex(pose, x, y, z)
                .setColor(color)
-               .setUv(this.uv[v * 2], this.uv[v * 2 + 1])
+               .setUv(u, tv)
                .setOverlay(overlay)
                .setLight(light)
                .setNormal(pose, nx, ny, nz);
+            if (k == 2) {
+               lastX = x; lastY = y; lastZ = z;
+               lastNx = nx; lastNy = ny; lastNz = nz;
+               lastU = u; lastV = tv;
+            }
          }
+         vc.addVertex(pose, lastX, lastY, lastZ)
+            .setColor(color)
+            .setUv(lastU, lastV)
+            .setOverlay(overlay)
+            .setLight(light)
+            .setNormal(pose, lastNx, lastNy, lastNz);
       }
+   }
+
+   private void emitQuad(VertexConsumer vc, PoseStack.Pose pose, int color, int light, int overlay,
+                         float x0, float y0, float z0, float x1, float y1, float z1,
+                         float x2, float y2, float z2, float x3, float y3, float z3,
+                         float nx, float ny, float nz) {
+      vc.addVertex(pose, x0, y0, z0).setColor(color).setUv(avgU, avgV).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
+      vc.addVertex(pose, x1, y1, z1).setColor(color).setUv(avgU, avgV).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
+      vc.addVertex(pose, x2, y2, z2).setColor(color).setUv(avgU, avgV).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
+      vc.addVertex(pose, x3, y3, z3).setColor(color).setUv(avgU, avgV).setOverlay(overlay).setLight(light).setNormal(pose, nx, ny, nz);
    }
 }

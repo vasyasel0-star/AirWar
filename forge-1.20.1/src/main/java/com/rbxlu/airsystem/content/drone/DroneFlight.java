@@ -448,6 +448,25 @@ public class DroneFlight {
                 this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle);
             }
         }
+        if (!this.manual && this.hasTarget()) {
+            boolean canSteer = this.kind.getLaunch() == DroneKind.Launch.CATAPULT && this.age >= 8
+                    || this.kind.getLaunch() == DroneKind.Launch.ROCKET && this.age >= 12
+                    || this.kind.getLaunch() == DroneKind.Launch.RUNWAY && this.age > 40;
+            if (canSteer) {
+                double dx = (double)this.target.getX() + 0.5 - this.position.x;
+                double dz = (double)this.target.getZ() + 0.5 - this.position.z;
+                double d3 = Math.sqrt(dx * dx + dz * dz);
+                float targetYaw = (float)(Mth.atan2(dz, dx) * 57.29577951308232) - 90.0f;
+                float yawErr = Math.abs(Mth.degreesDifference(this.yaw, targetYaw));
+                this.steer(targetYaw, this.turnRate() * (d3 < 90.0 ? 2.0f : 1.3f));
+                double d5 = this.position.y - (double)this.target.getY();
+                if (this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.age >= 16 && d5 >= 8.0 && d3 < d5 * 1.8 + 14.0 && yawErr < 55.0f) {
+                    this.state = DroneState.DIVE;
+                    serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
+                    return;
+                }
+            }
+        }
         if (this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) || this.manual && this.age >= 50) {
             this.state = DroneState.CRUISE;
         }
@@ -471,13 +490,17 @@ public class DroneFlight {
         double d = (double)this.target.getX() + 0.5 - this.position.x;
         double d2 = (double)this.target.getZ() + 0.5 - this.position.z;
         double d3 = Math.sqrt(d * d + d2 * d2);
-        this.steer((float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f, this.turnRate());
+        float targetYaw = (float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f;
+        float yawErr = Math.abs(Mth.degreesDifference(this.yaw, targetYaw));
+        float turnBoost = (d3 < 90.0 && yawErr > 30.0f) ? 2.2f : 1.0f;
+        float speedScale = (d3 < 90.0 && yawErr > 45.0f) ? 0.72f : 1.0f;
+        this.steer(targetYaw, this.turnRate() * turnBoost);
         double d4 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d4 * 1.4), (double)-25.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle);
+        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle * speedScale);
         double d5 = this.position.y - (double)this.target.getY();
         boolean bl2 = bl = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
-        if (bl && d3 < d5 * 1.8 + 12.0) {
+        if (bl && d3 < d5 * 1.8 + 12.0 && (yawErr < 65.0f || d3 < 10.0)) {
             this.state = DroneState.DIVE;
             serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
         } else if (!bl && this.hasTarget() && d3 < 30.0) {
@@ -643,8 +666,10 @@ public class DroneFlight {
             this.applyManualInput();
         } else {
             double d = Math.sqrt(vec32.x * vec32.x + vec32.z * vec32.z);
-            this.steer((float)(Mth.atan2((double)vec32.z, (double)vec32.x) * 57.29577951308232) - 90.0f, 6.0f);
-            this.pitch = DroneFlight.approach(this.pitch, (float)(-Mth.atan2((double)vec32.y, (double)d) * 57.29577951308232), 5.0f);
+            float diveTurn = d < 40.0 ? 9.0f : 6.0f;
+            float divePitch = d < 40.0 ? 7.0f : 5.0f;
+            this.steer((float)(Mth.atan2((double)vec32.z, (double)vec32.x) * 57.29577951308232) - 90.0f, diveTurn);
+            this.pitch = DroneFlight.approach(this.pitch, (float)(-Mth.atan2((double)vec32.y, (double)d) * 57.29577951308232), divePitch);
         }
         if (this.advance(serverLevel, this.kind.getCruiseSpeed() * 1.45f * this.throttle)) {
             return;
@@ -923,7 +948,16 @@ public class DroneFlight {
     private int cruiseAltitude(ServerLevel serverLevel) {
         if (this.cruiseAltitude == 0) {
             int n = this.hasTarget() ? this.target.getY() : (int)this.position.y;
-            this.cruiseAltitude = Math.min(this.kind.getCeiling(), n + AirSystemConfig.cruiseAltitude());
+            int add = AirSystemConfig.cruiseAltitude();
+            if (!this.manual && this.hasTarget()) {
+                double dx = (double)this.target.getX() + 0.5 - this.position.x;
+                double dz = (double)this.target.getZ() + 0.5 - this.position.z;
+                double dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist < 140.0) {
+                    add = (int)Math.max(12.0, Math.min((double)add, dist * 0.35));
+                }
+            }
+            this.cruiseAltitude = Math.min(this.kind.getCeiling(), n + add);
         }
         return this.cruiseAltitude;
     }

@@ -127,7 +127,12 @@ public final class DroneFlightRenderer {
             DroneModel m = model(be.getKind());
             m.setup(com.rbxlu.airsystem.content.drone.DroneState.IDLE, false, 0.0F, 0.0F);
             int light = LevelRenderer.getLightColor(level, pos);
+            double distSq = dx * dx + dy * dy + dz * dz;
+            com.stxmods.airwar.client.model.MeshModel.far = true;
+            com.stxmods.airwar.client.model.MeshModel.lodBox = distSq > 2304.0;
             m.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(be.getKind().texture())), light, OverlayTexture.NO_OVERLAY, -1);
+            com.stxmods.airwar.client.model.MeshModel.far = false;
+            com.stxmods.airwar.client.model.MeshModel.lodBox = false;
          } catch (Throwable t) {
             System.err.println("[AirWar] block drone render failed: " + t);
          } finally {
@@ -154,12 +159,15 @@ public final class DroneFlightRenderer {
         PoseStack poseStack = renderLevelStageEvent.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int totalDrones = ClientDroneStore.drones().size();
         int farCount = 0;
         for (ClientDroneStore.ClientDrone object : ClientDroneStore.drones()) {
             vec3 = object.lerpPosition(f);
             double d = Math.max(object.kind().getLength(), object.kind().getWingspan());
             if (!FlightMode.keepDrone(frustum.isVisible(new AABB(vec3.x - d, vec3.y - d, vec3.z - d, vec3.x + d, vec3.y + d, vec3.z + d)), object)) continue;
-            if (object.chute()) {
+            double lodD = vec3.distanceToSqr(vec32);
+            if (lodD > 16384.0) continue;
+            if (object.chute() && lodD < 4096.0) {
                 mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)(vec3.y + 2.0)), Mth.floor((double)vec3.z));
                 poseStack.pushPose();
                 poseStack.translate(vec3.x - vec32.x, vec3.y - vec32.y, vec3.z - vec32.z);
@@ -177,12 +185,13 @@ public final class DroneFlightRenderer {
             mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
             int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)object.kind().texture()));
-            double lodD = vec3.distanceToSqr(vec32);
-            com.stxmods.airwar.client.model.MeshModel.far = lodD > 2304.0;
+            com.stxmods.airwar.client.model.MeshModel.far = lodD > (totalDrones > 16 ? 400.0 : 900.0);
+            com.stxmods.airwar.client.model.MeshModel.lodBox = lodD > (totalDrones > 20 ? 1600.0 : 4096.0);
             if (!(lodD > 9216.0 && ++farCount > 24)) {
                 droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
             }
             com.stxmods.airwar.client.model.MeshModel.far = false;
+            com.stxmods.airwar.client.model.MeshModel.lodBox = false;
             poseStack.popPose();
         }
         DroneFlightRenderer.renderBlocks((net.minecraft.world.level.Level)minecraft.level, poseStack, (MultiBufferSource)bufferSource, vec32, frustum);

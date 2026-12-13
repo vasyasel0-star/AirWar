@@ -40,6 +40,10 @@ public final class ModDataComponents {
       "map_mark",
       () -> DataComponentType.<ModDataComponents.TargetPoint>builder().persistent(ModDataComponents.TargetPoint.CODEC).networkSynchronized(ModDataComponents.TargetPoint.STREAM_CODEC).build()
    );
+   public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ModDataComponents.TargetPoint>>> TARGET_HISTORY = COMPONENTS.register(
+      "target_history",
+      () -> DataComponentType.<List<ModDataComponents.TargetPoint>>builder().persistent(ModDataComponents.TargetPoint.CODEC.listOf()).networkSynchronized(ModDataComponents.TargetPoint.STREAM_CODEC.apply(ByteBufCodecs.list())).build()
+   );
    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>> LINK_SOURCE = COMPONENTS.register(
       "link_source", () -> DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC).build()
    );
@@ -63,6 +67,25 @@ public final class ModDataComponents {
 
    public static void register(IEventBus var0) {
       COMPONENTS.register(var0);
+   }
+
+   public static void addTargetHistory(net.minecraft.world.item.ItemStack stack, ModDataComponents.TargetPoint point) {
+      if (stack == null || stack.isEmpty() || point == null) {
+         return;
+      }
+      List<ModDataComponents.TargetPoint> current = stack.getOrDefault(TARGET_HISTORY.get(), List.of());
+      java.util.List<ModDataComponents.TargetPoint> next = new java.util.ArrayList<>();
+      next.add(point);
+      for (ModDataComponents.TargetPoint p : current) {
+         if (p.x() == point.x() && p.y() == point.y() && p.z() == point.z()) {
+            continue;
+         }
+         next.add(p);
+         if (next.size() >= 8) {
+            break;
+         }
+      }
+      stack.set(TARGET_HISTORY.get(), List.copyOf(next));
    }
 
    private ModDataComponents() {

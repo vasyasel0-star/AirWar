@@ -601,5 +601,19 @@
   "screen.airwar.chuika.disconnect": "ОТКЛЮЧИТЬ",
   "screen.airwar.chuika.panel_title": "ПУЛЬТ ЧУЙКА  —  ВЫБОР ДРОНА",
   "screen.airwar.chuika.no_drones": "Нет дронов в зоне 200 блоков",
-  "screen.airwar.chuika.tab_hint": "[TAB] закрыть / открыть пульт   •   Клик по дрону — камера"
+  "screen.airwar.chuika.tab_hint": "[TAB] закрыть / открыть пульт   •   Клик по дрону — камера",
+  "item.airwar.target_designator": "Указатель цели",
+  "tooltip.airwar.designator.hint": "ПКМ по дрону: привязать • Наведите на цель и ПКМ: меню и запуск",
+  "message.airwar.designator.need_link": "Сначала подключите указатель к БПЛА!",
+  "message.airwar.designator.locked": "Цель захвачена: %d, %d, %d",
+  "message.airwar.designator.no_hit": "Нет цели в пределах 240 м",
+  "screen.airwar.designator": "Указатель цели",
+  "screen.airwar.designator.recent": "Последние цели",
+  "screen.airwar.designator.edit": "Координаты",
+  "screen.airwar.designator.empty": "Нет недавних целей",
+  "screen.airwar.designator.save": "Сохранить",
+  "screen.airwar.designator.saved": "Сохранено!",
+  "screen.airwar.designator.launch": "ЗАПУСК БПЛА",
+  "screen.airwar.designator.in_flight": "В ПОЛЁТЕ",
+  "screen.airwar.designator.no_link": "НЕТ ДРОНА"
 }

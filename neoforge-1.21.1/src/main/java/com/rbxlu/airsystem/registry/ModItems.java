@@ -12,6 +12,7 @@ import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.item.DroneItem;
 import com.rbxlu.airsystem.content.item.LinkingCableItem;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
+import com.stxmods.airwar.content.item.TargetDesignatorItem;
 import com.rbxlu.airsystem.content.item.WorldMapItem;
 import java.util.EnumMap;
 import java.util.Map;
@@ -30,6 +31,9 @@ public final class ModItems {
    public static final DeferredHolder<Item, WorldMapItem> WORLD_MAP = ITEMS.register("world_map", () -> new WorldMapItem(new Properties().stacksTo(1)));
    public static final DeferredHolder<Item, RemoteControlItem> REMOTE_CONTROL = ITEMS.register(
       "remote_control", () -> new RemoteControlItem(new Properties().stacksTo(1))
+   );
+   public static final DeferredHolder<Item, TargetDesignatorItem> TARGET_DESIGNATOR = ITEMS.register(
+      "target_designator", () -> new TargetDesignatorItem(new Properties().stacksTo(1))
    );
    public static final DeferredHolder<Item, LinkingCableItem> LINKING_CABLE = ITEMS.register(
       "linking_cable", () -> new LinkingCableItem(new Properties().stacksTo(16))

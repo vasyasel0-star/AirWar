@@ -16,6 +16,7 @@
 package com.rbxlu.airsystem.client;
 
 import com.stxmods.airwar.client.screen.DronePickScreen;
+import com.stxmods.airwar.client.screen.TargetDesignatorScreen;
 import com.rbxlu.airsystem.client.screen.RadarScreen;
 import com.rbxlu.airsystem.client.screen.WorldMapScreen;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,10 @@ import net.minecraft.world.InteractionHand;
 public final class ClientHooks {
     public static void openRemoteControl(InteractionHand interactionHand) {
         Minecraft.getInstance().setScreen((Screen)new DronePickScreen(interactionHand));
+    }
+
+    public static void openTargetDesignator(InteractionHand interactionHand, @javax.annotation.Nullable net.minecraft.core.BlockPos aimedPos) {
+        Minecraft.getInstance().setScreen((Screen)new TargetDesignatorScreen(interactionHand, aimedPos));
     }
 
     public static void openWorldMap(InteractionHand interactionHand) {

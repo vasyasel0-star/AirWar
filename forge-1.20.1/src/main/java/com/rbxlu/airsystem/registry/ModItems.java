@@ -24,6 +24,7 @@ import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.rbxlu.airsystem.content.item.DroneItem;
 import com.rbxlu.airsystem.content.item.LinkingCableItem;
 import com.rbxlu.airsystem.content.item.RemoteControlItem;
+import com.stxmods.airwar.content.item.TargetDesignatorItem;
 import com.rbxlu.airsystem.content.item.WorldMapItem;
 import com.rbxlu.airsystem.registry.ModBlocks;
 import com.stxmods.airwar.registry.NetRoofReg;
@@ -43,6 +44,7 @@ public final class ModItems {
     private static final Map<DroneKind, RegistryObject<DroneItem>> DRONE_ITEMS = new EnumMap<DroneKind, RegistryObject<DroneItem>>(DroneKind.class);
     public static final RegistryObject<WorldMapItem> WORLD_MAP = ITEMS.register("world_map", () -> new WorldMapItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<RemoteControlItem> REMOTE_CONTROL = ITEMS.register("remote_control", () -> new RemoteControlItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<TargetDesignatorItem> TARGET_DESIGNATOR = ITEMS.register("target_designator", () -> new TargetDesignatorItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<LinkingCableItem> LINKING_CABLE = ITEMS.register("linking_cable", () -> new LinkingCableItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> DRONE_FRAME = ITEMS.register("drone_frame", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> ENGINE_MODULE = ITEMS.register("engine_module", () -> new Item(new Item.Properties()));

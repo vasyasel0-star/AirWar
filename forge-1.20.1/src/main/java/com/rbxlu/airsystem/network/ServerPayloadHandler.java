@@ -255,7 +255,9 @@ public final class ServerPayloadHandler {
         if (itemStack.isEmpty()) {
             return;
         }
-        ModDataComponents.set(itemStack, ModDataComponents.TARGET_POINT, new ModDataComponents.TargetPoint(blockPos.getX(), blockPos.getY(), blockPos.getZ(), string));
+        ModDataComponents.TargetPoint pt = new ModDataComponents.TargetPoint(blockPos.getX(), blockPos.getY(), blockPos.getZ(), string);
+        ModDataComponents.set(itemStack, ModDataComponents.TARGET_POINT, pt);
+        ModDataComponents.addTargetHistory(itemStack, pt);
         BlockPos blockPos2 = ModDataComponents.get(itemStack, ModDataComponents.LINKED_DRONE);
         if (blockPos2 != null && (blockEntity = serverPlayer.level().getBlockEntity(blockPos2)) instanceof DroneBlockEntity) {
             DroneBlockEntity droneBlockEntity = (DroneBlockEntity)blockEntity;
@@ -374,10 +376,12 @@ public final class ServerPayloadHandler {
         if (!((DroneFit)((Object)object2)).guidance() && bl && targetPoint != null) {
             ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_guidance");
         }
-        if (((DroneFit)((Object)object2)).camera()) {
-            DroneFeedSessions.open(serverPlayer, droneFlight2);
-        } else {
-            ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_camera");
+        if (!(itemStack.getItem() instanceof com.stxmods.airwar.content.item.TargetDesignatorItem)) {
+            if (((DroneFit)((Object)object2)).camera()) {
+                DroneFeedSessions.open(serverPlayer, droneFlight2);
+            } else {
+                ServerPayloadHandler.fail(serverPlayer, "message.airwar.drone.no_camera");
+            }
         }
     }
 

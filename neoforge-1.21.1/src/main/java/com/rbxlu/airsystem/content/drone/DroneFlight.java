@@ -405,6 +405,26 @@ public class DroneFlight {
             this.advance(var1, this.kind.getCruiseSpeed() * 0.85F * this.throttle);
       }
 
+      if (!this.manual && this.hasTarget()) {
+         boolean canSteer = this.kind.getLaunch() == DroneKind.Launch.CATAPULT && this.age >= 8
+                 || this.kind.getLaunch() == DroneKind.Launch.ROCKET && this.age >= 12
+                 || this.kind.getLaunch() == DroneKind.Launch.RUNWAY && this.age > 40;
+         if (canSteer) {
+            double dx = (double)this.target.getX() + 0.5 - this.position.x;
+            double dz = (double)this.target.getZ() + 0.5 - this.position.z;
+            double d3 = Math.sqrt(dx * dx + dz * dz);
+            float targetYaw = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+            float yawErr = Math.abs(Mth.degreesDifference(this.yaw, targetYaw));
+            this.steer(targetYaw, this.turnRate() * (d3 < 90.0 ? 2.0F : 1.3F));
+            double d5 = this.position.y - (double)this.target.getY();
+            if (this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.age >= 16 && d5 >= 8.0 && d3 < d5 * 1.8 + 14.0 && yawErr < 55.0F) {
+               this.state = DroneState.DIVE;
+               var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0F, 1.0F);
+               return;
+            }
+         }
+      }
+
       if (this.position.y >= (double)(this.cruiseAltitude(var1) - 2) || this.manual && this.age >= 50) {
          this.state = DroneState.CRUISE;
       }
@@ -425,13 +445,17 @@ public class DroneFlight {
          double var2 = (double)this.target.getX() + 0.5 - this.position.x;
          double var4 = (double)this.target.getZ() + 0.5 - this.position.z;
          double var6 = Math.sqrt(var2 * var2 + var4 * var4);
-         this.steer((float)(Mth.atan2(var4, var2) * (180.0 / Math.PI)) - 90.0F, this.turnRate());
+         float targetYaw = (float)(Mth.atan2(var4, var2) * (180.0 / Math.PI)) - 90.0F;
+         float yawErr = Math.abs(Mth.degreesDifference(this.yaw, targetYaw));
+         float turnBoost = (var6 < 90.0 && yawErr > 30.0F) ? 2.2F : 1.0F;
+         float speedScale = (var6 < 90.0 && yawErr > 45.0F) ? 0.72F : 1.0F;
+         this.steer(targetYaw, this.turnRate() * turnBoost);
          double var8 = (double)this.cruiseAltitude(var1) - this.position.y;
          this.pitch = approach(this.pitch, (float)Mth.clamp(-var8 * 1.4, -25.0, 20.0), 1.5F);
-         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle);
+         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle * speedScale);
          double var10 = this.position.y - (double)this.target.getY();
          boolean var12 = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
-         if (var12 && var6 < var10 * 1.8 + 12.0) {
+         if (var12 && var6 < var10 * 1.8 + 12.0 && (yawErr < 65.0F || var6 < 10.0)) {
             this.state = DroneState.DIVE;
             var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0F, 1.0F);
          } else if (!var12 && this.hasTarget() && var6 < 30.0) {
@@ -597,8 +621,10 @@ public class DroneFlight {
          this.applyManualInput();
       } else {
          double var4 = Math.sqrt(var3.x * var3.x + var3.z * var3.z);
-         this.steer((float)(Mth.atan2(var3.z, var3.x) * (180.0 / Math.PI)) - 90.0F, 6.0F);
-         this.pitch = approach(this.pitch, (float)(-Mth.atan2(var3.y, var4) * (180.0 / Math.PI)), 5.0F);
+         float diveTurn = var4 < 40.0 ? 9.0F : 6.0F;
+         float divePitch = var4 < 40.0 ? 7.0F : 5.0F;
+         this.steer((float)(Mth.atan2(var3.z, var3.x) * (180.0 / Math.PI)) - 90.0F, diveTurn);
+         this.pitch = approach(this.pitch, (float)(-Mth.atan2(var3.y, var4) * (180.0 / Math.PI)), divePitch);
       }
 
       if (!this.advance(var1, this.kind.getCruiseSpeed() * 1.45F * this.throttle)) {
@@ -890,7 +916,16 @@ public class DroneFlight {
    private int cruiseAltitude(ServerLevel var1) {
       if (this.cruiseAltitude == 0) {
          int var2 = this.hasTarget() ? this.target.getY() : (int)this.position.y;
-         this.cruiseAltitude = Math.min(this.kind.getCeiling(), var2 + AirSystemConfig.cruiseAltitude());
+         int add = AirSystemConfig.cruiseAltitude();
+         if (!this.manual && this.hasTarget()) {
+            double dx = (double)this.target.getX() + 0.5 - this.position.x;
+            double dz = (double)this.target.getZ() + 0.5 - this.position.z;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist < 140.0) {
+               add = (int)Math.max(12.0, Math.min((double)add, dist * 0.35));
+            }
+         }
+         this.cruiseAltitude = Math.min(this.kind.getCeiling(), var2 + add);
       }
 
       return this.cruiseAltitude;

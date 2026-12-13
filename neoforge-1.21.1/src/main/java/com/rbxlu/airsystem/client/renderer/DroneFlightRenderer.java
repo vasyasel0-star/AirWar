@@ -125,6 +125,7 @@ public final class DroneFlightRenderer {
                BufferSource var6 = var1.renderBuffers().bufferSource();
                MutableBlockPos var7 = new MutableBlockPos();
 
+               int totalDrones = ClientDroneStore.drones().size();
                int farCount = 0;
                for (ClientDroneStore.ClientDrone var9 : ClientDroneStore.drones()) {
                   Vec3 var10 = var9.lerpPosition(var2);
@@ -132,7 +133,9 @@ public final class DroneFlightRenderer {
                   if (FlightMode.keepDrone(
                      var4.isVisible(new AABB(var10.x - var11, var10.y - var11, var10.z - var11, var10.x + var11, var10.y + var11, var10.z + var11)), var9
                   )) {
-                     if (var9.chute()) {
+                     double lodD = var10.distanceToSqr(var3);
+                     if (lodD > 16384.0) continue;
+                     if (var9.chute() && lodD < 4096.0) {
                         var7.set(Mth.floor(var10.x), Mth.floor(var10.y + 2.0), Mth.floor(var10.z));
                         var5.pushPose();
                         var5.translate(var10.x - var3.x, var10.y - var3.y, var10.z - var3.z);
@@ -151,12 +154,13 @@ public final class DroneFlightRenderer {
                      var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
                      int var14 = LevelRenderer.getLightColor(var1.level, var7);
                      VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));
-                     double lodD = var10.distanceToSqr(var3);
-                     com.stxmods.airwar.client.model.MeshModel.far = lodD > 2304.0;
+                     com.stxmods.airwar.client.model.MeshModel.far = lodD > (totalDrones > 16 ? 400.0 : 900.0);
+                     com.stxmods.airwar.client.model.MeshModel.lodBox = lodD > (totalDrones > 20 ? 1600.0 : 4096.0);
                      if (!(lodD > 9216.0 && ++farCount > 24)) {
                         var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
                      }
                      com.stxmods.airwar.client.model.MeshModel.far = false;
+                     com.stxmods.airwar.client.model.MeshModel.lodBox = false;
                      var5.popPose();
                   }
                }

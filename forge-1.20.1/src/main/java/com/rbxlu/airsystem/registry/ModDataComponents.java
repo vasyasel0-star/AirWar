@@ -46,6 +46,30 @@ public final class ModDataComponents {
     public static final DataComponentType<UUID> LINK_ENTITY = uuidType("link_entity");
     public static final DataComponentType<TargetPoint> TARGET_POINT = targetType("target_point");
     public static final DataComponentType<TargetPoint> MAP_MARK = targetType("map_mark");
+    public static final DataComponentType<List<TargetPoint>> TARGET_HISTORY = new DataComponentType<>(
+            "target_history",
+            tag -> {
+                ListTag list = tag.getList("target_history", Tag.TAG_COMPOUND);
+                List<TargetPoint> out = new ArrayList<>(list.size());
+                for (int i = 0; i < list.size(); i++) {
+                    CompoundTag t = list.getCompound(i);
+                    out.add(new TargetPoint(t.getInt("x"), t.getInt("y"), t.getInt("z"), t.getString("label")));
+                }
+                return out;
+            },
+            (tag, val) -> {
+                ListTag list = new ListTag();
+                for (TargetPoint p : val) {
+                    CompoundTag t = new CompoundTag();
+                    t.putInt("x", p.x());
+                    t.putInt("y", p.y());
+                    t.putInt("z", p.z());
+                    t.putString("label", p.label() != null ? p.label() : "");
+                    list.add(t);
+                }
+                tag.put("target_history", list);
+            }
+    );
     public static final DataComponentType<BlockPos> LINK_SOURCE = posType("link_source");
     public static final DataComponentType<Boolean> REQUIRE_TARGET = new DataComponentType<>(
             "require_target",
@@ -176,6 +200,25 @@ public final class ModDataComponents {
                 stack.removeTagKey(ROOT);
             }
         }
+    }
+
+    public static void addTargetHistory(ItemStack stack, TargetPoint point) {
+        if (stack == null || stack.isEmpty() || point == null) {
+            return;
+        }
+        List<TargetPoint> current = getOrDefault(stack, TARGET_HISTORY, List.of());
+        List<TargetPoint> next = new ArrayList<>();
+        next.add(point);
+        for (TargetPoint p : current) {
+            if (p.x() == point.x() && p.y() == point.y() && p.z() == point.z()) {
+                continue;
+            }
+            next.add(p);
+            if (next.size() >= 8) {
+                break;
+            }
+        }
+        set(stack, TARGET_HISTORY, List.copyOf(next));
     }
 
     private ModDataComponents() {

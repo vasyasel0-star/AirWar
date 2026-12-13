@@ -43,6 +43,7 @@ public final class ModCreativeTabs {
                pad(var1, (9 - var2.length % 9) % 9);
                header(var1, "itemGroup.airwar.section.equipment");
                var1.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
+               var1.accept((ItemLike)ModItems.TARGET_DESIGNATOR.get());
                var1.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
                acceptById(var1, "chuika");
                acceptById(var1, "signal_jammer");

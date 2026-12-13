@@ -209,7 +209,9 @@ public final class ServerPayloadHandler {
    private static void setTarget(ServerPlayer var0, BlockPos var1, String var2) {
       ItemStack var3 = findHeld(var0, RemoteControlItem.class);
       if (!var3.isEmpty()) {
-         var3.set((DataComponentType)ModDataComponents.TARGET_POINT.get(), new ModDataComponents.TargetPoint(var1.getX(), var1.getY(), var1.getZ(), var2));
+         ModDataComponents.TargetPoint pt = new ModDataComponents.TargetPoint(var1.getX(), var1.getY(), var1.getZ(), var2);
+         var3.set((DataComponentType)ModDataComponents.TARGET_POINT.get(), pt);
+         ModDataComponents.addTargetHistory(var3, pt);
          BlockPos var4 = (BlockPos)var3.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
          if (var4 != null && var0.level().getBlockEntity(var4) instanceof DroneBlockEntity var5) {
             var5.setTarget(var1);
@@ -321,10 +323,12 @@ public final class ServerPayloadHandler {
                      fail(var0, "message.airwar.drone.no_guidance");
                   }
 
-                  if (var18.camera()) {
-                     DroneFeedSessions.open(var0, var15);
-                  } else {
-                     fail(var0, "message.airwar.drone.no_camera");
+                  if (!(var1.getItem() instanceof com.stxmods.airwar.content.item.TargetDesignatorItem)) {
+                     if (var18.camera()) {
+                        DroneFeedSessions.open(var0, var15);
+                     } else {
+                        fail(var0, "message.airwar.drone.no_camera");
+                     }
                   }
                }
             }

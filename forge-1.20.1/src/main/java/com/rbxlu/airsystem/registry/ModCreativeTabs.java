@@ -54,6 +54,7 @@ public final class ModCreativeTabs {
         ModCreativeTabs.pad(output, (9 - droneKindArray.length % 9) % 9);
         ModCreativeTabs.header(output, "itemGroup.airwar.section.equipment");
         output.accept((ItemLike)ModItems.REMOTE_CONTROL.get());
+        output.accept((ItemLike)ModItems.TARGET_DESIGNATOR.get());
         output.accept((ItemLike)ModItems.ASSEMBLY_BENCH.get());
         output.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
         ModCreativeTabs.acceptById(output, "chuika");

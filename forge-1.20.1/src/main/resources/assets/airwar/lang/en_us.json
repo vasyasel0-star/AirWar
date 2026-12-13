@@ -601,5 +601,19 @@
   "screen.airwar.chuika.disconnect": "DISCONNECT",
   "screen.airwar.chuika.panel_title": "CHUIKA REMOTE  —  PICK DRONE",
   "screen.airwar.chuika.no_drones": "No drones within 200 blocks",
-  "screen.airwar.chuika.tab_hint": "[TAB] close / open remote   •   Click a drone — camera"
+  "screen.airwar.chuika.tab_hint": "[TAB] close / open remote   •   Click a drone — camera",
+  "item.airwar.target_designator": "Target Designator",
+  "tooltip.airwar.designator.hint": "Right-Click drone to link • Aim & Right-Click to edit/launch",
+  "message.airwar.designator.need_link": "Link Target Designator to a UAV first!",
+  "message.airwar.designator.locked": "Target locked: %d, %d, %d",
+  "message.airwar.designator.no_hit": "No block in range (240m)",
+  "screen.airwar.designator": "Target Designator",
+  "screen.airwar.designator.recent": "Recent Targets",
+  "screen.airwar.designator.edit": "Coordinates",
+  "screen.airwar.designator.empty": "No recent targets",
+  "screen.airwar.designator.save": "Save Coords",
+  "screen.airwar.designator.saved": "Saved!",
+  "screen.airwar.designator.launch": "LAUNCH UAV",
+  "screen.airwar.designator.in_flight": "IN FLIGHT",
+  "screen.airwar.designator.no_link": "NO DRONE"
 }
