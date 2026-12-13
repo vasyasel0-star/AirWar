@@ -33,7 +33,7 @@ public final class ShahedScale {
                 return 1.25f;
             }
             case "vampire": {
-                return 1.55f;
+                return 1.0f; // own mesh model (meshes/vampire.mesh), baked at final size
             }
         }
         return 1.0f;

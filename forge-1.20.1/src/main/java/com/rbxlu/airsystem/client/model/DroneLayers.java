@@ -436,6 +436,9 @@ public final class DroneLayers {
         if (droneKind == DroneKind.PALIANYTSIA) {
             droneKind = DroneKind.BOBER;
         }
+        if (droneKind == DroneKind.VAMPIRE) {
+           return new Vector3f(0.0f, 0.45f, -3.3f);
+        }
         if (DroneKind.isCargo(droneKind) || droneKind == DroneKind.STRIZH || droneKind == DroneKind.QUEEN_HORNET) {
             return new Vector3f(0.0f, 3.06f, -5.5799994f);
         }
@@ -455,15 +458,15 @@ public final class DroneLayers {
             case ORION -> new Vector3f(0.0F, 10.9F, -40.6F);
             case S_70 -> new Vector3f(0.0f, 3.5f, -44.55f);
             case LELEKA_100 -> new Vector3f(0.0f, 1.4f, -13.9f);
-            case SHARK -> new Vector3f(0.0f, 1.0f, -16.0f);
+            case SHARK -> new Vector3f(0.0f, -1.0f, -19.5f);
             case PD_2 -> new Vector3f(0.0f, 1.0f, -17.0f);
-            case LIUTYI -> new Vector3f(0.0f, 1.5f, -26.5f);
+            case LIUTYI -> new Vector3f(0.0f, -2.0f, -31.0f);
             case UJ_22 -> new Vector3f(0.0f, -5.2f, -30.5f);
             case RAM_II -> new Vector3f(0.0f, 1.5f, -14.5f);
             case SHAHED_101 -> new Vector3f(0.0f, 5.5f, -17.0f);
             case SHAHED_107 -> new Vector3f(0.0f, 6.5f, -20.0f);
             case SHAHED_129 -> new Vector3f(0.0F, 11.8F, -47.0F);
-            case BAYRAKTAR_TB2 -> new Vector3f(0.0f, 3.5f, -46.0f);
+            case BAYRAKTAR_TB2 -> new Vector3f(0.0f, 0.0f, -45.0f);
             case BOBER -> new Vector3f(0.0f, 1.0f, -12.0f);
             case FURIA -> new Vector3f(0.0f, 1.5f, -13.5f);
             case SUPERCAM_S350 -> new Vector3f(0.0F, 3.2F, -7.0F);

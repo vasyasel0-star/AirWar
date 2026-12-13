@@ -39,8 +39,13 @@ public final class MeshModel {
     private static MeshModel shahed136;
     private static MeshModel shahed101;
    private static MeshModel fpvScout;
+    private static MeshModel shark;
+    private static MeshModel liutyi;
+    private static MeshModel bayraktarTb2;
+    private static MeshModel vampire;
    private static MeshModel orlan10;
    private static MeshModel fpv10;
+   private static MeshModel fpv7;
    private static MeshModel orlan30;
    private static MeshModel granat4;
     private static MeshModel eleron3;
@@ -117,6 +122,12 @@ public final class MeshModel {
             }
             return shahed107;
         }
+        if (kind == DroneKind.FPV_7) {
+            if (fpv7 == null) {
+                fpv7 = new MeshModel(new ResourceLocation("airwar", "meshes/fpv_7.mesh"));
+            }
+            return fpv7;
+        }
         if (kind == DroneKind.FPV_10) {
             if (fpv10 == null) {
                 fpv10 = new MeshModel(new ResourceLocation("airwar", "meshes/fpv_10.mesh"));
@@ -162,6 +173,31 @@ public final class MeshModel {
                 orionHybrid = new MeshModel(new ResourceLocation("airwar", "meshes/orion.mesh"));
             }
             return orionHybrid;
+        }
+        // AirWar: replaced models (converted by tools/obj2mesh.py; Mavic-with-drop = Vampire (DJI Mavic 3))
+        if (kind == DroneKind.SHARK) {
+            if (shark == null) {
+                shark = new MeshModel(new ResourceLocation("airwar", "meshes/shark.mesh"));
+            }
+            return shark;
+        }
+        if (kind == DroneKind.LIUTYI) {
+            if (liutyi == null) {
+                liutyi = new MeshModel(new ResourceLocation("airwar", "meshes/liutyi.mesh"));
+            }
+            return liutyi;
+        }
+        if (kind == DroneKind.BAYRAKTAR_TB2) {
+            if (bayraktarTb2 == null) {
+                bayraktarTb2 = new MeshModel(new ResourceLocation("airwar", "meshes/bayraktar_tb2.mesh"));
+            }
+            return bayraktarTb2;
+        }
+        if (kind == DroneKind.VAMPIRE) {
+            if (vampire == null) {
+                vampire = new MeshModel(new ResourceLocation("airwar", "meshes/vampire.mesh"));
+            }
+            return vampire;
         }
 
         if (kind == DroneKind.FPV_SCOUT) {
