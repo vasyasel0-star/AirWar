@@ -68,7 +68,7 @@ public final class ModCreativeTabs {
          "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "cargo_drone", "baba_yaga",
          "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_2", "geran_3", "garpiya_a1", "gerbera",
          "shahed_129", "s_70", "orion", "bayraktar_tb2", "bober", "uj_22",
-         "lancet_1", "lancet_3", "orlan_10", "orlan_30", "palianytsia"
+         "lancet_1", "lancet_3", "orlan_10", "orlan_30", "palianytsia", "geran_5"
       };
       java.util.List<DroneKind> out = new java.util.ArrayList<>();
       for (String id : order) {

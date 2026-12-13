@@ -49,7 +49,8 @@ public enum DroneKind {
    QUEEN_HORNET("queen_hornet", DroneKind.Role.STRIKE, 1.2F, 1.4F, 1.45F, 0.07F, 140, 2, 0.0F, false, 16, DroneKind.EngineSound.ELECTRIC, 4868666),
    CARGO("cargo_drone", DroneKind.Role.RECON, 1.2F, 1.4F, 1.1F, 0.07F, 140, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568),
    PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.605F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241),
-   BABA_YAGA("baba_yaga", DroneKind.Role.RECON, 1.6F, 1.8F, 1.5F, 0.07F, 200, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568);
+   BABA_YAGA("baba_yaga", DroneKind.Role.RECON, 1.6F, 1.8F, 1.5F, 0.07F, 200, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568),
+   GERAN_5("geran_5", DroneKind.Role.KAMIKAZE, 2.3F, 2.3F, 2.605F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 6316128);
    private final String id;
    private final DroneKind.Role role;
    private final float length;

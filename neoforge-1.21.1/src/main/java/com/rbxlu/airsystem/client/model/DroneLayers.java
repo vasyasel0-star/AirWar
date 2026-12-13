@@ -19,6 +19,7 @@ import com.stxmods.airwar.client.model.Shahed107Model;
 import com.stxmods.airwar.client.model.HqModels;
 import com.stxmods.airwar.client.model.LiutyiMesh;
 import com.stxmods.airwar.client.model.NewUavModels;
+import com.stxmods.airwar.client.model.JetMeshModel;
 import com.stxmods.airwar.client.model.PalianytsiaModel;
 import com.stxmods.airwar.client.model.PlaneModels;
 import com.stxmods.airwar.client.model.QueenHornetModel;
@@ -2973,7 +2974,8 @@ public final class DroneLayers {
          return switch (var0) {
             case SHAHED_131 -> createGeran2();
             case SHAHED_136 -> createGeran2();
-            case SHAHED_238 -> Shahed238Model.create();
+            case SHAHED_238 -> JetMeshModel.create();
+            case GERAN_5 -> JetMeshModel.create();
             case ORLAN_10 -> NewUavModels.createOrlan10();
             case ORLAN_30 -> NewUavModels.createOrlan30();
             case ELERON_3 -> CustomUavModels.createEleron3();
@@ -3004,7 +3006,7 @@ public final class DroneLayers {
             case FPV_SCOUT -> createFpvScout();
             case VAMPIRE -> createVampire();
             case GERAN_2 -> createGeran2();
-            case GERAN_3 -> createGeran3();
+            case GERAN_3 -> JetMeshModel.create();
             case GARPIYA_A1 -> GarpiyaModel.createGarpiyaA1();
             case GERBERA -> createGerbera();
             default -> createFpvScout();
@@ -3026,7 +3028,7 @@ public final class DroneLayers {
       return switch (var0) {
          case SHAHED_131 -> new Vector3f(0.0F, 6.5F, -33.75F);
          case SHAHED_136 -> new Vector3f(0.0F, 6.5F, -40.5F);
-         case SHAHED_238 -> new Vector3f(0.0F, 6.5F, -40.5F);
+         case SHAHED_238 -> new Vector3f(0.0F, 6.5F, -32.5F);
          case ORLAN_10 -> new Vector3f(0.0f, 2.4f, -15.5f);
          case ORLAN_30 -> new Vector3f(0.0f, 2.8f, -18.5f);
          case ELERON_3 -> new Vector3f(0.0F, 1.0F, -11.7F);
@@ -3057,7 +3059,8 @@ public final class DroneLayers {
          case FPV_SCOUT -> new Vector3f(0.0F, 0.30F, -2.21F);
          case VAMPIRE -> new Vector3f(0.0F, 2.22F, -6.12F);
          case GERAN_2 -> new Vector3f(0.0F, 6.5F, -40.5F);
-         case GERAN_3 -> new Vector3f(0.0F, 6.5F, -40.5F);
+         case GERAN_3 -> new Vector3f(0.0F, 6.5F, -33.0F);
+         case GERAN_5 -> new Vector3f(0.0F, 1.5F, -21.0F);
          case GARPIYA_A1 -> new Vector3f(0.0F, 6.5F, -37.8F);
          case GERBERA -> new Vector3f(0.0F, 6.5F, -29.0F);
          default -> new Vector3f(0.0F, 3.0F, -6.0F);

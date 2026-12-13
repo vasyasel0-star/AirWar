@@ -35,6 +35,7 @@ import com.stxmods.airwar.client.model.HqModels;
 import com.stxmods.airwar.client.model.LiutyiMesh;
 import com.stxmods.airwar.client.model.MavicModel;
 import com.stxmods.airwar.client.model.NewUavModels;
+import com.stxmods.airwar.client.model.JetMeshModel;
 import com.stxmods.airwar.client.model.PalianytsiaModel;
 import com.stxmods.airwar.client.model.PlaneModels;
 import com.stxmods.airwar.client.model.QuadModels;
@@ -390,7 +391,8 @@ public final class DroneLayers {
         return switch (droneKind) {
             case SHAHED_131 -> DroneLayers.createGeran2();
             case SHAHED_136 -> DroneLayers.createGeran2();
-            case SHAHED_238 -> Shahed238Model.create();
+            case SHAHED_238 -> JetMeshModel.create();
+            case GERAN_5 -> JetMeshModel.create();
             case ORLAN_10 -> NewUavModels.createOrlan10();
             case ORLAN_30 -> NewUavModels.createOrlan30();
             case ELERON_3 -> CustomUavModels.createEleron3();
@@ -420,7 +422,7 @@ public final class DroneLayers {
             case FPV_SCOUT -> DroneLayers.createFpvScout();
             case VAMPIRE -> DroneLayers.createVampire();
             case GERAN_2 -> DroneLayers.createGeran2();
-            case GERAN_3 -> DroneLayers.createGeran3();
+            case GERAN_3 -> JetMeshModel.create();
             case GARPIYA_A1 -> GarpiyaModel.createGarpiyaA1();
             case GERBERA -> DroneLayers.createGerbera();
             default -> DroneLayers.createFpvScout();
@@ -440,7 +442,7 @@ public final class DroneLayers {
         return switch (droneKind) {
             case SHAHED_131 -> new Vector3f(0.0f, 6.5f, -33.75f);
             case SHAHED_136 -> new Vector3f(0.0f, 6.5f, -40.5f);
-            case SHAHED_238 -> new Vector3f(0.0f, 6.5f, -40.5f);
+            case SHAHED_238 -> new Vector3f(0.0f, 6.5f, -32.5f);
             case ORLAN_10 -> new Vector3f(0.0f, 2.4f, -15.5f);
             case ORLAN_30 -> new Vector3f(0.0f, 2.8f, -18.5f);
             case ELERON_3 -> new Vector3f(0.0f, 1.0f, -11.7f);
@@ -470,7 +472,8 @@ public final class DroneLayers {
             case FPV_SCOUT -> new Vector3f(0.0f, 0.30f, -2.21f);
             case VAMPIRE -> new Vector3f(0.0F, 2.22F, -6.12F);
             case GERAN_2 -> new Vector3f(0.0f, 6.5f, -40.5f);
-            case GERAN_3 -> new Vector3f(0.0f, 6.5f, -40.5f);
+            case GERAN_3 -> new Vector3f(0.0f, 6.5f, -33.0f);
+         case GERAN_5 -> new Vector3f(0.0f, 1.5f, -21.0f);
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
             case GERBERA -> new Vector3f(0.0f, 6.5f, -29.0f);
             default -> new Vector3f(0.0f, 3.0f, -6.0f);

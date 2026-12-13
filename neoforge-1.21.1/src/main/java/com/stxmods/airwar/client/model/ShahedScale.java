@@ -20,7 +20,7 @@ public final class ShahedScale {
          case "shahed_136":
             return 0.915F;
          case "shahed_238":
-            return 0.92F;
+            return 1.0F;
          case "orion": {
              return 1.25f;
          }

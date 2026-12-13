@@ -27,6 +27,9 @@ import org.joml.Vector4f;
 public final class MeshModel {
     /** Set by the renderer for distant drones: rotating props are skipped (saves CPU with many drones). */
     public static boolean far;
+    private static MeshModel shahed238;
+    private static MeshModel geran3;
+    private static MeshModel geran5;
     private static MeshModel shahed107;
     private static MeshModel supercamS350;
     private static MeshModel shahed129;
@@ -69,6 +72,25 @@ public final class MeshModel {
 
     /** Mesh model of the drone kind, or null when the kind still uses the box model. */
     public static MeshModel forKind(DroneKind kind) {
+        if (kind == DroneKind.SHAHED_238) {
+            if (shahed238 == null) {
+                shahed238 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_238.mesh"));
+            }
+            return shahed238;
+        }
+        if (kind == DroneKind.GERAN_3) {
+            if (geran3 == null) {
+                geran3 = new MeshModel(new ResourceLocation("airwar", "meshes/geran_3.mesh"));
+            }
+            return geran3;
+        }
+        if (kind == DroneKind.GERAN_5) {
+            if (geran5 == null) {
+                geran5 = new MeshModel(new ResourceLocation("airwar", "meshes/geran_5.mesh"));
+            }
+            return geran5;
+        }
+
         // Shahed-131 / Shahed-136: shared triangle mesh, sized per kind by ShahedScale (131 is drawn smaller)
         if (kind == DroneKind.SHAHED_131 || kind == DroneKind.SHAHED_136) {
             if (shahed136 == null) {
