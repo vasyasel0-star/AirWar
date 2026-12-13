@@ -84,8 +84,9 @@ public class TargetDesignatorItem extends RemoteControlItem {
         list.add(Component.translatable("tooltip.airwar.designator.hint").withStyle(ChatFormatting.DARK_AQUA));
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+    public void initializeClient(Consumer consumer) {
         consumer.accept(new IClientItemExtensions() {
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
