@@ -344,9 +344,9 @@ public final class MeshModel {
       float cs = (float)Math.cos(propRad);
       float sn = (float)Math.sin(propRad);
 
-      int tEnd = far && this.propStart > 0 && this.propStart < this.tris ? this.propStart : this.tris;
+      int tEnd = this.tris;
       for (int t = 0; t < tEnd; t++) {
-         boolean prop = t >= this.propStart;
+         boolean prop = !far && t >= this.propStart;
          int grp = 0;
          float gcs = cs;
          float gsn = sn;
