@@ -20,6 +20,7 @@ package com.rbxlu.airsystem.client.model;
 
 import com.stxmods.airwar.client.model.S70Mesh;
 import com.stxmods.airwar.client.model.BabaYagaModel;
+import com.stxmods.airwar.client.model.Leleka100Model;
 import com.stxmods.airwar.client.model.ScoutModel;
 import com.stxmods.airwar.client.model.VampireModel;
 
@@ -360,7 +361,10 @@ public final class DroneLayers {
     }
 
     public static LayerDefinition createGerbera() {
-        return HqModels.gerbera();
+        // mesh drone (meshes/gerbera.mesh): body-only layer, the propeller is a triangle group of the mesh
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, -6.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
     }
 
     public static LayerDefinition createAerialBomb() {
@@ -404,7 +408,7 @@ public final class DroneLayers {
             case KUB_BLA -> CustomUavModels.createKubBla();
             case ORION -> NewUavModels.createOrion();
             case S_70 -> DroneLayers.createS70();
-            case LELEKA_100 -> CustomUavModels.createLeleka100();
+            case LELEKA_100 -> Leleka100Model.create();
             case SHARK -> CustomUavModels.createShark();
             case PD_2 -> DroneLayers.createPd2();
             case LIUTYI -> DroneLayers.createLiutyi();
@@ -434,7 +438,7 @@ public final class DroneLayers {
             return new Vector3f(0.0f, 0.0f, 0.0f);
         }
         if (droneKind == DroneKind.PALIANYTSIA) {
-            droneKind = DroneKind.BOBER;
+            return new Vector3f(0.0f, 1.0f, -12.0f); // old Bober camera (Palianytsia keeps it)
         }
         if (droneKind == DroneKind.VAMPIRE) {
            return new Vector3f(0.0f, 0.45f, -3.3f);
@@ -449,7 +453,7 @@ public final class DroneLayers {
             case ORLAN_10 -> new Vector3f(0.0f, 2.4f, -15.5f);
             case ORLAN_30 -> new Vector3f(0.0f, 2.8f, -18.5f);
             case ELERON_3 -> new Vector3f(0.0f, 1.0f, -11.7f);
-            case ZALA_421_16E -> new Vector3f(0.0f, 2.5f, -11.5f);
+            case ZALA_421_16E -> new Vector3f(0.0f, 0.3f, -15.4f);
             case ZALA_421_08 -> new Vector3f(0.0f, 2.5f, -14.5f);
             case GRANAT_4 -> new Vector3f(0.0f, 1.0f, -16.0f);
             case LANCET_1 -> new Vector3f(0.0f, 3.5f, -16.8f);
@@ -467,7 +471,7 @@ public final class DroneLayers {
             case SHAHED_107 -> new Vector3f(0.0f, 6.5f, -20.0f);
             case SHAHED_129 -> new Vector3f(0.0F, 11.8F, -47.0F);
             case BAYRAKTAR_TB2 -> new Vector3f(0.0f, 0.0f, -45.0f);
-            case BOBER -> new Vector3f(0.0f, 1.0f, -12.0f);
+            case BOBER -> new Vector3f(0.0f, 11.6f, -27.0f); // nose of the UJ-26 mesh, on the fuselage axis
             case FURIA -> new Vector3f(0.0f, 1.5f, -13.5f);
             case SUPERCAM_S350 -> new Vector3f(0.0F, 3.2F, -7.0F);
             case FPV_7 -> new Vector3f(0.0f, 3.4f, -6.2f);
@@ -478,7 +482,7 @@ public final class DroneLayers {
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -33.0f);
          case GERAN_5 -> new Vector3f(0.0f, 1.5f, -21.0f);
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
-            case GERBERA -> new Vector3f(0.0f, 6.5f, -29.0f);
+            case GERBERA -> new Vector3f(0.0f, 6.4f, -28.0f);
             default -> new Vector3f(0.0f, 3.0f, -6.0f);
         };
     }
@@ -487,22 +491,11 @@ public final class DroneLayers {
     }
 
     public static LayerDefinition createBober() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(24, 63).addBox(-0.75f, -3.8275f, -25.0f, 1.5f, 1.5f, 2.0f).texOffs(98, 52).addBox(-1.75f, -4.7165f, -23.0f, 3.5f, 3.0f, 2.0f).texOffs(84, 44).addBox(-2.5f, -5.584f, -21.0f, 5.0f, 4.5f, 2.0f).texOffs(83, 35).addBox(-3.25f, -6.1801f, -19.0f, 6.5f, 5.5f, 2.0f).texOffs(56, 25).addBox(-3.75f, -6.7548f, -17.0f, 7.5f, 6.5f, 2.0f).texOffs(36, 25).addBox(-4.0f, -7.058f, -15.0f, 8.0f, 7.0f, 2.0f).texOffs(35, 14).addBox(-4.25f, -7.3397f, -13.0f, 8.5f, 7.5f, 2.0f).texOffs(56, 14).addBox(-4.25f, -7.6f, -11.0f, 8.5f, 8.0f, 2.0f).texOffs(77, 14).addBox(-4.25f, -7.3609f, -9.0f, 8.5f, 7.5f, 2.0f).texOffs(98, 14).addBox(-4.25f, -7.3901f, -7.0f, 8.5f, 7.5f, 2.0f).texOffs(0, 25).addBox(-4.0f, -7.436f, -5.0f, 8.0f, 7.5f, 2.0f).texOffs(75, 25).addBox(-3.75f, -7.2482f, -3.0f, 7.5f, 7.0f, 2.0f).texOffs(94, 25).addBox(-3.75f, -7.076f, -1.0f, 7.5f, 6.5f, 2.0f).texOffs(65, 35).addBox(-3.5f, -6.9191f, 1.0f, 7.0f, 6.0f, 2.0f).texOffs(100, 35).addBox(-3.25f, -7.0273f, 3.0f, 6.5f, 6.0f, 2.0f).texOffs(0, 44).addBox(-3.0f, -6.9004f, 5.0f, 6.0f, 5.5f, 2.0f).texOffs(69, 44).addBox(-2.75f, -6.788f, 7.0f, 5.5f, 5.0f, 2.0f).texOffs(98, 44).addBox(-2.25f, -6.6902f, 9.0f, 4.5f, 4.5f, 2.0f).texOffs(42, 52).addBox(-2.0f, -6.3566f, 11.0f, 4.0f, 3.5f, 2.0f).texOffs(109, 52).addBox(-1.75f, -6.2872f, 13.0f, 3.5f, 3.0f, 2.0f).texOffs(22, 58).addBox(-1.5f, -6.2319f, 15.0f, 3.0f, 2.5f, 2.0f).texOffs(0, 63).addBox(-1.0f, -6.1905f, 17.0f, 2.0f, 2.0f, 2.0f).texOffs(32, 58).addBox(-1.0f, -0.2f, -17.0f, 2.0f, 1.5f, 3.0f).texOffs(45, 63).addBox(-0.25f, -4.1f, -27.0f, 0.5f, 0.5f, 2.5f).texOffs(42, 58).addBox(-0.5f, -9.6f, -3.0f, 1.0f, 1.0f, 4.0f).texOffs(20, 25).addBox(-0.5f, -4.6f, 12.5f, 1.0f, 3.0f, 7.0f).texOffs(113, 25).addBox(-0.5f, -7.6f, 13.5f, 1.0f, 3.0f, 6.0f).texOffs(0, 35).addBox(-0.5f, -10.4f, 14.5f, 1.0f, 2.8f, 5.5f).texOffs(111, 44).addBox(-0.5f, -12.6f, 15.5f, 1.0f, 2.2f, 4.5f).texOffs(82, 58).addBox(-0.5f, -13.6f, 16.0f, 1.0f, 1.2f, 3.5f).texOffs(16, 44).addBox(-2.0f, -7.2f, 18.5f, 4.0f, 4.0f, 3.5f).texOffs(52, 58).addBox(-4.6f, -6.7f, 19.2f, 2.6f, 2.2f, 2.2f).texOffs(62, 58).addBox(2.0f, -6.7f, 19.2f, 2.6f, 2.2f, 2.2f).texOffs(37, 63).addBox(-1.0f, -8.3f, 20.0f, 2.0f, 1.0f, 1.8f), PartPose.offsetAndRotation((float)0.0f, (float)-3.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("canard_r", CubeListBuilder.create().texOffs(54, 52).addBox(0.0f, -0.5f, -2.0f, 7.0f, 1.0f, 4.0f).texOffs(103, 58).addBox(7.0f, -0.5f, -1.5f, 2.0f, 1.0f, 3.0f), PartPose.offsetAndRotation((float)3.4f, (float)-2.6f, (float)-14.0f, (float)0.0f, (float)-0.28f, (float)-0.05f));
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild("canard_l", CubeListBuilder.create().texOffs(76, 52).addBox(-7.0f, -0.5f, -2.0f, 7.0f, 1.0f, 4.0f).texOffs(113, 58).addBox(-9.0f, -0.5f, -1.5f, 2.0f, 1.0f, 3.0f), PartPose.offsetAndRotation((float)-3.4f, (float)-2.6f, (float)-14.0f, (float)0.0f, (float)0.28f, (float)0.05f));
-        PartDefinition partDefinition5 = partDefinition2.addOrReplaceChild("wing_r", CubeListBuilder.create().texOffs(0, 0).addBox(0.0f, -1.0f, 0.0f, 8.0f, 2.0f, 12.0f).texOffs(80, 0).addBox(8.0f, -0.75f, 0.0f, 8.0f, 1.5f, 9.5f).texOffs(13, 35).addBox(16.0f, -0.5f, 0.0f, 6.0f, 1.0f, 7.0f), PartPose.offsetAndRotation((float)3.6f, (float)-2.2f, (float)-4.0f, (float)0.0f, (float)-0.36f, (float)-0.07f));
-        PartDefinition partDefinition6 = partDefinition5.addOrReplaceChild("wing_r_tip", CubeListBuilder.create().texOffs(31, 44).addBox(0.0f, -0.5f, 0.5f, 4.0f, 1.0f, 5.5f), PartPose.offsetAndRotation((float)22.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)-0.45f));
-        PartDefinition partDefinition7 = partDefinition2.addOrReplaceChild("wing_l", CubeListBuilder.create().texOffs(40, 0).addBox(-8.0f, -1.0f, 0.0f, 8.0f, 2.0f, 12.0f).texOffs(0, 14).addBox(-16.0f, -0.75f, 0.0f, 8.0f, 1.5f, 9.5f).texOffs(39, 35).addBox(-22.0f, -0.5f, 0.0f, 6.0f, 1.0f, 7.0f), PartPose.offsetAndRotation((float)-3.6f, (float)-2.2f, (float)-4.0f, (float)0.0f, (float)0.36f, (float)0.07f));
-        PartDefinition partDefinition8 = partDefinition7.addOrReplaceChild("wing_l_tip", CubeListBuilder.create().texOffs(50, 44).addBox(-4.0f, -0.5f, 0.5f, 4.0f, 1.0f, 5.5f), PartPose.offsetAndRotation((float)-22.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.0f, (float)0.45f));
-        PartDefinition partDefinition9 = partDefinition2.addOrReplaceChild("hstab_r", CubeListBuilder.create().texOffs(0, 52).addBox(0.0f, -0.5f, 0.0f, 6.0f, 1.0f, 4.5f).texOffs(0, 58).addBox(6.0f, -0.5f, 0.3f, 2.0f, 1.0f, 3.5f), PartPose.offsetAndRotation((float)0.8f, (float)-5.4f, (float)15.0f, (float)0.0f, (float)-0.3f, (float)0.08f));
-        PartDefinition partDefinition10 = partDefinition2.addOrReplaceChild("hstab_l", CubeListBuilder.create().texOffs(21, 52).addBox(-6.0f, -0.5f, 0.0f, 6.0f, 1.0f, 4.5f).texOffs(11, 58).addBox(-8.0f, -0.5f, 0.3f, 2.0f, 1.0f, 3.5f), PartPose.offsetAndRotation((float)-0.8f, (float)-5.4f, (float)15.0f, (float)0.0f, (float)0.3f, (float)-0.08f));
-        PartDefinition partDefinition11 = partDefinition2.addOrReplaceChild("gear_n", CubeListBuilder.create().texOffs(91, 58).addBox(-0.4f, 0.0f, -0.4f, 0.8f, 3.8f, 0.8f).texOffs(31, 63).addBox(-0.5f, 3.4f, -0.9f, 1.0f, 1.8f, 1.8f), PartPose.offsetAndRotation((float)0.0f, (float)0.0f, (float)-9.0f, (float)0.0f, (float)0.0f, (float)0.0f));
-        PartDefinition partDefinition12 = partDefinition2.addOrReplaceChild("gear_r", CubeListBuilder.create().texOffs(95, 58).addBox(-0.4f, 0.0f, -0.4f, 0.8f, 3.8f, 0.8f).texOffs(8, 63).addBox(-0.8f, 3.4f, -1.0f, 1.6f, 2.0f, 2.0f), PartPose.offsetAndRotation((float)3.0f, (float)0.0f, (float)4.0f, (float)0.0f, (float)0.0f, (float)-0.28f));
-        PartDefinition partDefinition13 = partDefinition2.addOrReplaceChild("gear_l", CubeListBuilder.create().texOffs(99, 58).addBox(-0.4f, 0.0f, -0.4f, 0.8f, 3.8f, 0.8f).texOffs(16, 63).addBox(-0.8f, 3.4f, -1.0f, 1.6f, 2.0f, 2.0f), PartPose.offsetAndRotation((float)-3.0f, (float)0.0f, (float)4.0f, (float)0.0f, (float)0.0f, (float)0.28f));
-        PartDefinition partDefinition14 = partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(72, 58).addBox(-1.5f, -1.5f, -0.5f, 3.0f, 3.0f, 2.0f).texOffs(51, 63).addBox(-6.5f, -0.5f, 0.2f, 13.0f, 1.0f, 1.0f), PartPose.offsetAndRotation((float)0.0f, (float)-5.2f, (float)22.6f, (float)0.0f, (float)0.0f, (float)0.0f));
-        return WheelSwap.bober(meshDefinition, 128, 128);
+        // mesh drone (meshes/bober.mesh, UJ-26 Beaver): body-only layer, the propeller is a triangle group of the mesh.
+        // Body offset -1 px: the wheels stand at about the same height as on the old box model.
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
     }
 }
 

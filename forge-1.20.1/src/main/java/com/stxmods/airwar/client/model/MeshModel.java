@@ -31,6 +31,8 @@ public final class MeshModel {
     public static boolean lodBox;
     private static MeshModel shahed238;
     private static MeshModel geran3;
+    private static MeshModel gerbera;
+    private static MeshModel bober;
     private static MeshModel geran5;
     private static MeshModel shahed107;
     private static MeshModel supercamS350;
@@ -89,6 +91,18 @@ public final class MeshModel {
                 shahed238 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_238.mesh"));
             }
             return shahed238;
+        }
+        if (kind == DroneKind.GERBERA) {
+            if (gerbera == null) {
+                gerbera = new MeshModel(new ResourceLocation("airwar", "meshes/gerbera.mesh"));
+            }
+            return gerbera;
+        }
+        if (kind == DroneKind.BOBER) {
+            if (bober == null) {
+                bober = new MeshModel(new ResourceLocation("airwar", "meshes/bober.mesh"));
+            }
+            return bober;
         }
         if (kind == DroneKind.GERAN_3) {
             if (geran3 == null) {
@@ -301,7 +315,7 @@ public final class MeshModel {
             this.flip = !fp.endsWith("shahed_136.mesh");
             if (fp.endsWith("shahed_129.mesh")) { this.propCx = 0.0f; this.propCy = -14.004f; }
             else if (fp.endsWith("orion.mesh")) { this.propCx = 0.0f; this.propCy = -4.748f; }
-            else if (fp.endsWith("supercam_s350.mesh")) { this.propCx = 0.0f; this.propCy = -0.203f; }
+           
             // Pre-scale positions and pivots to blocks (/16.0f) and pre-bake flip into idx
             float mnX = Float.MAX_VALUE, mnY = Float.MAX_VALUE, mnZ = Float.MAX_VALUE;
             float mxX = -Float.MAX_VALUE, mxY = -Float.MAX_VALUE, mxZ = -Float.MAX_VALUE;

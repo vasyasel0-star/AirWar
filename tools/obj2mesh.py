@@ -1,13 +1,15 @@
 """OBJ (nose +X, y up, 1 unit = 1 block) -> AirWar .mesh (AMS3: 16 px = 1 block, +y down, nose -z).
-usage: obj2mesh.py in.obj out.mesh SCALE [zneg] [prop=bayraktar|liutyi|shark]   (SCALE multiplies the size in blocks; zneg = OBJ nose looks to -Z instead of +X)"""
+usage: obj2mesh.py in.obj out.mesh SCALE [zneg|zpos] [prop=bayraktar|liutyi|shark|beaver]   (SCALE multiplies the size in blocks; zneg = OBJ nose looks to -Z instead of +X; zpos = OBJ nose looks to +Z)"""
 import sys, struct, numpy as np
 src, dst, sc = sys.argv[1], sys.argv[2], float(sys.argv[3])
 ZNEG = 'zneg' in sys.argv[4:]
+ZPOS = 'zpos' in sys.argv[4:]
 PROP = next((a.split('=')[1] for a in sys.argv[4:] if a.startswith('prop=')), None)
 # propeller = connected components of the OBJ picked by a rule (OBJ coords); axis centre (OBJ coords) the prop spins around
 PROPS = {
  'bayraktar': (lambda lo, hi, n: n == 12 and -1.9 < lo[0] and hi[0] < -1.7, (0.0, 0.87, 0.0)),            # 3 blades, pusher
  'liutyi':    (lambda lo, hi, n: n == 12 and -1.63 < lo[0] and hi[0] < -1.5 and abs(lo[2]) < 0.03, (0.0, 0.327, 0.0)),  # 2 blades
+ 'beaver':    (lambda lo, hi, n: -2.53 < lo[2] and hi[2] < -2.43 and max(abs(lo[0]), abs(hi[0])) < 0.09 and 0.5 < lo[1] and hi[1] < 1.6, (0.0, 1.05, 0.0)),  # UJ-26 Beaver: 2 blades + hub + bolts + shaft, pusher at the tail (nose +Z), spins around the fuselage axis y=1.05
  'shark':     (lambda lo, hi, n: n in (252, 114) and lo[2] > 1.64 and hi[2] < 1.9 and max(abs(lo[0]), abs(hi[0])) < 0.46, (0.0, 0.009, 0.0)),  # hub + 2 blades
 }
 V, VT, VN, F = [], [], [], []
@@ -25,6 +27,7 @@ for ln in open(src):
 V = np.array(V); VT = np.array(VT) if VT else np.zeros((1, 2)); VN = np.array(VN) if VN else None
 def rot(a):  # proper rotation: x' = -z, y' = -y, z' = -x
     a = np.asarray(a, float)
+    if ZPOS: return np.stack([a[..., 0], -a[..., 1], -a[..., 2]], -1)   # nose +Z -> -z, wing X -> x (rotation 180 deg about X)
     if ZNEG: return np.stack([-a[..., 0], -a[..., 1], a[..., 2]], -1)   # nose -Z -> -z, wing X -> x
     return np.stack([-a[..., 2], -a[..., 1], -a[..., 0]], -1)
 propset = set()
