@@ -1625,38 +1625,12 @@ public final class DroneLayers {
    }
 
    public static LayerDefinition createS70() {
-      MeshDefinition var0 = new MeshDefinition();
-      PartDefinition var1 = var0.getRoot();
-      PartDefinition var2 = S70Mesh.addBody(var1);
-      var2.addOrReplaceChild(
-         "gear_r",
-         CubeListBuilder.create()
-            .texOffs(300, 160)
-            .addBox(-0.75F, -2.0F, -0.75F, 1.5F, 10.95F, 1.5F)
-            .texOffs(320, 160)
-            .addBox(-1.5F, 8.55F, -3.0F, 3.0F, 4.45F, 6.0F),
-         PartPose.offset(18.0F, 0.0F, 14.0F)
-      );
-      var2.addOrReplaceChild(
-         "gear_l",
-         CubeListBuilder.create()
-            .texOffs(300, 160)
-            .addBox(-0.75F, -2.0F, -0.75F, 1.5F, 10.95F, 1.5F)
-            .texOffs(320, 160)
-            .addBox(-1.5F, 8.55F, -3.0F, 3.0F, 4.45F, 6.0F),
-         PartPose.offset(-18.0F, 0.0F, 14.0F)
-      );
-      var2.addOrReplaceChild(
-         "gear_n",
-         CubeListBuilder.create()
-            .texOffs(300, 160)
-            .addBox(-0.75F, -2.0F, -0.75F, 1.5F, 10.95F, 1.5F)
-            .texOffs(320, 160)
-            .addBox(-1.5F, 8.55F, -3.0F, 3.0F, 4.45F, 6.0F),
-         PartPose.offset(0.0F, 0.0F, -26.0F)
-      );
-      return WheelSwap.s70(var0, 512, 512);
-   }
+        // mesh drone (meshes/s_70.mesh, own S-70 Okhotnik model): body-only layer, landing gear is part of the mesh.
+        // Lowest wheel point of the mesh sits at y = +2 px, the same ground level as the old box model.
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
+    }
 
    public static LayerDefinition createLeleka100() {
       MeshDefinition var0 = new MeshDefinition();
@@ -3049,7 +3023,7 @@ public final class DroneLayers {
          case LANCET_3 -> new Vector3f(0.0F, 4.5F, -21.1F);
          case KUB_BLA -> new Vector3f(0.0F, 0.8F, -14.0F);
          case ORION -> new Vector3f(0.0F, 10.9F, -40.6F);
-         case S_70 -> new Vector3f(0.0F, 3.5F, -44.55F);
+         case S_70 -> new Vector3f(0.0f, 12.4f, -57.5f);
          case LELEKA_100 -> new Vector3f(0.0F, 1.4F, -13.9F);
          case SHARK -> new Vector3f(0.0f, -1.0f, -19.5f);
          case PD_2 -> new Vector3f(0.0F, 1.0F, -17.0F);
@@ -3060,7 +3034,7 @@ public final class DroneLayers {
          case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -20.0F);
          case SHAHED_129 -> new Vector3f(0.0F, 11.8F, -47.0F);
          case BAYRAKTAR_TB2 -> new Vector3f(0.0f, 0.0f, -45.0f);
-         case BOBER -> new Vector3f(0.0f, 11.6f, -27.0f); // nose of the UJ-26 mesh, on the fuselage axis
+         case BOBER -> new Vector3f(0.0f, 9.45f, -20.25f); // nose of the UJ-26 mesh, on the fuselage axis
          case FURIA -> new Vector3f(0.0F, 1.5F, -13.5F);
          case SUPERCAM_S350 -> new Vector3f(0.0F, 3.2F, -7.0F);
          case FPV_7 -> new Vector3f(0.0F, 3.4F, -6.2F);
