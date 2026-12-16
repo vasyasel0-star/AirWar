@@ -319,7 +319,7 @@ public final class MeshModel {
                 this.idx[i] = b.getShort() & 0xFFFF;
             }
             String fp = this.file.getPath();
-            this.flip = !fp.endsWith("shahed_136.mesh");
+            this.flip = false; // file winding now agrees with the normals for every mesh (shaders treat it as the front face)
             if (fp.endsWith("shahed_129.mesh")) { this.propCx = 0.0f; this.propCy = -14.004f; }
             else if (fp.endsWith("orion.mesh")) { this.propCx = 0.0f; this.propCy = -4.748f; }
            
