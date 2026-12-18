@@ -46,7 +46,8 @@ public final class ImpactVisuals {
          if (!(var8 <= 0.0F)) {
             flash(var4, var0, var1, var6, var3);
             fireball(var5, var0, var1, var2, var8);
-            BLASTS.add(new ImpactVisuals.Blast(var0, var1, var2, var3, var8));
+            // the ball, the smoke cap and the dust skirt are drawn by BlastFx; the old ground wave / air ring
+            // (BLASTS) spread dust and clouds tens of blocks over the ground, so they are not started any more
          }
       }
    }
@@ -68,64 +69,55 @@ public final class ImpactVisuals {
       }
    }
 
+   /**
+    * Vanilla part only throws a few sparks UP in a narrow cone, lava drops and ground debris.
+    * (It used to fire the flames and fireworks out in a whole hemisphere, which sprayed fire across the ground,
+    * and spawned the vanilla flash and explosion emitter on top of the new ball.)
+    */
    private static void fireball(ClientLevel var0, Vec3 var1, float var2, boolean var3, float var4) {
-      var0.addParticle(ParticleTypes.FLASH, var1.x, var1.y + 0.5, var1.z, 0.0, 0.0, 0.0);
-      var0.addParticle(ParticleTypes.EXPLOSION_EMITTER, var1.x, var1.y + 0.4, var1.z, 0.0, 0.0, 0.0);
-      int var5 = (int)(var2 * 16.0F * var4);
+      double var5 = 1.8 + (double)var2 * 0.5;
+      int var7 = (int)(var2 * 1.6F * var4);
 
-      for (int var6 = 0; var6 < var5; var6++) {
-         double var7 = var0.random.nextDouble() * Math.PI * 2.0;
-         double var9 = var0.random.nextDouble() * Math.PI * 0.6 - 0.15;
-         double var11 = 0.2 + var0.random.nextDouble() * (double)var2 * 0.2;
-         double var13 = Math.cos(var7) * Math.cos(var9) * var11;
-         double var15 = Math.sin(var9) * var11;
-         double var17 = Math.sin(var7) * Math.cos(var9) * var11;
-         var0.addParticle(ParticleTypes.FLAME, var1.x, var1.y + 0.4, var1.z, var13, var15, var17);
-         if (var6 % 2 == 0) {
-            var0.addParticle(ParticleTypes.SMALL_FLAME, var1.x, var1.y + 0.4, var1.z, var13 * 1.4, var15 * 1.4, var17 * 1.4);
-         }
-
-         if (var6 % 3 == 0) {
-            var0.addParticle(ParticleTypes.LARGE_SMOKE, var1.x, var1.y + 0.5, var1.z, var13 * 0.5, var15 * 0.5, var17 * 0.5);
-         }
-
-         if (var3 && var6 % 4 == 0) {
-            var0.addParticle(ParticleTypes.LAVA, var1.x, var1.y + 0.3, var1.z, var13, var15, var17);
+      for (int var8 = 0; var8 < var7; var8++) {
+         double var9 = var0.random.nextDouble() * Math.PI * 2.0;
+         double var11 = var0.random.nextDouble() * 0.6;
+         double var13 = 0.2 + var0.random.nextDouble() * 0.35;
+         double var15 = Math.sin(var11) * Math.cos(var9) * var13;
+         double var17 = Math.cos(var11) * var13;
+         double var19 = Math.sin(var11) * Math.sin(var9) * var13;
+         var0.addParticle(ParticleTypes.FLAME, var1.x, var1.y + var5 * 0.75, var1.z, var15, var17, var19);
+         if (var8 % 2 == 0) {
+            var0.addParticle(ParticleTypes.SMALL_FLAME, var1.x, var1.y + var5 * 0.75, var1.z, var15 * 1.2, var17 * 1.2, var19 * 1.2);
          }
       }
 
-      int var19 = (int)(var2 * 5.0F * var4);
+      if (var3) {
+         int var21 = (int)(var2 * 1.5F * var4);
 
-      for (int var20 = 0; var20 < var19; var20++) {
-         double var8 = var0.random.nextDouble() * Math.PI * 2.0;
-         double var10 = var0.random.nextDouble() * Math.PI * 0.55;
-         double var12 = 0.6 + var0.random.nextDouble() * (double)var2 * 0.35;
-         var0.addParticle(
-            ParticleTypes.FIREWORK,
-            var1.x,
-            var1.y + 0.5,
-            var1.z,
-            Math.cos(var8) * Math.cos(var10) * var12,
-            Math.sin(var10) * var12,
-            Math.sin(var8) * Math.cos(var10) * var12
-         );
-      }
-
-      BlockState var21 = var0.getBlockState(BlockPos.containing(var1).below());
-      if (!var21.isAir()) {
-         int var22 = (int)(var2 * 10.0F * var4);
-
-         for (int var23 = 0; var23 < var22; var23++) {
-            double var24 = var0.random.nextDouble() * Math.PI * 2.0;
-            double var25 = 0.25 + var0.random.nextDouble() * (double)var2 * 0.18;
+         for (int var22 = 0; var22 < var21; var22++) {
+            double var23 = var0.random.nextDouble() * Math.PI * 2.0;
+            double var25 = 0.1 + var0.random.nextDouble() * 0.25;
             var0.addParticle(
-               new BlockParticleOption(ParticleTypes.BLOCK, var21),
+               ParticleTypes.LAVA, var1.x, var1.y + 0.6, var1.z, Math.cos(var23) * var25, 0.3 + var0.random.nextDouble() * 0.4, Math.sin(var23) * var25
+            );
+         }
+      }
+
+      BlockState var27 = var0.getBlockState(BlockPos.containing(var1).below());
+      if (!var27.isAir()) {
+         int var28 = (int)(var2 * 6.0F * var4);
+
+         for (int var29 = 0; var29 < var28; var29++) {
+            double var30 = var0.random.nextDouble() * Math.PI * 2.0;
+            double var32 = 0.12 + var0.random.nextDouble() * (0.08 + (double)var2 * 0.06);
+            var0.addParticle(
+               new BlockParticleOption(ParticleTypes.BLOCK, var27),
                var1.x,
                var1.y + 0.2,
                var1.z,
-               Math.cos(var24) * var25,
-               0.35 + var0.random.nextDouble() * 0.5,
-               Math.sin(var24) * var25
+               Math.cos(var30) * var32,
+               0.4 + var0.random.nextDouble() * 0.5,
+               Math.sin(var30) * var32
             );
          }
       }

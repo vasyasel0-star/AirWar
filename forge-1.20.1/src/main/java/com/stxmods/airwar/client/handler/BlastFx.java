@@ -181,6 +181,13 @@ public final class BlastFx {
         }
     }
 
+    /**
+     * Explosion that matches the reference video:
+     *  1) a bright, round (spherical) flash / fireball that sits on the ground and does NOT spread out sideways;
+     *  2) the ball cools down and rises as a brown-grey smoke cap (detached, with a gap above the ground);
+     *  3) a low dust skirt with a LIMITED radius around the base.
+     * No ground-flat sprites (the old orange disc and shock ring are gone) and nothing flies far along the ground.
+     */
     public static void explosion(Vec3 at, float power, boolean incendiary, boolean wreck, RandomSource r) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel lv = mc.level;
@@ -192,116 +199,95 @@ public final class BlastFx {
             return;
         }
         float P = Mth.clamp(power * (wreck ? 0.6f : 1.0f), 0.8f, 12.0f);
-        // level of detail: far away -> fewer particles, but the glow and the column always stay
+        // level of detail: far away -> fewer particles, but the flash and the cloud always stay
         float lod = (float) Mth.clamp(1.25 - dist / 420.0, 0.35, 1.0);
-        double gy = at.y + 0.06;
-
-        // size of the fireball in blocks (radius); everything below is built around it
-        float rb = 2.2f + P * 0.6f;
         float dc = (float) (dist * 0.005);
 
-        // 1) orange flash + hot glow around the ball (orange, not a white sphere)
-        add(T_FLASH, 0).at(at.x, at.y + rb * 0.7, at.z).size(rb * 0.9f + dc, rb * 1.4f + dc).life(6, 0)
-                .tint(1f, 0.7f, 0.32f, 0.85f).env(0.02f, 1.8f);
-        add(T_GLOW, 0).at(at.x, at.y + rb * 0.8, at.z).size(rb * 1.3f, rb * 2.1f).life(20, 0)
-                .tint(1f, 0.5f, 0.14f, 0.6f).env(0.04f, 1.4f);
-        add(T_ORANGE, 0).at(at.x, at.y + rb * 0.8, at.z).size(rb * 1.5f, rb * 2.5f).life(42, 0)
-                .tint(1f, 0.38f, 0.07f, 0.5f).env(0.06f, 1.5f);
-        add(T_ORANGE, 0).at(at.x, at.y + rb * 1.0, at.z).size(rb * 2.4f, rb * 3.6f).life(75, 2)
-                .tint(1f, 0.3f, 0.05f, 0.16f).env(0.1f, 1.2f);
-        // soft warm light spill on the ground (small, soft edge, no hard disc)
-        add(T_GROUND, 0).at(at.x, gy, at.z).size(rb * 1.4f, rb * 2.6f).life(70, 0)
-                .tint(1f, 0.42f, 0.08f, 0.38f).env(0.05f, 1.1f).spin(r.nextFloat() * 360f, 0f);
-        // 2) very faint shock ring: just a hint of a pressure wave
-        add(T_RING, 0).at(at.x, gy + 0.04, at.z).size(1.5f, 3f + P * 1.2f).life(12, 0)
-                .tint(1f, 0.75f, 0.5f, 0.3f).env(0.0f, 1.3f).spin(r.nextFloat() * 360f, 0f);
+        // radius of the fireball (blocks) and its centre: a SPHERE resting on the ground
+        float R = 1.8f + P * 0.5f;
+        double cy = at.y + R * 0.75;
 
-        // 3) THE FIREBALL: a bright round ball of boiling fire sitting on the ground
-        int fireN = (int) Mth.clamp((34 + P * 6) * lod, 18, 100);
-        float core = rb * 0.55f;
-        double cy = at.y + rb * 0.75;
+        // 1) round flash: white-yellow core + soft orange halo (all camera-facing, so they always read as a ball)
+        add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.15f + dc, R * 1.7f + dc).life(8, 0)
+                .tint(1f, 0.92f, 0.66f, 0.95f).env(0.02f, 1.6f);
+        add(T_GLOW, 0).at(at.x, cy, at.z).size(R * 1.5f, R * 2.3f).life(16, 0)
+                .tint(1f, 0.64f, 0.22f, 0.55f).env(0.04f, 1.4f);
+        add(T_ORANGE, 0).at(at.x, cy + R * 0.1, at.z).size(R * 1.7f, R * 2.5f).life(32, 0)
+                .tint(1f, 0.42f, 0.09f, 0.28f).env(0.06f, 1.5f);
+
+        // 2) the fireball itself: boiling fire filling a sphere, short-lived
+        int fireN = (int) Mth.clamp((30 + P * 5) * lod, 16, 80);
         for (int i = 0; i < fireN; i++) {
-            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.8, r.nextGaussian()).normalize();
-            double rad = rb * 0.75 * Math.cbrt(r.nextDouble());
-            float s0 = rb * (0.30f + r.nextFloat() * 0.22f);
-            double px = at.x + d.x * rad, py = Math.max(at.y + 0.5, cy + d.y * rad), pz = at.z + d.z * rad;
-            float sp = 0.03f + P * 0.01f;
+            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
+            double rad = R * 0.7 * Math.cbrt(r.nextDouble());
+            float s0 = R * (0.32f + r.nextFloat() * 0.2f);
+            double px = at.x + d.x * rad, py = Math.max(at.y + 0.3, cy + d.y * rad), pz = at.z + d.z * rad;
+            float sp = 0.02f + R * 0.012f;
             add(T_FIRE, r.nextInt(4)).at(px, py, pz)
-                    .vel(d.x * sp, d.y * sp + 0.04, d.z * sp).phys(0.92f, 0.004f)
-                    .size(s0, s0 * 1.5f).life(26 + r.nextInt(20), r.nextInt(4))
+                    .vel(d.x * sp, d.y * sp + 0.02, d.z * sp).phys(0.9f, 0.003f)
+                    .size(s0, s0 * 1.35f).life(12 + r.nextInt(10), r.nextInt(3))
                     .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 8f).tint(1f, 1f, 1f, 1f);
         }
 
-        // 4) dark smoke billows boiling out of the fireball, lit orange from inside
-        int billN = (int) Mth.clamp((26 + P * 6) * lod, 12, 80);
-        for (int i = 0; i < billN; i++) {
-            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.55 + 0.3, r.nextGaussian()).normalize();
-            float sp = 0.05f + r.nextFloat() * (0.06f + P * 0.02f);
-            float s0 = (1.0f + P * 0.3f) * (0.7f + r.nextFloat() * 0.6f);
-            float g = BLAST_SMOKE_MIN + r.nextFloat() * (BLAST_SMOKE_MAX - BLAST_SMOKE_MIN);
-            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + d.x * core * 0.5, at.y + 0.6 + d.y * core * 0.5, at.z + d.z * core * 0.5)
-                    .vel(d.x * sp, d.y * sp + 0.03, d.z * sp).phys(0.93f, 0.0018f)
-                    .size(s0, s0 * (2.2f + r.nextFloat() * 0.8f)).life(70 + r.nextInt(60), r.nextInt(6))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 3f).tint(g * 1.02f, g, g * 0.93f, 0.78f)
-                    .heat(0.7f, 0.35f);
-            p.light = sampleLight(lv, p.x, p.y, p.z);
+        // 3) smoke cap: puffs start inside the ball, glow orange, and rise to a round cloud above it
+        float Rc = R * 0.9f;                       // radius of the cap
+        float Hc = R * 0.8f + Rc * 1.4f;           // height of the cap centre above the ground (gap under it, like in the video)
+        int capN = (int) Mth.clamp((46 + P * 6) * lod, 24, 90);
+        for (int i = 0; i < capN; i++) {
+            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.8, r.nextGaussian()).normalize();
+            double rr = Rc * (0.35 + 0.65 * Math.cbrt(r.nextDouble()));
+            double tx = at.x + d.x * rr, tz = at.z + d.z * rr;
+            double ty = at.y + Hc + d.y * rr * 0.75;
+            float s0 = (1.0f + R * 0.2f) * (0.7f + r.nextFloat() * 0.5f);
+            float g = 0.42f + r.nextFloat() * 0.18f;
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + d.x * R * 0.3, cy + d.y * R * 0.3, at.z + d.z * R * 0.3)
+                    .to(tx, ty, tz, 30 + r.nextInt(14))
+                    .vel(0, 0.01, 0).phys(0.97f, 0.0006f)
+                    .size(s0, s0 * 1.6f).life(150 + r.nextInt(80), 2 + r.nextInt(7))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 1.6f).tint(g * 1.04f, g * 0.96f, g * 0.84f, 0.82f)
+                    .heat(0.9f, 0.18f);
+            p.light = sampleLight(lv, tx, ty, tz);
+        }
+        // thin, faint stem under the cap (big warheads only)
+        if (!wreck && P >= 2.2f) {
+            int stemN = (int) Mth.clamp((12 + P * 2) * lod, 8, 28);
+            for (int i = 0; i < stemN; i++) {
+                double f = 0.08 + 0.8 * r.nextDouble();
+                double rx = r.nextGaussian() * R * 0.1, rz = r.nextGaussian() * R * 0.1;
+                float s0 = (0.6f + R * 0.1f) * (0.7f + r.nextFloat() * 0.5f);
+                float g = 0.5f + r.nextFloat() * 0.12f;
+                double ty = at.y + 0.8 + Hc * f;
+                Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + rx * 0.4, at.y + 0.8, at.z + rz * 0.4)
+                        .to(at.x + rx, ty, at.z + rz, 24 + r.nextInt(12))
+                        .vel(0, 0.008, 0).phys(0.97f, 0.0006f)
+                        .size(s0, s0 * 1.5f).life(110 + r.nextInt(50), r.nextInt(6))
+                        .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 2f).tint(g * 1.04f, g * 0.96f, g * 0.86f, 0.4f)
+                        .heat(0.5f, 0.15f);
+                p.light = sampleLight(lv, at.x + rx, ty, at.z + rz);
+            }
         }
 
-        // 5) dust skirt racing across the ground (tan / brown like in the reference video)
-        int ringN = (int) Mth.clamp((20 + P * 4) * lod, 8, 52);
+        // 4) low dust skirt: a brown ring that stops at about 2.3 fireball radii (it used to race across the whole area)
+        int ringN = (int) Mth.clamp((22 + P * 4) * lod, 10, 56);
+        float drag = 0.9f;
+        double reach = R * 2.3;
         for (int i = 0; i < ringN; i++) {
             double a = Math.PI * 2 * i / ringN + r.nextDouble() * 0.3;
-            double sp = (0.5 + r.nextDouble() * 0.7) * (0.55 + P * 0.09);
-            float s0 = 1.0f + P * 0.2f;
-            float g = 0.62f + r.nextFloat() * 0.14f;
-            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + Math.cos(a) * 0.8, at.y + 0.5, at.z + Math.sin(a) * 0.8)
-                    .vel(Math.cos(a) * sp, 0.02 + r.nextDouble() * 0.03, Math.sin(a) * sp).phys(0.9f, 0.0008f)
-                    .size(s0, s0 * 2.8f).life(55 + r.nextInt(35), r.nextInt(3))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 4f).tint(g, g * 0.84f, g * 0.64f, 0.65f)
-                    .heat(0.3f, 0.25f);
+            double sp = reach * (1.0 - drag) * (0.5 + 0.5 * r.nextDouble());
+            float s0 = 0.9f + R * 0.14f;
+            float g = 0.55f + r.nextFloat() * 0.14f;
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + Math.cos(a) * 0.8, at.y + 0.5 + r.nextDouble() * R * 0.15, at.z + Math.sin(a) * 0.8)
+                    .vel(Math.cos(a) * sp, 0.01 + r.nextDouble() * 0.015, Math.sin(a) * sp).phys(drag, 0.0008f)
+                    .size(s0, s0 * 2.4f).life(90 + r.nextInt(60), r.nextInt(3))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 4f).tint(g, g * 0.86f, g * 0.68f, 0.62f)
+                    .heat(0.3f, 0.2f);
             p.light = sampleLight(lv, p.x, p.y, p.z);
         }
 
-        // 6) mushroom: glowing orange-red stem + cap that cools down into grey smoke (only for real warheads)
-        if (!wreck && P >= 2.2f) {
-            float H = Mth.clamp(5f + P * 2.0f, 7f, 22f);
-            int stemN = (int) Mth.clamp((26 + P * 4) * lod, 14, 56);
-            for (int i = 0; i < stemN; i++) {
-                double f = 0.1 + 0.85 * r.nextDouble();
-                double rx = r.nextGaussian() * (0.25 + P * 0.08), rz = r.nextGaussian() * (0.25 + P * 0.08);
-                float s0 = (0.9f + P * 0.2f) * (0.7f + r.nextFloat() * 0.5f);
-                float g = COLUMN_SMOKE_MIN + r.nextFloat() * (COLUMN_SMOKE_MAX - COLUMN_SMOKE_MIN);
-                int mv = 26 + r.nextInt(16);
-                Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + rx * 0.4, at.y + 0.8, at.z + rz * 0.4)
-                        .to(at.x + rx, at.y + 1.0 + H * f, at.z + rz, mv)
-                        .vel(r.nextGaussian() * 0.008, 0.01, r.nextGaussian() * 0.008).phys(0.96f, 0.001f)
-                        .size(s0, s0 * 1.7f).life(150 + r.nextInt(60), r.nextInt(8))
-                        .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 2f).tint(g, g, g * 0.96f, 0.85f)
-                        .heat(0.95f - (float) f * 0.35f, 0.22f);
-                p.light = sampleLight(lv, p.x, at.y + H * f, p.z);
-            }
-            int capN = (int) Mth.clamp((50 + P * 7) * lod, 24, 100);
-            float R = 2.2f + P * 0.55f;
-            for (int i = 0; i < capN; i++) {
-                double a = r.nextDouble() * Math.PI * 2;
-                double b = (r.nextDouble() - 0.35) * Math.PI * 0.55;
-                double rr = R * (0.55 + 0.45 * Math.sqrt(r.nextDouble()));
-                float s0 = (1.1f + P * 0.25f) * (0.7f + r.nextFloat() * 0.5f);
-                float g = COLUMN_SMOKE_MIN + r.nextFloat() * (COLUMN_SMOKE_MAX - COLUMN_SMOKE_MIN);
-                double ty = at.y + 1.0 + H + Math.sin(b) * rr * 0.45;
-                Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x, at.y + 1.0 + H * 0.55, at.z)
-                        .to(at.x + Math.cos(a) * Math.cos(b) * rr, ty, at.z + Math.sin(a) * Math.cos(b) * rr, 36 + r.nextInt(14))
-                        .vel(0, 0.012, 0).phys(0.97f, 0.0006f)
-                        .size(s0, s0 * 1.6f).life(170 + r.nextInt(70), 6 + r.nextInt(10))
-                        .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 1.6f).tint(g, g, g * 0.98f, 0.85f)
-                        .heat(0.85f + r.nextFloat() * 0.15f, 0.24f);
-                p.light = sampleLight(lv, p.x, ty, p.z);
-            }
+        // 5) only burning targets keep a small smoke plume afterwards; a plain hit leaves just the cap and the skirt
+        if (incendiary && !wreck) {
+            COLUMNS.add(new Column(at, Math.min(P, 4f), true, 160));
         }
-
-        // 7) long smoke column that keeps burning for a while (reference video)
-        int dur = wreck ? 70 : (incendiary ? 320 : (P >= 2.2f ? 220 : 110));
-        COLUMNS.add(new Column(at, P, incendiary, dur));
     }
 
     // ------------------------------------------------------------------ launch
