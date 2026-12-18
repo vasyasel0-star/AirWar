@@ -209,6 +209,9 @@ public final class BlastFx {
         // 1) two-layer core: bright warm-white inner core + orange shell (no ground-flat sprites)
         add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.15f + dc, R * 1.75f + dc).life(14, 0)
                 .tint(1f, 0.96f, 0.78f, 1.0f).env(0.02f, 1.45f);
+        // second, longer-lived warm ball: stays visible after the screen flash has faded
+        add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.5f + dc, R * 2.3f + dc).life(26, 3)
+                .tint(1f, 0.84f, 0.5f, 0.9f).env(0.05f, 1.1f);
         add(T_GLOW, 0).at(at.x, cy, at.z).size(R * 1.45f, R * 2.25f).life(16, 0)
                 .tint(1f, 0.72f, 0.28f, 0.72f).env(0.03f, 1.35f);
         add(T_ORANGE, 0).at(at.x, cy + R * 0.08, at.z).size(R * 1.75f, R * 2.55f).life(18, 0)
@@ -239,9 +242,9 @@ public final class BlastFx {
             double ty = at.y + Hc + d.y * rr * 0.68;
             float s0 = (1.05f + R * 0.18f) * (0.75f + r.nextFloat() * 0.45f);
             float shade = r.nextFloat();
-            float cr = Mth.lerp(shade, 0.333f, 0.431f);
-            float cg = Mth.lerp(shade, 0.298f, 0.384f);
-            float cb = Mth.lerp(shade, 0.259f, 0.329f);
+            float cr = Mth.lerp(shade, 0.47f, 0.60f);
+            float cg = Mth.lerp(shade, 0.41f, 0.53f);
+            float cb = Mth.lerp(shade, 0.34f, 0.45f);
             Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + d.x * R * 0.28, cy + d.y * R * 0.28, at.z + d.z * R * 0.28)
                     .to(tx, ty, tz, 26 + r.nextInt(12))
                     .vel(0, 0.012, 0).phys(0.97f, 0.0005f)
@@ -259,9 +262,9 @@ public final class BlastFx {
             double rx = Math.cos(ang) * rad, rz = Math.sin(ang) * rad;
             float s0 = (0.72f + R * 0.1f) * (0.75f + r.nextFloat() * 0.4f);
             float shade = r.nextFloat();
-            float cr = Mth.lerp(shade, 0.333f, 0.431f);
-            float cg = Mth.lerp(shade, 0.298f, 0.384f);
-            float cb = Mth.lerp(shade, 0.259f, 0.329f);
+            float cr = Mth.lerp(shade, 0.47f, 0.60f);
+            float cg = Mth.lerp(shade, 0.41f, 0.53f);
+            float cb = Mth.lerp(shade, 0.34f, 0.45f);
             double vy = 0.18 + r.nextDouble() * 0.08;
             Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + rx * 0.5, at.y + 0.6 + r.nextDouble() * 1.4, at.z + rz * 0.5)
                     .vel(rx * 0.01, vy, rz * 0.01).phys(0.93f, 0.0004f)

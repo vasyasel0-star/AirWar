@@ -39,7 +39,7 @@ implements IGuiOverlay {
         float clamped = Mth.clamp(f, 0.0f, 1.0f);
         intensity = Math.max(intensity, clamped);
         previousIntensity = Math.max(previousIntensity, clamped);
-        holdTicks = clamped > 0.35f ? 2 : 0;
+        holdTicks = clamped > 0.35f ? 1 : 0;
         punch = Math.min(0.22f, Math.max(punch, clamped * 0.18f));
     }
 
@@ -49,7 +49,7 @@ implements IGuiOverlay {
         if (holdTicks > 0) {
             holdTicks--;
         } else {
-            intensity *= intensity > 0.45f ? 0.72f : 0.78f;
+            intensity *= 0.62f;
         }
         punch *= 0.72f;
         if (intensity < 0.004f) {
@@ -91,7 +91,7 @@ implements IGuiOverlay {
         int n = 255;
         int n2 = (int)Mth.lerp(f, 232.0f, 247.0f);
         int n3 = (int)Mth.lerp(f, 198.0f, 230.0f);
-        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 245.0f);
+        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 150.0f);
         int n5 = n4 << 24 | n << 16 | n2 << 8 | n3;
         guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), n5);
     }
