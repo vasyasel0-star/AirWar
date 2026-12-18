@@ -34,6 +34,10 @@ public final class ClientPayloadHandler {
       var1.enqueueWork(() -> ImpactVisuals.spawn(new Vec3(var0.x(), var0.y(), var0.z()), var0.power(), var0.incendiary(), var0.wreck()));
    }
 
+   public static void handleLaunchFx(com.rbxlu.airsystem.network.payload.LaunchFxPayload var0, IPayloadContext var1) {
+      var1.enqueueWork(() -> com.stxmods.airwar.client.handler.BlastFx.launch(var0.netId(), new Vec3(var0.x(), var0.y(), var0.z()), var0.yaw(), var0.scale()));
+   }
+
    public static void handleSync(DroneSyncPayload var0, IPayloadContext var1) {
       var1.enqueueWork(() -> ClientDroneStore.accept(var0));
    }

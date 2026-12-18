@@ -80,11 +80,11 @@ public final class ImpactVisuals {
 
       for (int var8 = 0; var8 < var7; var8++) {
          double var9 = var0.random.nextDouble() * Math.PI * 2.0;
-         double var11 = var0.random.nextDouble() * 0.6;
-         double var13 = 0.2 + var0.random.nextDouble() * 0.35;
-         double var15 = Math.sin(var11) * Math.cos(var9) * var13;
-         double var17 = Math.cos(var11) * var13;
-         double var19 = Math.sin(var11) * Math.sin(var9) * var13;
+         double var11 = Math.toRadians(45.0 + var0.random.nextDouble() * 35.0);
+         double var13 = 0.26 + var0.random.nextDouble() * 0.34;
+         double var15 = Math.cos(var9) * Math.cos(var11) * var13;
+         double var17 = Math.sin(var11) * var13;
+         double var19 = Math.sin(var9) * Math.cos(var11) * var13;
          var0.addParticle(ParticleTypes.FLAME, var1.x, var1.y + var5 * 0.75, var1.z, var15, var17, var19);
          if (var8 % 2 == 0) {
             var0.addParticle(ParticleTypes.SMALL_FLAME, var1.x, var1.y + var5 * 0.75, var1.z, var15 * 1.2, var17 * 1.2, var19 * 1.2);

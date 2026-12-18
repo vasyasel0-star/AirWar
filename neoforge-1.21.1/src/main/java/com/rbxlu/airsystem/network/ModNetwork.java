@@ -29,6 +29,7 @@ public final class ModNetwork {
    public static void register(RegisterPayloadHandlersEvent var0) {
       PayloadRegistrar var1 = var0.registrar("airwar").versioned("1.0");
       var1.playToClient(DebrisPayload.TYPE, DebrisPayload.STREAM_CODEC, (var0x, var1x) -> ClientPayloadHandler.handleDebris(var0x, var1x));
+      var1.playToClient(com.rbxlu.airsystem.network.payload.LaunchFxPayload.TYPE, com.rbxlu.airsystem.network.payload.LaunchFxPayload.STREAM_CODEC, (var0x, var1x) -> ClientPayloadHandler.handleLaunchFx(var0x, var1x));
       var1.playToClient(ImpactPayload.TYPE, ImpactPayload.STREAM_CODEC, (var0x, var1x) -> ClientPayloadHandler.handleImpact(var0x, var1x));
       var1.playToClient(DroneFeedPayload.TYPE, DroneFeedPayload.STREAM_CODEC, (var0x, var1x) -> ClientPayloadHandler.handleFeed(var0x, var1x));
       var1.playToClient(AlarmPayload.TYPE, AlarmPayload.STREAM_CODEC, (var0x, var1x) -> ClientPayloadHandler.handleAlarm(var0x, var1x));

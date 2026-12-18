@@ -137,6 +137,20 @@ public final class ImpactEffects {
       }
    }
 
+   /** Rocket start from a launcher: tells nearby clients to draw the smoke plume and lights the pad. */
+   public static void launchFx(ServerLevel var0, com.rbxlu.airsystem.content.drone.DroneFlight var1, BlockPos var2) {
+      if (var1 == null || !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var0, var2)) {
+         return;
+      }
+      com.rbxlu.airsystem.content.drone.DroneKind var3 = var1.kind();
+      if (var3.getLaunch() == com.rbxlu.airsystem.content.drone.DroneKind.Launch.VERTICAL) {
+         return;
+      }
+      Vec3 var4 = new Vec3((double)var2.getX() + 0.5, (double)var2.getY() + 0.05, (double)var2.getZ() + 0.5);
+      PacketDistributor.sendToPlayersNear(var0, null, var4.x, var4.y, var4.z, 1200.0, new com.rbxlu.airsystem.network.payload.LaunchFxPayload(var1.netId(), var4.x, var4.y, var4.z, var1.yaw(), var3.getLength()));
+      flare(var0, var4.add(0.0, 0.5, 0.0), 15, 45);
+   }
+
    private static void putOut(ImpactEffects.Flare var0) {
       if (var0.level().isLoaded(var0.pos()) && var0.level().getBlockState(var0.pos()).is(Blocks.LIGHT)) {
          var0.level().setBlock(var0.pos(), Blocks.AIR.defaultBlockState(), 2);

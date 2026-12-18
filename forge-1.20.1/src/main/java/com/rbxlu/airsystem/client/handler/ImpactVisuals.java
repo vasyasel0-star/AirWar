@@ -99,13 +99,14 @@ public final class ImpactVisuals {
      */
     private static void fireball(ClientLevel clientLevel, Vec3 vec3, float f, boolean bl, float f2) {
         double R = 1.8 + (double)f * 0.5;
-        int n = (int)(f * 1.6f * f2);
-        for (int i = 0; i < n; ++i) {
-            double a = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            double tilt = clientLevel.random.nextDouble() * 0.6;   // max ~34 degrees from vertical
-            double sp = 0.2 + clientLevel.random.nextDouble() * 0.35;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y + R * 0.75, vec3.z,
-                    Math.sin(tilt) * Math.cos(a) * sp, Math.cos(tilt) * sp, Math.sin(tilt) * Math.sin(a) * sp);
+        int sparks = Math.max(10, (int)((25 + clientLevel.random.nextInt(11)) * f2));
+        for (int i = 0; i < sparks; ++i) {
+            double az = clientLevel.random.nextDouble() * Math.PI * 2.0;
+            double elev = Math.toRadians(45.0 + clientLevel.random.nextDouble() * 35.0);
+            double sp = 0.26 + clientLevel.random.nextDouble() * 0.34;
+            double horiz = Math.cos(elev) * sp;
+            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y + R * 0.72, vec3.z,
+                    Math.cos(az) * horiz, Math.sin(elev) * sp, Math.sin(az) * horiz);
         }
         if (bl) {
             int m = (int)(f * 1.5f * f2);

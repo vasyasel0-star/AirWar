@@ -33,18 +33,23 @@ implements IGuiOverlay {
     private static float punch;
     private static float previousPunch;
 
+    private static int holdTicks;
+
     public static void flash(float f) {
-        intensity = Math.min(1.0f, Math.max(intensity, f));
-        flicker = f > 0.25f ? 5 : 0;
-        punch = Math.min(0.22f, Math.max(punch, f * 0.18f));
+        float clamped = Mth.clamp(f, 0.0f, 1.0f);
+        intensity = Math.max(intensity, clamped);
+        previousIntensity = Math.max(previousIntensity, clamped);
+        holdTicks = clamped > 0.35f ? 2 : 0;
+        punch = Math.min(0.22f, Math.max(punch, clamped * 0.18f));
     }
 
     public static void tick() {
         previousIntensity = intensity;
         previousPunch = punch;
-        intensity *= intensity > 0.35f ? 0.55f : 0.8f;
-        if (flicker > 0 && --flicker % 2 == 0) {
-            intensity = Math.min(1.0f, intensity * 1.9f);
+        if (holdTicks > 0) {
+            holdTicks--;
+        } else {
+            intensity *= intensity > 0.45f ? 0.72f : 0.78f;
         }
         punch *= 0.72f;
         if (intensity < 0.004f) {
@@ -56,6 +61,7 @@ implements IGuiOverlay {
     }
 
     public static void clear() {
+        holdTicks = 0;
         flicker = 0;
         intensity = 0.0f;
         previousIntensity = 0.0f;
@@ -81,13 +87,12 @@ implements IGuiOverlay {
         if (minecraft.options.hideGui) {
             return;
         }
-        float f2 = Mth.clamp((float)(1.0f - f), (float)0.0f, (float)1.0f);
+        // warm cream-white (#FFF7E6) flash like in the reference video
         int n = 255;
-        // orange flash instead of the old near-white yellow fill, and much weaker
-        int n2 = (int)(90.0f + 60.0f * f - 30.0f * f2 * f);
-        int n3 = (int)(30.0f + 40.0f * f - 20.0f * f2 * f);
-        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 140.0f);
-        int n5 = n4 << 24 | n << 16 | Mth.clamp((int)n2, (int)0, (int)255) << 8 | Mth.clamp((int)n3, (int)0, (int)255);
+        int n2 = (int)Mth.lerp(f, 232.0f, 247.0f);
+        int n3 = (int)Mth.lerp(f, 198.0f, 230.0f);
+        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 245.0f);
+        int n5 = n4 << 24 | n << 16 | n2 << 8 | n3;
         guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), n5);
     }
 

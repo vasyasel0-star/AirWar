@@ -310,6 +310,7 @@ public final class ServerPayloadHandler {
                   }
 
                   var2.removeBlock(var17, false);
+                  com.rbxlu.airsystem.util.ImpactEffects.launchFx(var2, var15, var17);
                   var1.set((DataComponentType)ModDataComponents.LINKED_FLIGHT.get(), var15.id());
                   var1.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
                   var2.playSound(null, var17, ModSounds.launch(var9.getKind()), SoundSource.NEUTRAL, 6.0F, 1.0F);
@@ -373,6 +374,7 @@ public final class ServerPayloadHandler {
                   DroneFlight var14 = var3.launch(var2, var11.getKind(), var11.launchPosition(), var11.launchYaw(var13), var13, var10, var0);
                   var14.setFit(var16);
                   var2.removeBlock(var10, false);
+                  com.rbxlu.airsystem.util.ImpactEffects.launchFx(var2, var14, var10);
                   var2.playSound(null, var10, ModSounds.launch(var11.getKind()), SoundSource.NEUTRAL, 6.0F, 1.0F);
                   var7.add(var14.id());
                } else {
