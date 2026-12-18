@@ -109,7 +109,7 @@ public final class ImpactEffects {
             return;
         }
         Vec3 at = new Vec3(pad.getX() + 0.5, pad.getY() + 0.05, pad.getZ() + 0.5);
-        ModNetwork.sendToAllAround(serverLevel, at, 400.0, new com.rbxlu.airsystem.network.payload.LaunchFxPayload(flight.netId(), at.x, at.y, at.z, flight.yaw(), kind.getLength()));
+        ModNetwork.sendToAllAround(serverLevel, at, 1200.0, new com.rbxlu.airsystem.network.payload.LaunchFxPayload(flight.netId(), at.x, at.y, at.z, flight.yaw(), kind.getLength()));
         ImpactEffects.flare(serverLevel, at.add(0.0, 0.5, 0.0), 15, 45);
     }
 
@@ -185,7 +185,9 @@ public final class ImpactEffects {
 
     private static void broadcastImpact(ServerLevel serverLevel, Vec3 vec3, float f, boolean bl, boolean bl2) {
         ImpactPayload impactPayload = new ImpactPayload(vec3.x, vec3.y, vec3.z, f, bl, bl2);
-        double d = AirSystemConfig.distantSoundRadius() * AirSystemConfig.distantSoundRadius();
+        // the picture is sent much farther than the sound radius, otherwise a far explosion is invisible for everybody who is not next to it
+        double vis = Math.max(AirSystemConfig.distantSoundRadius(), 2048.0);
+        double d = vis * vis;
         for (ServerPlayer serverPlayer : serverLevel.players()) {
             if (!(serverPlayer.position().distanceToSqr(vec3) <= d)) continue;
             ModNetwork.sendToPlayer((ServerPlayer)serverPlayer, impactPayload);

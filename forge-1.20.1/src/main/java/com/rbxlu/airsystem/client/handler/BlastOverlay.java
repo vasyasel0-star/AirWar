@@ -83,9 +83,10 @@ implements IGuiOverlay {
         }
         float f2 = Mth.clamp((float)(1.0f - f), (float)0.0f, (float)1.0f);
         int n = 255;
-        int n2 = (int)(216.0f + 39.0f * f - 60.0f * f2 * f);
-        int n3 = (int)(150.0f + 105.0f * f - 130.0f * f2 * f);
-        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 235.0f);
+        // orange flash instead of the old near-white yellow fill, and much weaker
+        int n2 = (int)(90.0f + 60.0f * f - 30.0f * f2 * f);
+        int n3 = (int)(30.0f + 40.0f * f - 20.0f * f2 * f);
+        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 140.0f);
         int n5 = n4 << 24 | n << 16 | Mth.clamp((int)n2, (int)0, (int)255) << 8 | Mth.clamp((int)n3, (int)0, (int)255);
         guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), n5);
     }

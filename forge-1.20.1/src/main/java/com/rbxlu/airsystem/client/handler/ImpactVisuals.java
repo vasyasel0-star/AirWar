@@ -96,12 +96,12 @@ public final class ImpactVisuals {
     private static void fireball(ClientLevel clientLevel, Vec3 vec3, float f, boolean bl, float f2) {
         double d;
         double d2;
-        int n = (int)(f * 4.0f * f2);
+        int n = (int)(f * 2.5f * f2);
         for (int i = 0; i < n; ++i) {
             double d9 = clientLevel.random.nextDouble() * Math.PI * 2.0;
             d2 = clientLevel.random.nextDouble() * Math.PI * 0.55;
             d = 0.6 + clientLevel.random.nextDouble() * (double)f * 0.35;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FIREWORK, vec3.x, vec3.y + 0.5, vec3.z, Math.cos(d9) * Math.cos(d2) * d, Math.sin(d2) * d, Math.sin(d9) * Math.cos(d2) * d);
+            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y + 0.5, vec3.z, Math.cos(d9) * Math.cos(d2) * d, Math.sin(d2) * d, Math.sin(d9) * Math.cos(d2) * d);
         }
         if (bl) {
             int m = (int)(f * 2.0f * f2);
