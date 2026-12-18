@@ -82,7 +82,8 @@ public final class ImpactVisuals {
         }
         Vec3 vec32 = minecraft.player.getEyePosition();
         boolean bl2 = minecraft.level.clip(new ClipContext(vec32, vec3, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, (Entity)minecraft.player)).getType() == HitResult.Type.MISS;
-        float f2 = (float)((double)f / (d * 0.14 + 2.2));
+        // strong warm flash that still reaches far (the reference washes the whole screen out from ~100 blocks)
+        float f2 = (float)((double)f * 1.4 / (d * 0.07 + 2.6));
         if (!bl2) {
             f2 *= 0.22f;
         }

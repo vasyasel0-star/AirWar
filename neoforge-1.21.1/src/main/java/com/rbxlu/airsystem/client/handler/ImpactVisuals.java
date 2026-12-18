@@ -56,7 +56,8 @@ public final class ImpactVisuals {
       if (var0.level != null && var0.player != null) {
          Vec3 var6 = var0.player.getEyePosition();
          boolean var7 = var0.level.clip(new ClipContext(var6, var1, Block.VISUAL, Fluid.NONE, var0.player)).getType() == Type.MISS;
-         float var8 = (float)((double)var2 / (var3 * 0.14 + 2.2));
+         // strong warm flash that still reaches far (the reference washes the whole screen out from ~100 blocks)
+         float var8 = (float)((double)var2 * 1.4 / (var3 * 0.07 + 2.6));
          if (!var7) {
             var8 *= 0.22F;
          }

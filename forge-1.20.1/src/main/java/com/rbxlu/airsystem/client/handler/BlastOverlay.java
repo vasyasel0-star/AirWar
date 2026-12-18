@@ -39,7 +39,7 @@ implements IGuiOverlay {
         float clamped = Mth.clamp(f, 0.0f, 1.0f);
         intensity = Math.max(intensity, clamped);
         previousIntensity = Math.max(previousIntensity, clamped);
-        holdTicks = clamped > 0.35f ? 3 : 0;
+        holdTicks = clamped > 0.35f ? 4 : 0;
         punch = Math.min(0.22f, Math.max(punch, clamped * 0.18f));
     }
 
@@ -49,7 +49,7 @@ implements IGuiOverlay {
         if (holdTicks > 0) {
             holdTicks--;
         } else {
-            intensity *= 0.74f;
+            intensity *= 0.82f; // ~1 s tail instead of a blink
         }
         punch *= 0.72f;
         if (intensity < 0.004f) {
