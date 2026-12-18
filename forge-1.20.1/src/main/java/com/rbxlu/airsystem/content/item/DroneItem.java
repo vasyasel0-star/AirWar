@@ -103,7 +103,7 @@ extends Item {
 
     public void appendHoverText(ItemStack itemStack, @javax.annotation.Nullable net.minecraft.world.level.Level level, List<Component> list, TooltipFlag tooltipFlag) {
         list.add((Component)Component.translatable((String)("tooltip.airwar.drone.role_" + this.kind.getRole().name().toLowerCase())).withStyle(ChatFormatting.GRAY));
-        list.add((Component)Component.translatable((String)"tooltip.airwar.drone.speed", (Object[])new Object[]{String.format("%.0f", Float.valueOf(this.kind.getCruiseSpeed() * 20.0f))}).withStyle(ChatFormatting.DARK_GRAY));
+        list.add((Component)Component.translatable((String)"tooltip.airwar.drone.speed", (Object[])new Object[]{String.format("%.0f", Float.valueOf(this.kind.getDisplaySpeed()))}).withStyle(ChatFormatting.DARK_GRAY));
         list.add((Component)Component.translatable((String)"tooltip.airwar.drone.ceiling", (Object[])new Object[]{this.kind.getCeiling()}).withStyle(ChatFormatting.DARK_GRAY));
         DroneFit droneFit = DroneItem.fitOf(itemStack, this.kind);
         if (!this.kind.hasWarhead()) {

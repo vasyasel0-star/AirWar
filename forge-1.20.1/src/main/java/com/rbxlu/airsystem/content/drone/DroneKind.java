@@ -12,7 +12,9 @@
  */
 package com.rbxlu.airsystem.content.drone;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 public enum DroneKind {
@@ -54,9 +56,9 @@ public enum DroneKind {
     STRIZH("strizh", Role.KAMIKAZE, 0.9f, 0.85f, 3.4f, 0.07f, 160, 1, 3.5f, false, 16, EngineSound.ELECTRIC, 0x202020),
     QUEEN_HORNET("queen_hornet", Role.STRIKE, 1.2f, 1.4f, 1.45f, 0.07f, 140, 2, 0.0f, false, 16, EngineSound.ELECTRIC, 0x4A4A3A),
     CARGO("cargo_drone", Role.RECON, 1.2f, 1.4f, 1.1f, 0.07f, 140, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 7240568),
-    PALIANYTSIA("palianytsia", Role.KAMIKAZE, 2.3f, 2.3f, 2.605f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 9081241),
+    PALIANYTSIA("palianytsia", Role.KAMIKAZE, 2.5f, 2.3f, 2.605f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 9081241),
     BABA_YAGA("baba_yaga", Role.RECON, 1.6f, 1.8f, 1.5f, 0.07f, 200, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 7240568),
-    GERAN_5("geran_5", Role.KAMIKAZE, 2.3f, 2.3f, 2.605f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 6316128);
+    GERAN_5("geran_5", Role.KAMIKAZE, 3.5f, 2.3f, 2.605f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 6316128);
     private final String id;
     private final Role role;
     private final float length;
@@ -70,6 +72,12 @@ public enum DroneKind {
     private final int windowBreakRadius;
     private final EngineSound engineSound;
     private final int tintColor;
+    /** Отдельное отображение скорости в пульте (без него — cruiseSpeed * 20). */
+    private static final Map<DroneKind, Integer> DISPLAY_SPEED = new HashMap<>();
+    static {
+        DISPLAY_SPEED.put(GERAN_5, 500);
+        DISPLAY_SPEED.put(PALIANYTSIA, 800);
+    }
 
     private DroneKind(String string2, Role role, float f, float f2, float f3, float f4, int n2, int n3, float f5, boolean bl, int n4, EngineSound engineSound, int n5) {
         this.id = string2;
@@ -142,6 +150,11 @@ public enum DroneKind {
 
     public int getTintColor() {
         return this.tintColor;
+    }
+
+    public int getDisplaySpeed() {
+        Integer d = DISPLAY_SPEED.get(this);
+        return d == null ? (int) (this.cruiseSpeed * 20.0f) : d;
     }
 
     public boolean hasWarhead() {

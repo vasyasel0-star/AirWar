@@ -77,7 +77,7 @@ public class DroneItem extends Item {
    public void appendHoverText(ItemStack var1, TooltipContext var2, List<Component> var3, TooltipFlag var4) {
       var3.add(Component.translatable("tooltip.airwar.drone.role_" + this.kind.getRole().name().toLowerCase()).withStyle(ChatFormatting.GRAY));
       var3.add(
-         Component.translatable("tooltip.airwar.drone.speed", new Object[]{String.format("%.0f", this.kind.getCruiseSpeed() * 20.0F)})
+         Component.translatable("tooltip.airwar.drone.speed", new Object[]{String.format("%.0f", this.kind.getDisplaySpeed())})
             .withStyle(ChatFormatting.DARK_GRAY)
       );
       var3.add(Component.translatable("tooltip.airwar.drone.ceiling", new Object[]{this.kind.getCeiling()}).withStyle(ChatFormatting.DARK_GRAY));
