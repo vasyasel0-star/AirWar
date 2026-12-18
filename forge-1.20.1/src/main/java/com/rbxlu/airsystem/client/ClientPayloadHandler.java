@@ -45,8 +45,11 @@ import com.stxmods.airwar.network.IPayloadContext;
 
 public final class ClientPayloadHandler {
     public static void handleImpact(ImpactPayload impactPayload, IPayloadContext iPayloadContext) {
-        System.out.println("[AirWar] impact packet received " + impactPayload);
         iPayloadContext.enqueueWork(() -> ImpactVisuals.spawn(new Vec3(impactPayload.x(), impactPayload.y(), impactPayload.z()), impactPayload.power(), impactPayload.incendiary(), impactPayload.wreck()));
+    }
+
+    public static void handleLaunchFx(com.rbxlu.airsystem.network.payload.LaunchFxPayload p, IPayloadContext iPayloadContext) {
+        iPayloadContext.enqueueWork(() -> com.stxmods.airwar.client.handler.BlastFx.launch(p.netId(), new Vec3(p.x(), p.y(), p.z()), p.yaw(), p.scale()));
     }
 
     public static void handleSync(DroneSyncPayload droneSyncPayload, IPayloadContext iPayloadContext) {

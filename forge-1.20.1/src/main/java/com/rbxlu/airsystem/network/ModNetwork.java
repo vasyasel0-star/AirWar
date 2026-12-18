@@ -149,6 +149,13 @@ public final class ModNetwork {
             });
             ctx.setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(nextId++, com.rbxlu.airsystem.network.payload.LaunchFxPayload.class,
+                com.rbxlu.airsystem.network.payload.LaunchFxPayload::encode, com.rbxlu.airsystem.network.payload.LaunchFxPayload::decode, (msg, sup) -> {
+            var ctx = sup.get();
+            ClientPayloadHandler.handleLaunchFx(msg, new IPayloadContext(ctx));
+            ctx.setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendToServer(Object msg) {

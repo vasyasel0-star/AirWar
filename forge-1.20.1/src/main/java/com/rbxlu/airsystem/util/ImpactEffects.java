@@ -79,7 +79,7 @@ public final class ImpactEffects {
         if (AirSystemConfig.startFires()) {
             ImpactEffects.igniteArea(serverLevel, vec3, bl ? Math.max(3, (int)(f * 1.6f)) : 2);
         }
-        ImpactEffects.flare(serverLevel, vec3, 15, 6);
+        ImpactEffects.flare(serverLevel, vec3, 15, 20);
         if (n > 0 && AirSystemConfig.breakWindows()) {
             ImpactEffects.queueShockwave(serverLevel, vec3, n);
         }
@@ -94,6 +94,23 @@ public final class ImpactEffects {
         }
         ImpactEffects.flare(serverLevel, vec3, 11, 4);
         ImpactEffects.broadcastImpact(serverLevel, vec3, 1.6f, false, true);
+    }
+
+    /**
+     * Rocket start from a launcher: tells nearby clients to draw the smoke plume and lights the pad.
+     * Does nothing for drones that are not on a launcher (and for multirotors / FPV).
+     */
+    public static void launchFx(ServerLevel serverLevel, com.rbxlu.airsystem.content.drone.DroneFlight flight, BlockPos pad) {
+        if (flight == null || !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher((BlockGetter)serverLevel, pad)) {
+            return;
+        }
+        com.rbxlu.airsystem.content.drone.DroneKind kind = flight.kind();
+        if (kind.getLaunch() == com.rbxlu.airsystem.content.drone.DroneKind.Launch.VERTICAL) {
+            return;
+        }
+        Vec3 at = new Vec3(pad.getX() + 0.5, pad.getY() + 0.05, pad.getZ() + 0.5);
+        ModNetwork.sendToAllAround(serverLevel, at, 400.0, new com.rbxlu.airsystem.network.payload.LaunchFxPayload(flight.netId(), at.x, at.y, at.z, flight.yaw(), kind.getLength()));
+        ImpactEffects.flare(serverLevel, at.add(0.0, 0.5, 0.0), 15, 45);
     }
 
     private static void throwEntities(ServerLevel serverLevel, Vec3 vec3, float f) {

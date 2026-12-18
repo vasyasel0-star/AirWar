@@ -52,6 +52,7 @@ import com.rbxlu.airsystem.registry.ModDataComponents;
 import com.rbxlu.airsystem.registry.ModSounds;
 import com.stxmods.airwar.util.AcroNet;
 import com.rbxlu.airsystem.util.AirSystemConfig;
+import com.rbxlu.airsystem.util.ImpactEffects;
 import com.rbxlu.airsystem.util.DroneFeedSessions;
 import com.stxmods.airwar.util.DroneKill;
 import com.stxmods.airwar.util.HornetGun;
@@ -369,6 +370,7 @@ public final class ServerPayloadHandler {
             droneFlight2.setManual(true);
         }
         serverLevel.removeBlock(linkedPad, false);
+        ImpactEffects.launchFx(serverLevel, droneFlight2, linkedPad);
         com.rbxlu.airsystem.registry.ModDataComponents.set(itemStack, (DataComponentType)ModDataComponents.LINKED_FLIGHT.get(), (Object)droneFlight2.id());
         com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.LINKED_DRONE.get());
         serverLevel.playSound(null, linkedPad, ModSounds.launch(droneBlockEntity.getKind()), SoundSource.NEUTRAL, 6.0f, 1.0f);
@@ -424,6 +426,7 @@ public final class ServerPayloadHandler {
             DroneFlight droneFlight = droneFlightManager.launch(serverLevel, droneBlockEntity.getKind(), droneBlockEntity.launchPosition(), droneBlockEntity.launchYaw(blockPos2), blockPos2, blockPos, serverPlayer);
             droneFlight.setFit((DroneFit)((Object)object2));
             serverLevel.removeBlock(blockPos, false);
+            ImpactEffects.launchFx(serverLevel, droneFlight, blockPos);
             serverLevel.playSound(null, blockPos, ModSounds.launch(droneBlockEntity.getKind()), SoundSource.NEUTRAL, 6.0f, 1.0f);
             arrayList.add(droneFlight.id());
         }

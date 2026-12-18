@@ -74,7 +74,6 @@ public final class ImpactVisuals {
         }
         ImpactVisuals.flash(minecraft, vec3, f, d, bl2);
         ImpactVisuals.fireball(clientLevel, vec3, f, bl, f2);
-        BLASTS.add(new Blast(vec3, f, bl, bl2, f2));
     }
 
     private static void flash(Minecraft minecraft, Vec3 vec3, float f, double d, boolean bl) {
@@ -93,36 +92,24 @@ public final class ImpactVisuals {
         BlastOverlay.flash(Mth.clamp((float)f2, (float)0.0f, (float)1.0f));
     }
 
+    /** Vanilla part now only throws sparks and debris; fire, glow and smoke are drawn by BlastFx. */
     private static void fireball(ClientLevel clientLevel, Vec3 vec3, float f, boolean bl, float f2) {
         double d;
         double d2;
-        int n;
-        clientLevel.addParticle((ParticleOptions)ParticleTypes.FLASH, vec3.x, vec3.y + 0.5, vec3.z, 0.0, 0.0, 0.0);
-        clientLevel.addParticle((ParticleOptions)ParticleTypes.EXPLOSION_EMITTER, vec3.x, vec3.y + 0.4, vec3.z, 0.0, 0.0, 0.0);
-        int n2 = (int)(f * 16.0f * f2);
-        for (n = 0; n < n2; ++n) {
-            double d3 = clientLevel.random.nextDouble() * Math.PI * 2.0;
-            double d4 = clientLevel.random.nextDouble() * Math.PI * 0.6 - 0.15;
-            double d5 = 0.2 + clientLevel.random.nextDouble() * (double)f * 0.2;
-            double d6 = Math.cos(d3) * Math.cos(d4) * d5;
-            double d7 = Math.sin(d4) * d5;
-            double d8 = Math.sin(d3) * Math.cos(d4) * d5;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.FLAME, vec3.x, vec3.y + 0.4, vec3.z, d6, d7, d8);
-            if (n % 2 == 0) {
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.SMALL_FLAME, vec3.x, vec3.y + 0.4, vec3.z, d6 * 1.4, d7 * 1.4, d8 * 1.4);
-            }
-            if (n % 3 == 0) {
-                clientLevel.addParticle((ParticleOptions)ParticleTypes.LARGE_SMOKE, vec3.x, vec3.y + 0.5, vec3.z, d6 * 0.5, d7 * 0.5, d8 * 0.5);
-            }
-            if (!bl || n % 4 != 0) continue;
-            clientLevel.addParticle((ParticleOptions)ParticleTypes.LAVA, vec3.x, vec3.y + 0.3, vec3.z, d6, d7, d8);
-        }
-        n = (int)(f * 5.0f * f2);
+        int n = (int)(f * 4.0f * f2);
         for (int i = 0; i < n; ++i) {
             double d9 = clientLevel.random.nextDouble() * Math.PI * 2.0;
             d2 = clientLevel.random.nextDouble() * Math.PI * 0.55;
             d = 0.6 + clientLevel.random.nextDouble() * (double)f * 0.35;
             clientLevel.addParticle((ParticleOptions)ParticleTypes.FIREWORK, vec3.x, vec3.y + 0.5, vec3.z, Math.cos(d9) * Math.cos(d2) * d, Math.sin(d2) * d, Math.sin(d9) * Math.cos(d2) * d);
+        }
+        if (bl) {
+            int m = (int)(f * 2.0f * f2);
+            for (int i = 0; i < m; ++i) {
+                double a = clientLevel.random.nextDouble() * Math.PI * 2.0;
+                double sp = 0.2 + clientLevel.random.nextDouble() * 0.4;
+                clientLevel.addParticle((ParticleOptions)ParticleTypes.LAVA, vec3.x, vec3.y + 0.4, vec3.z, Math.cos(a) * sp, 0.3 + clientLevel.random.nextDouble() * 0.4, Math.sin(a) * sp);
+            }
         }
         BlockState blockState = clientLevel.getBlockState(BlockPos.containing((Position)vec3).below());
         if (!blockState.isAir()) {
