@@ -41,11 +41,10 @@ public final class BlastFx {
     private static final ResourceLocation ORANGE = tex("glow_orange");
     private static final ResourceLocation FLASH = tex("flash_a");
     private static final ResourceLocation[] FIRE = {tex("fire_a0"), tex("fire_a1"), tex("fire_a2"), tex("fire_a3")};
-    // Premultiplied copies on a black background for the additive pass (RenderType.eyes adds colour, black = nothing).
-    private static final ResourceLocation SMOKE_ADD = tex("smoke_add");
-    private static final ResourceLocation GLOW_ADD = tex("glow_add");
-    private static final ResourceLocation FLASH_ADD = tex("flash_add");
-    private static final ResourceLocation[] FIRE_ADD = {tex("fire_add0"), tex("fire_add1"), tex("fire_add2"), tex("fire_add3")};
+    // Glow textures with a real alpha channel. RenderType.eyes (additive) is NOT used any more: it is invisible/black with shader packs.
+    private static final ResourceLocation GLOW_ADD = tex("blast_glow");
+    private static final ResourceLocation FLASH_ADD = tex("blast_core");
+    private static final ResourceLocation[] FIRE_ADD = {tex("fire_a0"), tex("fire_a1"), tex("fire_a2"), tex("fire_a3")};
 
     private static final int T_SMOKE = 0, T_FIRE = 1, T_GLOW = 2, T_ORANGE = 3, T_FLASH = 4;
     /** Explosion only, drawn additively: soft glow / sparks, white-hot core, fire. */
@@ -671,15 +670,27 @@ public final class BlastFx {
                 float roll = Mth.lerp(pt, p.prot, p.rot);
                 double x = Mth.lerp((double) pt, p.px, p.x), y = Mth.lerp((double) pt, p.py, p.y), z = Mth.lerp((double) pt, p.pz, p.z);
                 float u0 = (p.variant & 1) * 0.5f, v0 = (p.variant >> 1) * 0.5f;
-                quad(ps, vc, cam, cp, x, y, z, size, roll, u0, v0, u0 + 0.5f, v0 + 0.5f, p.r, p.g, p.b, a, p.light);
+                float cr = p.r, cg = p.g, cb = p.b;
+                int lt = p.light;
+                if (p.blast) {
+                    // hot puffs: warm fire colour + full brightness, cooling down to the normal brown-grey
+                    float h = p.heat * Mth.clamp(1f - t / Math.max(p.heatEnd, 0.01f), 0f, 1f);
+                    if (h > 0.02f) {
+                        cr = Mth.lerp(h * 0.55f, cr, 1.0f);
+                        cg = Mth.lerp(h * 0.75f, cg, 0.66f);
+                        cb = Mth.lerp(h * 0.9f, cb, 0.30f);
+                        lt = 0xF000F0;
+                    }
+                }
+                quad(ps, vc, cam, cp, x, y, z, size, roll, u0, v0, u0 + 0.5f, v0 + 0.5f, cr, cg, cb, a, lt);
             }
             buf.endBatch(rt);
 
             // pass 2: the same puffs again, lit orange from inside. Launch smoke keeps the old blended tint,
             // explosion smoke glows additively (blending orange over it made the ball look like a red disc).
-            for (int pass = 0; pass < 2; pass++) {
+            for (int pass = 0; pass < 1; pass++) {
                 boolean additive = pass == 1;
-                RenderType hrt = additive ? RenderType.eyes(SMOKE_ADD) : RenderType.entityTranslucent(SMOKE);
+                RenderType hrt = RenderType.entityTranslucent(SMOKE);
                 VertexConsumer hv = null;
                 for (Pt p : smoke) {
                     if (p.blast != additive) {
@@ -712,7 +723,7 @@ public final class BlastFx {
 
         // pass 3: additive fire, glows and the flash
         if (!addv.isEmpty()) {
-            addv.sort((a, b) -> Integer.compare(a.type * 8 + a.variant, b.type * 8 + b.variant));
+            addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
             for (Pt p : addv) {
                 float t = (p.age + pt) / p.life;
                 float size = Mth.lerp((float) Math.sqrt(Math.max(0f, t)), p.size0, p.size1) * farK(p);
@@ -772,10 +783,10 @@ public final class BlastFx {
                     continue;
                 }
                 if (p.type >= T_BLOOM) {
-                    // additive: the colour is premultiplied by the fade, black adds nothing
+                    // alpha-blended + emissive (works with and without shader packs); fade is in the alpha
                     a = Math.min(a, 1f);
-                    VertexConsumer vc = buf.getBuffer(RenderType.eyes(tex));
-                    quad(ps, vc, cam, cp, x, y, z, size, roll, 0f, 0f, 1f, 1f, r * a, g * a, b * a, 1f, 0xF000F0);
+                    VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(tex));
+                    quad(ps, vc, cam, cp, x, y, z, size, roll, 0f, 0f, 1f, 1f, r, g, b, a, 0xF000F0);
                     continue;
                 }
                 VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(tex));
@@ -783,6 +794,13 @@ public final class BlastFx {
             }
         }
         buf.endBatch();
+    }
+
+    /** Draw order of the glow pass: big halos first, then fire, then the white core, then small sparks on top. */
+    private static double layerKey(Pt p) {
+        float sz = Math.max(p.size0, p.size1);
+        int layer = p.type == T_CORE ? 2 : (p.type == T_EMBER || p.type == T_FIRE) ? 1 : sz > 1.5f ? 0 : 3;
+        return layer * 1000.0 - sz;
     }
 
     private static float smooth(float x) {
