@@ -193,15 +193,15 @@ public final class BlastFx {
         double cy = at.y + R * 0.72;
 
         // 1) two-layer core: bright warm-white inner core + orange shell (no ground-flat sprites)
-        add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.15f + dc, R * 1.75f + dc).life(14, 0)
-                .tint(1f, 0.96f, 0.78f, 1.0f).env(0.02f, 1.45f);
+        add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.3f + dc, R * 1.9f + dc).life(20, 0)
+                .tint(1f, 0.98f, 0.88f, 1.0f).env(0.02f, 1.45f);
         // second, longer-lived warm ball: stays visible after the screen flash has faded
         add(T_FLASH, 0).at(at.x, cy, at.z).size(R * 1.5f + dc, R * 2.3f + dc).life(26, 3)
                 .tint(1f, 0.84f, 0.5f, 0.9f).env(0.05f, 1.1f);
         add(T_GLOW, 0).at(at.x, cy, at.z).size(R * 1.45f, R * 2.25f).life(16, 0)
-                .tint(1f, 0.72f, 0.28f, 0.72f).env(0.03f, 1.35f);
+                .tint(1f, 0.82f, 0.4f, 0.55f).env(0.03f, 1.35f);
         add(T_ORANGE, 0).at(at.x, cy + R * 0.08, at.z).size(R * 1.75f, R * 2.55f).life(18, 0)
-                .tint(1f, 0.44f, 0.08f, 0.45f).env(0.04f, 1.4f);
+                .tint(1f, 0.6f, 0.18f, 0.22f).env(0.04f, 1.4f);
 
         // 2) fireball volume
         int fireN = (int) Mth.clamp((32 + P * 5) * lod, 18, 84);
@@ -234,7 +234,7 @@ public final class BlastFx {
             Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + d.x * R * 0.28, cy + d.y * R * 0.28, at.z + d.z * R * 0.28)
                     .to(tx, ty, tz, 26 + r.nextInt(12))
                     .vel(0, 0.012, 0).phys(0.97f, 0.0005f)
-                    .size(s0, s0 * 1.55f).life(100 + r.nextInt(41), 2 + r.nextInt(5))
+                    .size(s0, s0 * 1.55f).life(100 + r.nextInt(41), 9 + r.nextInt(5))
                     .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 1.6f).tint(cr, cg, cb, 0.88f)
                     .heat(0.85f, 0.16f);
             p.light = sampleLight(lv, tx, ty, tz);
@@ -254,7 +254,7 @@ public final class BlastFx {
             double vy = 0.18 + r.nextDouble() * 0.08;
             Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + rx * 0.5, at.y + 0.6 + r.nextDouble() * 1.4, at.z + rz * 0.5)
                     .vel(rx * 0.01, vy, rz * 0.01).phys(0.93f, 0.0004f)
-                    .size(s0, s0 * 1.45f).life(100 + r.nextInt(35), r.nextInt(4))
+                    .size(s0, s0 * 1.45f).life(100 + r.nextInt(35), 10 + r.nextInt(5))
                     .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 2f).tint(cr, cg, cb, 0.72f)
                     .heat(0.45f, 0.14f);
             p.light = sampleLight(lv, p.x, p.y, p.z);
@@ -274,7 +274,7 @@ public final class BlastFx {
             double py = at.y + 0.3 + r.nextDouble() * 0.9;
             Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + Math.cos(a) * 0.8, py, at.z + Math.sin(a) * 0.8)
                     .vel(Math.cos(a) * sp, 0.008 + r.nextDouble() * 0.012, Math.sin(a) * sp).phys(drag, 0.0005f)
-                    .size(s0, s0 * 2.2f).life(90 + r.nextInt(40), r.nextInt(2))
+                    .size(s0, s0 * 2.2f).life(90 + r.nextInt(40), 7 + r.nextInt(3))
                     .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 4f).tint(cr, cg, cb, 0.68f)
                     .heat(0.25f, 0.16f);
             p.light = sampleLight(lv, p.x, p.y, p.z);
@@ -691,13 +691,13 @@ public final class BlastFx {
     private static float[] fireRamp(float t) {
         if (t < 0.2f) {
             float k = t / 0.2f;
-            RAMP[0] = 1f; RAMP[1] = Mth.lerp(k, 0.74f, 0.46f); RAMP[2] = Mth.lerp(k, 0.36f, 0.1f);
+            RAMP[0] = 1f; RAMP[1] = Mth.lerp(k, 0.95f, 0.75f); RAMP[2] = Mth.lerp(k, 0.60f, 0.30f);
         } else if (t < 0.6f) {
             float k = (t - 0.2f) / 0.4f;
-            RAMP[0] = Mth.lerp(k, 1f, 0.9f); RAMP[1] = Mth.lerp(k, 0.46f, 0.2f); RAMP[2] = Mth.lerp(k, 0.1f, 0.03f);
+            RAMP[0] = 1f; RAMP[1] = Mth.lerp(k, 0.75f, 0.50f); RAMP[2] = Mth.lerp(k, 0.30f, 0.12f);
         } else {
             float k = (t - 0.6f) / 0.4f;
-            RAMP[0] = Mth.lerp(k, 0.9f, 0.4f); RAMP[1] = Mth.lerp(k, 0.25f, 0.05f); RAMP[2] = Mth.lerp(k, 0.04f, 0.01f);
+            RAMP[0] = 1f; RAMP[1] = Mth.lerp(k, 0.50f, 0.32f); RAMP[2] = Mth.lerp(k, 0.12f, 0.05f);
         }
         return RAMP;
     }

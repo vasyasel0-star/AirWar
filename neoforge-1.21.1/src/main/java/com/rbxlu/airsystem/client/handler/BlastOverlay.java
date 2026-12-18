@@ -70,7 +70,7 @@ public final class BlastOverlay implements Layer {
       var3 = Math.min(1.0F, var3 * 1.2F);
       intensity = Math.min(1.0F, Math.max(intensity, var3));
       if (var3 > 0.35F) {
-         hold = Math.max(hold, 1);
+         hold = Math.max(hold, 3);
       }
 
       punch = Math.min(0.22F, Math.max(punch, var0 * 0.18F));
@@ -83,7 +83,7 @@ public final class BlastOverlay implements Layer {
       if (hold > 0) {
          hold--;
       } else {
-         intensity = intensity * 0.62F;
+         intensity = intensity * 0.74F;
       }
 
       glow *= 0.955F;
@@ -133,7 +133,7 @@ public final class BlastOverlay implements Layer {
 
             if (var3 > 0.004F) {
                float var7 = Mth.clamp((float)Math.pow((double)var3, 0.7) * 1.15F, 0.0F, 1.0F);
-               int var8 = (int)(var7 * 150.0F);
+               int var8 = (int)(var7 * 240.0F);
                int var9 = 255 - (int)(6.0F * (1.0F - var7));
                int var10 = 255 - (int)(22.0F * (1.0F - var7));
                var1.fill(0, 0, var5, var6, var8 << 24 | 0xFF0000 | var9 << 8 | var10);
