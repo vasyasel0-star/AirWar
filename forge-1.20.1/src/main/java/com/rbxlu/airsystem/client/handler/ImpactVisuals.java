@@ -67,6 +67,8 @@ public final class ImpactVisuals {
         double d = minecraft.player.position().distanceTo(vec3);
         try { ScreenShakeHandler.add(vec3, f * (bl2 ? 0.5f : 1.0f)); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
         try { ImpactVisuals.queueSounds(vec3, f, d); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
+        // a crashed drone gets the same full-size ball and flash as a warhead (shake and sound keep the real power)
+        if (bl2) { f = Math.max(f, 4.5f); }
         try { Fireballs.spawn(vec3, f, bl, bl2, clientLevel.random); } catch (Throwable t) { com.stxmods.airwar.util.RC.log(t); }
         float f2 = (float)Mth.clamp((double)(1.35 - d / 130.0), (double)0.0, (double)1.0);
         if (f2 <= 0.0f) {
@@ -86,9 +88,6 @@ public final class ImpactVisuals {
         float f2 = (float)((double)f * 1.4 / (d * 0.07 + 2.6));
         if (!bl2) {
             f2 *= 0.22f;
-        }
-        if (bl) {
-            f2 *= 0.5f;
         }
         BlastOverlay.flash(Mth.clamp((float)f2, (float)0.0f, (float)1.0f));
     }

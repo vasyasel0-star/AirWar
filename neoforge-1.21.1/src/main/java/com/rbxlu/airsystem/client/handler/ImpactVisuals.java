@@ -41,6 +41,11 @@ public final class ImpactVisuals {
          double var6 = var4.player.position().distanceTo(var0);
          ScreenShakeHandler.add(var0, var1 * (var3 ? 0.5F : 1.0F));
          queueSounds(var0, var1, var6);
+         // a crashed drone gets the same full-size ball and flash as a warhead (shake and sound keep the real power)
+         if (var3) {
+            var1 = Math.max(var1, 4.5F);
+         }
+
          Fireballs.spawn(var0, var1, var2, var3, var5.random);
          float var8 = (float)Mth.clamp(1.35 - var6 / 130.0, 0.0, 1.0);
          if (!(var8 <= 0.0F)) {
@@ -60,10 +65,6 @@ public final class ImpactVisuals {
          float var8 = (float)((double)var2 * 1.4 / (var3 * 0.07 + 2.6));
          if (!var7) {
             var8 *= 0.22F;
-         }
-
-         if (var5) {
-            var8 *= 0.5F;
          }
 
          BlastOverlay.flash(Mth.clamp(var8, 0.0F, 1.0F), var1);
