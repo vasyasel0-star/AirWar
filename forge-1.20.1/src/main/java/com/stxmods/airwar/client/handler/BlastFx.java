@@ -247,7 +247,7 @@ public final class BlastFx {
         add(T_SPHERE, 1).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 3.6f + dc, 0).life(54, 0)
                 .tint(1f, 0.98f, 0.7f, 0.9f);   // soft yellow rim around the white ball
         add(T_SPHERE, 0).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 1.8f + dc * 0.6f, 0).life(48, 0)
-                .tint(1f, 1f, 0.96f, BlastShader.available() ? 0.35f : 1f);        // white-hot core (the shader ball adds the rest)
+                .tint(1f, 1f, 0.96f, BlastBall.ready() ? 0.35f : 1f);        // white-hot core (the shader ball adds the rest)
         // 3) the ground under the ball is lit orange
         add(T_BLOOM, 0).at(at.x, at.y + 0.4, at.z).size(Rb * 2.8f, Rb * 3.4f).life(60, 0)
                 .tint(1f, 0.5f, 0.14f, 0.55f).env(0.05f, 1.2f);
@@ -341,9 +341,9 @@ public final class BlastFx {
             p.light = sampleLight(lv, p.tx, p.ty, p.tz);
         }
 
-        // own shader fire balls: the main hot ball and a smaller one that rises out of it
-        BlastShader.spawn(at.x, bcy, at.z, Rb * 1.25f, 52, 0, 0.0, 1.0f, r.nextFloat());
-        BlastShader.spawn(at.x, bcy + Rb * 0.3, at.z, Rb * 0.9f, 46, 4, 0.16, 0.9f, r.nextFloat());
+        // procedural fire balls: the main hot ball and a smaller one that rises out of it
+        BlastBall.spawn(at.x, bcy, at.z, Rb * 1.25f, 52, 0, 0.0, 1.0f, r.nextFloat());
+        BlastBall.spawn(at.x, bcy + Rb * 0.3, at.z, Rb * 0.9f, 46, 4, 0.16, 0.9f, r.nextFloat());
         realistic(lv, at, P, R, Rb, bcy, lod, smokeDelay, r);
 
         // 6) only burning targets keep a small smoke plume afterwards; a plain hit leaves just the cap and the skirt
@@ -359,7 +359,7 @@ public final class BlastFx {
      */
     private static void realistic(ClientLevel lv, Vec3 at, float P, float R, float Rb, double bcy, float lod, int smokeDelay, RandomSource r) {
         // A) turbulent fire shell: billowing fire sprites that expand out of the ball and cool white -> orange -> red
-        int fireN = (int) Mth.clamp((38 + P * 5) * lod, 20, 80);
+        int fireN = (int) Mth.clamp((22 + P * 3) * lod, 12, 50);
         for (int i = 0; i < fireN; i++) {
             Vec3 d = new Vec3(r.nextGaussian(), Math.abs(r.nextGaussian()) * 0.8 + 0.1, r.nextGaussian()).normalize();
             double rr = Rb * (0.2 + 0.6 * Math.cbrt(r.nextDouble()));
@@ -368,7 +368,7 @@ public final class BlastFx {
             add(T_FIRE, r.nextInt(4)).at(at.x + d.x * rr, bcy + d.y * rr * 0.8, at.z + d.z * rr)
                     .vel(d.x * sp, d.y * sp + 0.02, d.z * sp).phys(0.93f, 0.004f)
                     .size(s0 * 0.7f, s0 * 1.25f).life(28 + r.nextInt(22), r.nextInt(4))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 3f).tint(1f, 1f, 1f, 0.85f);
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 3f).tint(1f, 1f, 1f, 0.45f);
         }
 
         // B) shock ring: a fast, pale dust ring racing out along the ground
@@ -650,7 +650,7 @@ public final class BlastFx {
         }
         RandomSource r = lv.random;
         tickTracks(lv);
-        BlastShader.tick();
+        BlastBall.tick();
         Iterator<Column> ci = COLUMNS.iterator();
         while (ci.hasNext()) {
             Column c = ci.next();
@@ -720,7 +720,7 @@ public final class BlastFx {
     }
 
     public static void clear() {
-        BlastShader.clear();
+        BlastBall.clear();
         PARTS.clear();
         COLUMNS.clear();
         TRACKS.clear();
@@ -943,7 +943,7 @@ public final class BlastFx {
                 quad(ps, vc, cam, cp, x, y, z, size, roll, flat, false, 0f, 0f, 1f, vEnd, r, g, b, Math.min(a, 1f), 0xF000F0);
             }
         }
-        BlastShader.render(ps, buf, cam, cp, pt);
+        BlastBall.render(ps, buf, cam, cp, pt);
         buf.endBatch();
     }
 
