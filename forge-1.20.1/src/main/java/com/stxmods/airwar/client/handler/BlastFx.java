@@ -35,8 +35,8 @@ public final class BlastFx {
     private static final ResourceLocation GLOW = tex("glow_soft");
     private static final ResourceLocation ORANGE = tex("glow_orange");
     private static final ResourceLocation RING = tex("ring");
-    private static final ResourceLocation FLASH = tex("flash");
-    private static final ResourceLocation[] FIRE = {tex("fire_0"), tex("fire_1"), tex("fire_2"), tex("fire_3")};
+    private static final ResourceLocation FLASH = tex("flash_a");
+    private static final ResourceLocation[] FIRE = {tex("fire_a0"), tex("fire_a1"), tex("fire_a2"), tex("fire_a3")};
 
     // particle types
     private static final int T_SMOKE = 0, T_FIRE = 1, T_GLOW = 2, T_ORANGE = 3, T_GROUND = 4, T_RING = 5, T_FLASH = 6;
@@ -642,7 +642,7 @@ public final class BlastFx {
             buf.endBatch(rt);
 
             // pass 2: the same puffs again, additive, to light them orange from inside
-            RenderType hrt = RenderType.eyes(SMOKE);
+            RenderType hrt = RenderType.entityTranslucent(SMOKE);
             VertexConsumer hv = buf.getBuffer(hrt);
             boolean any = false;
             for (Pt p : smoke) {
@@ -726,7 +726,7 @@ public final class BlastFx {
                     continue;
                 }
                 float vEnd = (p.type == T_ORANGE || p.type == T_GROUND) ? ORANGE_V1 : 1f;
-                VertexConsumer vc = buf.getBuffer(RenderType.eyes(tex));
+                VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(tex));
                 quad(ps, vc, cam, cp, x, y, z, size, roll, flat, 0f, 0f, 1f, vEnd, r, g, b, Math.min(a, 1f), 0xF000F0);
             }
         }
