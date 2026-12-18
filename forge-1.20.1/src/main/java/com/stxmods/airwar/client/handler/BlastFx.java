@@ -33,7 +33,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 public final class BlastFx {
     private static final ResourceLocation SMOKE = tex("smoke_atlas");
     private static final ResourceLocation GLOW = tex("glow_soft");
-    private static final ResourceLocation ORANGE = tex("orange_glow");
+    private static final ResourceLocation ORANGE = tex("glow_orange");
     private static final ResourceLocation RING = tex("ring");
     private static final ResourceLocation FLASH = tex("flash");
     private static final ResourceLocation[] FIRE = {tex("fire_0"), tex("fire_1"), tex("fire_2"), tex("fire_3")};
@@ -45,11 +45,11 @@ public final class BlastFx {
     /** Launch smoke: light, almost white. */
     private static final float LAUNCH_SMOKE_MIN = 0.90f, LAUNCH_SMOKE_MAX = 1.00f;
     /** Smoke of the fireball right after the hit (starts lighter, warm grey). */
-    private static final float BLAST_SMOKE_MIN = 0.52f, BLAST_SMOKE_MAX = 0.66f;
+    private static final float BLAST_SMOKE_MIN = 0.64f, BLAST_SMOKE_MAX = 0.78f;
     /** Mushroom / long column after the hit: ordinary grey (was almost black 0.10-0.26). */
-    private static final float COLUMN_SMOKE_MIN = 0.40f, COLUMN_SMOKE_MAX = 0.52f;
-    /** The orange_glow.png texture is a vertical strip of 4 frames (512x2048): use only the first one. */
-    private static final float ORANGE_V1 = 0.25f;
+    private static final float COLUMN_SMOKE_MIN = 0.50f, COLUMN_SMOKE_MAX = 0.62f;
+    /** glow_orange.png is a normal square soft glow now (the old orange_glow.png strip was the cause of the hard disc). */
+    private static final float ORANGE_V1 = 1.0f;
 
     private static final int MAX_PARTICLES = 4500;
     /** Effects are visible from this far (blocks). Vanilla fog / far plane may still cut them earlier. */
@@ -196,38 +196,40 @@ public final class BlastFx {
         float lod = (float) Mth.clamp(1.25 - dist / 420.0, 0.35, 1.0);
         double gy = at.y + 0.06;
 
-        // 1) short orange flash + warm glow (not a big white ball). Sizes are half-extents in blocks
+        // size of the fireball in blocks (radius); everything below is built around it
+        float rb = 2.2f + P * 0.6f;
         float dc = (float) (dist * 0.005);
-        add(T_FLASH, 0).at(at.x, at.y + 0.6, at.z).size(1.6f + P * 0.7f + dc, 3.2f + P * 1.2f + dc).life(6, 0)
-                .tint(1f, 0.6f, 0.26f, 0.8f).env(0.02f, 1.8f);
-        add(T_GLOW, 0).at(at.x, at.y + 1.0, at.z).size(3f + P * 1.0f, 5f + P * 1.7f).life(16, 0)
-                .tint(1f, 0.48f, 0.16f, 0.5f).env(0.04f, 1.4f);
-        add(T_ORANGE, 0).at(at.x, at.y + 1.5 + P * 0.4, at.z).size(5f + P * 1.6f, 8f + P * 2.4f).life(44, 0)
-                .tint(1f, 0.36f, 0.07f, 0.42f).env(0.06f, 1.5f);
-        add(T_ORANGE, 0).at(at.x, at.y + 2.0 + P * 0.8, at.z).size(8f + P * 2.4f, 12f + P * 3.6f).life(80, 2)
-                .tint(1f, 0.28f, 0.05f, 0.14f).env(0.1f, 1.2f);
-        // glow painted on the ground around the crater (light spill): deep orange, not yellow
-        add(T_GROUND, 0).at(at.x, gy, at.z).size(3f + P * 1.6f, 6f + P * 3.2f).life(90, 0)
-                .tint(1f, 0.34f, 0.06f, 0.55f).env(0.04f, 1.1f).spin(r.nextFloat() * 360f, 0f);
-        add(T_GROUND, 0).at(at.x, gy + 0.02, at.z).size(1.5f + P * 0.8f, 3f + P * 1.6f).life(45, 0)
-                .tint(1f, 0.58f, 0.2f, 0.65f).env(0.03f, 1.6f).spin(r.nextFloat() * 360f, 0f);
-        // 2) shock ring along the ground
-        add(T_RING, 0).at(at.x, gy + 0.04, at.z).size(1.5f, 6f + P * 3f).life(15, 0)
-                .tint(1f, 0.62f, 0.32f, 0.8f).env(0.0f, 1.3f).spin(r.nextFloat() * 360f, 0f);
-        add(T_RING, 0).at(at.x, gy + 0.05, at.z).size(1f, 4f + P * 2f).life(10, 1)
-                .tint(1f, 0.80f, 0.55f, 0.6f).env(0.0f, 1.0f).spin(r.nextFloat() * 360f, 0f);
 
-        // 3) fireball core (additive fire billows)
-        int fireN = (int) Mth.clamp((22 + P * 5) * lod, 10, 70);
-        float core = 0.4f + P * 0.2f;
+        // 1) orange flash + hot glow around the ball (orange, not a white sphere)
+        add(T_FLASH, 0).at(at.x, at.y + rb * 0.7, at.z).size(rb * 0.9f + dc, rb * 1.4f + dc).life(6, 0)
+                .tint(1f, 0.7f, 0.32f, 0.85f).env(0.02f, 1.8f);
+        add(T_GLOW, 0).at(at.x, at.y + rb * 0.8, at.z).size(rb * 1.3f, rb * 2.1f).life(20, 0)
+                .tint(1f, 0.5f, 0.14f, 0.6f).env(0.04f, 1.4f);
+        add(T_ORANGE, 0).at(at.x, at.y + rb * 0.8, at.z).size(rb * 1.5f, rb * 2.5f).life(42, 0)
+                .tint(1f, 0.38f, 0.07f, 0.5f).env(0.06f, 1.5f);
+        add(T_ORANGE, 0).at(at.x, at.y + rb * 1.0, at.z).size(rb * 2.4f, rb * 3.6f).life(75, 2)
+                .tint(1f, 0.3f, 0.05f, 0.16f).env(0.1f, 1.2f);
+        // soft warm light spill on the ground (small, soft edge, no hard disc)
+        add(T_GROUND, 0).at(at.x, gy, at.z).size(rb * 1.4f, rb * 2.6f).life(70, 0)
+                .tint(1f, 0.42f, 0.08f, 0.38f).env(0.05f, 1.1f).spin(r.nextFloat() * 360f, 0f);
+        // 2) very faint shock ring: just a hint of a pressure wave
+        add(T_RING, 0).at(at.x, gy + 0.04, at.z).size(1.5f, 3f + P * 1.2f).life(12, 0)
+                .tint(1f, 0.75f, 0.5f, 0.3f).env(0.0f, 1.3f).spin(r.nextFloat() * 360f, 0f);
+
+        // 3) THE FIREBALL: a bright round ball of boiling fire sitting on the ground
+        int fireN = (int) Mth.clamp((34 + P * 6) * lod, 18, 100);
+        float core = rb * 0.55f;
+        double cy = at.y + rb * 0.75;
         for (int i = 0; i < fireN; i++) {
-            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.6 + 0.35, r.nextGaussian()).normalize();
-            double rad = core * Math.sqrt(r.nextDouble()) * 1.2;
-            float s0 = (0.9f + P * 0.32f) * (0.55f + r.nextFloat() * 0.6f);
-            add(T_FIRE, r.nextInt(4)).at(at.x + d.x * rad, at.y + 0.5 + d.y * rad, at.z + d.z * rad)
-                    .vel(d.x * (0.04 + P * 0.018), d.y * (0.04 + P * 0.018) + 0.03, d.z * (0.04 + P * 0.018))
-                    .phys(0.9f, 0.003f).size(s0, s0 * 2.0f).life(20 + r.nextInt(16), r.nextInt(5))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 10f).tint(1f, 1f, 1f, 0.8f);
+            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.8, r.nextGaussian()).normalize();
+            double rad = rb * 0.75 * Math.cbrt(r.nextDouble());
+            float s0 = rb * (0.30f + r.nextFloat() * 0.22f);
+            double px = at.x + d.x * rad, py = Math.max(at.y + 0.5, cy + d.y * rad), pz = at.z + d.z * rad;
+            float sp = 0.03f + P * 0.01f;
+            add(T_FIRE, r.nextInt(4)).at(px, py, pz)
+                    .vel(d.x * sp, d.y * sp + 0.04, d.z * sp).phys(0.92f, 0.004f)
+                    .size(s0, s0 * 1.5f).life(26 + r.nextInt(20), r.nextInt(4))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 8f).tint(1f, 1f, 1f, 1f);
         }
 
         // 4) dark smoke billows boiling out of the fireball, lit orange from inside
@@ -339,9 +341,9 @@ public final class BlastFx {
         add(T_GLOW, 0).at(pad.x, pad.y + 0.9, pad.z).size(2.5f + s * 0.5f, 4f + s).life(10, 0)
                 .tint(1f, 0.7f, 0.35f, 0.9f).env(0.02f, 1.6f);
         add(T_ORANGE, 0).at(pad.x, pad.y + 1.2, pad.z).size(4f + s * 0.8f, 7f + s * 1.2f).life(40, 0)
-                .tint(1f, 0.42f, 0.1f, 0.65f).env(0.05f, 1.4f);
-        add(T_GROUND, 0).at(pad.x, pad.y + 0.05, pad.z).size(3f + s * 0.7f, 5f + s).life(70, 0)
-                .tint(1f, 0.36f, 0.07f, 0.55f).env(0.06f, 1.0f).spin(r.nextFloat() * 360f, 0f);
+                .tint(1f, 0.42f, 0.1f, 0.4f).env(0.05f, 1.4f);
+        add(T_GROUND, 0).at(pad.x, pad.y + 0.05, pad.z).size(2.5f + s * 0.6f, 4f + s * 0.8f).life(60, 0)
+                .tint(1f, 0.4f, 0.08f, 0.25f).env(0.06f, 1.0f).spin(r.nextFloat() * 360f, 0f);
         add(T_RING, 0).at(pad.x, pad.y + 0.07, pad.z).size(1.2f, 5f + s).life(14, 0)
                 .tint(1f, 0.7f, 0.4f, 0.55f).env(0.0f, 1.3f).spin(r.nextFloat() * 360f, 0f);
 
