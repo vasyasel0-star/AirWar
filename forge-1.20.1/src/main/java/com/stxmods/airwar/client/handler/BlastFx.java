@@ -28,6 +28,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
 public final class BlastFx {
@@ -40,12 +42,16 @@ public final class BlastFx {
     // Glow textures with a real alpha channel. RenderType.eyes (additive) is NOT used any more: it is invisible/black with shader packs.
     private static final ResourceLocation GLOW_ADD = tex("blast_glow");
     private static final ResourceLocation FLASH_ADD = tex("blast_core");
+    /** White disc with a wide opaque plateau and a soft limb: the body of the explosion sphere. */
+    private static final ResourceLocation SPHERE = tex("blast_sphere");
     private static final ResourceLocation[] FIRE_ADD = {tex("fire_a0"), tex("fire_a1"), tex("fire_a2"), tex("fire_a3")};
 
     // particle types
     private static final int T_SMOKE = 0, T_FIRE = 1, T_GLOW = 2, T_ORANGE = 3, T_GROUND = 4, T_RING = 5, T_FLASH = 6;
     /** Explosion only, drawn additively: soft glow / sparks, white-hot core, fire. */
-    private static final int T_BLOOM = 7, T_CORE = 8, T_EMBER = 9, T_BALL = 10;
+    private static final int T_BLOOM = 7, T_CORE = 8, T_EMBER = 9;
+    /** One layer of the smooth explosion sphere (swells, hangs, cools to orange and fades; see render). */
+    private static final int T_SPHERE = 10;
 
     // ---- tuning knobs (brightness 0..1 of the smoke; sizes are multiplied in render) ----
     /** Launch smoke: light, almost white. */
@@ -223,44 +229,28 @@ public final class BlastFx {
         float R = 1.8f + P * 0.5f;
         double cy = at.y + R * 0.6;
 
-        // ===== PHASE 1 (0 - 3 s): round, glowing, textured fireball =====
-        float Rb = R * 1.55f;              // radius of the finished fireball
-        double bcy = at.y + Rb * 0.62;     // it sits on the ground like a sphere
-        // 1) very short blinding flash (does NOT hide the ball any more)
+        // ===== PHASE 1 (0 - 2.8 s): one smooth glowing sphere, like the reference video =====
+        // No fire sprites: a white-hot core inside a yellow body and an orange halo. It swells in ~0.15 s,
+        // hangs there, then from ~1.5 s cools to orange, shrinks a little and fades out while the smoke takes over.
+        float Rb = R * 1.2f;              // radius of the fireball
+        double bcy = at.y + Rb * 0.95;     // it sits on the ground, the horizon cuts off only its bottom
+        // 1) very short blinding flash
         add(T_CORE, 0).at(at.x, bcy, at.z).size(R * 0.9f + dc, R * 1.35f + dc).life(8, 0)
                 .tint(1f, 0.98f, 0.9f, 1f).env(0.02f, 1.7f);
         add(T_BLOOM, 0).at(at.x, bcy, at.z).size(R * 3.2f + dc * 2f, R * 3.8f + dc * 2f).life(14, 0)
                 .tint(1f, 0.85f, 0.6f, 0.8f).env(0.03f, 1.8f);
-        // 2) orange glow that lights the whole area for ~2.5 s (the "orange shine")
-        add(T_BLOOM, 0).at(at.x, bcy + Rb * 0.2, at.z).size(Rb * 2.4f + dc * 2f, Rb * 2.9f + dc * 2f).life(64, 0)
-                .tint(1f, 0.46f, 0.12f, 0.62f).env(0.05f, 1.3f);
-        add(T_BLOOM, 0).at(at.x, bcy + Rb * 0.5, at.z).size(Rb * 5.0f + dc * 3f, Rb * 6.0f + dc * 3f).life(52, 0)
-                .tint(1f, 0.4f, 0.1f, 0.26f).env(0.08f, 1.6f);
-        add(T_BLOOM, 0).at(at.x, at.y + 0.4, at.z).size(Rb * 2.8f, Rb * 3.4f).life(70, 0)
+        // 2) the sphere: four camera-facing layers (variant 0 = sphere disc texture, 1 = soft glow), drawn big to small
+        add(T_SPHERE, 1).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 10.0f + dc * 3f, 0).life(46, 0)
+                .tint(1f, 0.72f, 0.6f, 0.26f);   // wide warm glow over the sky
+        add(T_SPHERE, 1).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 5.0f + dc * 2f, 0).life(56, 0)
+                .tint(1f, 0.8f, 0.5f, 0.55f);    // orange-yellow halo around the ball
+        add(T_SPHERE, 1).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 3.6f + dc, 0).life(54, 0)
+                .tint(1f, 0.98f, 0.7f, 0.9f);   // soft yellow rim around the white ball
+        add(T_SPHERE, 0).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 1.8f + dc * 0.6f, 0).life(48, 0)
+                .tint(1f, 1f, 0.96f, BlastShader.available() ? 0.35f : 1f);        // white-hot core (the shader ball adds the rest)
+        // 3) the ground under the ball is lit orange
+        add(T_BLOOM, 0).at(at.x, at.y + 0.4, at.z).size(Rb * 2.8f, Rb * 3.4f).life(60, 0)
                 .tint(1f, 0.5f, 0.14f, 0.55f).env(0.05f, 1.2f);
-        // 3) the ball itself: dozens of fire sprites in a sphere, they grow outwards, rise and cool yellow -> orange -> dark red
-        int ballN = (int) Mth.clamp((46 + P * 6) * lod, 26, 110);
-        for (int i = 0; i < ballN; i++) {
-            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.9, r.nextGaussian()).normalize();
-            double rad = Rb * (0.25 + 0.65 * Math.cbrt(r.nextDouble()));
-            double tx = at.x + d.x * rad, tz = at.z + d.z * rad;
-            double ty = Math.max(at.y + Rb * 0.18, bcy + d.y * rad);
-            float s0 = Rb * (0.34f + r.nextFloat() * 0.2f);
-            add(T_BALL, r.nextInt(4)).at(at.x, bcy, at.z).to(tx, ty, tz, 14 + r.nextInt(6))
-                    .vel(d.x * 0.004, 0.02 + r.nextDouble() * 0.015, d.z * 0.004).phys(0.97f, 0.0016f)
-                    .size(s0 * 0.7f, s0 * 1.2f).life(50 + r.nextInt(18), r.nextInt(3))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 5f).tint(1f, 1f, 1f, 0.92f);
-        }
-        // bright inner core of the ball (yellow-white), a little smaller and shorter-lived
-        int coreN = (int) Mth.clamp(16 * lod, 8, 18);
-        for (int i = 0; i < coreN; i++) {
-            Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian() * 0.8, r.nextGaussian()).normalize();
-            double rad = Rb * 0.32 * Math.cbrt(r.nextDouble());
-            float s0 = Rb * (0.3f + r.nextFloat() * 0.14f);
-            add(T_BALL, r.nextInt(4)).at(at.x + d.x * rad, bcy + d.y * rad, at.z + d.z * rad)
-                    .vel(0, 0.025, 0).phys(0.97f, 0.0015f).size(s0, s0 * 1.15f).life(34 + r.nextInt(10), r.nextInt(3))
-                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 4f).tint(1f, 1f, 1f, 0.95f);
-        }
         // licking flames and sparks thrown out of the ball; they live up to 2.5 s
         int sparkN = (int) Mth.clamp((34 + P * 6) * lod, 18, 90);
         for (int i = 0; i < sparkN; i++) {
@@ -351,9 +341,104 @@ public final class BlastFx {
             p.light = sampleLight(lv, p.tx, p.ty, p.tz);
         }
 
+        // own shader fire balls: the main hot ball and a smaller one that rises out of it
+        BlastShader.spawn(at.x, bcy, at.z, Rb * 1.25f, 52, 0, 0.0, 1.0f, r.nextFloat());
+        BlastShader.spawn(at.x, bcy + Rb * 0.3, at.z, Rb * 0.9f, 46, 4, 0.16, 0.9f, r.nextFloat());
+        realistic(lv, at, P, R, Rb, bcy, lod, smokeDelay, r);
+
         // 6) only burning targets keep a small smoke plume afterwards; a plain hit leaves just the cap and the skirt
         if (incendiary && !wreck) {
             COLUMNS.add(new Column(at, Math.min(P, 4f), true, 160));
+        }
+    }
+
+    /**
+     * Extra layers on top of the base blast so it reads as volumetric (own implementation, drawn with the same
+     * sprite system): turbulent fire shell around the ball, fast ground shock ring, dark rolled cap rim,
+     * denser stem and ballistic debris.
+     */
+    private static void realistic(ClientLevel lv, Vec3 at, float P, float R, float Rb, double bcy, float lod, int smokeDelay, RandomSource r) {
+        // A) turbulent fire shell: billowing fire sprites that expand out of the ball and cool white -> orange -> red
+        int fireN = (int) Mth.clamp((38 + P * 5) * lod, 20, 80);
+        for (int i = 0; i < fireN; i++) {
+            Vec3 d = new Vec3(r.nextGaussian(), Math.abs(r.nextGaussian()) * 0.8 + 0.1, r.nextGaussian()).normalize();
+            double rr = Rb * (0.2 + 0.6 * Math.cbrt(r.nextDouble()));
+            float s0 = Rb * (0.55f + r.nextFloat() * 0.45f);
+            double sp = 0.05 * Rb;
+            add(T_FIRE, r.nextInt(4)).at(at.x + d.x * rr, bcy + d.y * rr * 0.8, at.z + d.z * rr)
+                    .vel(d.x * sp, d.y * sp + 0.02, d.z * sp).phys(0.93f, 0.004f)
+                    .size(s0 * 0.7f, s0 * 1.25f).life(28 + r.nextInt(22), r.nextInt(4))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 3f).tint(1f, 1f, 1f, 0.85f);
+        }
+
+        // B) shock ring: a fast, pale dust ring racing out along the ground
+        int ringN = (int) Mth.clamp(36 * lod, 18, 48);
+        double ringReach = R * 5.5;
+        for (int i = 0; i < ringN; i++) {
+            double a = Math.PI * 2 * i / ringN + r.nextDouble() * 0.15;
+            double ca = Math.cos(a), sa = Math.sin(a);
+            double dEnd = ringReach * (0.9 + 0.2 * r.nextDouble());
+            double py = at.y + 0.25 + r.nextDouble() * 0.5;
+            float s0 = R * (0.22f + r.nextFloat() * 0.12f);
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + ca * R * 0.5, py, at.z + sa * R * 0.5)
+                    .to(at.x + ca * dEnd, py + 0.6, at.z + sa * dEnd, 16 + r.nextInt(6))
+                    .vel(0, 0.002, 0).phys(0.99f, 0f)
+                    .size(s0, s0 * 1.8f).life(70 + r.nextInt(30), 2 + r.nextInt(3))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 2f).tint(0.78f, 0.74f, 0.66f, 0.55f)
+                    .heat(0.4f, 0.08f).blast();
+            p.light = sampleLight(lv, p.tx, p.ty, p.tz);
+        }
+
+        // C) dark rim of the mushroom cap, gives the cap a defined rolled edge and a dark underside
+        float Rc = R * 1.4f;
+        float Hc = R * 2.7f;
+        int rimN = (int) Mth.clamp(30 * lod, 16, 40);
+        for (int i = 0; i < rimN; i++) {
+            double a = Math.PI * 2 * i / rimN + r.nextDouble() * 0.2;
+            double ca = Math.cos(a), sa = Math.sin(a);
+            double rr = Rc * (1.0 + 0.15 * r.nextDouble());
+            double tx = at.x + ca * rr, tz = at.z + sa * rr;
+            double ty = at.y + Hc + (r.nextDouble() - 0.3) * Rc * 0.35;
+            float s0 = Rc * (0.32f + r.nextFloat() * 0.14f);
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x, at.y + R * 0.9, at.z)
+                    .to(tx, ty, tz, 44 + r.nextInt(16))
+                    .vel(ca * 0.003, 0.008, sa * 0.003).phys(0.995f, 0.0001f)
+                    .size(s0 * 0.5f, s0 * 1.5f).life(190 + r.nextInt(60), smokeDelay + 2 + r.nextInt(6))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 1.2f).tint(0.30f, 0.27f, 0.24f, 0.92f)
+                    .heat(0.7f, 0.15f).blast();
+            p.light = sampleLight(lv, tx, ty, tz);
+        }
+
+        // D) denser, darker stem so the column is visible between the ground and the cap
+        int stemN = (int) Mth.clamp((14 + P * 2) * lod, 8, 30);
+        double stemTop = Hc - Rc * 0.4;
+        for (int i = 0; i < stemN; i++) {
+            double ang = r.nextDouble() * Math.PI * 2.0;
+            double rad = R * 0.22 * r.nextDouble();
+            double rx = Math.cos(ang) * rad, rz = Math.sin(ang) * rad;
+            float s0 = R * (0.26f + r.nextFloat() * 0.12f);
+            double ty = at.y + R * 0.5 + (stemTop - R * 0.5) * (i + r.nextDouble()) / stemN;
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x + rx, at.y + 0.5 + r.nextDouble() * R * 0.4, at.z + rz)
+                    .to(at.x + rx, ty, at.z + rz, 30 + r.nextInt(16))
+                    .vel(rx * 0.004, 0.006, rz * 0.004).phys(0.99f, 0.0001f)
+                    .size(s0 * 0.7f, s0 * 1.4f).life(130 + r.nextInt(50), smokeDelay + 2)
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 2f).tint(0.36f, 0.32f, 0.28f, 0.6f)
+                    .heat(0.5f, 0.18f).blast();
+            p.light = sampleLight(lv, p.tx, p.ty, p.tz);
+        }
+
+        // E) ballistic debris: dark chunks thrown up and out that fall back down
+        int debN = (int) Mth.clamp((14 + P * 2) * lod, 8, 30);
+        for (int i = 0; i < debN; i++) {
+            double az = r.nextDouble() * Math.PI * 2.0;
+            double elev = Math.toRadians(35.0 + r.nextDouble() * 50.0);
+            double sp = (0.5 + r.nextDouble() * 0.7) * (0.8 + R * 0.06);
+            double hz = Math.cos(elev) * sp;
+            Pt p = add(T_SMOKE, r.nextInt(4)).at(at.x, at.y + 0.8, at.z)
+                    .vel(Math.cos(az) * hz, Math.sin(elev) * sp, Math.sin(az) * hz).phys(0.985f, -0.035f)
+                    .size(0.35f + r.nextFloat() * 0.35f, 0.5f + r.nextFloat() * 0.4f).life(36 + r.nextInt(30), r.nextInt(3))
+                    .spin(r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 6f).tint(0.16f, 0.13f, 0.11f, 1f).env(0.02f, 1f);
+            p.light = sampleLight(lv, at.x, at.y + 2, at.z);
         }
     }
 
@@ -565,6 +650,7 @@ public final class BlastFx {
         }
         RandomSource r = lv.random;
         tickTracks(lv);
+        BlastShader.tick();
         Iterator<Column> ci = COLUMNS.iterator();
         while (ci.hasNext()) {
             Column c = ci.next();
@@ -634,6 +720,7 @@ public final class BlastFx {
     }
 
     public static void clear() {
+        BlastShader.clear();
         PARTS.clear();
         COLUMNS.clear();
         TRACKS.clear();
@@ -719,7 +806,7 @@ public final class BlastFx {
                         lt = 0xF000F0;
                     }
                 }
-                quad(ps, vc, cam, cp, x, y, z, size, roll, false, u0, v0, u0 + 0.5f, v0 + 0.5f, cr, cg, cb, a, lt);
+                quad(ps, vc, cam, cp, x, y, z, size, roll, false, false, u0, v0, u0 + 0.5f, v0 + 0.5f, cr, cg, cb, a, lt);
             }
             buf.endBatch(rt);
 
@@ -747,9 +834,9 @@ public final class BlastFx {
                         hv = buf.getBuffer(hrt);
                     }
                     if (additive) {
-                        quad(ps, hv, cam, cp, x, y, z, size, roll, false, u0, v0, u0 + 0.5f, v0 + 0.5f, a, (0.5f + 0.2f * h) * a, 0.14f * a, 1f, 0xF000F0);
+                        quad(ps, hv, cam, cp, x, y, z, size, roll, false, false, u0, v0, u0 + 0.5f, v0 + 0.5f, a, (0.5f + 0.2f * h) * a, 0.14f * a, 1f, 0xF000F0);
                     } else {
-                        quad(ps, hv, cam, cp, x, y, z, size, roll, false, u0, v0, u0 + 0.5f, v0 + 0.5f, 1.0f, 0.36f + 0.16f * h, 0.08f, a, 0xF000F0);
+                        quad(ps, hv, cam, cp, x, y, z, size, roll, false, false, u0, v0, u0 + 0.5f, v0 + 0.5f, 1.0f, 0.36f + 0.16f * h, 0.08f, a, 0xF000F0);
                     }
                 }
                 if (hv != null) {
@@ -796,13 +883,17 @@ public final class BlastFx {
                         a = p.alpha * smooth(t / 0.05f) * (float) Math.pow(Math.max(0f, 1f - t), 0.8);
                         tex = FIRE_ADD[p.variant & 3];
                     }
-                    case T_BALL -> {
-                        float k = smooth((t - 0.5f) / 0.5f);
-                        r = Mth.lerp(k, 1f, 0.55f);
-                        g = Mth.lerp(k, 1f, 0.2f);
-                        b = Mth.lerp(k, 1f, 0.08f);
-                        a = p.alpha * smooth(t / 0.07f) * (1f - smooth((t - 0.55f) / 0.45f));
-                        tex = FIRE_ADD[p.variant & 3];
+                    case T_SPHERE -> {
+                        // swell in ~3 ticks, grow slowly, then shrink a little and fade; cool white/yellow -> orange
+                        float grow = 1f - (float) Math.pow(1f - Math.min(1f, t / 0.06f), 3);
+                        size = p.size0 * (0.3f + 0.7f * grow) * (1f + 0.1f * t) * (1f - 0.3f * smooth((t - 0.55f) / 0.45f)) * farK(p);
+                        float k = smooth((t - 0.3f) / 0.6f);
+                        r = p.r;
+                        g = Mth.lerp(k, p.g, p.g * 0.68f);
+                        b = Mth.lerp(k, p.b, p.b * 0.4f);
+                        float flicker = 0.94f + 0.06f * Mth.sin((p.age + pt) * 1.9f + p.variant * 2f);
+                        a = p.alpha * flicker * smooth(t / 0.03f) * (1f - smooth((t - 0.6f) / 0.4f));
+                        tex = p.variant == 0 ? SPHERE : GLOW_ADD;
                     }
                     case T_ORANGE -> {
                         r = p.r; g = p.g; b = p.b;
@@ -832,7 +923,7 @@ public final class BlastFx {
                     g *= 0.88f;
                     b *= 0.68f;
                 }
-                if (p.type == T_GLOW || p.type == T_ORANGE || p.type == T_FLASH || p.type == T_BLOOM || p.type == T_CORE) {
+                if (p.type == T_GLOW || p.type == T_ORANGE || p.type == T_FLASH || p.type == T_BLOOM || p.type == T_CORE || p.type == T_SPHERE) {
                     // when the camera is inside / right next to a glow sprite, do not wash the whole screen out
                     float dd = (float) Math.sqrt(p.camDist);
                     a *= 0.15f + 0.85f * smooth((dd - size * 0.2f) / Math.max(size * 0.7f, 0.5f));
@@ -845,20 +936,21 @@ public final class BlastFx {
                     // alpha-blended + emissive (works with and without shader packs); fade is in the alpha
                     a = Math.min(a, 1f);
                     VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucentEmissive(tex));
-                    quad(ps, vc, cam, cp, x, y, z, size, roll, false, 0f, 0f, 1f, 1f, r, g, b, a, 0xF000F0);
+                    quad(ps, vc, cam, cp, x, y, z, size, roll, false, true, 0f, 0f, 1f, 1f, r, g, b, a, 0xF000F0);
                     continue;
                 }
                 VertexConsumer vc = buf.getBuffer(RenderType.entityTranslucent(tex));
-                quad(ps, vc, cam, cp, x, y, z, size, roll, flat, 0f, 0f, 1f, vEnd, r, g, b, Math.min(a, 1f), 0xF000F0);
+                quad(ps, vc, cam, cp, x, y, z, size, roll, flat, false, 0f, 0f, 1f, vEnd, r, g, b, Math.min(a, 1f), 0xF000F0);
             }
         }
+        BlastShader.render(ps, buf, cam, cp, pt);
         buf.endBatch();
     }
 
     /** Draw order of the glow pass: big halos first, then fire, then the white core, then small sparks on top. */
     private static double layerKey(Pt p) {
         float sz = Math.max(p.size0, p.size1);
-        int layer = p.type == T_CORE ? 2 : (p.type == T_EMBER || p.type == T_FIRE || p.type == T_BALL) ? 1 : sz > 1.5f ? 0 : 3;
+        int layer = p.type == T_CORE ? 2 : (p.type == T_EMBER || p.type == T_FIRE) ? 1 : sz > 1.5f ? 0 : 3;
         if (layer == 1) {
             return 10000.0 - Math.sqrt(p.camDist); // fire sprites: far to near
         }
@@ -887,7 +979,7 @@ public final class BlastFx {
     }
 
     private static void quad(PoseStack ps, VertexConsumer vc, Camera cam, Vec3 cp, double x, double y, double z, float size, float roll,
-                             boolean flat, float u0, float v0, float u1, float v1, float r, float g, float b, float a, int light) {
+                             boolean flat, boolean up, float u0, float v0, float u1, float v1, float r, float g, float b, float a, int light) {
         ps.pushPose();
         ps.translate(x - cp.x, y - cp.y, z - cp.z);
         if (flat) {
@@ -898,16 +990,25 @@ public final class BlastFx {
         ps.mulPose(Axis.ZP.rotationDegrees(roll));
         ps.scale(size, size, size);
         PoseStack.Pose pose = ps.last();
-        vtx(vc, pose, 1f, -1f, u1, v1, r, g, b, a, light);
-        vtx(vc, pose, 1f, 1f, u1, v0, r, g, b, a, light);
-        vtx(vc, pose, -1f, 1f, u0, v0, r, g, b, a, light);
-        vtx(vc, pose, -1f, -1f, u0, v1, r, g, b, a, light);
+        // Emissive sprites still get the vanilla directional light by their normal; a camera-facing normal makes them
+        // dull and brown. "up" points the normal at the sky (where both level lights are), so glows stay at full brightness.
+        Vector3f n = new Vector3f(0f, 0f, 1f);
+        if (up && !flat) {
+            n.set(0f, 1f, 0f);
+            new Quaternionf(cam.rotation()).mul(Axis.ZP.rotationDegrees(roll)).conjugate().transform(n);
+        }
+        float nx = n.x, ny = n.y, nz = n.z;
+        vtx(vc, pose, 1f, -1f, u1, v1, r, g, b, a, light, nx, ny, nz);
+        vtx(vc, pose, 1f, 1f, u1, v0, r, g, b, a, light, nx, ny, nz);
+        vtx(vc, pose, -1f, 1f, u0, v0, r, g, b, a, light, nx, ny, nz);
+        vtx(vc, pose, -1f, -1f, u0, v1, r, g, b, a, light, nx, ny, nz);
         ps.popPose();
     }
 
-    private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float u, float v, float r, float g, float b, float a, int light) {
+    private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float u, float v, float r, float g, float b, float a, int light,
+                            float nx, float ny, float nz) {
         vc.vertex(pose.pose(), x, y, 0.0f).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
-                .normal(pose.normal(), 0.0f, 0.0f, 1.0f).endVertex();
+                .normal(pose.normal(), nx, ny, nz).endVertex();
     }
 
     private static ResourceLocation tex(String name) {

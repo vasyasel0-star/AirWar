@@ -119,7 +119,7 @@ public final class MeshModel {
         }
         if (kind == DroneKind.GERAN_5) {
             if (geran5 == null) {
-                geran5 = new MeshModel(new ResourceLocation("airwar", "meshes/geran_5.mesh"));
+                geran5 = new MeshModel(new ResourceLocation("airwar", "meshes/geran_5.mesh"), 2.3158f); // 2.375 -> 5.5 blocks long
             }
             return geran5;
         }

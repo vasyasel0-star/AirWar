@@ -436,7 +436,7 @@ public final class DroneLayers {
             return new Vector3f(0.0f, 0.0f, 0.0f);
         }
         if (droneKind == DroneKind.PALIANYTSIA) {
-            return new Vector3f(0.0f, 1.0f, -12.0f); // old Bober camera (Palianytsia keeps it)
+            return new Vector3f(0.0f, 1.53f, -18.36f); // old Bober camera, scaled with the model (x1.53)
         }
         if (droneKind == DroneKind.VAMPIRE) {
            return new Vector3f(0.0f, 0.45f, -3.3f);
@@ -478,7 +478,7 @@ public final class DroneLayers {
             case VAMPIRE -> new Vector3f(0.0F, 2.22F, -6.12F);
             case GERAN_2 -> new Vector3f(0.0f, 6.5f, -40.5f);
             case GERAN_3 -> new Vector3f(0.0f, 6.5f, -33.0f);
-         case GERAN_5 -> new Vector3f(0.0f, 1.5f, -21.0f);
+         case GERAN_5 -> new Vector3f(0.0f, 1.63f, -46.5f); // nose of the mesh drawn x2.316
             case GARPIYA_A1 -> new Vector3f(0.0f, 6.5f, -37.8f);
             case GERBERA -> new Vector3f(0.0f, 6.4f, -28.0f);
             default -> new Vector3f(0.0f, 3.0f, -6.0f);

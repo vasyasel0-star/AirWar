@@ -24,6 +24,8 @@ public final class ShahedScale {
          case "orion": {
              return 1.25f;
          }
+         case "palianytsia":
+            return 1.53f; // box model is ~2.29 blocks long, drawn 3.5 blocks
          case "vampire":
             return 1.0f; // own mesh model (meshes/vampire.mesh), baked at final size
          default:

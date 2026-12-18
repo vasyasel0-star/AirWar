@@ -49,7 +49,7 @@ implements IGuiOverlay {
         if (holdTicks > 0) {
             holdTicks--;
         } else {
-            intensity *= 0.82f; // ~1 s tail instead of a blink
+            intensity *= 0.86f; // ~1.2 s warm tail instead of a blink
         }
         punch *= 0.72f;
         if (intensity < 0.004f) {
@@ -87,11 +87,12 @@ implements IGuiOverlay {
         if (minecraft.options.hideGui) {
             return;
         }
-        // warm cream-white (#FFF7E6) flash like in the reference video
+        // like the reference video: cream-white (#FFF7E6) at the peak, an orange wash over the world while it fades
         int n = 255;
-        int n2 = (int)Mth.lerp(f, 232.0f, 247.0f);
-        int n3 = (int)Mth.lerp(f, 198.0f, 230.0f);
-        int n4 = (int)(Mth.clamp((float)f, (float)0.0f, (float)1.0f) * 240.0f);
+        float k = Mth.clamp((float)Math.pow(f, 0.7), 0.0f, 1.0f);
+        int n2 = (int)Mth.lerp(k * k, 150.0f, 247.0f);
+        int n3 = (int)Mth.lerp(k * k, 40.0f, 230.0f);
+        int n4 = (int)(k * 240.0f);
         int n5 = n4 << 24 | n << 16 | n2 << 8 | n3;
         guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), n5);
     }

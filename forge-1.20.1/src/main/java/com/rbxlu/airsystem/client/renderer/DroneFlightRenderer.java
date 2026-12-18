@@ -115,6 +115,10 @@ public final class DroneFlightRenderer {
             if (be.getKind() == DroneKind.STRIZH) {
                ps.translate(0.0, 0.26, 0.0);
             }
+            if (be.getKind() == DroneKind.PALIANYTSIA && !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
+               // lower the fuselage so it rests on the ground instead of hovering
+               ps.translate(0.0, -0.045 - 3.8 * com.stxmods.airwar.client.model.ShahedScale.of("palianytsia") / 16.0, 0.0);
+            }
 
             float yaw = ((net.minecraft.core.Direction)be.getBlockState().getValue((net.minecraft.world.level.block.state.properties.Property)com.rbxlu.airsystem.content.drone.DroneBlock.FACING)).toYRot();
             ps.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
