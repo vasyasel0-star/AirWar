@@ -96,6 +96,7 @@ public final class BlastOverlay implements Layer {
    }
 
    public void render(GuiGraphics var1, DeltaTracker var2) {
+      com.stxmods.airwar.client.handler.BlastGlow.render(var1, var2.getGameTimeDeltaPartialTick(false));
       float var3 = Mth.lerp(var2.getGameTimeDeltaPartialTick(false), previousIntensity, intensity);
       if (var3 > 0.004F && !Minecraft.getInstance().options.hideGui) {
          // like the reference video: cream-white at the peak, an orange wash over the world while it fades

@@ -227,6 +227,7 @@ public final class BlastFx {
         float dc = (float) (dist * 0.005);
 
         float R = 1.8f + P * 0.5f;
+        BlastGlow.spawn(at, R, P); // screen-space glow: survives shader packs
         double cy = at.y + R * 0.6;
 
         // ===== PHASE 1 (0 - 2.8 s): one smooth glowing sphere, like the reference video =====
@@ -650,6 +651,7 @@ public final class BlastFx {
         }
         RandomSource r = lv.random;
         tickTracks(lv);
+        BlastGlow.tick();
         BlastBall.tick();
         Iterator<Column> ci = COLUMNS.iterator();
         while (ci.hasNext()) {
@@ -720,6 +722,7 @@ public final class BlastFx {
     }
 
     public static void clear() {
+        BlastGlow.clear();
         BlastBall.clear();
         PARTS.clear();
         COLUMNS.clear();
@@ -729,6 +732,9 @@ public final class BlastFx {
     // ------------------------------------------------------------------ render
 
     public static void render(RenderLevelStageEvent ev) {
+        if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix());
+        }
         if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PARTS.isEmpty()) {
             return;
         }

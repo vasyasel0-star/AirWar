@@ -5,6 +5,7 @@
  */
 package com.stxmods.airwar.client.handler;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -220,6 +221,7 @@ public final class BlastFx {
         float dc = (float) (dist * 0.005);
 
         float R = 1.8f + P * 0.5f;
+        BlastGlow.spawn(at, R, P); // screen-space glow: survives shader packs
         double cy = at.y + R * 0.6;
 
         // ===== PHASE 1 (0 - 2.8 s): one smooth glowing sphere, like the reference video =====
@@ -644,6 +646,7 @@ public final class BlastFx {
             return;
         }
         tickTracks(lv);
+        BlastGlow.tick();
         BlastBall.tick();
         RandomSource r = lv.random;
         Iterator<Column> ci = COLUMNS.iterator();
@@ -705,6 +708,7 @@ public final class BlastFx {
     }
 
     public static void clear() {
+        BlastGlow.clear();
         BlastBall.clear();
         PARTS.clear();
         COLUMNS.clear();
@@ -720,9 +724,27 @@ public final class BlastFx {
     }
 
     public static void render(RenderLevelStageEvent ev) {
+        if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix());
+        }
         if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PARTS.isEmpty()) {
             return;
         }
+        // Vanilla fog ends at the render distance and would melt a far explosion into the sky (this was missing in 1.21.1,
+        // so the ball was invisible from far away): switch it off for our sprites, like on 1.20.1
+        float fogStart = RenderSystem.getShaderFogStart();
+        float fogEnd = RenderSystem.getShaderFogEnd();
+        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+        RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
+        try {
+            renderParticles(ev);
+        } finally {
+            RenderSystem.setShaderFogStart(fogStart);
+            RenderSystem.setShaderFogEnd(fogEnd);
+        }
+    }
+
+    private static void renderParticles(RenderLevelStageEvent ev) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;

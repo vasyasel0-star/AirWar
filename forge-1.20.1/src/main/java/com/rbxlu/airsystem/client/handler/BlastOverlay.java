@@ -79,6 +79,7 @@ implements IGuiOverlay {
 
     @Override
     public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+        com.stxmods.airwar.client.handler.BlastGlow.render(guiGraphics, partialTick);
         float f = Mth.lerp((float)partialTick, (float)previousIntensity, (float)intensity);
         if (f <= 0.004f) {
             return;
