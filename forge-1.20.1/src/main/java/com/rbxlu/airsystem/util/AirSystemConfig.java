@@ -72,7 +72,8 @@ public final class AirSystemConfig {
     }
 
     public static double syncRange() {
-        return loaded ? (Double)SYNC_RANGE.get() : 320.0;
+        // drones must be sent to the client far enough to be seen up to the 600-block draw limit (old configs still say 192)
+        return Math.max(640.0, loaded ? (Double)SYNC_RANGE.get() : 320.0);
     }
 
     public static int maxFlights() {

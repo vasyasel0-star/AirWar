@@ -103,7 +103,7 @@ public final class DroneFlightRenderer {
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
          double dz = (double)pos.getZ() + 0.5 - cam.z;
-         if (dx * dx + dy * dy + dz * dz > 16384.0 || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
+         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
             continue;
          }
 
@@ -133,7 +133,7 @@ public final class DroneFlightRenderer {
             int light = LevelRenderer.getLightColor(level, pos);
             double distSq = dx * dx + dy * dy + dz * dz;
             com.stxmods.airwar.client.model.MeshModel.far = true;
-            com.stxmods.airwar.client.model.MeshModel.lodBox = distSq > 2304.0;
+            com.stxmods.airwar.client.model.MeshModel.lodBox = false;
             m.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(be.getKind().texture())), light, OverlayTexture.NO_OVERLAY, -1);
             com.stxmods.airwar.client.model.MeshModel.far = false;
             com.stxmods.airwar.client.model.MeshModel.lodBox = false;
@@ -165,12 +165,16 @@ public final class DroneFlightRenderer {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int totalDrones = ClientDroneStore.drones().size();
         int farCount = 0;
+        float airwarFogS = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+        float airwarFogE = com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
         for (ClientDroneStore.ClientDrone object : ClientDroneStore.drones()) {
             vec3 = object.lerpPosition(f);
             double d = Math.max(object.kind().getLength(), object.kind().getWingspan());
             if (!FlightMode.keepDrone(frustum.isVisible(new AABB(vec3.x - d, vec3.y - d, vec3.z - d, vec3.x + d, vec3.y + d, vec3.z + d)), object)) continue;
             double lodD = vec3.distanceToSqr(vec32);
-            if (lodD > 16384.0) continue;
+            if (lodD > MAX_DRAW_SQ) continue;
             if (object.chute() && lodD < 4096.0) {
                 mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)(vec3.y + 2.0)), Mth.floor((double)vec3.z));
                 poseStack.pushPose();
@@ -189,9 +193,9 @@ public final class DroneFlightRenderer {
             mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
             int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)object.kind().texture()));
-            com.stxmods.airwar.client.model.MeshModel.far = lodD > (totalDrones > 16 ? 400.0 : 900.0);
-            com.stxmods.airwar.client.model.MeshModel.lodBox = lodD > (totalDrones > 20 ? 1600.0 : 4096.0);
-            if (!(lodD > 9216.0 && ++farCount > 24)) {
+            com.stxmods.airwar.client.model.MeshModel.far = false; // no LOD: props keep spinning at any distance
+            com.stxmods.airwar.client.model.MeshModel.lodBox = false; // no LOD: always the full mesh, never a box
+            if (true) { // no cap on the number of far drones
                 droneModel.render(poseStack, vertexConsumer, n, OverlayTexture.NO_OVERLAY, -1);
             }
             com.stxmods.airwar.client.model.MeshModel.far = false;
@@ -215,7 +219,12 @@ public final class DroneFlightRenderer {
             poseStack.popPose();
         }
         bufferSource.endBatch();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(airwarFogS);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(airwarFogE);
     }
+
+    /** Drones are drawn up to this distance (blocks, squared): 600 blocks. Nothing is simplified before that. */
+    private static final double MAX_DRAW_SQ = 600.0 * 600.0;
 
     private DroneFlightRenderer() {
     }

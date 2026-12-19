@@ -39,6 +39,8 @@ public final class BlastGlow {
     private static final ResourceLocation SPHERE = new ResourceLocation("airwar", "textures/effect/blast_sphere.png");
     private static final int TEX = 256;
     private static final int LIFE = 66;
+    /** Size of the whole ball (core + body + halo + sky wash): 1.0 = the old 100 %, 0.65 = 65 %. */
+    private static final float BALL_SCALE = 0.65f;
 
     private static final List<Glow> GLOWS = new ArrayList<>();
     private static Quaternionf camRot;
@@ -69,7 +71,7 @@ public final class BlastGlow {
         }
         Glow g = new Glow();
         g.x = at.x;
-        g.y = at.y + radius * 0.9;
+        g.y = at.y + radius * 0.9 * BALL_SCALE; // smaller ball keeps sitting on the ground
         g.z = at.z;
         g.radius = radius;
         g.power = power;
@@ -271,6 +273,9 @@ public final class BlastGlow {
         if (mc.level == null) {
             return;
         }
+        if (shadersOn()) {
+            BlastFx.renderHud(gfx, pt); // with a shader pack the smoke / fire / sparks are drawn here, after the pack's composite passes
+        }
         if (GLOWS.isEmpty()) {
             return;
         }
@@ -293,8 +298,8 @@ public final class BlastGlow {
             }
             float cx = o[0], cy = o[1], depth = o[2];
             float k = o[3];                                  // pixels per block at the ball
-            float rb = g.radius * 1.2f * k;
-            float minPx = h * 0.06f;                         // far explosions keep a readable glow on the horizon
+            float rb = g.radius * 1.2f * k * BALL_SCALE;
+            float minPx = h * 0.06f * BALL_SCALE;                         // far explosions keep a readable glow on the horizon
             float dist = depth;
             float far = 1f - 0.55f * smooth((dist - 1200f) / 3500f);
             float near = smooth(dist / (g.radius * 3f));     // camera inside the ball: no white-out (the screen flash handles that)

@@ -80,7 +80,7 @@ public final class DroneFlightRenderer {
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
          double dz = (double)pos.getZ() + 0.5 - cam.z;
-         if (dx * dx + dy * dy + dz * dz > 16384.0 || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
+         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
             continue;
          }
 
@@ -131,6 +131,10 @@ public final class DroneFlightRenderer {
 
                int totalDrones = ClientDroneStore.drones().size();
                int farCount = 0;
+               float airwarFogS = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
+               float airwarFogE = com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd();
+               com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+               com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
                for (ClientDroneStore.ClientDrone var9 : ClientDroneStore.drones()) {
                   Vec3 var10 = var9.lerpPosition(var2);
                   double var11 = (double)Math.max(var9.kind().getLength(), var9.kind().getWingspan());
@@ -138,7 +142,7 @@ public final class DroneFlightRenderer {
                      var4.isVisible(new AABB(var10.x - var11, var10.y - var11, var10.z - var11, var10.x + var11, var10.y + var11, var10.z + var11)), var9
                   )) {
                      double lodD = var10.distanceToSqr(var3);
-                     if (lodD > 16384.0) continue;
+                     if (lodD > MAX_DRAW_SQ) continue;
                      if (var9.chute() && lodD < 4096.0) {
                         var7.set(Mth.floor(var10.x), Mth.floor(var10.y + 2.0), Mth.floor(var10.z));
                         var5.pushPose();
@@ -158,9 +162,9 @@ public final class DroneFlightRenderer {
                      var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
                      int var14 = LevelRenderer.getLightColor(var1.level, var7);
                      VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));
-                     com.stxmods.airwar.client.model.MeshModel.far = lodD > (totalDrones > 16 ? 400.0 : 900.0);
-                     com.stxmods.airwar.client.model.MeshModel.lodBox = lodD > (totalDrones > 20 ? 1600.0 : 4096.0);
-                     if (!(lodD > 9216.0 && ++farCount > 24)) {
+                     com.stxmods.airwar.client.model.MeshModel.far = false; // no LOD: props keep spinning at any distance
+                     com.stxmods.airwar.client.model.MeshModel.lodBox = false; // no LOD: always the full mesh, never a box
+                     if (true) { // no cap on the number of far drones
                         var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
                      }
                      com.stxmods.airwar.client.model.MeshModel.far = false;
@@ -189,10 +193,15 @@ public final class DroneFlightRenderer {
                }
 
                var6.endBatch();
+               com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(airwarFogS);
+               com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(airwarFogE);
             }
          }
       }
    }
+
+   /** Drones are drawn up to this distance (blocks, squared): 600 blocks. Nothing is simplified before that. */
+   private static final double MAX_DRAW_SQ = 600.0 * 600.0;
 
    private DroneFlightRenderer() {
    }
