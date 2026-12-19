@@ -1,0 +1,192 @@
+package com.farhorizon.data;
+
+import com.farhorizon.FarHorizon;
+
+import java.io.*;
+import java.nio.file.*;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
+
+/**
+ * Sparse store of terrain "columns", one mip level per LOD level: at level L one cell is (1 << L) blocks wide.
+ * Regions are 64x64 cells, kept in memory and optionally saved to disk (deflate), one file per region and level.
+ *
+ * Entry layout (long), 0 means "unknown":
+ *   bits  0..23  top color RGB
+ *   bits 24..35  surface height + 512
+ *   bits 36..43  water depth (0 = no water)
+ *   bits 44..58  wall color RGB555 (color of the column's sides, used on steep slopes / building facades)
+ *   bit  60      known
+ */
+public final class ColumnStore {
+    private static final int MAGIC = 0x46484332; // "FHC2"
+    private static final int RS = 64;
+
+    private record RKey(int level, int rx, int rz) {}
+
+    private static final class Region {
+        final long[] data = new long[RS * RS];
+        volatile boolean dirty;
+    }
+
+    private final Path dir; // null = memory only
+    private final ConcurrentHashMap<RKey, Region> regions = new ConcurrentHashMap<>();
+
+    public ColumnStore(Path dir) {
+        this.dir = dir;
+        if (dir != null) {
+            try {
+                Files.createDirectories(dir);
+            } catch (IOException e) {
+                FarHorizon.LOGGER.warn("Far Horizon: cannot create cache dir {}", dir, e);
+            }
+        }
+    }
+
+    public static long pack(int topRgb, int sideRgb, int height, int waterDepth) {
+        int h = Math.max(0, Math.min(4095, height + 512));
+        int wd = Math.max(0, Math.min(255, waterDepth));
+        long s = (((sideRgb >> 19) & 31) << 10) | (((sideRgb >> 11) & 31) << 5) | ((sideRgb >> 3) & 31);
+        return (1L << 60) | (s << 44) | ((long) wd << 36) | ((long) h << 24) | (topRgb & 0xFFFFFF);
+    }
+
+    public static int rgb(long v) {
+        return (int) (v & 0xFFFFFF);
+    }
+
+    public static int height(long v) {
+        return (int) ((v >> 24) & 0xFFF) - 512;
+    }
+
+    public static int water(long v) {
+        return (int) ((v >> 36) & 0xFF);
+    }
+
+    /** Wall color expanded back to 8 bits per channel. */
+    public static int side(long v) {
+        int s = (int) ((v >> 44) & 0x7FFF);
+        int r = (s >> 10) & 31, g = (s >> 5) & 31, b = s & 31;
+        return (((r << 3) | (r >> 2)) << 16) | (((g << 3) | (g >> 2)) << 8) | ((b << 3) | (b >> 2));
+    }
+
+    /** Per-thread reader with a one-region cache: no key allocation and no map lookup for neighbouring cells. */
+    public static final class Reader {
+        private final ColumnStore store;
+        private int lvl = Integer.MIN_VALUE, rx, rz;
+        private Region reg;
+
+        private Reader(ColumnStore store) {
+            this.store = store;
+        }
+
+        public long get(int level, int cx, int cz) {
+            int x = cx >> 6, z = cz >> 6;
+            if (reg == null || level != lvl || x != rx || z != rz) {
+                reg = store.region(level, x, z);
+                lvl = level;
+                rx = x;
+                rz = z;
+            }
+            return reg.data[((cz & 63) << 6) | (cx & 63)];
+        }
+
+        /** Must be called after regions may have been evicted. */
+        public void reset() {
+            reg = null;
+        }
+    }
+
+    public Reader reader() {
+        return new Reader(this);
+    }
+
+    private Region region(int level, int rx, int rz) {
+        return regions.computeIfAbsent(new RKey(level, rx, rz), k -> load(k));
+    }
+
+    /** @return packed value, or 0 if unknown. */
+    public long get(int level, int cx, int cz) {
+        return region(level, cx >> 6, cz >> 6).data[((cz & 63) << 6) | (cx & 63)];
+    }
+
+    /** @return true if the stored value changed. */
+    public boolean put(int level, int cx, int cz, long v) {
+        Region r = region(level, cx >> 6, cz >> 6);
+        int i = ((cz & 63) << 6) | (cx & 63);
+        if (r.data[i] == v) return false;
+        r.data[i] = v;
+        r.dirty = true;
+        return true;
+    }
+
+    private Path file(RKey k) {
+        return dir.resolve("L" + k.level() + ".r." + k.rx() + "." + k.rz() + ".bin");
+    }
+
+    private Region load(RKey k) {
+        Region r = new Region();
+        if (dir == null) return r;
+        Path f = file(k);
+        if (!Files.exists(f)) return r;
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new InflaterInputStream(Files.newInputStream(f))))) {
+            if (in.readInt() != MAGIC) return new Region();
+            for (int i = 0; i < r.data.length; i++) r.data[i] = in.readLong();
+        } catch (IOException e) {
+            FarHorizon.LOGGER.warn("Far Horizon: failed to read {}", f, e);
+            return new Region();
+        }
+        return r;
+    }
+
+    private void save(RKey k, Region r) {
+        if (dir == null) return;
+        Path f = file(k);
+        Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
+        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new DeflaterOutputStream(Files.newOutputStream(tmp))))) {
+            out.writeInt(MAGIC);
+            for (long v : r.data) out.writeLong(v);
+        } catch (IOException e) {
+            FarHorizon.LOGGER.warn("Far Horizon: failed to write {}", f, e);
+            return;
+        }
+        try {
+            Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            try {
+                Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e2) {
+                FarHorizon.LOGGER.warn("Far Horizon: failed to move {}", tmp, e2);
+            }
+        }
+    }
+
+    public void flushDirty() {
+        for (Map.Entry<RKey, Region> e : regions.entrySet()) {
+            Region r = e.getValue();
+            if (r.dirty) {
+                r.dirty = false;
+                save(e.getKey(), r);
+            }
+        }
+    }
+
+    /** Saves and drops regions that lie outside the clipmap window of their level (plus a margin). */
+    public void evictFar(double camX, double camZ, int res) {
+        for (Map.Entry<RKey, Region> e : regions.entrySet()) {
+            RKey k = e.getKey();
+            double cell = (double) (1L << k.level());
+            double cx = (k.rx() * 64.0 + 32.0) * cell, cz = (k.rz() * 64.0 + 32.0) * cell;
+            double limit = (res / 2.0 + 96.0) * cell;
+            if (Math.abs(cx - camX) > limit || Math.abs(cz - camZ) > limit) {
+                Region r = e.getValue();
+                if (r.dirty) {
+                    r.dirty = false;
+                    save(k, r);
+                }
+                regions.remove(k, r);
+            }
+        }
+    }
+}
