@@ -34,6 +34,7 @@ import org.joml.Vector3f;
 public final class BlastGlow {
     private static final ResourceLocation GLOW = ResourceLocation.parse("airwar:textures/effect/blast_glow.png");
     private static final ResourceLocation CORE = ResourceLocation.parse("airwar:textures/effect/blast_core.png");
+    private static final ResourceLocation SPHERE = ResourceLocation.parse("airwar:textures/effect/blast_sphere.png");
     private static final int TEX = 256;
     private static final int LIFE = 66;
 
@@ -92,7 +93,7 @@ public final class BlastGlow {
             GLOWS.clear();
             return;
         }
-        Vec3 eye = mc.player.getEyePosition();
+        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition(); // the real camera (also a drone camera)
         Iterator<Glow> it = GLOWS.iterator();
         while (it.hasNext()) {
             Glow g = it.next();
@@ -104,7 +105,7 @@ public final class BlastGlow {
             Vec3 to = new Vec3(g.x, g.y + g.radius * 0.4, g.z);
             boolean blocked = false;
             if (eye.distanceToSqr(to) < 700.0 * 700.0) {
-                blocked = mc.level.clip(new ClipContext(eye, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK;
+                blocked = eye.distanceToSqr(to) > 2.0 && mc.level.clip(new ClipContext(eye, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK;
             }
             g.target = blocked ? 0f : 1f;
             g.vis += (g.target - g.vis) * 0.4f;
@@ -117,7 +118,7 @@ public final class BlastGlow {
     }
 
     /** true when Iris / Oculus has a shader pack switched on. */
-    private static boolean shadersOn() {
+    public static boolean shadersOn() {
         if (shaders == null || ++shaderCheck > 100) {
             shaderCheck = 0;
             boolean on = false;
@@ -176,27 +177,34 @@ public final class BlastGlow {
             float cy = h * 0.5f - (v.y / v.z) * projY * h * 0.5f;
             float k = projY * h * 0.5f / v.z;                // pixels per block at the ball
             float rb = g.radius * 1.2f * k;
-            float minPx = h * 0.05f;                         // far explosions keep a readable glow
-            float near = smooth(v.z / (g.radius * 3f));      // camera inside the ball: no white-out (the screen flash handles that)
-            float cool = smooth((t - 0.15f) / 0.6f);
+            float minPx = h * 0.06f;                         // far explosions keep a readable glow on the horizon
+            float dist = v.z;
+            float far = 1f - 0.55f * smooth((dist - 1200f) / 3500f);
+            float near = smooth(dist / (g.radius * 3f));     // camera inside the ball: no white-out (the screen flash handles that)
+            float cool = smooth((t - 0.12f) / 0.6f);
             float edge = 1f - 0.5f * smooth((Math.max(Math.abs(cx - w * 0.5f) / w, Math.abs(cy - h * 0.5f) / h) - 0.5f) / 0.8f);
-            float a = e * vis * (0.25f + 0.75f * near) * boost * Mth.clamp(0.7f + g.power * 0.06f, 0.7f, 1.2f) * edge;
-            float gg = Mth.lerp(cool, 0.93f, 0.62f), bb = Mth.lerp(cool, 0.68f, 0.28f);
+            float pulse = 1f + 0.04f * Mth.sin((g.age + pt) * 1.7f);
+            float a = e * vis * (0.25f + 0.75f * near) * boost * far * Mth.clamp(0.75f + g.power * 0.05f, 0.75f, 1.2f) * edge;
+            float gg = Mth.lerp(cool, 0.95f, 0.6f), bb = Mth.lerp(cool, 0.72f, 0.24f);
             if (!started) {
                 gfx.flush();
                 RenderSystem.enableBlend();
-                        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 started = true;
             }
-            layer(gfx, GLOW, cx, cy, Math.max(rb * 9f, minPx * 5f), 1f, 0.66f * gg + 0.1f, 0.4f * bb, a * 0.22f);   // wash over the sky
-            layer(gfx, GLOW, cx, cy, Math.max(rb * 4.5f, minPx * 3f), 1f, gg * 0.92f, bb * 0.55f, a * 0.5f);      // orange halo
-            layer(gfx, GLOW, cx, cy, Math.max(rb * 2.4f, minPx * 1.7f), 1f, gg, bb * 0.8f, a * 0.8f);             // yellow body
-            layer(gfx, CORE, cx, cy, Math.max(rb * 1.3f, minPx), 1f, 1f, Mth.lerp(cool, 0.95f, 0.7f), a);        // white-hot core
+            // big soft layers first, white-hot core last. No hard edges: every layer is a soft radial texture
+            layer(gfx, GLOW, cx, cy, Math.max(rb * 12f, minPx * 7f) * pulse, 1f, 0.55f * gg + 0.1f, 0.35f * bb, a * 0.20f);  // warm wash over the sky
+            layer(gfx, GLOW, cx, cy, Math.max(rb * 6f, minPx * 4f) * pulse, 1f, gg * 0.85f, bb * 0.45f, a * 0.45f);         // orange halo
+            layer(gfx, GLOW, cx, cy, Math.max(rb * 3.2f, minPx * 2.2f) * pulse, 1f, gg, bb * 0.75f, a * 0.8f);               // yellow body
+            layer(gfx, SPHERE, cx, cy, Math.max(rb * 1.5f, minPx * 0.9f), 1f, Mth.lerp(cool, 1f, 0.9f), Mth.lerp(cool, 0.93f, 0.62f), a * 0.55f); // the ball itself
+            layer(gfx, CORE, cx, cy, Math.max(rb * 1.8f, minPx * 1.1f), 1f, 1f, Mth.lerp(cool, 0.97f, 0.75f), a);            // white-hot core
         }
         if (started) {
             gfx.flush();
             RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
             RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableBlend();
         }
     }
 }

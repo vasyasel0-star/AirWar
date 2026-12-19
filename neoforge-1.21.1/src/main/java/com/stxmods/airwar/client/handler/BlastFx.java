@@ -212,6 +212,9 @@ public final class BlastFx {
             return;
         }
         double dist = mc.player.position().distanceTo(at);
+        // screen-space glow (HUD layer, survives shader packs) is spawned even for far explosions: it is the visible flash on the horizon
+        float P0 = Mth.clamp(wreck ? Math.max(power, 4.5f) : power, 0.8f, 12.0f);
+        BlastGlow.spawn(at, 1.8f + P0 * 0.5f, P0);
         if (dist > MAX_DRAW_DIST) {
             return;
         }
@@ -221,7 +224,6 @@ public final class BlastFx {
         float dc = (float) (dist * 0.005);
 
         float R = 1.8f + P * 0.5f;
-        BlastGlow.spawn(at, R, P); // screen-space glow: survives shader packs
         double cy = at.y + R * 0.6;
 
         // ===== PHASE 1 (0 - 2.8 s): one smooth glowing sphere, like the reference video =====
@@ -242,7 +244,7 @@ public final class BlastFx {
         add(T_SPHERE, 1).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 3.6f + dc, 0).life(54, 0)
                 .tint(1f, 0.98f, 0.7f, 0.9f);   // soft yellow rim around the white ball
         add(T_SPHERE, 0).at(at.x, bcy, at.z).vel(0, 0.015, 0).size(Rb * 1.8f + dc * 0.6f, 0).life(48, 0)
-                .tint(1f, 1f, 0.96f, BlastBall.ready() ? 0.35f : 1f);        // white-hot core (the shader ball adds the rest)
+                .tint(1f, 1f, 0.96f, 1f);        // white-hot core (the shader ball adds the rest)
         // 3) the ground under the ball is lit orange
         add(T_BLOOM, 0).at(at.x, at.y + 0.4, at.z).size(Rb * 2.8f, Rb * 3.4f).life(60, 0)
                 .tint(1f, 0.5f, 0.14f, 0.55f).env(0.05f, 1.2f);
@@ -337,8 +339,7 @@ public final class BlastFx {
         }
 
         // procedural fire balls: the main hot ball and a smaller one that rises out of it
-        BlastBall.spawn(at.x, bcy, at.z, Rb * 1.25f, 52, 0, 0.0, 1.0f, r.nextFloat());
-        BlastBall.spawn(at.x, bcy + Rb * 0.3, at.z, Rb * 0.9f, 46, 4, 0.16, 0.9f, r.nextFloat());
+        // (the orange turbulent BlastBall is not spawned any more: the reference ball is a smooth white-yellow sun)
         realistic(lv, at, P, R, Rb, bcy, lod, smokeDelay, r);
 
         // 6) only burning targets keep a small smoke plume afterwards; a plain hit leaves just the cap and the skirt
@@ -736,9 +737,29 @@ public final class BlastFx {
         float fogEnd = RenderSystem.getShaderFogEnd();
         RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
+        // With a shader pack (Iris) the model-view / projection matrices at this stage are not the vanilla ones, so the
+        // sprites showed up in the wrong place (a glow at the bottom of the screen instead of at the explosion).
+        // Put the real camera matrices back for our sprites (camera rotation; the sprites are camera-relative) and restore afterwards.
+        boolean sync = BlastGlow.shadersOn();
+        org.joml.Matrix4f oldProj = null;
+        com.mojang.blaze3d.vertex.VertexSorting oldSort = null;
+        if (sync) {
+            oldProj = new org.joml.Matrix4f(RenderSystem.getProjectionMatrix());
+            oldSort = RenderSystem.getVertexSorting();
+            org.joml.Matrix4f mv = new org.joml.Matrix4f().rotation(new org.joml.Quaternionf(ev.getCamera().rotation()).conjugate());
+            RenderSystem.getModelViewStack().pushMatrix();
+            RenderSystem.getModelViewStack().set(mv);
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(ev.getProjectionMatrix(), com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        }
         try {
             renderParticles(ev);
         } finally {
+            if (sync) {
+                RenderSystem.getModelViewStack().popMatrix();
+                RenderSystem.applyModelViewMatrix();
+                RenderSystem.setProjectionMatrix(oldProj, oldSort);
+            }
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
         }
@@ -841,7 +862,12 @@ public final class BlastFx {
         // pass 3: additive fire, glows and the flash
         if (!addv.isEmpty()) {
             addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
+            // with a shader pack the big glow layers are drawn by BlastGlow (HUD) instead: world sprites get re-lit / dropped by the pack
+            boolean packOn = BlastGlow.shadersOn();
             for (Pt p : addv) {
+                if (packOn && (p.type == T_SPHERE || p.type == T_CORE || (p.type == T_BLOOM && Math.max(p.size0, p.size1) > 1.5f))) {
+                    continue;
+                }
                 float t = (p.age + pt) / p.life;
                 float size = Mth.lerp((float) Math.sqrt(Math.max(0f, t)), p.size0, p.size1) * farK(p);
                 float roll = Mth.lerp(pt, p.prot, p.rot);
