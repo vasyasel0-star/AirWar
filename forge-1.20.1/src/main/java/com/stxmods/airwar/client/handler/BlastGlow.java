@@ -40,6 +40,7 @@ public final class BlastGlow {
 
     private static final List<Glow> GLOWS = new ArrayList<>();
     private static Quaternionf camRot;
+    private static Matrix4f viewM; // the exact view matrix of the frame (camera rotation + view bobbing + hurt tilt), may be null
     private static float projX = 1f, projY = 1f;
     private static Boolean shaders;
     private static int shaderCheck;
@@ -73,11 +74,12 @@ public final class BlastGlow {
     }
 
     /** Called every render frame (world stage) so the HUD pass knows the real camera and projection. */
-    public static void capture(Camera cam, Matrix4f projection) {
+    public static void capture(Camera cam, Matrix4f projection, Matrix4f view) {
         if (GLOWS.isEmpty()) {
             return;
         }
         camRot = new Quaternionf(cam.rotation());
+        viewM = view == null ? null : new Matrix4f(view);
         if (projection != null) {
             float px = Math.abs(projection.m00()), py = Math.abs(projection.m11());
             if (px > 0.01f && py > 0.01f) {
@@ -109,6 +111,16 @@ public final class BlastGlow {
             }
             g.target = blocked ? 0f : 1f;
             g.vis += (g.target - g.vis) * 0.4f;
+        }
+    }
+
+    /** NeoForge: the event's model-view matrix (looked up by name so it cannot break the build if an API differs). */
+    public static Matrix4f reflectView(Object event) {
+        try {
+            Object m = event.getClass().getMethod("getModelViewMatrix").invoke(event);
+            return m instanceof Matrix4f ? (Matrix4f) m : null;
+        } catch (Throwable t) {
+            return null;
         }
     }
 
@@ -169,16 +181,21 @@ public final class BlastGlow {
                 continue;
             }
             Vector3f v = new Vector3f((float) (g.x - cp.x), (float) (g.y - cp.y), (float) (g.z - cp.z));
-            inv.transform(v);
-            if (v.z < 0.5f) { // behind the camera
+            if (viewM != null) {
+                viewM.transformPosition(v); // exact: includes view bobbing, so the ball stays glued to the world while walking / sprinting
+            } else {
+                inv.transform(v);
+            }
+            float depth = -v.z; // camera space looks along -Z (OpenGL): in front of the camera = negative z
+            if (depth < 0.5f) { // behind the camera
                 continue;
             }
-            float cx = w * 0.5f - (v.x / v.z) * projX * w * 0.5f;
-            float cy = h * 0.5f - (v.y / v.z) * projY * h * 0.5f;
-            float k = projY * h * 0.5f / v.z;                // pixels per block at the ball
+            float cx = w * 0.5f + (v.x / depth) * projX * w * 0.5f;
+            float cy = h * 0.5f - (v.y / depth) * projY * h * 0.5f;
+            float k = projY * h * 0.5f / depth;                // pixels per block at the ball
             float rb = g.radius * 1.2f * k;
             float minPx = h * 0.06f;                         // far explosions keep a readable glow on the horizon
-            float dist = v.z;
+            float dist = depth;
             float far = 1f - 0.55f * smooth((dist - 1200f) / 3500f);
             float near = smooth(dist / (g.radius * 3f));     // camera inside the ball: no white-out (the screen flash handles that)
             float cool = smooth((t - 0.12f) / 0.6f);

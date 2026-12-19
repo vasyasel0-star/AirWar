@@ -726,7 +726,7 @@ public final class BlastFx {
 
     public static void render(RenderLevelStageEvent ev) {
         if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix());
+            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix(), BlastGlow.reflectView(ev));
         }
         if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PARTS.isEmpty()) {
             return;
@@ -796,6 +796,7 @@ public final class BlastFx {
             smoke.sort((a, b) -> Double.compare(b.camDist, a.camDist));
             RenderType rt = RenderType.entityTranslucent(SMOKE);
             VertexConsumer vc = buf.getBuffer(rt);
+            boolean smokePack = BlastGlow.shadersOn();
             for (Pt p : smoke) {
                 float t = (p.age + pt) / p.life;
                 float a = p.blast
@@ -803,6 +804,10 @@ public final class BlastFx {
                         : p.alpha * smooth(t / Math.max(p.fin, 0.12f)) * (float) Math.pow(Math.max(0f, 1f - t), 1.35);
                 if (a < 0.01f) {
                     continue;
+                }
+                if (smokePack) {
+                    // shader packs fade translucent sprites with distance (their own fog): compensate so far smoke stays visible
+                    a = Math.min(1f, a * (1f + 0.9f * smooth((float) p.camDist / 120f)));
                 }
                 float size = Mth.lerp(1f - (1f - t) * (1f - t), p.size0, p.size1) * farK(p);
                 float roll = Mth.lerp(pt, p.prot, p.rot);

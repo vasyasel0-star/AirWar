@@ -734,7 +734,7 @@ public final class BlastFx {
 
     public static void render(RenderLevelStageEvent ev) {
         if (ev.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix());
+            BlastGlow.capture(ev.getCamera(), ev.getProjectionMatrix(), ev.getPoseStack().last().pose());
         }
         if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PARTS.isEmpty()) {
             return;
