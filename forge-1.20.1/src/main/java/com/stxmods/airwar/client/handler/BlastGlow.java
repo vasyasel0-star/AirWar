@@ -7,6 +7,7 @@ package com.stxmods.airwar.client.handler;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -44,6 +46,12 @@ public final class BlastGlow {
     private static float projX = 1f, projY = 1f;
     private static Boolean shaders;
     private static int shaderCheck;
+    private static final org.slf4j.Logger LOG = LogUtils.getLogger();
+    // Camera conventions, calibrated every frame from the player's REAL look direction, so no guess about the axes can be wrong
+    private static float fwdSign = -1f, rightSign = 1f, upSign = 1f;
+    private static boolean useView;
+    private static boolean conjMode = true; // true: view = conj(camera.rotation()); false: view = camera.rotation()
+    private static Camera lastCam;
 
     private BlastGlow() {
     }
@@ -75,11 +83,9 @@ public final class BlastGlow {
 
     /** Called every render frame (world stage) so the HUD pass knows the real camera and projection. */
     public static void capture(Camera cam, Matrix4f projection, Matrix4f view) {
-        if (GLOWS.isEmpty()) {
-            return;
-        }
         camRot = new Quaternionf(cam.rotation());
         viewM = view == null ? null : new Matrix4f(view);
+        lastCam = cam;
         if (projection != null) {
             float px = Math.abs(projection.m00()), py = Math.abs(projection.m11());
             if (px > 0.01f && py > 0.01f) {
@@ -87,6 +93,82 @@ public final class BlastGlow {
                 projY = py;
             }
         }
+        calibrate(cam);
+    }
+
+    private static void calibrate(Camera cam) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity e = mc.getCameraEntity();
+        if (e == null || e != mc.player || cam.isDetached()) {
+            return;
+        }
+        Vec3 f = e.getViewVector(1.0F);
+        Vector3f vf = new Vector3f((float) f.x, (float) f.y, (float) f.z);
+        Vector3f vr = new Vector3f(vf).cross(0f, 1f, 0f);
+        if (vr.lengthSquared() < 0.04f) {
+            return; // looking straight up / down: right vector undefined
+        }
+        vr.normalize();
+        Vector3f vu = new Vector3f(vr).cross(vf).normalize(); // true camera up = right x forward ... sign fixed below by the check
+        if (vu.y < 0f) {
+            vu.negate();
+        }
+        // Try both conventions (view = conj(R) and view = R): the right one maps forward / right / up of the REAL camera onto the
+        // three view axes cleanly (z, x, y); the wrong one smears them over several axes.
+        float bestScore = -1f;
+        for (int mode = 0; mode < 2; mode++) {
+            Quaternionf q = mode == 0 ? new Quaternionf(camRot).conjugate() : new Quaternionf(camRot);
+            Vector3f a = new Vector3f(vf), r = new Vector3f(vr), u = new Vector3f(vu);
+            q.transform(a);
+            q.transform(r);
+            q.transform(u);
+            float score = Math.abs(a.z) + Math.abs(r.x) + Math.abs(u.y);
+            if (score > bestScore) {
+                bestScore = score;
+                conjMode = mode == 0;
+                fwdSign = a.z < 0f ? -1f : 1f;
+                rightSign = r.x > 0f ? 1f : -1f;
+                upSign = u.y > 0f ? 1f : -1f;
+            }
+        }
+        if (viewM != null) {
+            Vector3f t = viewM.transformDirection(new Vector3f(vf));
+            Vector3f tr = viewM.transformDirection(new Vector3f(vr));
+            useView = t.z < -0.8f && tr.x > 0.8f; // forward -> -Z and right -> +X: it is a real GL view matrix, use it (includes view bobbing)
+        } else {
+            useView = false;
+        }
+    }
+
+    /**
+     * World point -> GUI coordinates. o = {screenX, screenY, depth (blocks in front of the camera), pixels per block}.
+     * Returns false when the point is behind the camera.
+     */
+    public static boolean project(double wx, double wy, double wz, Vec3 cp, float w, float h, float[] o) {
+        if (camRot == null) {
+            return false;
+        }
+        Vector3f v = new Vector3f((float) (wx - cp.x), (float) (wy - cp.y), (float) (wz - cp.z));
+        float depth, xr, yu;
+        if (useView && viewM != null) {
+            viewM.transformPosition(v);
+            depth = -v.z;
+            xr = v.x;
+            yu = v.y;
+        } else {
+            (conjMode ? new Quaternionf(camRot).conjugate() : new Quaternionf(camRot)).transform(v);
+            depth = fwdSign * v.z;
+            xr = rightSign * v.x;
+            yu = upSign * v.y;
+        }
+        if (depth < 0.3f) {
+            return false;
+        }
+        o[0] = w * 0.5f + (xr / depth) * projX * w * 0.5f;
+        o[1] = h * 0.5f - (yu / depth) * projY * h * 0.5f;
+        o[2] = depth;
+        o[3] = projY * h * 0.5f / depth;
+        return true;
     }
 
     public static void tick() {
@@ -129,20 +211,43 @@ public final class BlastGlow {
         return x * x * (3f - 2f * x);
     }
 
-    /** true when Iris / Oculus has a shader pack switched on. */
+    /** true when Iris / Oculus has a shader pack switched on (several detection routes; logged when it changes). */
     public static boolean shadersOn() {
-        if (shaders == null || ++shaderCheck > 100) {
+        if (shaders == null || ++shaderCheck > 60) {
             shaderCheck = 0;
+            String how = "none";
             boolean on = false;
-            for (String cn : new String[] {"net.irisshaders.iris.api.v0.IrisApi", "net.coderbot.iris.apiimpl.IrisApiV0Impl", "net.coderbot.iris.api.v0.IrisApi"}) {
-                try {
-                    Class<?> c = Class.forName(cn);
-                    Object inst = c.getMethod("getInstance").invoke(null);
-                    on = (Boolean) c.getMethod("isShaderPackInUse").invoke(inst);
-                    break;
-                } catch (Throwable ignored) {
-                    // try the next known class name
+            ClassLoader[] loaders = {BlastGlow.class.getClassLoader(), Thread.currentThread().getContextClassLoader(), ClassLoader.getSystemClassLoader()};
+            outer:
+            for (ClassLoader cl : loaders) {
+                if (cl == null) {
+                    continue;
                 }
+                for (String cn : new String[] {"net.irisshaders.iris.api.v0.IrisApi", "net.coderbot.iris.api.v0.IrisApi"}) {
+                    try {
+                        Class<?> c = Class.forName(cn, false, cl);
+                        Object inst = c.getMethod("getInstance").invoke(null);
+                        on = (Boolean) c.getMethod("isShaderPackInUse").invoke(inst);
+                        how = cn;
+                        break outer;
+                    } catch (Throwable ignored) {
+                        // next route
+                    }
+                }
+                for (String cn : new String[] {"net.irisshaders.iris.Iris", "net.coderbot.iris.Iris"}) {
+                    try {
+                        Class<?> c = Class.forName(cn, false, cl);
+                        Object cfg = c.getMethod("getIrisConfig").invoke(null);
+                        on = (Boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+                        how = cn + "#areShadersEnabled";
+                        break outer;
+                    } catch (Throwable ignored) {
+                        // next route
+                    }
+                }
+            }
+            if (shaders == null || shaders != on) {
+                LOG.info("[AirWar] shader pack in use: {} (detected via {})", on, how);
             }
             shaders = on;
         }
@@ -159,18 +264,20 @@ public final class BlastGlow {
     }
 
     public static void render(GuiGraphics gfx, float pt) {
-        if (GLOWS.isEmpty() || camRot == null) {
+        if (camRot == null) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
         }
+        if (GLOWS.isEmpty()) {
+            return;
+        }
         Camera cam = mc.gameRenderer.getMainCamera();
         Vec3 cp = cam.getPosition();
-        Quaternionf inv = new Quaternionf(camRot).conjugate();
         float w = gfx.guiWidth(), h = gfx.guiHeight();
-        float boost = shadersOn() ? 1.0f : 0.6f; // the world sprites already glow without shaders; with shaders this layer carries the look
+        float boost = 1.0f; // same ball with and without shader packs (one code path, always at the impact point)
         boolean started = false;
         for (Glow g : GLOWS) {
             float t = (g.age + pt) / LIFE;
@@ -180,19 +287,12 @@ public final class BlastGlow {
             if (e * vis < 0.01f) {
                 continue;
             }
-            Vector3f v = new Vector3f((float) (g.x - cp.x), (float) (g.y - cp.y), (float) (g.z - cp.z));
-            if (viewM != null) {
-                viewM.transformPosition(v); // exact: includes view bobbing, so the ball stays glued to the world while walking / sprinting
-            } else {
-                inv.transform(v);
+            float[] o = new float[4];
+            if (!project(g.x, g.y, g.z, cp, w, h, o)) {
+                continue; // behind the camera
             }
-            float depth = -v.z; // camera space looks along -Z (OpenGL): in front of the camera = negative z
-            if (depth < 0.5f) { // behind the camera
-                continue;
-            }
-            float cx = w * 0.5f + (v.x / depth) * projX * w * 0.5f;
-            float cy = h * 0.5f - (v.y / depth) * projY * h * 0.5f;
-            float k = projY * h * 0.5f / depth;                // pixels per block at the ball
+            float cx = o[0], cy = o[1], depth = o[2];
+            float k = o[3];                                  // pixels per block at the ball
             float rb = g.radius * 1.2f * k;
             float minPx = h * 0.06f;                         // far explosions keep a readable glow on the horizon
             float dist = depth;

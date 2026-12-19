@@ -731,35 +731,20 @@ public final class BlastFx {
         if (ev.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || PARTS.isEmpty()) {
             return;
         }
+        if (BlastGlow.shadersOn()) {
+            // Shader packs (Iris) draw / fade / hide custom world sprites in their own pipeline (the smoke was invisible, the ball
+            // landed behind the player). With a pack on, everything is drawn by renderHud() in the HUD pass instead.
+            return;
+        }
         // Vanilla fog ends at the render distance and would melt a far explosion into the sky (this was missing in 1.21.1,
         // so the ball was invisible from far away): switch it off for our sprites, like on 1.20.1
         float fogStart = RenderSystem.getShaderFogStart();
         float fogEnd = RenderSystem.getShaderFogEnd();
         RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
-        // With a shader pack (Iris) the model-view / projection matrices at this stage are not the vanilla ones, so the
-        // sprites showed up in the wrong place (a glow at the bottom of the screen instead of at the explosion).
-        // Put the real camera matrices back for our sprites (camera rotation; the sprites are camera-relative) and restore afterwards.
-        boolean sync = BlastGlow.shadersOn();
-        org.joml.Matrix4f oldProj = null;
-        com.mojang.blaze3d.vertex.VertexSorting oldSort = null;
-        if (sync) {
-            oldProj = new org.joml.Matrix4f(RenderSystem.getProjectionMatrix());
-            oldSort = RenderSystem.getVertexSorting();
-            org.joml.Matrix4f mv = new org.joml.Matrix4f().rotation(new org.joml.Quaternionf(ev.getCamera().rotation()).conjugate());
-            RenderSystem.getModelViewStack().pushMatrix();
-            RenderSystem.getModelViewStack().set(mv);
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.setProjectionMatrix(ev.getProjectionMatrix(), com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
-        }
         try {
             renderParticles(ev);
         } finally {
-            if (sync) {
-                RenderSystem.getModelViewStack().popMatrix();
-                RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(oldProj, oldSort);
-            }
             RenderSystem.setShaderFogStart(fogStart);
             RenderSystem.setShaderFogEnd(fogEnd);
         }
@@ -796,7 +781,6 @@ public final class BlastFx {
             smoke.sort((a, b) -> Double.compare(b.camDist, a.camDist));
             RenderType rt = RenderType.entityTranslucent(SMOKE);
             VertexConsumer vc = buf.getBuffer(rt);
-            boolean smokePack = BlastGlow.shadersOn();
             for (Pt p : smoke) {
                 float t = (p.age + pt) / p.life;
                 float a = p.blast
@@ -804,10 +788,6 @@ public final class BlastFx {
                         : p.alpha * smooth(t / Math.max(p.fin, 0.12f)) * (float) Math.pow(Math.max(0f, 1f - t), 1.35);
                 if (a < 0.01f) {
                     continue;
-                }
-                if (smokePack) {
-                    // shader packs fade translucent sprites with distance (their own fog): compensate so far smoke stays visible
-                    a = Math.min(1f, a * (1f + 0.9f * smooth((float) p.camDist / 120f)));
                 }
                 float size = Mth.lerp(1f - (1f - t) * (1f - t), p.size0, p.size1) * farK(p);
                 float roll = Mth.lerp(pt, p.prot, p.rot);
@@ -867,8 +847,8 @@ public final class BlastFx {
         // pass 3: additive fire, glows and the flash
         if (!addv.isEmpty()) {
             addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
-            // with a shader pack the big glow layers are drawn by BlastGlow (HUD) instead: world sprites get re-lit / dropped by the pack
-            boolean packOn = BlastGlow.shadersOn();
+            // the big ball layers are drawn by BlastGlow (screen space, anchored to the impact point) for both modes
+            boolean packOn = true; // the ball is always drawn by BlastGlow, with and without shader packs
             for (Pt p : addv) {
                 if (packOn && (p.type == T_SPHERE || p.type == T_CORE || (p.type == T_BLOOM && Math.max(p.size0, p.size1) > 1.5f))) {
                     continue;
@@ -1016,5 +996,228 @@ public final class BlastFx {
 
     private static ResourceLocation tex(String name) {
         return ResourceLocation.fromNamespaceAndPath("airwar", "textures/effect/" + name + ".png");
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Shader packs: the smoke, fire and sparks are drawn in the HUD pass (after the pack's composite), projected with the real
+    // camera. Terrain hides them through a ray cast per 6-block cell (refreshed every 5 ticks).
+    // ------------------------------------------------------------------------------------------------------------
+    private static final HashMap<Long, Boolean> HUD_VIS = new HashMap<>();
+    private static long hudVisStamp = Long.MIN_VALUE;
+
+    private static boolean hudVisible(Minecraft mc, Vec3 cp, Pt p) {
+        long stamp = mc.level.getGameTime() / 5L;
+        if (stamp != hudVisStamp) {
+            HUD_VIS.clear();
+            hudVisStamp = stamp;
+        }
+        long key = ((long) Math.floor(p.x / 6.0) * 73856093L) ^ ((long) Math.floor(p.y / 6.0) * 19349663L) ^ ((long) Math.floor(p.z / 6.0) * 83492791L);
+        Boolean v = HUD_VIS.get(key);
+        if (v == null) {
+            Vec3 to = new Vec3(p.x, p.y + 1.5, p.z);
+            v = cp.distanceToSqr(to) < 16.0 || mc.level.clip(new net.minecraft.world.level.ClipContext(cp, to, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player)).getType() != net.minecraft.world.phys.HitResult.Type.BLOCK;
+            HUD_VIS.put(key, v);
+        }
+        return v;
+    }
+
+    private static com.mojang.blaze3d.vertex.BufferBuilder hudBegin(ResourceLocation tex) {
+        RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, tex);
+        return com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
+    }
+
+    private static void hudEnd(com.mojang.blaze3d.vertex.BufferBuilder bb) {
+        if (bb == null) {
+            return;
+        }
+        com.mojang.blaze3d.vertex.MeshData md = bb.build();
+        if (md != null) {
+            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(md);
+        }
+    }
+
+    private static void hudQuad(com.mojang.blaze3d.vertex.BufferBuilder bb, float sx, float sy, float rad, float roll, float u0, float v0, float u1, float v1,
+                                float r, float g, float b, float a) {
+        float rr = (float) Math.toRadians(roll);
+        float cs = Mth.cos(rr) * rad, sn = Mth.sin(rr) * rad;
+        // corners: bottom-left, bottom-right, top-right, top-left (the order the GUI itself uses)
+        bb.addVertex(sx + (-cs - sn), sy + (-sn + cs), 0f).setUv(u0, v1).setColor(r, g, b, a);
+        bb.addVertex(sx + (cs - sn), sy + (sn + cs), 0f).setUv(u1, v1).setColor(r, g, b, a);
+        bb.addVertex(sx + (cs + sn), sy + (sn - cs), 0f).setUv(u1, v0).setColor(r, g, b, a);
+        bb.addVertex(sx + (-cs + sn), sy + (-sn - cs), 0f).setUv(u0, v0).setColor(r, g, b, a);
+    }
+
+    public static void renderHud(net.minecraft.client.gui.GuiGraphics gfx, float pt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (PARTS.isEmpty() || mc.level == null || mc.player == null) {
+            return;
+        }
+        Vec3 cp = mc.gameRenderer.getMainCamera().getPosition();
+        float w = gfx.guiWidth(), h = gfx.guiHeight();
+        double maxSq = MAX_DRAW_DIST * MAX_DRAW_DIST;
+        List<Pt> smoke = new ArrayList<>();
+        List<Pt> addv = new ArrayList<>();
+        for (Pt p : PARTS) {
+            if (p.delay > 0) {
+                continue;
+            }
+            double dx = p.x - cp.x, dy = p.y - cp.y, dz = p.z - cp.z;
+            p.camDist = dx * dx + dy * dy + dz * dz;
+            if (p.camDist > maxSq) {
+                continue;
+            }
+            if (p.type == T_SMOKE) {
+                smoke.add(p);
+            } else if (p.type != T_SPHERE && p.type != T_CORE && !(p.type == T_BLOOM && Math.max(p.size0, p.size1) > 1.5f)) {
+                addv.add(p); // the ball itself (sphere / core / big bloom) is BlastGlow
+            }
+        }
+        if (smoke.isEmpty() && addv.isEmpty()) {
+            return;
+        }
+        gfx.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.disableDepthTest();
+        float[] o = new float[4];
+
+        if (!smoke.isEmpty()) {
+            smoke.sort((a, b) -> Double.compare(b.camDist, a.camDist));
+            RenderSystem.defaultBlendFunc();
+            com.mojang.blaze3d.vertex.BufferBuilder bb = hudBegin(SMOKE);
+            for (Pt p : smoke) {
+                float t = (p.age + pt) / p.life;
+                float a = p.blast
+                        ? p.alpha * smooth(t / 0.05f) * (1f - smooth((t - 0.4f) / 0.6f))
+                        : p.alpha * smooth(t / Math.max(p.fin, 0.12f)) * (float) Math.pow(Math.max(0f, 1f - t), 1.35);
+                if (a < 0.01f) {
+                    continue;
+                }
+                float size = Mth.lerp(1f - (1f - t) * (1f - t), p.size0, p.size1) * farK(p);
+                double x = Mth.lerp((double) pt, p.px, p.x), y = Mth.lerp((double) pt, p.py, p.y), z = Mth.lerp((double) pt, p.pz, p.z);
+                if (!BlastGlow.project(x, y, z, cp, w, h, o)) {
+                    continue;
+                }
+                float rad = size * o[3];
+                if (rad < 0.6f || o[0] < -rad || o[0] > w + rad || o[1] < -rad || o[1] > h + rad || !hudVisible(mc, cp, p)) {
+                    continue;
+                }
+                a *= smooth((o[2] - size * 0.4f) / Math.max(size * 0.9f, 0.5f)); // camera inside the puff: fade it out
+                float roll = Mth.lerp(pt, p.prot, p.rot);
+                float u0 = (p.variant & 1) * 0.5f, v0 = (p.variant >> 1) * 0.5f;
+                float cr = p.r, cg = p.g, cb = p.b;
+                float lum = p.light == 0xF000F0 ? 1f : 0.7f; // no world lighting in the HUD pass: a fixed stand-in
+                if (p.blast) {
+                    float hh = p.heat * Mth.clamp(1f - t / Math.max(p.heatEnd, 0.01f), 0f, 1f);
+                    if (hh > 0.02f) {
+                        cr = Mth.lerp(hh * 0.55f, cr, 1.0f);
+                        cg = Mth.lerp(hh * 0.75f, cg, 0.66f);
+                        cb = Mth.lerp(hh * 0.9f, cb, 0.30f);
+                        lum = 1f;
+                    }
+                }
+                hudQuad(bb, o[0], o[1], rad, roll, u0, v0, u0 + 0.5f, v0 + 0.5f, cr * lum, cg * lum, cb * lum, Math.min(a, 1f));
+            }
+            hudEnd(bb);
+            // launch smoke lit orange from inside (same as the world pass)
+            bb = hudBegin(SMOKE);
+            for (Pt p : smoke) {
+                if (p.blast) {
+                    continue;
+                }
+                float t = (p.age + pt) / p.life;
+                float hh = p.heat * Mth.clamp(1f - t / Math.max(p.heatEnd, 0.01f), 0f, 1f);
+                if (hh < 0.04f) {
+                    continue;
+                }
+                float a = hh * 0.75f * smooth(t / 0.08f) * p.alpha;
+                float size = Mth.lerp(1f - (1f - t) * (1f - t), p.size0, p.size1) * 0.92f * farK(p);
+                double x = Mth.lerp((double) pt, p.px, p.x), y = Mth.lerp((double) pt, p.py, p.y), z = Mth.lerp((double) pt, p.pz, p.z);
+                if (!BlastGlow.project(x, y, z, cp, w, h, o)) {
+                    continue;
+                }
+                float rad = size * o[3];
+                if (rad < 0.6f || o[0] < -rad || o[0] > w + rad || o[1] < -rad || o[1] > h + rad || !hudVisible(mc, cp, p)) {
+                    continue;
+                }
+                a *= smooth((o[2] - size * 0.4f) / Math.max(size * 0.9f, 0.5f));
+                float u0 = (p.variant & 1) * 0.5f, v0 = (p.variant >> 1) * 0.5f;
+                hudQuad(bb, o[0], o[1], rad, Mth.lerp(pt, p.prot, p.rot), u0, v0, u0 + 0.5f, v0 + 0.5f, 1.0f, 0.36f + 0.16f * hh, 0.08f, Math.min(a, 1f));
+            }
+            hudEnd(bb);
+        }
+
+        if (!addv.isEmpty()) {
+            addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
+            RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+            ResourceLocation cur = null;
+            com.mojang.blaze3d.vertex.BufferBuilder bb = null;
+            for (Pt p : addv) {
+                float t = (p.age + pt) / p.life;
+                float size = Mth.lerp((float) Math.sqrt(Math.max(0f, t)), p.size0, p.size1) * farK(p);
+                float roll = Mth.lerp(pt, p.prot, p.rot);
+                double x = Mth.lerp((double) pt, p.px, p.x), y = Mth.lerp((double) pt, p.py, p.y), z = Mth.lerp((double) pt, p.pz, p.z);
+                float r, g, b, a;
+                ResourceLocation tex;
+                switch (p.type) {
+                    case T_FIRE -> {
+                        float[] c = fireRamp(t);
+                        r = c[0]; g = c[1]; b = c[2];
+                        a = p.alpha * smooth(t / 0.05f) * (float) Math.pow(Math.max(0f, 1f - t), 0.8);
+                        tex = FIRE[p.variant & 3];
+                    }
+                    case T_GLOW -> {
+                        r = p.r; g = p.g; b = p.b;
+                        a = p.alpha * smooth(t / Math.max(p.fin, 0.001f)) * (float) Math.pow(Math.max(0f, 1f - t), p.fade);
+                        tex = GLOW;
+                    }
+                    case T_BLOOM -> {
+                        r = p.r; g = p.g; b = p.b;
+                        a = p.alpha * smooth(t / Math.max(p.fin, 0.001f)) * (float) Math.pow(Math.max(0f, 1f - t), p.fade);
+                        tex = GLOW_ADD;
+                    }
+                    case T_EMBER -> {
+                        float[] c = fireRamp(t);
+                        r = c[0]; g = c[1]; b = c[2];
+                        a = p.alpha * smooth(t / 0.05f) * (float) Math.pow(Math.max(0f, 1f - t), 0.8);
+                        tex = FIRE_ADD[p.variant & 3];
+                    }
+                    case T_ORANGE -> {
+                        r = p.r; g = p.g; b = p.b;
+                        a = p.alpha * smooth(t / Math.max(p.fin, 0.001f)) * (float) Math.pow(Math.max(0f, 1f - t), p.fade);
+                        tex = ORANGE;
+                    }
+                    default -> {
+                        r = p.r; g = p.g; b = p.b;
+                        a = p.alpha * smooth(t / Math.max(p.fin, 0.001f)) * (float) Math.pow(Math.max(0f, 1f - t), p.fade);
+                        tex = FLASH;
+                    }
+                }
+                if (p.type == T_GLOW || p.type == T_ORANGE || p.type == T_FLASH) {
+                    g *= 0.88f;
+                    b *= 0.68f;
+                }
+                if (a < 0.01f || !BlastGlow.project(x, y, z, cp, w, h, o)) {
+                    continue;
+                }
+                float rad = size * o[3];
+                if (rad < 0.5f || o[0] < -rad || o[0] > w + rad || o[1] < -rad || o[1] > h + rad || !hudVisible(mc, cp, p)) {
+                    continue;
+                }
+                a *= smooth((o[2] - size * 0.4f) / Math.max(size * 0.9f, 0.5f));
+                if (tex != cur) {
+                    hudEnd(bb);
+                    bb = hudBegin(tex);
+                    cur = tex;
+                }
+                hudQuad(bb, o[0], o[1], rad, roll, 0f, 0f, 1f, 1f, r, g, b, Math.min(a, 1f));
+            }
+            hudEnd(bb);
+        }
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.enableDepthTest();
     }
 }

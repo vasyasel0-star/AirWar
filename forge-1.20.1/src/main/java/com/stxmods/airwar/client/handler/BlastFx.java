@@ -855,8 +855,8 @@ public final class BlastFx {
         // pass 3: additive fire, glows, ground glow, ring (grouped by texture)
         if (!addv.isEmpty()) {
             addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
-            // with a shader pack the big glow layers are drawn by BlastGlow (HUD) instead: world sprites get re-lit / dropped by the pack
-            boolean packOn = BlastGlow.shadersOn();
+            // the big ball layers are drawn by BlastGlow (screen space, anchored to the impact point) for both modes
+            boolean packOn = true; // the ball is always drawn by BlastGlow, with and without shader packs
             for (Pt p : addv) {
                 if (packOn && (p.type == T_SPHERE || p.type == T_CORE || (p.type == T_BLOOM && Math.max(p.size0, p.size1) > 1.5f))) {
                     continue;
