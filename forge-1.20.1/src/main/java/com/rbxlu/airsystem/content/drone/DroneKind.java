@@ -154,17 +154,17 @@ public enum DroneKind {
         if (this == STRIZH) {
             return FPV_10.getMunitions();
         }
-        return (switch (this.ordinal()) {
-            case 13 -> 6;
-            case 12, 22, 23 -> 4;
-            case 30 -> 2;
-            case 39 -> 3;
+        return (switch (this) {
+            case S_70 -> 6;
+            case ORION, SHAHED_129, BAYRAKTAR_TB2 -> 4;
+            case VAMPIRE -> 2;
+            case BABA_YAGA -> 3;
             default -> 0;
         }) * 2;
     }
 
     public boolean canRecover() {
-        return this.role.canRecover() || this == BOBER || this == UJ_22;
+        return this.role.canRecover() || this == BOBER || this == UJ_22 || this == LIUTYI;
     }
 
     public Launch getLaunch() {
@@ -178,9 +178,9 @@ public enum DroneKind {
         if (droneKind.isMultirotor()) {
             return Launch.VERTICAL;
         }
-        return switch (droneKind.ordinal()) {
-            case 0, 1, 2, 31, 32, 33, 34 -> Launch.ROCKET;
-            case 12, 13, 17, 18, 22, 23, 24 -> Launch.RUNWAY;
+        return switch (droneKind) {
+            case SHAHED_131, SHAHED_136, SHAHED_238, GERAN_2, GERAN_3, GARPIYA_A1, GERBERA -> Launch.ROCKET;
+            case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2, BOBER -> Launch.RUNWAY;
             default -> Launch.CATAPULT;
         };
     }
@@ -199,8 +199,8 @@ public enum DroneKind {
         if (droneKind.isMultirotor()) {
             return Recovery.VERTICAL;
         }
-        return switch (droneKind.ordinal()) {
-            case 12, 13, 18, 22, 23, 24 -> Recovery.RUNWAY;
+        return switch (droneKind) {
+            case ORION, S_70, LIUTYI, SHAHED_129, BAYRAKTAR_TB2, BOBER, UJ_22 -> Recovery.RUNWAY;
             default -> Recovery.PARACHUTE;
         };
     }
@@ -220,8 +220,8 @@ public enum DroneKind {
         if (droneKind == STRIZH) {
             return FPV_10.isMultirotor();
         }
-        return switch (droneKind.ordinal()) {
-            case 16, 27, 28, 29, 30 -> true;
+        return switch (droneKind) {
+            case FPV_7, FPV_10, FPV_SCOUT, VAMPIRE -> true;
             default -> false;
         };
     }

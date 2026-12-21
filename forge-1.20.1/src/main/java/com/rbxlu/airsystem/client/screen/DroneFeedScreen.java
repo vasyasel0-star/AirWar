@@ -364,20 +364,15 @@ extends Screen {
         String string = Component.translatable((String)"screen.airwar.feed.unit.metre").getString();
         String string2 = Component.translatable((String)"screen.airwar.feed.unit.speed").getString();
         int n4 = bl ? Mth.clamp((int)(ClientTelemetry.fuel() * 100 / AirSystemConfig.droneFlightTicks()), (int)0, (int)100) : 0;
-        if (com.stxmods.airwar.client.PilotPrefs.level() >= 1) {
+         boolean details = com.stxmods.airwar.client.PilotHud.details(clientDrone);
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.state", Component.translatable((String)("state.airwar." + clientDrone.state().name().toLowerCase())).getString());
-         }
-        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(new Object[]{vec3.y, string}));
-        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
-        if (com.stxmods.airwar.client.PilotPrefs.level() >= 2) {
+        if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(new Object[]{vec3.y, string}));
+        if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(new Object[]{vec3.x, vec3.y, vec3.z}));
-         }
-        if (com.stxmods.airwar.client.PilotPrefs.level() >= 1) {
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
-         }
-        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");
-        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
-        if (bl && (clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA)) {
+        if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");
+        if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
+        if (details && bl && (clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA)) {
             this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
         }
         if (clientDrone.state().isRecovering()) {
@@ -499,16 +494,6 @@ extends Screen {
 
    public void pilotCommand(int command) {
       this.command(command);
-   }
-
-   public void pilotArcade() {
-      this.angleMode = FlightMode.next();
-   }
-
-   /** Stops the sticks before another screen covers the feed. */
-   public void pilotPause() {
-      ModNetwork.sendToServer(new DroneInputPayload(this.netId, 0));
-      this.lastInputMask = -1;
    }
 
    @Override

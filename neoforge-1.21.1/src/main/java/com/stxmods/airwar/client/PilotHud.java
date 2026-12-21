@@ -11,12 +11,14 @@ import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.stxmods.airwar.chuika.ChuikaClient;
 import com.stxmods.airwar.chuika.JamClient;
 import com.stxmods.airwar.content.drone.QuadSpec;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /** Beginner-friendly flight helpers: cursor capture, strike controls, hints, tutorial. */
 public final class PilotHud {
@@ -34,8 +36,18 @@ public final class PilotHud {
       return ChuikaClient.isChuika(screen) || JamClient.locked();
    }
 
+   /** Drones that drop or fire something in manual flight; kamikazes only dive on a route, from the feed button. */
    private static boolean armed(ClientDroneStore.ClientDrone d) {
-      return d.kind().hasWarhead() || d.kind().getRole() == DroneKind.Role.STRIKE || d.kind() == DroneKind.BABA_YAGA;
+      return d.kind().getRole() == DroneKind.Role.STRIKE || d.kind() == DroneKind.BABA_YAGA;
+   }
+
+   private static boolean hornet(ClientDroneStore.ClientDrone d) {
+      return d.kind().name().equals("QUEEN_HORNET");
+   }
+
+   /** Telemetry, control hints and the tutorial show only while the cursor is free (always for planes). */
+   public static boolean details(ClientDroneStore.ClientDrone d) {
+      return !FlightMode.cursorHidden || QuadSpec.of(d.kind()) == null;
    }
 
    private static String key(int bind) {
@@ -65,9 +77,6 @@ public final class PilotHud {
          FlightMode.grab(true);
       }
       capturedTicks = FlightMode.cursorHidden ? capturedTicks + 1 : 0;
-      if (quad && PilotPrefs.level() == PilotPrefs.NOVICE && FlightMode.mode != 2) {
-         screen.pilotArcade();
-      }
       if (!PilotPrefs.tutorialDone() && ++tutorialTicks >= 400) {
          PilotPrefs.setTutorialDone(true);
          tutorialTicks = 0;
@@ -93,23 +102,11 @@ public final class PilotHud {
    }
 
    public static boolean keyPressed(DroneFeedScreen screen, ClientDroneStore.ClientDrone d, int code, int scan) {
-      if (off(screen)) {
-         return false;
-      }
-      if (HubKey.KEY.matches(code, scan)) {
-         screen.pilotPause();
-         Minecraft.getInstance().setScreen(new AirWarHub(screen));
-         return true;
-      }
-      if (d == null) {
+      if (off(screen) || d == null) {
          return false;
       }
       if (code == KeyBinds.get(KeyBinds.STRIKE) && armed(d)) {
          fire(screen, d.kind() == DroneKind.BABA_YAGA ? 8 : 1);
-         return true;
-      }
-      if (code == KeyBinds.get(KeyBinds.MODE) && QuadSpec.of(d.kind()) != null && PilotPrefs.level() == PilotPrefs.NOVICE) {
-         toast("airwar.pilot.acro_locked");
          return true;
       }
       return false;
@@ -117,7 +114,7 @@ public final class PilotHud {
 
    public static void click(DroneFeedScreen screen, ClientDroneStore.ClientDrone d) {
       // Queen Hornet fires on the left button in HornetClient already.
-      if (d != null && !off(screen) && d.manual() && armed(d) && capturedTicks > 10 && !d.kind().name().equals("QUEEN_HORNET")) {
+      if (d != null && !off(screen) && d.manual() && armed(d) && capturedTicks > 10 && !hornet(d)) {
          fire(screen, 1);
       }
    }
@@ -155,19 +152,14 @@ public final class PilotHud {
          return;
       }
       if (System.currentTimeMillis() < toastUntil) {
-         box(g, font, Component.translatable(toastKey, HubKey.name()), width, height / 2 - 40, 1.0F, 0xFFFFD040, 0);
+         box(g, font, Component.translatable(toastKey), width, height / 2 - 40, 1.0F, 0xFFFFD040, 0);
       }
       if (!d.manual()) {
          return;
       }
       boolean quad = QuadSpec.of(d.kind()) != null;
-      int level = PilotPrefs.level();
-      if (quad) {
-         boolean pulse = System.currentTimeMillis() / 500L % 2L == 0L;
-         box(g, font, Component.translatable(FlightMode.cursorHidden ? "airwar.pilot.alt_free" : "airwar.pilot.alt_hide", key(KeyBinds.CURSOR)),
-            width, height - 64, 1.5F, 0xFFFFFF40, pulse ? 0xFFFFFF40 : 0xFFFF8000);
-      }
-      if (level == PilotPrefs.NOVICE || level == PilotPrefs.NORMAL && manualTicks < 200) {
+      boolean details = details(d);
+      if (details) {
          Component c;
          if (!quad) {
             c = Component.translatable("airwar.pilot.plane", key(0), key(2), key(1), key(3), key(4), key(5));
@@ -176,23 +168,28 @@ public final class PilotHud {
          } else {
             c = Component.translatable("airwar.pilot.acro", key(1), key(3), key(4), key(5), key(0), key(2));
          }
-         box(g, font, c, width, height - 40, 1.0F, 0xFFFFFFFF, 0);
+         box(g, font, c, width, height - 52, 1.0F, 0xFFFFFFFF, 0);
       }
-      if (FlightMode.cursorHidden || !quad) {
-         Component legend = Component.translatable("airwar.pilot.legend", HubKey.name());
-         if (armed(d)) {
-            String strike = d.kind() == DroneKind.BABA_YAGA ? "airwar.pilot.legend_cargo" : quad ? "airwar.pilot.legend_strike" : "airwar.pilot.legend_key";
-            legend = Component.translatable(strike, key(KeyBinds.STRIKE)).append("   ").append(legend);
-         }
-         box(g, font, legend, width, height - 20, 0.85F, 0xFFC0C0C0, 0);
+      MutableComponent legend = Component.empty();
+      if (armed(d)) {
+         String strike = d.kind() == DroneKind.BABA_YAGA ? "airwar.pilot.legend_cargo"
+            : hornet(d) ? "airwar.pilot.legend_hornet" : quad ? "airwar.pilot.legend_strike" : "airwar.pilot.legend_key";
+         legend.append(Component.translatable(strike, key(KeyBinds.STRIKE))).append("   ");
       }
-      if (level != PilotPrefs.PRO && !PilotPrefs.tutorialDone()) {
+      if (quad) {
+         legend.append(Component.translatable("airwar.pilot.cursor", key(KeyBinds.CURSOR)).withStyle(ChatFormatting.BOLD))
+            .append(Component.translatable(FlightMode.cursorHidden ? "airwar.pilot.cursor_off" : "airwar.pilot.cursor_on"))
+            .append("   ");
+      }
+      legend.append(Component.translatable("airwar.pilot.legend"));
+      box(g, font, legend, width, height - 20, 0.85F, 0xFFC0C0C0, 0);
+      if (details && !PilotPrefs.tutorialDone()) {
          int step = Math.min(3, tutorialTicks / 100);
          Component c = switch (step) {
             case 0 -> Component.translatable("airwar.pilot.tut1", key(4), key(5));
             case 1 -> Component.translatable(quad ? "airwar.pilot.tut2" : "airwar.pilot.tut2_plane", key(0), key(1), key(2), key(3));
             case 2 -> Component.translatable(quad ? "airwar.pilot.tut3" : "airwar.pilot.tut3_plane", key(KeyBinds.STRIKE));
-            default -> Component.translatable("airwar.pilot.tut4", key(KeyBinds.CURSOR), HubKey.name());
+            default -> Component.translatable("airwar.pilot.tut4", key(KeyBinds.CURSOR));
          };
          box(g, font, c, width, height / 2 + 36, 1.2F, 0xFF80FF80, 0);
       }

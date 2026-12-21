@@ -76,21 +76,17 @@ public final class AirWarHub extends Screen {
       int y = 62;
       if (tab == 0) {
          FreeLook.loadConfig();
-         this.button(x, y, 220, Component.translatable("airwar.hub.level." + PilotPrefs.level()), p -> {
-            PilotPrefs.setLevel((PilotPrefs.level() + 1) % 3);
-            this.rebuildWidgets();
-         });
-         this.slider(y + 36, "airwar.hub.sens", 5, 500, AirSystemClientConfig.raw(0), v -> AirSystemClientConfig.setRaw(0, v));
-         this.button(x, y + 60, 220, Component.translatable(FreeLook.invertPitch ? "airwar.tune.invert.on" : "airwar.tune.invert.off"), p -> {
+         this.slider(y, "airwar.hub.sens", 5, 500, AirSystemClientConfig.raw(0), v -> AirSystemClientConfig.setRaw(0, v));
+         this.button(x, y + 24, 220, Component.translatable(FreeLook.invertPitch ? "airwar.tune.invert.on" : "airwar.tune.invert.off"), p -> {
             FreeLook.invertPitch = !FreeLook.invertPitch;
             FreeLook.saveConfig();
             this.rebuildWidgets();
          });
-         this.slider(y + 84, "airwar.hub.tilt", 0, 60, (int)Math.round(FreeLook.cameraTilt), v -> {
+         this.slider(y + 48, "airwar.hub.tilt", 0, 60, (int)Math.round(FreeLook.cameraTilt), v -> {
             FreeLook.cameraTilt = v;
             FreeLook.saveConfig();
          });
-         this.button(x, y + 108, 220, Component.translatable("airwar.hub.keys"), p -> this.minecraft.setScreen(new KeyBindScreen(this)));
+         this.button(x, y + 72, 220, Component.translatable("airwar.hub.keys"), p -> this.minecraft.setScreen(new KeyBindScreen(this)));
       } else if (tab == 1) {
          this.button(x, y, 220, Component.translatable("airwar.hub.pad"), p -> this.minecraft.setScreen(new PadScreen(this, null)));
          this.button(x, y + 24, 220, Component.translatable("airwar.tune.title"), p -> this.minecraft.setScreen(new PadTuneScreen(this)));
@@ -123,9 +119,7 @@ public final class AirWarHub extends Screen {
       this.renderBackground(g);
       super.render(g, mx, my, pt);
       g.drawCenteredString(this.font, this.title, this.width / 2, 14, -1);
-      if (tab == 0) {
-         g.drawCenteredString(this.font, Component.translatable("airwar.hub.level_hint." + PilotPrefs.level()), this.width / 2, 85, 0xFFAAAAAA);
-      } else if (tab == 1) {
+      if (tab == 1) {
          g.drawCenteredString(this.font, PadNames.status(), this.width / 2, 116, -1);
       }
    }

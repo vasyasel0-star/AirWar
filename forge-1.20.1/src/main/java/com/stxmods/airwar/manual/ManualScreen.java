@@ -95,7 +95,7 @@ public final class ManualScreen extends Screen {
          + this.t("Вверх: ", "Up: ") + this.k(4) + "\n" + this.t("Вниз: ", "Down: ") + this.k(5) + "\n"
          + this.t("Крен / рыскание: ", "Roll / yaw: ") + this.k(6) + " / " + this.k(7) + "\n"
          + this.t("Режим полёта: ", "Flight mode: ") + this.k(8) + "\n" + this.t("Группа: ", "Group: ") + this.k(9) + "\n"
-         + this.t("Удар: ", "Strike: ") + this.k(10), null));
+         + this.t("Удар: ", "Strike: ") + this.k(10) + "\n" + this.t("Курсор вкл/выкл: ", "Cursor on/off: ") + this.k(11), null));
       all.add(new Block(4, "", null));
       all.add(new Block(5, this.t("РЕЖИМЫ ПОЛЁТА", "FLIGHT MODES"), null));
       all.add(new Block(2, this.t(
@@ -105,6 +105,11 @@ public final class ManualScreen extends Screen {
          "ACRO — ручной режим: крены, петли, резкие развороты. Требует опыта. Чувствительность мыши и помощь при повороте настраиваются в конфиге.",
          "ACRO — manual mode: rolls, loops, sharp turns. Takes practice. Mouse sensitivity and turn assist are set in the config."), null));
       all.add(new Block(2, this.t("Геймпад: открой экран «Геймпад: статус и кнопки».", "Gamepad: open the gamepad status and buttons screen."), null));
+      all.add(new Block(4, "", null));
+      all.add(new Block(5, this.t("ПОСАДКА НА ШАССИ", "WHEEL LANDING"), null));
+      all.add(new Block(2, this.t(
+         "БПЛА с колёсами (Bayraktar TB2, Иноходец, С-70 «Охотник», Шахед-129, UJ-22 Airborne, Лютый, Бобер) можно посадить прямо на землю в ручном режиме. Условия: газ на минимуме (не больше 50 %), зажата клавиша " + this.k(5) + ", снижение пологое, без пикирования, и под колёсами твёрдый блок.",
+         "Wheeled UAVs (Bayraktar TB2, Orion, S-70 Okhotnik, Shahed-129, UJ-22 Airborne, Liutyi, Bober) can land right on the ground in manual flight. Conditions: throttle at minimum (50 % or less), " + this.k(5) + " held, a shallow descent with no dive, and a solid block under the wheels."), null));
       all.add(new Block(4, "", null));
 
       all.add(new Block(0, this.t("ЧУЙКА", "CHUIKA"), null));
