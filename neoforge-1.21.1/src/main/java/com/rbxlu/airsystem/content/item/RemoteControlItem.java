@@ -56,9 +56,7 @@ public class RemoteControlItem extends Item {
             return InteractionResult.SUCCESS;
          } else {
             ItemStack var7 = var1.getItemInHand();
-            if (var1.getPlayer() != null && var1.getPlayer().isShiftKeyDown()) {
-               return toggleInGroup(var7, var3, var4, var1.getPlayer(), var2);
-            } else {
+            {
                SelectDrone.onLink(var7, var3);
                var7.set((DataComponentType)ModDataComponents.LINKED_DRONE.get(), var3);
                SelectDrone.noop(var7, (DataComponentType)ModDataComponents.GROUP_PADS.get());
@@ -85,32 +83,6 @@ public class RemoteControlItem extends Item {
       }
    }
 
-   private static InteractionResult toggleInGroup(ItemStack var0, BlockPos var1, DroneBlockEntity var2, Player var3, Level var4) {
-      ArrayList var5 = new ArrayList((Collection)var0.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
-      boolean var6 = var5.remove(var1);
-      if (!var6) {
-         var5.add(var1.immutable());
-      }
-
-      if (var5.isEmpty()) {
-         var0.remove((DataComponentType)ModDataComponents.GROUP_PADS.get());
-      } else {
-         var0.set((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.copyOf(var5));
-         var0.remove((DataComponentType)ModDataComponents.LINKED_DRONE.get());
-      }
-
-      var0.remove((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-      var0.set((DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), true);
-      var4.playSound(null, var1, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0F, var6 ? 0.9F : 1.4F);
-      var3.displayClientMessage(
-         Component.translatable(
-            var6 ? "message.airwar.group.removed" : "message.airwar.group.added",
-            new Object[]{Component.translatable(var2.getKind().getTranslationKey()), var5.size()}
-         ),
-         true
-      );
-      return InteractionResult.CONSUME;
-   }
 
    public InteractionResultHolder<ItemStack> use(Level var1, Player var2, InteractionHand var3) {
       ItemStack var4 = var2.getItemInHand(var3);
@@ -126,11 +98,7 @@ public class RemoteControlItem extends Item {
       UUID var6 = (UUID)var1.get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
       List var7 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
       List var8 = (List)var1.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
-      if (!var8.isEmpty()) {
-         var3.add(Component.translatable("tooltip.airwar.remote.group_airborne", new Object[]{var8.size()}).withStyle(ChatFormatting.AQUA));
-      } else if (!var7.isEmpty()) {
-         var3.add(Component.translatable("tooltip.airwar.remote.group", new Object[]{var7.size()}).withStyle(ChatFormatting.GREEN));
-      } else if (var6 != null) {
+      if (var6 != null) {
          var3.add(Component.translatable("tooltip.airwar.remote.in_flight").withStyle(ChatFormatting.AQUA));
       } else if (var5 != null) {
          var3.add(

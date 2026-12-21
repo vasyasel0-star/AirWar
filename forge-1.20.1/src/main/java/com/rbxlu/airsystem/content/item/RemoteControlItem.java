@@ -83,9 +83,6 @@ extends Item {
             return InteractionResult.SUCCESS;
         }
         ItemStack heldStack = useOnContext.getItemInHand();
-        if (useOnContext.getPlayer() != null && useOnContext.getPlayer().isShiftKeyDown()) {
-            return RemoteControlItem.toggleInGroup(heldStack, blockPos, droneBlockEntity, useOnContext.getPlayer(), level);
-        }
         SelectDrone.onLink(heldStack, blockPos);
         ModDataComponents.set(heldStack, ModDataComponents.LINKED_DRONE, blockPos);
         SelectDrone.noop(heldStack, ModDataComponents.GROUP_PADS);
@@ -102,24 +99,6 @@ extends Item {
         return InteractionResult.CONSUME;
     }
 
-    private static InteractionResult toggleInGroup(ItemStack itemStack, BlockPos blockPos, DroneBlockEntity droneBlockEntity, Player player, Level level) {
-        ArrayList<BlockPos> arrayList = new ArrayList<BlockPos>((Collection)com.rbxlu.airsystem.registry.ModDataComponents.getOrDefault(itemStack, (DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of()));
-        boolean bl = arrayList.remove(blockPos);
-        if (!bl) {
-            arrayList.add(blockPos.immutable());
-        }
-        if (arrayList.isEmpty()) {
-            com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.GROUP_PADS.get());
-        } else {
-            com.rbxlu.airsystem.registry.ModDataComponents.set(itemStack, (DataComponentType)ModDataComponents.GROUP_PADS.get(), (Object)List.copyOf(arrayList));
-            com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.LINKED_DRONE.get());
-        }
-        com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
-        com.rbxlu.airsystem.registry.ModDataComponents.set(itemStack, (DataComponentType)ModDataComponents.REQUIRE_TARGET.get(), (Object)true);
-        level.playSound(null, blockPos, (SoundEvent)ModSounds.REMOTE_BEEP.get(), SoundSource.PLAYERS, 1.0f, bl ? 0.9f : 1.4f);
-        player.displayClientMessage((Component)Component.translatable((String)(bl ? "message.airwar.group.removed" : "message.airwar.group.added"), (Object[])new Object[]{Component.translatable((String)droneBlockEntity.getKind().getTranslationKey()), arrayList.size()}), true);
-        return InteractionResult.CONSUME;
-    }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
@@ -134,11 +113,7 @@ extends Item {
         UUID uUID = (UUID)com.rbxlu.airsystem.registry.ModDataComponents.get(itemStack, (DataComponentType)ModDataComponents.LINKED_FLIGHT.get());
         List list2 = (List)com.rbxlu.airsystem.registry.ModDataComponents.getOrDefault(itemStack, (DataComponentType)ModDataComponents.GROUP_PADS.get(), List.of());
         List list3 = (List)com.rbxlu.airsystem.registry.ModDataComponents.getOrDefault(itemStack, (DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of());
-        if (!list3.isEmpty()) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.group_airborne", (Object[])new Object[]{list3.size()}).withStyle(ChatFormatting.AQUA));
-        } else if (!list2.isEmpty()) {
-            list.add((Component)Component.translatable((String)"tooltip.airwar.remote.group", (Object[])new Object[]{list2.size()}).withStyle(ChatFormatting.GREEN));
-        } else if (uUID != null) {
+        if (uUID != null) {
             list.add((Component)Component.translatable((String)"tooltip.airwar.remote.in_flight").withStyle(ChatFormatting.AQUA));
         } else if (blockPos != null) {
             list.add((Component)Component.translatable((String)"tooltip.airwar.remote.linked_at", (Object[])new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ()}).withStyle(ChatFormatting.GREEN));

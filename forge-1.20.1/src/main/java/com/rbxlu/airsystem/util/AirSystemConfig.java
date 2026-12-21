@@ -26,7 +26,7 @@ public final class AirSystemConfig {
     private static final ForgeConfigSpec.DoubleValue ENGINE_FAILURE_CHANCE = BUILDER.comment("Chance a hit knocks the engine out").defineInRange("drone.engineFailureChance", 0.2, 0.0, 1.0);
     private static final ForgeConfigSpec.DoubleValue CONTROL_RANGE = BUILDER.comment("Remote control link range, in blocks").defineInRange("drone.controlRange", 4000.0, 64.0, 100000.0);
     private static final ForgeConfigSpec.IntValue CHUNK_LOAD_RADIUS = BUILDER.comment("Radius of force-loaded chunks around a drone, in chunks").defineInRange("drone.chunkLoadRadius", 1, 1, 8);
-    private static final ForgeConfigSpec.DoubleValue SYNC_RANGE = BUILDER.comment("Distance at which a player is sent nearby drones, in blocks").defineInRange("drone.syncRange", 192.0, 64.0, 2048.0);
+    private static final ForgeConfigSpec.DoubleValue SYNC_RANGE = BUILDER.comment("Distance at which a player is sent nearby drones, in blocks").defineInRange("drone.syncRange", 160.0, 64.0, 2048.0);
     private static final ForgeConfigSpec.IntValue MAX_FLIGHTS = BUILDER.comment("Maximum drones airborne at once per dimension").defineInRange("drone.maxFlights", 32, 1, 512);
     private static final ForgeConfigSpec.DoubleValue SHAKE_RADIUS = BUILDER.comment("Radius within which players feel the screen shake").defineInRange("impact.shakeRadius", 90.0, 8.0, 512.0);
     private static final ForgeConfigSpec.DoubleValue DISTANT_SOUND_RADIUS = BUILDER.comment("Radius within which a distant detonation is heard").defineInRange("impact.distantSoundRadius", 320.0, 32.0, 2048.0);

@@ -68,7 +68,7 @@ public record DroneSyncPayload(List<DroneSyncPayload.Snapshot> drones, List<Dron
       boolean engineDead,
       boolean manual,
       float throttle,
-      boolean chute
+      boolean chute, boolean half
    ) {
       public static final StreamCodec<ByteBuf, DroneSyncPayload.Snapshot> STREAM_CODEC = StreamCodec.of(
          (var0, var1) -> {
@@ -81,7 +81,7 @@ public record DroneSyncPayload(List<DroneSyncPayload.Snapshot> drones, List<Dron
             var0.writeFloat(var1.pitch());
             var0.writeFloat(var1.roll());
             var0.writeByte(var1.state().ordinal());
-            int var2 = (var1.engineDead() ? 1 : 0) | (var1.manual() ? 2 : 0) | (var1.chute() ? 4 : 0);
+            int var2 = (var1.engineDead() ? 1 : 0) | (var1.manual() ? 2 : 0) | (var1.chute() ? 4 : 0) | (var1.half() ? 8 : 0);
             var0.writeByte(var2);
             var0.writeFloat(var1.throttle());
          },
@@ -98,12 +98,16 @@ public record DroneSyncPayload(List<DroneSyncPayload.Snapshot> drones, List<Dron
             byte var13 = var0.readByte();
             float var14 = var0.readFloat();
             return new DroneSyncPayload.Snapshot(
-               var1, var2, var3, var5, var7, var9, var10, var11, var12, (var13 & 1) != 0, (var13 & 2) != 0, var14, (var13 & 4) != 0
+               var1, var2, var3, var5, var7, var9, var10, var11, var12, (var13 & 1) != 0, (var13 & 2) != 0, var14, (var13 & 4) != 0, (var13 & 8) != 0
             );
          }
       );
 
-      public static DroneSyncPayload.Snapshot of(DroneFlight var0) {
+      public Snapshot asHalf() {
+            return new Snapshot(netId, kind, x, y, z, yaw, pitch, roll, state, engineDead, manual, throttle, chute, true);
+        }
+
+        public static DroneSyncPayload.Snapshot of(DroneFlight var0) {
          return new DroneSyncPayload.Snapshot(
             var0.netId(),
             var0.kind(),
@@ -117,7 +121,7 @@ public record DroneSyncPayload(List<DroneSyncPayload.Snapshot> drones, List<Dron
             var0.engineDead(),
             var0.manual(),
             var0.throttle(),
-            var0.chute()
+            var0.chute(), false
          );
       }
    }

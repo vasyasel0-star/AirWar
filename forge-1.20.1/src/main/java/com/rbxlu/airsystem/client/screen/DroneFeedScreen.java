@@ -80,8 +80,6 @@ extends Screen {
     private Button manualButton;
     private Button lookButton;
     private Button landButton;
-    @Nullable
-    private Button groupButton;
     private int lastInputMask = -1;
     private boolean freeLook;
     @Nullable
@@ -135,12 +133,6 @@ extends Screen {
             button.setMessage(this.lookLabel());
         }).bounds(n + 84, 32, 70, 20).build();
         this.addRenderableWidget(this.lookButton);
-        if (this.groupSize() >= 30000) {
-            this.addRenderableWidget(Button.builder((Component)Component.literal((String)"<"), button -> this.command(6)).bounds(n - 100, 32, 20, 20).build());
-            this.addRenderableWidget(Button.builder((Component)Component.literal((String)">"), button -> this.command(5)).bounds(n + 80, 32, 20, 20).build());
-            this.groupButton = Button.builder((Component)this.groupLabel(), button -> this.command(7)).bounds(n - 76, 32, 152, 20).build();
-            this.addRenderableWidget(this.groupButton);
-        }
         this.destructButton = Button.builder((Component)Component.translatable((String)"screen.airwar.feed.self_destruct"), button -> {
             long l = System.currentTimeMillis();
             if (this.destructArmed != 0L && l - this.destructArmed < 3000L) {
@@ -156,21 +148,7 @@ extends Screen {
         FeedUi.arrange(this, this.font, this.width);
     }
 
-    private Component groupLabel() {
-        return Component.translatable((String)(ClientTelemetry.isFor(this.netId) && ClientTelemetry.followers() > 0 ? "screen.airwar.feed.release_group" : "screen.airwar.feed.lead_group"));
-    }
 
-    private int groupSize() {
-        if (this.minecraft == null || this.minecraft.player == null) {
-            return 0;
-        }
-        for (InteractionHand interactionHand : InteractionHand.values()) {
-            ItemStack itemStack = this.minecraft.player.getItemInHand(interactionHand);
-            if (!(itemStack.getItem() instanceof RemoteControlItem)) continue;
-            return ((List)com.rbxlu.airsystem.registry.ModDataComponents.getOrDefault(itemStack, (DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of())).size();
-        }
-        return 0;
-    }
 
     private Component manualLabel() {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
@@ -219,9 +197,6 @@ extends Screen {
         if (this.manualButton != null) {
             this.manualButton.setMessage(this.manualLabel());
             boolean bl = this.manualButton.active = !clientDrone.state().isRecovering();
-        }
-        if (this.groupButton != null) {
-            this.groupButton.setMessage(this.groupLabel());
         }
         if (this.landButton != null) {
             boolean bl = this.landButton.active = !clientDrone.state().isRecovering() && !clientDrone.engineDead();
@@ -400,8 +375,6 @@ extends Screen {
         this.line(guiGraphics, n, n2 + n3 * 6, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
         if (bl && (clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA)) {
             this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
-        } else if (bl && ClientTelemetry.followers() > 0) {
-            this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
         }
         if (clientDrone.state().isRecovering()) {
             guiGraphics.drawString(this.font, (Component)Component.translatable((String)CargoStore.feedKey("screen.airwar.feed.returning", clientDrone)).withStyle(ChatFormatting.BOLD), n, n2 + n3 * 8, Theme.map(-1184275), true);
@@ -471,10 +444,6 @@ extends Screen {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (n == KeyBinds.get(KeyBinds.MODE) && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
             this.angleMode = FlightMode.next();
-            return true;
-        }
-        if (n == KeyBinds.get(KeyBinds.GROUP) && this.groupButton != null) {
-            this.command(7);
             return true;
         }
         if (n == KeyBinds.get(KeyBinds.STRIKE) && clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {

@@ -57,6 +57,16 @@ public class DroneFlightManager extends SavedData {
       return (DroneFlightManager)var0.getDataStorage().computeIfAbsent(factory(), "airwar_flights");
    }
 
+    public int countOf(UUID player) {
+        int count = 0;
+        for (DroneFlight flight : this.flights.values()) {
+            if (player.equals(flight.operator())) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
    public Collection<DroneFlight> flights() {
       return this.flights.values();
    }
@@ -99,17 +109,6 @@ public class DroneFlightManager extends SavedData {
       return var2 > 0.0 && var0.hasHome() && var0.home().distToCenterSqr(var1) <= var2 * var2;
    }
 
-   public List<DroneFlight> followersOf(DroneFlight var1) {
-      ArrayList var2 = new ArrayList();
-
-      for (DroneFlight var4 : this.flights.values()) {
-         if (var1.id().equals(var4.leader()) && var4.isAlive()) {
-            var2.add(var4);
-         }
-      }
-
-      return var2;
-   }
 
    public List<DroneFlight> inBox(AABB var1) {
       ArrayList var2 = new ArrayList();
@@ -248,7 +247,11 @@ public class DroneFlightManager extends SavedData {
                   DroneFlight var15 = (DroneFlight)var6.get(var14);
                   boolean var16 = var12.equals(var15.operator());
                   if (var16 || var11.distanceToSqr(var15.position()) <= var4) {
-                     var13.add((DroneSyncPayload.Snapshot)var7.get(var14));
+                     boolean far = !var16 && var11.distanceToSqr(var15.position()) > 9216.0;
+                     if (!far || ((var1.getGameTime() + var15.netId()) & 1L) == 0L) {
+                        DroneSyncPayload.Snapshot snapshot = (DroneSyncPayload.Snapshot)var7.get(var14);
+                        var13.add(far ? snapshot.asHalf() : snapshot);
+                     }
                   }
                }
 
@@ -277,7 +280,7 @@ public class DroneFlightManager extends SavedData {
                PacketDistributor.sendToPlayer(
                   var1,
                   new DroneTelemetryPayload(
-                     var3.netId(), var3.target(), var3.fuel(), var3.munitions(), var3.kind().getCoreHits() - var3.coreHits(), this.followersOf(var3).size()
+                     var3.netId(), var3.target(), var3.fuel(), var3.munitions(), var3.kind().getCoreHits() - var3.coreHits(), 0
                   ),
                   new CustomPacketPayload[0]
                );

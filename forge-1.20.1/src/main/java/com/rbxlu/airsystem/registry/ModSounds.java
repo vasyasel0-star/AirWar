@@ -98,7 +98,7 @@ public final class ModSounds {
             case SHAHED_238, GERAN_3, GERAN_5 -> (SoundEvent)DRONE_JET.get();
             case PALIANYTSIA -> (SoundEvent)DRONE_TURBOFAN.get();
             case SHAHED_131, SHAHED_136, SHAHED_101, SHAHED_107, GERAN_2 -> (SoundEvent)SHAHED_ENGINE.get();
-            case ORLAN_10, ORLAN_30, GRANAT_4, PD_2, GARPIYA_A1 -> (SoundEvent)DRONE_SINGLE.get();
+            case ORLAN_10, ORLAN_30, GRANAT_4, GARPIYA_A1 -> (SoundEvent)DRONE_SINGLE.get();
             case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2 -> (SoundEvent)DRONE_PISTON.get();
             case FPV_7, FPV_10, FPV_SCOUT -> (SoundEvent)FPV_ENGINE.get();
             case VAMPIRE -> (SoundEvent)DRONE_HEX.get();

@@ -92,6 +92,7 @@ public class AirSystem {
    private static void onLevelTick(Post var0) {
       if (var0.getLevel() instanceof ServerLevel var1) {
          DroneFlightManager.get(var1).tick(var1);
+         com.stxmods.airwar.util.VillagerFear.tick(var1);
       }
    }
 

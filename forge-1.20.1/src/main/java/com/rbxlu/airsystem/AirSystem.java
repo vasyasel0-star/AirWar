@@ -127,6 +127,7 @@ public class AirSystem {
         if (level instanceof ServerLevel) {
             ServerLevel serverLevel = (ServerLevel)level;
             DroneFlightManager.get(serverLevel).tick(serverLevel);
+            com.stxmods.airwar.util.VillagerFear.tick(serverLevel);
         }
     }
 

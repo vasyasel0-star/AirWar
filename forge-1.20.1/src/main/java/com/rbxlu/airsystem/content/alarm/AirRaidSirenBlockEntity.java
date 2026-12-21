@@ -166,6 +166,9 @@ extends BlockEntity {
             return;
         }
         ++this.timer;
+        if (!this.allClear && this.timer == 100) {
+            AlarmHide.apply(this.level, this.worldPosition, false); // держим жителей в домах всю тревогу
+        }
         int n2 = n = this.allClear ? 140 : 200;
         if (this.timer >= n) {
             this.timer = 0;

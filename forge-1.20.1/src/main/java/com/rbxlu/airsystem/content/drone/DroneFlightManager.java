@@ -80,6 +80,16 @@ extends SavedData {
         return (DroneFlightManager)serverLevel.getDataStorage().computeIfAbsent(DroneFlightManager::load, DroneFlightManager::new, NAME);
     }
 
+    public int countOf(UUID player) {
+        int count = 0;
+        for (DroneFlight flight : this.flights.values()) {
+            if (player.equals(flight.operator())) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
     public Collection<DroneFlight> flights() {
         return this.flights.values();
     }
@@ -115,14 +125,6 @@ extends SavedData {
         return d > 0.0 && droneFlight.hasHome() && droneFlight.home().distToCenterSqr((Position)vec3) <= d * d;
     }
 
-    public List<DroneFlight> followersOf(DroneFlight droneFlight) {
-        ArrayList<DroneFlight> arrayList = new ArrayList<DroneFlight>();
-        for (DroneFlight droneFlight2 : this.flights.values()) {
-            if (!droneFlight.id().equals(droneFlight2.leader()) || !droneFlight2.isAlive()) continue;
-            arrayList.add(droneFlight2);
-        }
-        return arrayList;
-    }
 
     public List<DroneFlight> inBox(AABB aABB) {
         ArrayList<DroneFlight> arrayList = new ArrayList<DroneFlight>();
@@ -245,7 +247,10 @@ extends SavedData {
                 DroneFlight droneFlight = (DroneFlight)arrayList.get(i);
                 boolean bl = uUID.equals(droneFlight.operator());
                 if (!bl && !(vec3.distanceToSqr(droneFlight.position()) <= d2)) continue;
-                arrayList4.add((DroneSyncPayload.Snapshot)((Object)arrayList2.get(i)));
+                boolean far = !bl && vec3.distanceToSqr(droneFlight.position()) > 9216.0;
+                if (far && ((serverLevel.getGameTime() + droneFlight.netId()) & 1L) != 0L) continue;
+                DroneSyncPayload.Snapshot snapshot = (DroneSyncPayload.Snapshot)((Object)arrayList2.get(i));
+                arrayList4.add(far ? snapshot.asHalf() : snapshot);
             }
             ArrayList<DroneSyncPayload.MunitionSnapshot> arrayList5 = new ArrayList<DroneSyncPayload.MunitionSnapshot>(this.munitions.size());
             for (int i = 0; i < this.munitions.size(); ++i) {
@@ -265,7 +270,7 @@ extends SavedData {
         }
         for (DroneFlight droneFlight : this.flights.values()) {
             if (droneFlight.operator() == null || !droneFlight.operator().equals(serverPlayer.getUUID())) continue;
-            ModNetwork.sendToPlayer((ServerPlayer)serverPlayer, new DroneTelemetryPayload(droneFlight.netId(), droneFlight.target(), droneFlight.fuel(), droneFlight.munitions(), droneFlight.kind().getCoreHits() - droneFlight.coreHits(), this.followersOf(droneFlight).size()));
+            ModNetwork.sendToPlayer((ServerPlayer)serverPlayer, new DroneTelemetryPayload(droneFlight.netId(), droneFlight.target(), droneFlight.fuel(), droneFlight.munitions(), droneFlight.kind().getCoreHits() - droneFlight.coreHits(), 0));
         }
     }
 

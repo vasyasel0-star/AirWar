@@ -23,7 +23,6 @@ public final class Tweaks {
         if (droneKindArray == null) {
             ArrayList<DroneKind> arrayList = new ArrayList<DroneKind>();
             for (DroneKind droneKind : DroneKind.values()) {
-                if ("pd_2".equals(droneKind.getId())) continue;
                 arrayList.add(droneKind);
             }
             cache = droneKindArray = arrayList.toArray(new DroneKind[0]);

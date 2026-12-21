@@ -21,9 +21,7 @@ public final class Tweaks {
          ArrayList<DroneKind> var1 = new ArrayList<>();
 
          for (DroneKind var5 : DroneKind.values()) {
-            if (!"pd_2".equals(var5.getId())) {
-               var1.add(var5);
-            }
+            var1.add(var5);
          }
 
          var0 = var1.toArray(new DroneKind[0]);

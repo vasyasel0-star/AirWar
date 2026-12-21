@@ -233,21 +233,6 @@ public final class DroneLayers {
         return LayerDefinition.create((MeshDefinition)meshDefinition, (int)128, (int)128);
     }
 
-    public static LayerDefinition createPd2() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(87, 46).addBox(-2.0f, -5.4f, -18.0f, 4.0f, 4.0f, 7.0f).texOffs(31, 30).addBox(-3.5f, -7.0f, -11.0f, 7.0f, 7.0f, 7.0f).texOffs(0, 30).addBox(-3.5f, -7.0f, -4.0f, 7.0f, 7.0f, 8.0f).texOffs(60, 30).addBox(-3.0f, -7.0f, 4.0f, 6.0f, 7.0f, 7.0f).texOffs(0, 61).addBox(-2.0f, -5.4f, 11.0f, 4.0f, 4.0f, 7.0f).texOffs(101, 100).addBox(-1.0f, -5.0f, -20.0f, 2.0f, 2.0f, 1.0f).texOffs(51, 92).addBox(-2.0f, -6.0f, -19.0f, 4.0f, 4.0f, 2.0f).texOffs(58, 73).addBox(-3.0f, -2.0f, -12.0f, 6.0f, 2.0f, 6.0f).texOffs(83, 73).addBox(-2.0f, 0.0f, -11.0f, 4.0f, 4.0f, 4.0f).texOffs(108, 100).addBox(-0.0f, 1.0f, -12.0f, 1.0f, 2.0f, 1.0f).texOffs(96, 107).addBox(-1.0f, 2.0f, -12.0f, 1.0f, 1.0f, 1.0f).texOffs(64, 92).addBox(-0.5f, -5.0f, -24.0f, 1.0f, 1.0f, 5.0f).texOffs(50, 61).addBox(3.0f, -7.0f, -5.0f, 6.0f, 2.0f, 8.0f).texOffs(0, 73).addBox(9.0f, -7.0f, -4.0f, 7.0f, 2.0f, 7.0f).texOffs(21, 83).addBox(16.0f, -8.0f, -4.0f, 6.0f, 2.0f, 5.0f).texOffs(0, 107).addBox(16.0f, -7.0f, 1.0f, 6.0f, 1.0f, 2.0f).texOffs(77, 92).addBox(22.0f, -8.0f, -3.0f, 7.0f, 2.0f, 4.0f).texOffs(17, 107).addBox(22.0f, -7.0f, 1.0f, 7.0f, 1.0f, 2.0f).texOffs(79, 61).addBox(-9.0f, -7.0f, -5.0f, 6.0f, 2.0f, 8.0f).texOffs(29, 73).addBox(-16.0f, -7.0f, -4.0f, 7.0f, 2.0f, 7.0f).texOffs(44, 83).addBox(-22.0f, -8.0f, -4.0f, 6.0f, 2.0f, 5.0f).texOffs(36, 107).addBox(-22.0f, -7.0f, 1.0f, 6.0f, 1.0f, 2.0f).texOffs(100, 92).addBox(-29.0f, -8.0f, -3.0f, 7.0f, 2.0f, 4.0f).texOffs(53, 107).addBox(-29.0f, -7.0f, 1.0f, 7.0f, 1.0f, 2.0f).texOffs(0, 0).addBox(12.1f, -5.1f, -14.0f, 2.0f, 2.0f, 27.0f).texOffs(105, 83).addBox(11.1f, -6.1f, -12.0f, 4.0f, 3.0f, 4.0f).texOffs(0, 92).addBox(11.1f, -6.1f, 10.0f, 4.0f, 3.0f, 4.0f).texOffs(34, 100).addBox(13.0f, -4.0f, -12.0f, 1.0f, 5.0f, 1.0f).texOffs(65, 100).addBox(12.5f, 0.0f, -12.5f, 2.0f, 2.0f, 2.0f).texOffs(39, 100).addBox(13.0f, -4.0f, 9.0f, 1.0f, 5.0f, 1.0f).texOffs(74, 100).addBox(12.5f, 0.0f, 8.5f, 2.0f, 2.0f, 2.0f).texOffs(59, 0).addBox(-14.1f, -5.1f, -14.0f, 2.0f, 2.0f, 27.0f).texOffs(17, 92).addBox(-15.1f, -6.1f, -12.0f, 4.0f, 3.0f, 4.0f).texOffs(34, 92).addBox(-15.1f, -6.1f, 10.0f, 4.0f, 3.0f, 4.0f).texOffs(44, 100).addBox(-14.0f, -4.0f, -12.0f, 1.0f, 5.0f, 1.0f).texOffs(83, 100).addBox(-14.5f, 0.0f, -12.5f, 2.0f, 2.0f, 2.0f).texOffs(49, 100).addBox(-14.0f, -4.0f, 9.0f, 1.0f, 5.0f, 1.0f).texOffs(92, 100).addBox(-14.5f, 0.0f, 8.5f, 2.0f, 2.0f, 2.0f).texOffs(23, 61).addBox(-1.7f, -8.0f, -8.0f, 3.0f, 1.0f, 10.0f).texOffs(72, 107).addBox(-1.3f, -6.0f, -17.0f, 3.0f, 2.0f, 1.0f).texOffs(101, 107).addBox(28.0f, -8.0f, -1.0f, 1.0f, 1.0f, 1.0f).texOffs(106, 107).addBox(-29.0f, -8.0f, -1.0f, 1.0f, 1.0f, 1.0f), PartPose.offset((float)0.0f, (float)-3.0f, (float)0.0f));
-        partDefinition2.addOrReplaceChild("body_r0", CubeListBuilder.create().texOffs(100, 73).addBox(0.0f, -2.5f, -0.5f, 4.0f, 2.0f, 6.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)-0.6981f));
-        partDefinition2.addOrReplaceChild("body_r1", CubeListBuilder.create().texOffs(67, 83).addBox(4.0f, -2.5f, 1.5f, 4.0f, 2.0f, 5.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)-0.6981f));
-        partDefinition2.addOrReplaceChild("body_r2", CubeListBuilder.create().texOffs(0, 100).addBox(8.0f, -2.5f, 2.5f, 4.0f, 2.0f, 4.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)-0.6981f));
-        partDefinition2.addOrReplaceChild("body_r3", CubeListBuilder.create().texOffs(0, 83).addBox(-4.0f, -2.5f, -0.5f, 4.0f, 2.0f, 6.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)0.6981f));
-        partDefinition2.addOrReplaceChild("body_r4", CubeListBuilder.create().texOffs(86, 83).addBox(-8.0f, -2.5f, 1.5f, 4.0f, 2.0f, 5.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)0.6981f));
-        partDefinition2.addOrReplaceChild("body_r5", CubeListBuilder.create().texOffs(17, 100).addBox(-12.0f, -2.5f, 2.5f, 4.0f, 2.0f, 4.0f), PartPose.offsetAndRotation((float)-0.0f, (float)-3.5f, (float)12.5f, (float)-0.0f, (float)-0.0f, (float)0.6981f));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("rotor", CubeListBuilder.create().texOffs(0, 111).addBox(5.4f, -1.0f, -11.0f, 13.0f, 1.0f, 1.0f).texOffs(87, 30).addBox(11.6f, -1.0f, -17.3f, 1.0f, 1.0f, 13.0f).texOffs(29, 111).addBox(5.4f, -1.0f, 11.0f, 13.0f, 1.0f, 1.0f).texOffs(0, 46).addBox(11.6f, -1.0f, 4.7f, 1.0f, 1.0f, 13.0f).texOffs(58, 111).addBox(-18.8f, -1.0f, -11.0f, 13.0f, 1.0f, 1.0f).texOffs(29, 46).addBox(-12.6f, -1.0f, -17.3f, 1.0f, 1.0f, 13.0f).texOffs(87, 111).addBox(-18.8f, -1.0f, 11.0f, 13.0f, 1.0f, 1.0f).texOffs(58, 46).addBox(-12.6f, -1.0f, 4.7f, 1.0f, 1.0f, 13.0f), PartPose.offset((float)0.0f, (float)-6.1f, (float)0.0f));
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild("propeller", CubeListBuilder.create().texOffs(81, 107).addBox(-3.0f, -1.0f, 0.0f, 6.0f, 2.0f, 1.0f).texOffs(0, 114).addBox(-6.0f, 0.0f, 0.0f, 12.0f, 1.0f, 1.0f).texOffs(54, 100).addBox(-1.5f, -1.5f, -1.0f, 3.0f, 3.0f, 2.0f), PartPose.offset((float)-0.0f, (float)-4.0f, (float)-23.0f));
-        return LayerDefinition.create((MeshDefinition)meshDefinition, (int)128, (int)128);
-    }
-
     public static LayerDefinition createLiutyi() {
         return LiutyiMesh.create();
     }
@@ -408,7 +393,6 @@ public final class DroneLayers {
             case S_70 -> DroneLayers.createS70();
             case LELEKA_100 -> Leleka100Model.create();
             case SHARK -> CustomUavModels.createShark();
-            case PD_2 -> DroneLayers.createPd2();
             case LIUTYI -> DroneLayers.createLiutyi();
             case UJ_22 -> DroneLayers.createUj22();
             case RAM_II -> DroneLayers.createRamIi();
@@ -461,7 +445,6 @@ public final class DroneLayers {
             case S_70 -> new Vector3f(0.0f, 15.5f, -52.0f);
             case LELEKA_100 -> new Vector3f(0.0f, 1.4f, -13.9f);
             case SHARK -> new Vector3f(0.0f, -1.0f, -19.5f);
-            case PD_2 -> new Vector3f(0.0f, 1.0f, -17.0f);
             case LIUTYI -> new Vector3f(0.0f, -2.0f, -31.0f);
             case UJ_22 -> new Vector3f(0.0f, -5.2f, -30.5f);
             case RAM_II -> new Vector3f(0.0f, 1.5f, -14.5f);

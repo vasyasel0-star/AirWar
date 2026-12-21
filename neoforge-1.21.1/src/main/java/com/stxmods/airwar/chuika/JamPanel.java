@@ -60,7 +60,6 @@ public final class JamPanel {
          "orion",
          "orlan_10",
          "orlan_30",
-         "pd_2",
          "ram_ii",
          "s_70",
          "shahed_101",

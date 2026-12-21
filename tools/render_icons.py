@@ -28,9 +28,10 @@ def load(name):
     return P, N, U, I
 
 
-def render(name, S=SIZE, yaw=YAW, pitch=PITCH, ss=SS):
-    P, N, U, I = load(name)
-    T = np.array(Image.open(f'{SRC}/textures/entity/drone/{name}.png').convert('RGB')); th, tw = T.shape[:2]
+def render(name, S=SIZE, yaw=YAW, pitch=PITCH, ss=SS, data=None, T=None, lo=95, fill=1.0):
+    P, N, U, I = data if data is not None else load(name)
+    if T is None: T = np.array(Image.open(f'{SRC}/textures/entity/drone/{name}.png').convert('RGBA'))
+    th, tw = T.shape[:2]
     ya, pi = math.radians(yaw), math.radians(pitch)
     cy, sy_, cp, sp = math.cos(ya), math.sin(ya), math.cos(pi), math.sin(pi)
 
@@ -39,7 +40,7 @@ def render(name, S=SIZE, yaw=YAW, pitch=PITCH, ss=SS):
         return np.stack([x, z * sp + y * cp, z * cp - y * sp], 1)
     Q = tr(P); Nq = tr(N); x, y, depth = Q[:, 0], Q[:, 1], Q[:, 2]
     span = max(x.max() - x.min(), y.max() - y.min())
-    R = S * ss; pad = 3 * ss; sc = (R - 2 * pad) / span
+    R = S * ss; pad = 3 * ss; sc = (R - 2 * pad) / span * fill
     px = (x - (x.min() + x.max()) / 2) * sc + R / 2; py = (y - (y.min() + y.max()) / 2) * sc + R / 2
     L = np.array([-0.5, -0.6, 0.6]); L /= np.linalg.norm(L)
     img = np.zeros((R, R, 4), np.uint8); zb = np.full((R, R), -1e9)
@@ -59,7 +60,9 @@ def render(name, S=SIZE, yaw=YAW, pitch=PITCH, ss=SS):
         n = l1[..., None] * Nq[a] + l2[..., None] * Nq[b] + l3[..., None] * Nq[c]
         n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
         sh = np.clip(n @ L, 0, 1) * 0.45 + 0.62
-        col = T[np.clip((vv * th).astype(int), 0, th - 1), np.clip((uu * tw).astype(int), 0, tw - 1)] * sh[..., None]
+        col = T[np.floor(vv * th).astype(int) % th, np.floor(uu * tw).astype(int) % tw] 
+        if col.shape[-1] == 4: m &= col[..., 3] > 20
+        col = col[..., :3] * sh[..., None]
         sl = (slice(y0, y1 + 1), slice(x0, x1 + 1)); upd = m & (z > zb[sl])
         zb[sl][upd] = z[upd]; img[sl][upd, :3] = np.clip(col[upd], 0, 255); img[sl][upd, 3] = 255
     a = np.array(Image.fromarray(img, 'RGBA').resize((S, S), Image.LANCZOS))
@@ -67,8 +70,8 @@ def render(name, S=SIZE, yaw=YAW, pitch=PITCH, ss=SS):
     # авто-яркость: слишком тёмные дроны подтягиваем, слишком светлые приглушаем
     lum = a[..., :3][al].astype(float).mean()
     k = 1.0
-    if lum < 95: k = min(95 / max(lum, 1), 2.6)
-    elif lum > 185: k = 185 / lum
+    if lum < lo: k = min(lo / max(lum, 1), 4.0)
+    elif lum > max(185, lo): k = max(185, lo) / lum
     a[..., :3] = np.clip(a[..., :3].astype(float) * k, 0, 255).astype(np.uint8)
     out = np.zeros_like(al)
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)): out |= np.roll(np.roll(al, dx, 1), dy, 0)

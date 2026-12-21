@@ -135,6 +135,9 @@ public class AirRaidSirenBlockEntity extends BlockEntity {
             this.stop(false);
          } else {
             this.timer++;
+            if (!this.allClear && this.timer == 100) {
+                AlarmHide.apply(this.level, this.worldPosition, false); // держим жителей в домах всю тревогу
+            }
             int var1 = this.allClear ? 140 : 200;
             if (this.timer >= var1) {
                this.timer = 0;

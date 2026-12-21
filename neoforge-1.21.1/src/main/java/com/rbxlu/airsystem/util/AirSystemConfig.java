@@ -27,7 +27,7 @@ public final class AirSystemConfig {
    private static final IntValue CHUNK_LOAD_RADIUS = BUILDER.comment("Radius of force-loaded chunks around a drone, in chunks")
       .defineInRange("drone.chunkLoadRadius", 1, 1, 8);
    private static final DoubleValue SYNC_RANGE = BUILDER.comment("Distance at which a player is sent nearby drones, in blocks")
-      .defineInRange("drone.syncRange", 192.0, 64.0, 2048.0);
+      .defineInRange("drone.syncRange", 160.0, 64.0, 2048.0);
    private static final IntValue MAX_FLIGHTS = BUILDER.comment("Maximum drones airborne at once per dimension").defineInRange("drone.maxFlights", 32, 1, 512);
    private static final DoubleValue SHAKE_RADIUS = BUILDER.comment("Radius within which players feel the screen shake")
       .defineInRange("impact.shakeRadius", 90.0, 8.0, 512.0);

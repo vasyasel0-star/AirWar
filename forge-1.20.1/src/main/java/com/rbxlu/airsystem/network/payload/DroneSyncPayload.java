@@ -40,7 +40,7 @@ public record DroneSyncPayload(List<Snapshot> drones, List<MunitionSnapshot> mun
         return new DroneSyncPayload(drones, munitions);
     }
 
-    public record Snapshot(int netId, DroneKind kind, double x, double y, double z, float yaw, float pitch, float roll, DroneState state, boolean engineDead, boolean manual, float throttle, boolean chute) {
+    public record Snapshot(int netId, DroneKind kind, double x, double y, double z, float yaw, float pitch, float roll, DroneState state, boolean engineDead, boolean manual, float throttle, boolean chute, boolean half) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeInt(this.netId);
             buf.writeByte(this.kind.ordinal());
@@ -51,7 +51,7 @@ public record DroneSyncPayload(List<Snapshot> drones, List<MunitionSnapshot> mun
             buf.writeFloat(this.pitch);
             buf.writeFloat(this.roll);
             buf.writeByte(this.state.ordinal());
-            int n = (this.engineDead ? 1 : 0) | (this.manual ? 2 : 0) | (this.chute ? 4 : 0);
+            int n = (this.engineDead ? 1 : 0) | (this.manual ? 2 : 0) | (this.chute ? 4 : 0) | (this.half ? 8 : 0);
             buf.writeByte(n);
             buf.writeFloat(this.throttle);
         }
@@ -68,11 +68,15 @@ public record DroneSyncPayload(List<Snapshot> drones, List<MunitionSnapshot> mun
             DroneState droneState = DroneState.byOrdinal(buf.readByte());
             byte by = buf.readByte();
             float f4 = buf.readFloat();
-            return new Snapshot(n, droneKind, d, d2, d3, f, f2, f3, droneState, (by & 1) != 0, (by & 2) != 0, f4, (by & 4) != 0);
+            return new Snapshot(n, droneKind, d, d2, d3, f, f2, f3, droneState, (by & 1) != 0, (by & 2) != 0, f4, (by & 4) != 0, (by & 8) != 0);
+        }
+
+        public Snapshot asHalf() {
+            return new Snapshot(netId, kind, x, y, z, yaw, pitch, roll, state, engineDead, manual, throttle, chute, true);
         }
 
         public static Snapshot of(DroneFlight droneFlight) {
-            return new Snapshot(droneFlight.netId(), droneFlight.kind(), droneFlight.position().x, droneFlight.position().y, droneFlight.position().z, droneFlight.yaw(), droneFlight.pitch(), droneFlight.roll(), droneFlight.state(), droneFlight.engineDead(), droneFlight.manual(), droneFlight.throttle(), droneFlight.chute());
+            return new Snapshot(droneFlight.netId(), droneFlight.kind(), droneFlight.position().x, droneFlight.position().y, droneFlight.position().z, droneFlight.yaw(), droneFlight.pitch(), droneFlight.roll(), droneFlight.state(), droneFlight.engineDead(), droneFlight.manual(), droneFlight.throttle(), droneFlight.chute(), false);
         }
     }
 

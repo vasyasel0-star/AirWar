@@ -263,6 +263,10 @@ public final class ClientDroneStore {
         }
 
         private void accept(DroneSyncPayload.Snapshot snapshot) {
+            if (snapshot.half()) {
+                // пакет раз в 2 тика: достраиваем середину, чтобы полёт оставался плавным
+                PosSmooth.push(this, (this.target.x + snapshot.x()) * 0.5, (this.target.y + snapshot.y()) * 0.5, (this.target.z + snapshot.z()) * 0.5);
+            }
             PosSmooth.push(this, snapshot.x(), snapshot.y(), snapshot.z());
             this.kind = snapshot.kind();
             this.state = snapshot.state();
@@ -271,7 +275,7 @@ public final class ClientDroneStore {
             this.throttle = snapshot.throttle();
             this.chute = snapshot.chute();
             Vec3 vec3 = new Vec3(snapshot.x(), snapshot.y(), snapshot.z());
-            this.speed = vec3.distanceTo(this.target);
+            this.speed = vec3.distanceTo(this.target) / (snapshot.half() ? 2.0 : 1.0);
             if (vec3.distanceToSqr(this.current) > 4096.0) {
                 this.previous = vec3;
                 this.current = vec3;

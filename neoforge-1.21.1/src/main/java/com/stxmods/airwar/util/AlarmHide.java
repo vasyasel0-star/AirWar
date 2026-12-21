@@ -5,35 +5,31 @@
  */
 package com.stxmods.airwar.util;
 
-import java.util.Objects;
+import com.rbxlu.airsystem.util.AirSystemConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
+/** Тревога: жители в радиусе сирены бегут в дома, как по колоколу; отбой - выходят. */
 public final class AlarmHide {
-   private static final double RADIUS = 64.0;
+    private AlarmHide() {
+    }
 
-   private AlarmHide() {
-   }
-
-   public static void apply(Level var0, BlockPos var1, boolean var2) {
-      try {
-         if (var0 != null) {
-            Objects.requireNonNull(var0);
-            if (!var2) {
-               long var3 = var0.getGameTime();
-
-               for (Villager var6 : var0.getEntitiesOfClass(Villager.class, new AABB(var1).inflate(64.0))) {
-                  var6.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, var3);
-               }
-
-               return;
+    public static void apply(Level level, BlockPos pos, boolean allClear) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        long now = level.getGameTime();
+        for (Villager villager : level.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(AirSystemConfig.sirenRadius()))) {
+            if (!allClear) {
+                villager.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, now);
+            } else if (villager.getBrain().hasMemoryValue(MemoryModuleType.HEARD_BELL_TIME)) {
+                villager.getBrain().eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
+                villager.getBrain().eraseMemory(MemoryModuleType.HIDING_PLACE);
+                villager.getBrain().updateActivityFromSchedule(level.getDayTime(), now);
             }
-         }
-      } catch (Throwable var7) {
-         var7.printStackTrace();
-      }
-   }
+        }
+    }
 }

@@ -26,7 +26,6 @@ public enum DroneKind {
    S_70("s_70", DroneKind.Role.STRIKE, 7.0F, 9.0F, 2.8F, 0.025F, 320, 5, 0.0F, false, 0, DroneKind.EngineSound.JET, 3027512),
    LELEKA_100("leleka_100", DroneKind.Role.RECON, 1.6F, 2.0F, 0.95F, 0.055F, 220, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 12633268),
    SHARK("shark", DroneKind.Role.RECON, 2.2F, 3.0F, 1.05F, 0.05F, 260, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 10922650),
-   PD_2("pd_2", DroneKind.Role.RECON, 2.6F, 3.6F, 1.0F, 0.045F, 280, 3, 0.0F, false, 0, DroneKind.EngineSound.PISTON, 14211280),
    LIUTYI("liutyi", DroneKind.Role.KAMIKAZE, 4.4F, 4.2F, 1.3F, 0.03F, 260, 3, 6.0F, true, 34, DroneKind.EngineSound.PISTON, 2764339),
    UJ_22("uj_22", DroneKind.Role.KAMIKAZE, 3.4F, 4.0F, 1.25F, 0.035F, 240, 3, 5.0F, false, 30, DroneKind.EngineSound.PISTON, 6054228),
    RAM_II("ram_ii", DroneKind.Role.KAMIKAZE, 1.7F, 2.0F, 1.35F, 0.055F, 200, 3, 3.5F, true, 22, DroneKind.EngineSound.ELECTRIC, 7371362),
@@ -220,7 +219,7 @@ public enum DroneKind {
          return FPV_10.isMultirotor();
       } else {
          return switch (target) {
-            case PD_2, FPV_7, FPV_10, FPV_SCOUT, VAMPIRE -> true;
+            case FPV_7, FPV_10, FPV_SCOUT, VAMPIRE -> true;
             default -> false;
          };
       }

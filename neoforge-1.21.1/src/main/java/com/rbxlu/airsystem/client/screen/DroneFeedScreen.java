@@ -54,8 +54,6 @@ public class DroneFeedScreen extends Screen {
    private Button manualButton;
    private Button lookButton;
    private Button landButton;
-   @Nullable
-   private Button groupButton;
    private int lastInputMask = -1;
    private boolean freeLook;
    @Nullable
@@ -118,12 +116,6 @@ public class DroneFeedScreen extends Screen {
          var1x.setMessage(this.lookLabel());
       }).bounds(var1 + 84, 32, 70, 20).build();
       this.addRenderableWidget(this.lookButton);
-      if (this.groupSize() >= 30000) {
-         this.addRenderableWidget(Button.builder(Component.literal("<"), var1x -> this.command(6)).bounds(var1 - 100, 32, 20, 20).build());
-         this.addRenderableWidget(Button.builder(Component.literal(">"), var1x -> this.command(5)).bounds(var1 + 80, 32, 20, 20).build());
-         this.groupButton = Button.builder(this.groupLabel(), var1x -> this.command(7)).bounds(var1 - 76, 32, 152, 20).build();
-         this.addRenderableWidget(this.groupButton);
-      }
 
       this.destructButton = Button.builder(Component.translatable("screen.airwar.feed.self_destruct"), var1x -> {
          long var2x = System.currentTimeMillis();
@@ -140,26 +132,7 @@ public class DroneFeedScreen extends Screen {
       FeedUi.arrange(this, super.font, super.width);
    }
 
-   private Component groupLabel() {
-      return Component.translatable(
-         ClientTelemetry.isFor(this.netId) && ClientTelemetry.followers() > 0 ? "screen.airwar.feed.release_group" : "screen.airwar.feed.lead_group"
-      );
-   }
 
-   private int groupSize() {
-      if (this.minecraft != null && this.minecraft.player != null) {
-         for (InteractionHand var4 : InteractionHand.values()) {
-            ItemStack var5 = this.minecraft.player.getItemInHand(var4);
-            if (var5.getItem() instanceof RemoteControlItem) {
-               return ((List)var5.getOrDefault((DataComponentType)ModDataComponents.GROUP_FLIGHTS.get(), List.of())).size();
-            }
-         }
-
-         return 0;
-      } else {
-         return 0;
-      }
-   }
 
    private Component manualLabel() {
       ClientDroneStore.ClientDrone var1 = this.drone();
@@ -210,9 +183,6 @@ public class DroneFeedScreen extends Screen {
             this.manualButton.active = !var1.state().isRecovering();
          }
 
-         if (this.groupButton != null) {
-            this.groupButton.setMessage(this.groupLabel());
-         }
 
          if (this.landButton != null) {
             this.landButton.active = !var1.state().isRecovering() && !var1.engineDead();
@@ -430,8 +400,6 @@ public class DroneFeedScreen extends Screen {
          this.line(var1, var3, var4 + var5 * 6, "screen.airwar.feed.fuel", var9 ? var15 + " %" : "—");
          if (var9 && (var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA)) {
             this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
-         } else if (var9 && ClientTelemetry.followers() > 0) {
-            this.line(var1, var3, var4 + var5 * 7, "screen.airwar.feed.formation", String.valueOf(ClientTelemetry.followers()));
          }
 
          if (var2.state().isRecovering()) {
@@ -528,9 +496,6 @@ public class DroneFeedScreen extends Screen {
       ClientDroneStore.ClientDrone var4 = this.drone();
       if (var1 == KeyBinds.get(KeyBinds.MODE) && var4 != null && QuadSpec.of(var4.kind()) != null) {
          this.angleMode = FlightMode.next();
-         return true;
-      } else if (var1 == KeyBinds.get(KeyBinds.GROUP) && this.groupButton != null) {
-         this.command(7);
          return true;
       } else if (var1 == KeyBinds.get(KeyBinds.STRIKE) && var4 != null && var4.kind() == DroneKind.BABA_YAGA) {
          long strikeNow = System.currentTimeMillis();
