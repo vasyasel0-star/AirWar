@@ -201,7 +201,7 @@ public final class FreeLook {
         }
     }
 
-    private static void saveConfig() {
+    static void saveConfig() {
         try {
             Path path = Path.of((String)"config", (String[])new String[]{"airwar_mouseacro_v2.properties"});
             String string = "# Project AirWar - mouse acro tuning\n# mouse X = roll, mouse Y = pitch (flips), A/D = yaw, Space/Shift = throttle, W = push forward, S = brake\n# mouseSensitivity and yawSpeed are set in the AirWar settings menu now     \n# global multiplier over the vanilla mouse sensitivity slider\nmouseSensitivity=" + FreeLook.round(mouseSensitivity) + "\n# per-axis multipliers\npitchRate=" + pitchRate + "\nrollRate=" + rollRate + "\n# 0 = linear, 1 = very soft centre / aggressive on fast moves\nexpo=" + expo + "\n# true: mouse up = nose down (like a real FPV stick). false: mouse up = nose up\ninvertPitch=" + invertPitch + "\n# top rotation speed, multiplier of the drone's base rate (about 480 deg/s at 1.0). Raise for faster flips\nmaxRateFraction=" + maxRateFraction + "\n# A/D yaw speed, fraction of max yaw rate (0.05..1)\nyawSpeed=" + yawSpeed + "\n# A/D yaw ramp (0.05 very soft .. 1 instant)\nyawSmooth=" + yawSmooth + "\n# camera light smoothing in seconds (0 = off)\ncameraSmooth=" + cameraSmooth + "\n# hold Left Ctrl = precision mode: mouse sensitivity multiplier (for tight gaps)\nprecisionScale=" + precisionScale + "\n# gamepad: left stick = roll, right stick up/down = pitch, L1/R1 = yaw, RT = throttle up, LT = throttle down\n# stick curve 0 linear .. 1 cubic (fine centre) and top rotation speed in deg/s at full stick\npadCurve=" + padCurve + "\npadMaxRate=" + padMaxRate + "\n# camera up-tilt in degrees (0..60)\ncameraTilt=" + cameraTilt + "\n";

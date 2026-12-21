@@ -136,7 +136,7 @@ public final class FreeLook {
       }
    }
 
-   private static void saveConfig() {
+   static void saveConfig() {
       try {
          Path var0 = Path.of("config", "airwar_mouseacro_v2.properties");
          String var1 = "# Project AirWar - mouse acro tuning\n# mouse X = roll, mouse Y = pitch (flips), A/D = yaw, Space/Shift = throttle, W = push forward, S = brake\n# mouseSensitivity and yawSpeed are set in the AirWar settings menu now     \n# global multiplier over the vanilla mouse sensitivity slider\nmouseSensitivity="

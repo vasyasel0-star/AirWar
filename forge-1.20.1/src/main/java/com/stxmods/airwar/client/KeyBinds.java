@@ -15,20 +15,21 @@ import net.minecraft.client.Minecraft;
 
 /** User-configurable keyboard binds for manually flown drones (saved to config/airwar_keybinds.properties). */
 public final class KeyBinds {
-   public static final int COUNT = 11;
+   public static final int COUNT = 12;
    /** Index of the first non-movement bind (movement binds are 0..7 and map to input mask bits). */
    public static final int MODE = 8;
    public static final int GROUP = 9;
    public static final int STRIKE = 10;
-   static final int[] DEF = new int[]{87, 65, 83, 68, 32, 340, 81, 69, 82, 71, 66};
-   static final String[] ID = new String[]{"forward", "left", "back", "right", "up", "down", "q", "e", "mode", "group", "strike"};
+   public static final int CURSOR = 11;
+   static final int[] DEF = new int[]{87, 65, 83, 68, 32, 340, 81, 69, 82, 71, 66, 342};
+   static final String[] ID = new String[]{"forward", "left", "back", "right", "up", "down", "q", "e", "mode", "group", "strike", "cursor"};
    static final String[] RU = new String[]{
       "Вперёд / тангаж вниз", "Влево", "Назад / тангаж вверх", "Вправо", "Газ вверх / вверх", "Газ вниз / вниз", "Крен/рыскание влево (Q)", "Крен/рыскание вправо (E)",
-      "Режим полёта", "Группа", "Удар"
+      "Режим полёта", "Группа", "Удар", "Курсор скрыть/показать"
    };
    static final String[] EN = new String[]{
       "Forward / pitch down", "Left", "Back / pitch up", "Right", "Throttle up / up", "Throttle down / down", "Roll/yaw left (Q)", "Roll/yaw right (E)",
-      "Flight mode", "Group", "Strike"
+      "Flight mode", "Group", "Strike", "Hide/show cursor"
    };
    private static final int[] keys = DEF.clone();
    private static boolean loaded;

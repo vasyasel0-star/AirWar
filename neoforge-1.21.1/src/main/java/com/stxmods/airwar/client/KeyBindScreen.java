@@ -64,8 +64,8 @@ public final class KeyBindScreen extends Screen {
          KeyBinds.resetAll();
          this.listening = -1;
          this.refresh();
-      }).bounds(cx - 110, this.height - 52, 105, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal(this.ru() ? "Готово" : "Done"), b -> this.onClose()).bounds(cx + 5, this.height - 52, 105, 20).build());
+      }).bounds(cx - 110, this.height - 28, 105, 20).build());
+      this.addRenderableWidget(Button.builder(Component.literal(this.ru() ? "Готово" : "Done"), b -> this.onClose()).bounds(cx + 5, this.height - 28, 105, 20).build());
       this.refresh();
    }
 
@@ -90,7 +90,7 @@ public final class KeyBindScreen extends Screen {
    public void render(GuiGraphics g, int mx, int my, float pt) {
       super.render(g, mx, my, pt);
       int cx = this.width / 2;
-      g.drawCenteredString(this.font, Component.literal(this.ru() ? "Управление дальнобойными БПЛА" : "Long-range drone controls"), cx, 18, -1);
+      g.drawCenteredString(this.font, Component.literal(this.ru() ? "Управление дронами" : "Drone controls"), cx, 18, -1);
       g.drawCenteredString(
          this.font,
          Component.literal(this.ru() ? "Нажми на кнопку, затем нужную клавишу. Esc — отмена." : "Click a button, then press the key. Esc cancels."),

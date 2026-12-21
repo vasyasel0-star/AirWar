@@ -20,6 +20,9 @@ public final class FreeLookFix {
    }
 
    public static void ensureGrab() {
+      if (FlightMode.userFree) {
+         return;
+      }
       if (!JamClient.locked()) {
          try {
             long var0 = System.nanoTime();

@@ -23,6 +23,17 @@ import org.lwjgl.glfw.GLFW;
 public final class FlightMode {
    public static int mode = 2;
    public static boolean cursorHidden = false;
+   /** True after the player released the cursor by hand; stops the automatic capture. */
+   public static boolean userFree;
+
+   static void grab(boolean on) {
+      long w = GLFW.glfwGetCurrentContext();
+      if (w != 0L && (GLFW.glfwGetInputMode(w, 208897) == 212995) != on) {
+         GLFW.glfwSetInputMode(w, 208897, on ? 212995 : 212993);
+         haveLast = false;
+      }
+      cursorHidden = on;
+   }
    public static float cameraPitch = 0.0F;
    public static final int INPUT_ANGLE = 256;
    public static final int INPUT_ARCADE = 512;
@@ -121,10 +132,11 @@ public final class FlightMode {
       if (!FeedCamExt.skipPoll(var0)) {
          if (!JamClient.locked()) {
             boolean var2 = GLFW.glfwGetInputMode(var0, 208897) == 212995;
-            boolean var3 = GLFW.glfwGetKey(var0, 342) == 1 || GLFW.glfwGetKey(var0, 346) == 1;
+            boolean var3 = GLFW.glfwGetKey(var0, KeyBinds.get(KeyBinds.CURSOR)) == 1 || KeyBinds.get(KeyBinds.CURSOR) == 342 && GLFW.glfwGetKey(var0, 346) == 1;
             if (var3 && !wasAltDown) {
                var2 = !var2;
                GLFW.glfwSetInputMode(var0, 208897, var2 ? 212995 : 212993);
+               userFree = !var2;
                haveLast = false;
             }
 
@@ -333,6 +345,7 @@ public final class FlightMode {
    }
 
    public static void onClose() {
+      userFree = false;
       headInit = false;
       headActive = false;
       haveLast = false;

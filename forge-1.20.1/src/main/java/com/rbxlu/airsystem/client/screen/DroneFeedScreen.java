@@ -182,6 +182,7 @@ extends Screen {
         ClientDroneStore.ClientDrone clientDrone;
         HornetClient.tick(this.drone());
         FlightMode.screenTick();
+      com.stxmods.airwar.client.PilotHud.tick(this, this.drone());
         if (this.destructArmed != 0L && System.currentTimeMillis() - this.destructArmed >= 3000L) {
             this.destructArmed = 0L;
             this.destructButton.setMessage((Component)Component.translatable((String)"screen.airwar.feed.self_destruct"));
@@ -268,6 +269,7 @@ extends Screen {
                 }
             }
         }
+        com.stxmods.airwar.client.PilotHud.buttons(this);
         super.render(guiGraphics, n, n2, f);
         if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             guiGraphics.drawCenteredString(this.font, net.minecraft.network.chat.Component.translatable("screen.airwar.chuika.exit_hint"), this.width / 2, this.height - 13, 0xFFFFFFFF);
@@ -282,16 +284,10 @@ extends Screen {
         this.renderTelemetry(guiGraphics, clientDrone);
         this.renderHeading(guiGraphics, clientDrone);
         this.renderReticle(guiGraphics);
-        if (clientDrone.manual()) {
-            boolean bl = QuadSpec.of(clientDrone.kind()) != null;
-            FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)(bl ? "screen.airwar.feed.controls_fpv" : "screen.airwar.feed.controls")), this.width / 2, this.height - 40, Theme.map(-1184275));
-            if (!com.stxmods.airwar.chuika.JamClient.locked()) {
-                guiGraphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.airwar.feed.hint_alt"), this.width / 2, this.height - 22, Theme.map(-1184275));
-            }
-            if (bl) {
-                this.renderSticks(guiGraphics, clientDrone);
-            }
-        }
+        if (clientDrone.manual() && com.stxmods.airwar.content.drone.QuadSpec.of(clientDrone.kind()) != null) {
+            this.renderSticks(guiGraphics, clientDrone);
+         }
+         com.stxmods.airwar.client.PilotHud.draw(guiGraphics, this.font, this.width, this.height, this, clientDrone);
     }
 
     private void renderSticks(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
@@ -357,6 +353,8 @@ extends Screen {
         }
         int n = com.stxmods.airwar.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
         int n2 = com.stxmods.airwar.chuika.ChuikaClient.isChuika(this) ? 58 : 46;
+         int rowY = n2;
+         int row = 0;
         int n3 = 11;
         Vec3 vec3 = clientDrone.position();
         double d = clientDrone.speed() * 20.0 * 3.6;
@@ -366,15 +364,21 @@ extends Screen {
         String string = Component.translatable((String)"screen.airwar.feed.unit.metre").getString();
         String string2 = Component.translatable((String)"screen.airwar.feed.unit.speed").getString();
         int n4 = bl ? Mth.clamp((int)(ClientTelemetry.fuel() * 100 / AirSystemConfig.droneFlightTicks()), (int)0, (int)100) : 0;
-        this.line(guiGraphics, n, n2, "screen.airwar.feed.state", Component.translatable((String)("state.airwar." + clientDrone.state().name().toLowerCase())).getString());
-        this.line(guiGraphics, n, n2 + n3, "screen.airwar.feed.altitude", "%.0f %s".formatted(new Object[]{vec3.y, string}));
-        this.line(guiGraphics, n, n2 + n3 * 2, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
-        this.line(guiGraphics, n, n2 + n3 * 3, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(new Object[]{vec3.x, vec3.y, vec3.z}));
-        this.line(guiGraphics, n, n2 + n3 * 4, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
-        this.line(guiGraphics, n, n2 + n3 * 5, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");
-        this.line(guiGraphics, n, n2 + n3 * 6, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
+        if (com.stxmods.airwar.client.PilotPrefs.level() >= 1) {
+         this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.state", Component.translatable((String)("state.airwar." + clientDrone.state().name().toLowerCase())).getString());
+         }
+        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(new Object[]{vec3.y, string}));
+        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
+        if (com.stxmods.airwar.client.PilotPrefs.level() >= 2) {
+         this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(new Object[]{vec3.x, vec3.y, vec3.z}));
+         }
+        if (com.stxmods.airwar.client.PilotPrefs.level() >= 1) {
+         this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
+         }
+        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");
+        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.fuel", (String)(bl ? n4 + " %" : "\u2014"));
         if (bl && (clientDrone.kind().getRole() == DroneKind.Role.STRIKE || clientDrone.kind() == DroneKind.BABA_YAGA)) {
-            this.line(guiGraphics, n, n2 + n3 * 7, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
+            this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
         }
         if (clientDrone.state().isRecovering()) {
             guiGraphics.drawString(this.font, (Component)Component.translatable((String)CargoStore.feedKey("screen.airwar.feed.returning", clientDrone)).withStyle(ChatFormatting.BOLD), n, n2 + n3 * 8, Theme.map(-1184275), true);
@@ -441,9 +445,13 @@ extends Screen {
     private static long lastStrikeKey;
 
     public boolean keyPressed(int n, int n2, int n3) {
+      if (com.stxmods.airwar.client.PilotHud.keyPressed(this, this.drone(), n, n2)) {
+         return true;
+      }
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (n == KeyBinds.get(KeyBinds.MODE) && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
             this.angleMode = FlightMode.next();
+         com.stxmods.airwar.client.PilotHud.modeChanged(this.angleMode);
             return true;
         }
         if (n == KeyBinds.get(KeyBinds.STRIKE) && clientDrone != null && clientDrone.kind() == DroneKind.BABA_YAGA) {
@@ -472,6 +480,9 @@ extends Screen {
     }
 
     public boolean mouseClicked(double d, double d2, int n) {
+      if (n == 0 && FlightMode.swallowClicks()) {
+         com.stxmods.airwar.client.PilotHud.click(this, this.drone());
+      }
         if (FlightMode.swallowClicks()) {
             return true;
         }
@@ -485,5 +496,24 @@ extends Screen {
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
-}
 
+   public void pilotCommand(int command) {
+      this.command(command);
+   }
+
+   public void pilotArcade() {
+      this.angleMode = FlightMode.next();
+   }
+
+   /** Stops the sticks before another screen covers the feed. */
+   public void pilotPause() {
+      ModNetwork.sendToServer(new DroneInputPayload(this.netId, 0));
+      this.lastInputMask = -1;
+   }
+
+   @Override
+   public void removed() {
+      com.stxmods.airwar.client.PilotHud.closed();
+      super.removed();
+   }
+}

@@ -169,5 +169,31 @@ public final class AirSystemClientConfig {
     public static int padLayout() {
         return PadPref.layout();
     }
-}
 
+   private static ForgeConfigSpec.IntValue pick(int id) {
+      return switch (id) {
+         case 0 -> MOUSE_SENSITIVITY;
+         case 1 -> ARCADE_BANK;
+         case 2 -> DRONE_VOLUME;
+         case 3 -> ALARM_VOLUME;
+         default -> CALL_VOLUME;
+      };
+   }
+
+   static int raw(int id) {
+      try {
+         return pick(id).get();
+      } catch (RuntimeException e) {
+         return 100;
+      }
+   }
+
+   static void setRaw(int id, int value) {
+      try {
+         pick(id).set(value);
+         pick(id).save();
+      } catch (RuntimeException e) {
+         System.err.println("[AirWar] cannot save setting: " + e);
+      }
+   }
+}
