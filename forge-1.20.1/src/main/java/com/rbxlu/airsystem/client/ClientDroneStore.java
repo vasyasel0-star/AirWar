@@ -84,9 +84,15 @@ public final class ClientDroneStore {
     }
 
     public static void remove(List<Integer> list) {
+        boolean lost = false;
         for (Integer n : list) {
-            DRONES.remove(n);
+            if (DRONES.remove(n) != null) {
+                lost = true;
+            }
             MUNITIONS.remove(n);
+        }
+        if (lost) {
+            com.stxmods.airwar.client.RemoteLinkState.onSignalLost();
         }
     }
 

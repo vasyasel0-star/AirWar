@@ -19,13 +19,16 @@ public record RemoteActionPayload(int action, BlockPos target, String label) imp
    public static final int LAUNCH = 1;
    public static final int MARK_MAP = 2;
    public static final int SET_REQUIRE_TARGET = 3;
+   public static final int SET_ROUTE = 5;
+   public static final int SET_AUTOPILOT_CFG = 6;
+   public static final int FLIGHT_CMD = 7;
    public static final Type<RemoteActionPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("airwar", "remote_action"));
    public static final StreamCodec<ByteBuf, RemoteActionPayload> STREAM_CODEC = StreamCodec.composite(
       ByteBufCodecs.VAR_INT,
       RemoteActionPayload::action,
       BlockPos.STREAM_CODEC,
       RemoteActionPayload::target,
-      ByteBufCodecs.stringUtf8(64),
+      ByteBufCodecs.stringUtf8(2048),
       RemoteActionPayload::label,
       RemoteActionPayload::new
    );

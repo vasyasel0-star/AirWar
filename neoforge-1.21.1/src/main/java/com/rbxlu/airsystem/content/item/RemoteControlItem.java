@@ -53,6 +53,11 @@ public class RemoteControlItem extends Item {
             return InteractionResult.CONSUME;
          }
          if (var2.isClientSide) {
+            if (!com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(var4.getKind())
+                  || com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var2, var3)) {
+               com.stxmods.airwar.client.RemoteLinkState.onLinked(
+                     Component.translatable(var4.getKind().getTranslationKey()).getString());
+            }
             return InteractionResult.SUCCESS;
          } else {
             ItemStack var7 = var1.getItemInHand();

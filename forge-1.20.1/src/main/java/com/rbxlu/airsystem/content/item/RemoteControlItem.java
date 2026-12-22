@@ -80,6 +80,11 @@ extends Item {
             return InteractionResult.CONSUME;
         }
         if (level.isClientSide) {
+            if (!com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(droneBlockEntity.getKind())
+                    || com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, blockPos)) {
+                com.stxmods.airwar.client.RemoteLinkState.onLinked(
+                        Component.translatable(droneBlockEntity.getKind().getTranslationKey()).getString());
+            }
             return InteractionResult.SUCCESS;
         }
         ItemStack heldStack = useOnContext.getItemInHand();

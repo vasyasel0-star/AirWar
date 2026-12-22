@@ -234,6 +234,18 @@ public final class ServerPayloadHandler {
                     ServerPayloadHandler.setRequireTarget(serverPlayer, "1".equals(remoteActionPayload.label()));
                     break;
                 }
+                case RemoteActionPayload.SET_ROUTE: {
+                    ServerPayloadHandler.setRoute(serverPlayer, remoteActionPayload.label());
+                    break;
+                }
+                case RemoteActionPayload.SET_AUTOPILOT_CFG: {
+                    ServerPayloadHandler.setAutopilotCfg(serverPlayer, remoteActionPayload.label());
+                    break;
+                }
+                case RemoteActionPayload.FLIGHT_CMD: {
+                    ServerPayloadHandler.flightCmd(serverPlayer, remoteActionPayload.target(), remoteActionPayload.label());
+                    break;
+                }
             }
         });
     }
@@ -271,6 +283,83 @@ public final class ServerPayloadHandler {
             return;
         }
         ModDataComponents.set(itemStack, ModDataComponents.REQUIRE_TARGET, bl);
+    }
+
+    private static void setRoute(ServerPlayer serverPlayer, String encoded) {
+        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
+        if (itemStack.isEmpty()) {
+            return;
+        }
+        List<BlockPos> pts = com.stxmods.airwar.util.RouteStore.decodeWaypoints(encoded);
+        com.stxmods.airwar.util.RouteStore.setWaypoints(itemStack, pts);
+        if (!pts.isEmpty()) {
+            BlockPos first = pts.get(0);
+            ModDataComponents.set(itemStack, ModDataComponents.TARGET_POINT, new ModDataComponents.TargetPoint(first.getX(), first.getY(), first.getZ(), "WP1"));
+            BlockPos pad = ModDataComponents.get(itemStack, ModDataComponents.LINKED_DRONE);
+            if (pad != null && serverPlayer.level().getBlockEntity(pad) instanceof DroneBlockEntity dbe) {
+                dbe.setTarget(first);
+            }
+        }
+        UUID flightId = ModDataComponents.get(itemStack, ModDataComponents.LINKED_FLIGHT);
+        if (flightId != null) {
+            DroneFlight fl = DroneFlightManager.get(serverPlayer.serverLevel()).byId(flightId);
+            if (fl != null && fl.isAlive() && fl.isOperator(serverPlayer)) {
+                com.stxmods.airwar.util.RouteStore.AutopilotCfg cfg = com.stxmods.airwar.util.RouteStore.getCfg(itemStack);
+                fl.setRoute(pts, cfg.routeMode);
+                if (!pts.isEmpty()) {
+                    fl.setManual(false);
+                }
+            }
+        }
+    }
+
+    private static void setAutopilotCfg(ServerPlayer serverPlayer, String encoded) {
+        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
+        if (itemStack.isEmpty()) {
+            return;
+        }
+        com.stxmods.airwar.util.RouteStore.AutopilotCfg cfg = com.stxmods.airwar.util.RouteStore.AutopilotCfg.decode(encoded);
+        com.stxmods.airwar.util.RouteStore.setCfg(itemStack, cfg);
+        UUID flightId = ModDataComponents.get(itemStack, ModDataComponents.LINKED_FLIGHT);
+        if (flightId != null) {
+            DroneFlight fl = DroneFlightManager.get(serverPlayer.serverLevel()).byId(flightId);
+            if (fl != null && fl.isAlive() && fl.isOperator(serverPlayer)) {
+                fl.setAutopilotCfg(cfg.cruiseAlt, cfg.speedPct, cfg.orbitRadius, cfg.routeMode, cfg.failsafe, cfg.rthAlt, cfg.home);
+            }
+        }
+    }
+
+    private static void flightCmd(ServerPlayer serverPlayer, BlockPos pos, String cmd) {
+        ItemStack itemStack = ServerPayloadHandler.findHeld(serverPlayer, RemoteControlItem.class);
+        if (itemStack.isEmpty()) {
+            return;
+        }
+        if ("HOME".equals(cmd)) {
+            com.stxmods.airwar.util.RouteStore.AutopilotCfg cfg = com.stxmods.airwar.util.RouteStore.getCfg(itemStack);
+            cfg.home = pos;
+            com.stxmods.airwar.util.RouteStore.setCfg(itemStack, cfg);
+        }
+        UUID flightId = ModDataComponents.get(itemStack, ModDataComponents.LINKED_FLIGHT);
+        if (flightId == null) {
+            return;
+        }
+        DroneFlight fl = DroneFlightManager.get(serverPlayer.serverLevel()).byId(flightId);
+        if (fl == null || !fl.isAlive() || !fl.isOperator(serverPlayer)) {
+            return;
+        }
+        switch (cmd) {
+            case "RTL" -> {
+                if (fl.beginReturn(serverPlayer.serverLevel())) {
+                    serverPlayer.displayClientMessage(Component.translatable("message.airwar.drone.landing").withStyle(ChatFormatting.GREEN), true);
+                } else {
+                    fail(serverPlayer, fl.kind().canRecover() ? "message.airwar.drone.landing_impossible" : "message.airwar.drone.landing_one_way");
+                }
+            }
+            case "ORBIT" -> fl.commandOrbitHere();
+            case "NEXT" -> fl.advanceWaypoint(serverPlayer.serverLevel());
+            case "HOME" -> fl.setHome(pos);
+            default -> {}
+        }
     }
 
     private static boolean requireTarget(ItemStack itemStack, DroneKind droneKind) {
@@ -359,6 +448,12 @@ public final class ServerPayloadHandler {
         float f = bl2 ? droneBlockEntity.launchYaw() : droneBlockEntity.launchYaw(blockPos);
         DroneFlight droneFlight2 = droneFlightManager.launch(serverLevel, droneBlockEntity.getKind(), droneBlockEntity.launchPosition(), f, blockPos, linkedPad, serverPlayer);
         droneFlight2.setFit((DroneFit)((Object)object2));
+        com.stxmods.airwar.util.RouteStore.AutopilotCfg apCfg = com.stxmods.airwar.util.RouteStore.getCfg(itemStack);
+        droneFlight2.setAutopilotCfg(apCfg.cruiseAlt, apCfg.speedPct, apCfg.orbitRadius, apCfg.routeMode, apCfg.failsafe, apCfg.rthAlt, apCfg.home);
+        List<BlockPos> savedWps = com.stxmods.airwar.util.RouteStore.getWaypoints(itemStack);
+        if (!savedWps.isEmpty() && !bl2) {
+            droneFlight2.setRoute(savedWps, apCfg.routeMode);
+        }
         if (bl2) {
             droneFlight2.setManual(true);
         }

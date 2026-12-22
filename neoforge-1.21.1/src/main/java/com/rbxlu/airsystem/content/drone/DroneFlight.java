@@ -102,6 +102,14 @@ public class DroneFlight {
    @Nullable
    private UUID leader;
    private int slot;
+   private final java.util.List<BlockPos> waypoints = new java.util.ArrayList<>();
+   private int waypointIndex;
+   private int routeMode;
+   private int failsafeMode;
+   private int customCruiseAlt;
+   private float speedMult = 1.0F;
+   private float orbitRadius = 26.0F;
+   private int rthAlt;
    public float pitchRate;
    public float rollRate;
    public float yawRate;
@@ -344,7 +352,11 @@ public class DroneFlight {
       if (this.state.isControllable()) {
          this.fuel--;
          if (this.fuel <= 0 && !this.state.isRecovering()) {
-            if (this.canLand()) {
+            if (this.failsafeMode == 2 && this.canLand()) {
+               this.beginReturn(var1);
+            } else if (this.failsafeMode == 1) {
+               this.state = DroneState.ORBIT;
+            } else if (this.canLand()) {
                this.beginReturn(var1);
             } else {
                this.failEngine(var1, null);
@@ -361,10 +373,70 @@ public class DroneFlight {
       return this.state.isFinished();
    }
 
+   public void setRoute(java.util.List<BlockPos> pts, int mode) {
+      this.waypoints.clear();
+      if (pts != null) {
+         this.waypoints.addAll(pts);
+      }
+      this.routeMode = Math.max(0, Math.min(2, mode));
+      this.waypointIndex = 0;
+      if (!this.waypoints.isEmpty()) {
+         this.target = this.waypoints.get(0);
+         this.cruiseAltitude = 0;
+      }
+   }
+
+   public void setAutopilotCfg(int alt, int spdPct, int orbitR, int mode, int fs, int rth, @Nullable BlockPos homePos) {
+      this.customCruiseAlt = Math.max(40, Math.min(220, alt));
+      this.speedMult = Math.max(0.5F, Math.min(1.3F, spdPct / 100.0F));
+      this.orbitRadius = Math.max(16.0F, Math.min(80.0F, (float)orbitR));
+      this.routeMode = Math.max(0, Math.min(2, mode));
+      this.failsafeMode = Math.max(0, Math.min(2, fs));
+      this.rthAlt = Math.max(40, Math.min(220, rth));
+      if (homePos != null && !BlockPos.ZERO.equals(homePos)) {
+         this.home = homePos;
+      }
+      this.cruiseAltitude = 0;
+   }
+
+   public boolean advanceWaypoint(ServerLevel serverLevel) {
+      if (this.waypoints.isEmpty()) {
+         return false;
+      }
+      if (this.waypointIndex + 1 < this.waypoints.size()) {
+         this.waypointIndex++;
+         this.target = this.waypoints.get(this.waypointIndex);
+         this.cruiseAltitude = 0;
+         this.state = DroneState.CRUISE;
+         return true;
+      }
+      if (this.routeMode == 1 && this.waypoints.size() > 1) {
+         this.waypointIndex = 0;
+         this.target = this.waypoints.get(0);
+         this.cruiseAltitude = 0;
+         this.state = DroneState.CRUISE;
+         return true;
+      }
+      if (this.routeMode == 2 && this.canLand()) {
+         this.beginReturn(serverLevel);
+         return true;
+      }
+      return false;
+   }
+
+   public void commandOrbitHere() {
+      this.manual = false;
+      this.target = BlockPos.containing(this.position.x, this.position.y, this.position.z);
+      this.state = DroneState.ORBIT;
+   }
+
    private boolean needsReturn() {
+      if (this.failsafeMode == 1) {
+         return false;
+      }
       if (this.kind.canRecover() && this.hasHome() && !this.engineDead) {
          double var1 = Math.sqrt(this.home.distToCenterSqr(this.position));
-         int var3 = (int)(var1 / Math.max(0.2, (double)this.kind.getCruiseSpeed())) + 220;
+         int var3 = (int)(var1 / Math.max(0.2, (double)(this.kind.getCruiseSpeed() * this.speedMult))) + 220;
          return this.fuel <= var3;
       } else {
          return false;
@@ -452,13 +524,23 @@ public class DroneFlight {
          this.steer(targetYaw, this.turnRate() * turnBoost);
          double var8 = (double)this.cruiseAltitude(var1) - this.position.y;
          this.pitch = approach(this.pitch, (float)Mth.clamp(-var8 * 1.4, -25.0, 20.0), 1.5F);
-         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle * speedScale);
+         this.advance(var1, this.kind.getCruiseSpeed() * this.throttle * speedScale * this.speedMult);
          double var10 = this.position.y - (double)this.target.getY();
+         boolean isLastWp = this.waypoints.isEmpty() || this.waypointIndex >= this.waypoints.size() - 1;
+         double wpReach = Math.max(22.0, (double)this.orbitRadius * 0.9);
+         if (!isLastWp && var6 < wpReach) {
+            this.advanceWaypoint(var1);
+            return;
+         }
+         if (!this.waypoints.isEmpty() && isLastWp && this.routeMode != 0 && var6 < wpReach && this.kind.getRole() != DroneKind.Role.KAMIKAZE) {
+            this.advanceWaypoint(var1);
+            return;
+         }
          boolean var12 = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
          if (var12 && var6 < var10 * 1.8 + 12.0 && (yawErr < 65.0F || var6 < 10.0)) {
             this.state = DroneState.DIVE;
             var1.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0F, 1.0F);
-         } else if (!var12 && this.hasTarget() && var6 < 30.0) {
+         } else if (!var12 && this.hasTarget() && var6 < Math.max(30.0, (double)this.orbitRadius + 4.0)) {
             this.state = DroneState.ORBIT;
          }
       }
@@ -605,11 +687,11 @@ public class DroneFlight {
             double var2 = this.position.x - ((double)this.target.getX() + 0.5);
             double var4 = this.position.z - ((double)this.target.getZ() + 0.5);
             double var6 = Math.sqrt(var2 * var2 + var4 * var4);
-            double var8 = Mth.atan2(var4, var2) + (Math.PI / 2) - (var6 - 26.0) * 0.02;
+            double var8 = Mth.atan2(var4, var2) + (Math.PI / 2) - (var6 - (double)this.orbitRadius) * 0.02;
             this.steer((float)(var8 * (180.0 / Math.PI)) - 90.0F, this.turnRate());
             double var10 = (double)this.cruiseAltitude(var1) - this.position.y;
             this.pitch = approach(this.pitch, (float)Mth.clamp(-var10 * 1.4, -20.0, 20.0), 1.5F);
-            this.advance(var1, this.kind.getCruiseSpeed() * 0.8F * this.throttle);
+            this.advance(var1, this.kind.getCruiseSpeed() * 0.8F * this.throttle * this.speedMult);
          }
       }
    }
@@ -915,6 +997,12 @@ public class DroneFlight {
 
    private int cruiseAltitude(ServerLevel var1) {
       if (this.cruiseAltitude == 0) {
+         if (this.customCruiseAlt > 0) {
+            int base = this.hasTarget() ? this.target.getY() : (int)this.position.y;
+            int add = this.state == DroneState.RETURNING && this.rthAlt > 0 ? this.rthAlt : this.customCruiseAlt;
+            this.cruiseAltitude = Math.min(this.kind.getCeiling(), base + add);
+            return this.cruiseAltitude;
+         }
          int var2 = this.hasTarget() ? this.target.getY() : (int)this.position.y;
          int add = AirSystemConfig.cruiseAltitude();
          if (!this.manual && this.hasTarget()) {
@@ -1138,6 +1226,25 @@ public class DroneFlight {
          var1.putInt("Slot", this.slot);
       }
 
+      var1.putInt("WpIdx", this.waypointIndex);
+      var1.putInt("RouteMode", this.routeMode);
+      var1.putInt("FsMode", this.failsafeMode);
+      var1.putInt("CustomAlt", this.customCruiseAlt);
+      var1.putFloat("SpdMult", this.speedMult);
+      var1.putFloat("OrbitR", this.orbitRadius);
+      var1.putInt("RthAlt", this.rthAlt);
+      if (!this.waypoints.isEmpty()) {
+         net.minecraft.nbt.ListTag wpList = new net.minecraft.nbt.ListTag();
+         for (BlockPos wp : this.waypoints) {
+            CompoundTag wt = new CompoundTag();
+            wt.putInt("x", wp.getX());
+            wt.putInt("y", wp.getY());
+            wt.putInt("z", wp.getZ());
+            wpList.add(wt);
+         }
+         var1.put("Waypoints", wpList);
+      }
+
       return var1;
    }
 
@@ -1174,6 +1281,21 @@ public class DroneFlight {
 
       if (var0.hasUUID("Operator")) {
          var2.operator = var0.getUUID("Operator");
+      }
+
+      var2.waypointIndex = var0.getInt("WpIdx");
+      var2.routeMode = var0.getInt("RouteMode");
+      var2.failsafeMode = var0.getInt("FsMode");
+      var2.customCruiseAlt = var0.getInt("CustomAlt");
+      if (var0.contains("SpdMult")) var2.speedMult = var0.getFloat("SpdMult");
+      if (var0.contains("OrbitR")) var2.orbitRadius = var0.getFloat("OrbitR");
+      var2.rthAlt = var0.getInt("RthAlt");
+      if (var0.contains("Waypoints", net.minecraft.nbt.Tag.TAG_LIST)) {
+         net.minecraft.nbt.ListTag wpList = var0.getList("Waypoints", net.minecraft.nbt.Tag.TAG_COMPOUND);
+         for (int i = 0; i < wpList.size(); i++) {
+            CompoundTag wt = wpList.getCompound(i);
+            var2.waypoints.add(new BlockPos(wt.getInt("x"), wt.getInt("y"), wt.getInt("z")));
+         }
       }
 
       if (var0.hasUUID("Leader")) {

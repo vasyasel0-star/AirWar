@@ -147,6 +147,14 @@ public class DroneFlight {
     @Nullable
     private UUID leader;
     private int slot;
+    private final java.util.List<BlockPos> waypoints = new java.util.ArrayList<>();
+    private int waypointIndex;
+    private int routeMode;
+    private int failsafeMode;
+    private int customCruiseAlt;
+    private float speedMult = 1.0f;
+    private float orbitRadius = 26.0f;
+    private int rthAlt;
     public float pitchRate;
     public float rollRate;
     public float yawRate;
@@ -390,7 +398,11 @@ public class DroneFlight {
         if (this.state.isControllable()) {
             --this.fuel;
             if (this.fuel <= 0 && !this.state.isRecovering()) {
-                if (this.canLand()) {
+                if (this.failsafeMode == 2 && this.canLand()) {
+                    this.beginReturn(serverLevel);
+                } else if (this.failsafeMode == 1) {
+                    this.state = DroneState.ORBIT;
+                } else if (this.canLand()) {
                     this.beginReturn(serverLevel);
                 } else {
                     this.failEngine(serverLevel, null);
@@ -405,12 +417,72 @@ public class DroneFlight {
         return this.state.isFinished();
     }
 
+    public void setRoute(java.util.List<BlockPos> pts, int mode) {
+        this.waypoints.clear();
+        if (pts != null) {
+            this.waypoints.addAll(pts);
+        }
+        this.routeMode = Math.max(0, Math.min(2, mode));
+        this.waypointIndex = 0;
+        if (!this.waypoints.isEmpty()) {
+            this.target = this.waypoints.get(0);
+            this.cruiseAltitude = 0;
+        }
+    }
+
+    public void setAutopilotCfg(int alt, int spdPct, int orbitR, int mode, int fs, int rth, @Nullable BlockPos homePos) {
+        this.customCruiseAlt = Math.max(40, Math.min(220, alt));
+        this.speedMult = Math.max(0.5f, Math.min(1.3f, spdPct / 100.0f));
+        this.orbitRadius = Math.max(16.0f, Math.min(80.0f, (float)orbitR));
+        this.routeMode = Math.max(0, Math.min(2, mode));
+        this.failsafeMode = Math.max(0, Math.min(2, fs));
+        this.rthAlt = Math.max(40, Math.min(220, rth));
+        if (homePos != null && !BlockPos.ZERO.equals(homePos)) {
+            this.home = homePos;
+        }
+        this.cruiseAltitude = 0;
+    }
+
+    public boolean advanceWaypoint(ServerLevel serverLevel) {
+        if (this.waypoints.isEmpty()) {
+            return false;
+        }
+        if (this.waypointIndex + 1 < this.waypoints.size()) {
+            this.waypointIndex++;
+            this.target = this.waypoints.get(this.waypointIndex);
+            this.cruiseAltitude = 0;
+            this.state = DroneState.CRUISE;
+            return true;
+        }
+        if (this.routeMode == 1 && this.waypoints.size() > 1) {
+            this.waypointIndex = 0;
+            this.target = this.waypoints.get(0);
+            this.cruiseAltitude = 0;
+            this.state = DroneState.CRUISE;
+            return true;
+        }
+        if (this.routeMode == 2 && this.canLand()) {
+            this.beginReturn(serverLevel);
+            return true;
+        }
+        return false;
+    }
+
+    public void commandOrbitHere() {
+        this.manual = false;
+        this.target = BlockPos.containing(this.position.x, this.position.y, this.position.z);
+        this.state = DroneState.ORBIT;
+    }
+
     private boolean needsReturn() {
+        if (this.failsafeMode == 1) {
+            return false;
+        }
         if (!this.kind.canRecover() || !this.hasHome() || this.engineDead) {
             return false;
         }
         double d = Math.sqrt(this.home.distToCenterSqr((Position)this.position));
-        int n = (int)(d / Math.max(0.2, (double)this.kind.getCruiseSpeed())) + 220;
+        int n = (int)(d / Math.max(0.2, (double)(this.kind.getCruiseSpeed() * this.speedMult))) + 220;
         return this.fuel <= n;
     }
 
@@ -497,13 +569,23 @@ public class DroneFlight {
         this.steer(targetYaw, this.turnRate() * turnBoost);
         double d4 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d4 * 1.4), (double)-25.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle * speedScale);
+        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle * speedScale * this.speedMult);
         double d5 = this.position.y - (double)this.target.getY();
+        boolean isLastWp = this.waypoints.isEmpty() || this.waypointIndex >= this.waypoints.size() - 1;
+        double wpReach = Math.max(22.0, (double)this.orbitRadius * 0.9);
+        if (!isLastWp && d3 < wpReach) {
+            this.advanceWaypoint(serverLevel);
+            return;
+        }
+        if (!this.waypoints.isEmpty() && isLastWp && this.routeMode != 0 && d3 < wpReach && this.kind.getRole() != DroneKind.Role.KAMIKAZE) {
+            this.advanceWaypoint(serverLevel);
+            return;
+        }
         boolean bl2 = bl = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
         if (bl && d3 < d5 * 1.8 + 12.0 && (yawErr < 65.0f || d3 < 10.0)) {
             this.state = DroneState.DIVE;
             serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
-        } else if (!bl && this.hasTarget() && d3 < 30.0) {
+        } else if (!bl && this.hasTarget() && d3 < Math.max(30.0, (double)this.orbitRadius + 4.0)) {
             this.state = DroneState.ORBIT;
         }
     }
@@ -652,11 +734,11 @@ public class DroneFlight {
         double d = this.position.x - ((double)this.target.getX() + 0.5);
         double d2 = this.position.z - ((double)this.target.getZ() + 0.5);
         double d3 = Math.sqrt(d * d + d2 * d2);
-        double d4 = Mth.atan2((double)d2, (double)d) + 1.5707963267948966 - (d3 - 26.0) * 0.02;
+        double d4 = Mth.atan2((double)d2, (double)d) + 1.5707963267948966 - (d3 - (double)this.orbitRadius) * 0.02;
         this.steer((float)(d4 * 57.29577951308232) - 90.0f, this.turnRate());
         double d5 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d5 * 1.4), (double)-20.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.8f * this.throttle);
+        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.8f * this.throttle * this.speedMult);
     }
 
     private void tickDive(ServerLevel serverLevel) {
@@ -947,6 +1029,12 @@ public class DroneFlight {
 
     private int cruiseAltitude(ServerLevel serverLevel) {
         if (this.cruiseAltitude == 0) {
+            if (this.customCruiseAlt > 0) {
+                int base = this.hasTarget() ? this.target.getY() : (int)this.position.y;
+                int add = this.state == DroneState.RETURNING && this.rthAlt > 0 ? this.rthAlt : this.customCruiseAlt;
+                this.cruiseAltitude = Math.min(this.kind.getCeiling(), base + add);
+                return this.cruiseAltitude;
+            }
             int n = this.hasTarget() ? this.target.getY() : (int)this.position.y;
             int add = AirSystemConfig.cruiseAltitude();
             if (!this.manual && this.hasTarget()) {
@@ -1148,6 +1236,24 @@ public class DroneFlight {
             compoundTag.putUUID("Leader", this.leader);
             compoundTag.putInt("Slot", this.slot);
         }
+        compoundTag.putInt("WpIdx", this.waypointIndex);
+        compoundTag.putInt("RouteMode", this.routeMode);
+        compoundTag.putInt("FsMode", this.failsafeMode);
+        compoundTag.putInt("CustomAlt", this.customCruiseAlt);
+        compoundTag.putFloat("SpdMult", this.speedMult);
+        compoundTag.putFloat("OrbitR", this.orbitRadius);
+        compoundTag.putInt("RthAlt", this.rthAlt);
+        if (!this.waypoints.isEmpty()) {
+            net.minecraft.nbt.ListTag wpList = new net.minecraft.nbt.ListTag();
+            for (BlockPos wp : this.waypoints) {
+                CompoundTag wt = new CompoundTag();
+                wt.putInt("x", wp.getX());
+                wt.putInt("y", wp.getY());
+                wt.putInt("z", wp.getZ());
+                wpList.add(wt);
+            }
+            compoundTag.put("Waypoints", wpList);
+        }
         return compoundTag;
     }
 
@@ -1179,6 +1285,20 @@ public class DroneFlight {
         if (compoundTag.hasUUID("Leader")) {
             droneFlight.leader = compoundTag.getUUID("Leader");
             droneFlight.slot = compoundTag.getInt("Slot");
+        }
+        droneFlight.waypointIndex = compoundTag.getInt("WpIdx");
+        droneFlight.routeMode = compoundTag.getInt("RouteMode");
+        droneFlight.failsafeMode = compoundTag.getInt("FsMode");
+        droneFlight.customCruiseAlt = compoundTag.getInt("CustomAlt");
+        if (compoundTag.contains("SpdMult")) droneFlight.speedMult = compoundTag.getFloat("SpdMult");
+        if (compoundTag.contains("OrbitR")) droneFlight.orbitRadius = compoundTag.getFloat("OrbitR");
+        droneFlight.rthAlt = compoundTag.getInt("RthAlt");
+        if (compoundTag.contains("Waypoints", net.minecraft.nbt.Tag.TAG_LIST)) {
+            net.minecraft.nbt.ListTag wpList = compoundTag.getList("Waypoints", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int i = 0; i < wpList.size(); i++) {
+                CompoundTag wt = wpList.getCompound(i);
+                droneFlight.waypoints.add(new BlockPos(wt.getInt("x"), wt.getInt("y"), wt.getInt("z")));
+            }
         }
         return droneFlight;
     }
