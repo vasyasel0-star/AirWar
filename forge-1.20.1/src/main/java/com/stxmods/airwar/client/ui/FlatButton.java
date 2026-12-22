@@ -9,6 +9,7 @@ import com.stxmods.airwar.client.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /** Flat minimal button used by all AirWar menus. */
@@ -41,6 +42,7 @@ public class FlatButton extends Button {
       private final Component text;
       private final Button.OnPress press;
       private int x, y, w = 150, h = 20;
+      private Tooltip tooltip;
 
       private Flat(Component text, Button.OnPress press) {
          this.text = text;
@@ -55,8 +57,15 @@ public class FlatButton extends Button {
          return this;
       }
 
+      public Flat tooltip(Tooltip tooltip) {
+         this.tooltip = tooltip;
+         return this;
+      }
+
       public Button build() {
-         return new FlatButton(this.x, this.y, this.w, this.h, this.text, this.press);
+         Button button = new FlatButton(this.x, this.y, this.w, this.h, this.text, this.press);
+         button.setTooltip(this.tooltip);
+         return button;
       }
    }
 }
