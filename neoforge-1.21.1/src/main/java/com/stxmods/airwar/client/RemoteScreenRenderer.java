@@ -68,8 +68,8 @@ public final class RemoteScreenRenderer extends BlockEntityWithoutLevelRenderer 
         if (mode == RemoteLinkState.Mode.IDLE) {
             return;
         }
-        int a = (int)(RemoteLinkState.fadeAlpha() * 255.0F);
-        if (a < 8) {
+        float fade = RemoteLinkState.fadeAlpha();
+        if (fade < 0.05F) {
             return;
         }
         boolean linked = mode == RemoteLinkState.Mode.LINKED;
@@ -81,32 +81,40 @@ public final class RemoteScreenRenderer extends BlockEntityWithoutLevelRenderer 
         Matrix4f m = pose.last().pose();
         VertexConsumer out = buffers.getBuffer(RenderType.textBackground());
         int frameColor = linked ? 0x22C55E : 0xEF4444;
-        rect(out, m, 0, 0, W, H, 0.0F, a << 24 | 0x05080B);
-        rect(out, m, 0, 0, W, 2, 0.2F, a << 24 | frameColor);
-        rect(out, m, 0, H - 2, W, H, 0.2F, a << 24 | frameColor);
-        rect(out, m, 0, 2, 2, H - 2, 0.2F, a << 24 | frameColor);
-        rect(out, m, W - 2, 2, W, H - 2, 0.2F, a << 24 | frameColor);
+        rect(out, m, 0, 0, W, H, 0.0F, 0xFF000000 | 0x05080B);
+        rect(out, m, 0, 0, W, 2, 0.2F, shade(frameColor, fade));
+        rect(out, m, 0, H - 2, W, H, 0.2F, shade(frameColor, fade));
+        rect(out, m, 0, 2, 2, H - 2, 0.2F, shade(frameColor, fade));
+        rect(out, m, W - 2, 2, W, H - 2, 0.2F, shade(frameColor, fade));
         if (!linked) {
             this.random.setSeed(System.currentTimeMillis() / 40L);
             for (int i = 0; i < 34; i++) {
                 int x = 2 + this.random.nextInt(W - 18);
                 int y = 2 + this.random.nextInt(H - 5);
                 int gray = 90 + this.random.nextInt(150);
-                rect(out, m, x, y, x + 2 + this.random.nextInt(14), y + 1, 0.4F, a << 24 | gray * 0x010101);
+                rect(out, m, x, y, x + 2 + this.random.nextInt(14), y + 1, 0.4F, shade(gray * 0x010101, fade));
             }
-            rect(out, m, 2, 26, W - 2, 39, 0.6F, a << 24 | 0x3A0C0C);
+            rect(out, m, 2, 26, W - 2, 39, 0.6F, shade(0x3A0C0C, fade));
         } else {
             int bars = Math.min(4, 1 + (int)(RemoteLinkState.progress() * 10.0F));
             for (int i = 0; i < bars; i++) {
-                rect(out, m, 38 + i * 6, 20 - i * 4, 42 + i * 6, 22, 0.4F, a << 24 | 0x38E58C);
+                rect(out, m, 38 + i * 6, 20 - i * 4, 42 + i * 6, 22, 0.4F, shade(0x38E58C, fade));
             }
         }
         Font font = mc.font;
         String text = Component.translatable(linked ? "hud.airwar.remote.linked" : "hud.airwar.remote.signal_lost").getString();
         pose.translate(0.0F, 0.0F, 1.0F);
-        font.drawInBatch(text, (W - font.width(text)) / 2.0F, 29.0F, a << 24 | (linked ? 0x38E58C : 0xFF6060), false,
+        font.drawInBatch(text, (W - font.width(text)) / 2.0F, 29.0F, shade(linked ? 0x38E58C : 0xFF6060, fade), false,
                 pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, FULL);
         pose.popPose();
+    }
+
+    /** Always opaque: fades by darkening towards the screen background. */
+    private static int shade(int rgb, float fade) {
+        int r = (int)(5 + ((rgb >> 16 & 255) - 5) * fade);
+        int g = (int)(8 + ((rgb >> 8 & 255) - 8) * fade);
+        int b = (int)(11 + ((rgb & 255) - 11) * fade);
+        return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     private static void rect(VertexConsumer out, Matrix4f m, float x0, float y0, float x1, float y1, float z, int argb) {

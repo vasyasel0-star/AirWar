@@ -152,6 +152,14 @@ public class DroneFlight {
     private int routeMode;
    private int task;
    private int droppedIndex = -1;
+   private BlockPos trackedPoint;
+   private double closest;
+   private int nearTicks;
+   private int avoidTicks;
+   private int avoidStreak;
+   private int lastAvoid;
+   private float avoidYaw;
+   private boolean avoidUp;
     private int failsafeMode;
     private int customCruiseAlt;
     private float speedMult = 1.0f;
@@ -426,6 +434,63 @@ public class DroneFlight {
    public void setTask(int value) {
       this.task = value == 1 && supportsRouteDrop(this.kind) ? 1 : 0;
    }
+   private boolean solidAhead(ServerLevel level, float heading, double distance) {
+      double rad = Math.toRadians(heading);
+      for (double step = 1.5; step <= distance; step += 1.0) {
+         for (int dy = 0; dy >= -1; dy--) {
+            BlockPos at = BlockPos.containing(this.position.x - Math.sin(rad) * step, this.position.y + dy, this.position.z + Math.cos(rad) * step);
+            if (!level.hasChunkAt(at)) {
+               return false;
+            }
+            net.minecraft.world.level.block.state.BlockState block = level.getBlockState(at);
+            // Anti-drone nets are meant to catch drones, so they are not avoided.
+            if (!(block.getBlock() instanceof com.rbxlu.airsystem.content.net.DroneNetBlock) && !block.getCollisionShape(level, at).isEmpty()) {
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
+   /** Flies round or over an obstacle. Returns true when it has moved the drone this tick. */
+   private boolean avoidObstacle(ServerLevel level, float speed, double toTarget) {
+      double look = Math.min(Math.max(10.0, speed * 16.0), toTarget - 3.0);
+      if (this.avoidTicks <= 0) {
+         if (look < 3.0 || !this.solidAhead(level, this.yaw, look)) {
+            return false;
+         }
+         this.avoidStreak = this.age - this.lastAvoid < 30 ? this.avoidStreak + 1 : 0;
+         this.avoidUp = true;
+         if (this.avoidStreak < 2) {
+            for (float turn : new float[]{45.0F, -45.0F, 90.0F, -90.0F}) {
+               if (!this.solidAhead(level, this.yaw + turn, look + 4.0)) {
+                  this.avoidYaw = this.yaw + turn;
+                  this.avoidUp = false;
+                  break;
+               }
+            }
+         }
+         this.avoidTicks = this.avoidUp ? 10 : 16;
+      }
+      this.avoidTicks--;
+      this.lastAvoid = this.age;
+      if (this.avoidUp) {
+         if (this.kind.isMultirotor()) {
+            this.pitch = approach(this.pitch, 0.0F, 6.0F);
+            this.velocity = new Vec3(0.0, 0.35, 0.0);
+            this.move(level, this.velocity);
+         } else {
+            this.pitch = approach(this.pitch, -40.0F, 6.0F);
+            this.advance(level, speed * 0.7F);
+         }
+      } else {
+         this.steer(this.avoidYaw, this.turnRate() * 3.0F);
+         this.pitch = approach(this.pitch, 0.0F, 3.0F);
+         this.advance(level, speed * (this.solidAhead(level, this.yaw, 4.0) ? 0.2F : 0.8F));
+      }
+      return true;
+   }
+
 
    private boolean lastWaypoint() {
       return this.waypoints.isEmpty() || this.waypointIndex >= this.waypoints.size() - 1;
@@ -603,7 +668,8 @@ public class DroneFlight {
                 }
             }
         }
-        if (this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) || this.manual && this.age >= 50) {
+        if (!this.manual && this.hasTarget() && this.kind.isMultirotor() && this.hasHome() && this.position.y >= (double)(this.home.getY() + 10)
+         || this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) || this.manual && this.age >= 50) {
             this.state = DroneState.CRUISE;
         }
     }
@@ -633,14 +699,32 @@ public class DroneFlight {
         this.steer(targetYaw, this.turnRate() * turnBoost);
         double d4 = (double)this.cruiseAltitude(serverLevel) - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d4 * 1.4), (double)-25.0, (double)20.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle * speedScale * this.speedMult);
+        float speed = this.kind.getCruiseSpeed() * this.throttle * this.speedMult;
+      if (this.avoidObstacle(serverLevel, speed, d3)) {
+         return;
+      }
+      double turnRadius = speed / Math.max(0.01, Math.toRadians(this.turnRate()));
+      if (d3 < Math.max(20.0, turnRadius * 2.0) && yawErr > 45.0f) {
+         speedScale = 0.45f;
+      }
+      this.advance(serverLevel, speed * speedScale);
         double d5 = this.position.y - (double)this.target.getY();
          boolean isLastWp = this.lastWaypoint();
          double wpReach = Math.max(22.0, (double)this.orbitRadius * 0.9);
-         boolean passed = d3 < wpReach * 2.0 && yawErr > 100.0f;
+         if (!this.target.equals(this.trackedPoint)) {
+            this.trackedPoint = this.target;
+            this.closest = d3;
+            this.nearTicks = 0;
+         }
+         this.closest = Math.min(this.closest, d3);
+         if (d3 < turnRadius * 2.0 + 30.0) {
+            this.nearTicks++;
+         }
+         boolean circling = this.nearTicks > (int)(360.0f / Math.max(0.5f, this.turnRate())) + 60;
+         boolean passed = circling || this.closest < Math.max(wpReach, turnRadius * 2.0 + 10.0) && d3 > this.closest + 6.0;
          if (!this.waypoints.isEmpty() && this.task == 1) {
             // Drop run: get close to the point (or just past it), release once, move on; go home after the last one.
-            if (d3 < 10.0 || d3 < 45.0 && yawErr > 90.0f || passed) {
+            if (d3 < 10.0 || circling || this.closest < 30.0 && d3 > this.closest + 3.0) {
                this.dropAtWaypoint(serverLevel);
                if (!isLastWp) {
                   this.advanceWaypoint(serverLevel);
@@ -661,7 +745,7 @@ public class DroneFlight {
             return;
          }
         boolean bl2 = bl = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
-        if (bl && d3 < d5 * 1.8 + 12.0 && (yawErr < 65.0f || d3 < 10.0)) {
+        if (bl && (circling || d3 < d5 * 1.8 + 12.0 && (yawErr < 65.0f || d3 < 10.0))) {
             this.state = DroneState.DIVE;
             serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
         } else if (!bl && this.hasTarget() && d3 < Math.max(30.0, (double)this.orbitRadius + 4.0)) {
@@ -850,7 +934,9 @@ public class DroneFlight {
       double d4 = d3 > Math.max(60, this.rthAlt * 3) ? cruiseHome : (double)blockPos.getY() + 24.0;
         double d5 = d4 - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d5 * 1.2), (double)-22.0, (double)18.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle * this.speedMult);
+        if (!this.avoidObstacle(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle * this.speedMult, d3)) {
+         this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle * this.speedMult);
+      }
         if (d3 < AutoPilot.captureRadius(this) && Math.abs(d5) < AutoPilot.captureAlt(this)) {
             this.landingPad = this.findLandingPad(serverLevel);
             this.state = DroneState.LANDING;

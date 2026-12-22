@@ -114,6 +114,9 @@ public class DroneBlock extends BaseEntityBlock {
       if (CargoStore.open(var2, var3, var4)) {
          return InteractionResult.sidedSuccess(var2.isClientSide());
       } else if (var2.isClientSide) {
+      if (var4.getMainHandItem().getItem() instanceof com.rbxlu.airsystem.content.item.RemoteControlItem) {
+         return InteractionResult.PASS;
+      }
          return InteractionResult.SUCCESS;
       } else if (var4.isShiftKeyDown() && var2.getBlockEntity(var3) instanceof DroneBlockEntity var6) {
          ItemStack var8 = var6.toItem();

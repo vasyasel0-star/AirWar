@@ -65,7 +65,9 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     private boolean requireTarget = true;
     private boolean routeLocked = false;
-    private boolean moveMode = false;
+    private int dragIndex = -1;
+    private boolean dragged = false;
+    private Button launchButton;
     private int layerMode = 0; // 0=all, 1=route+range, 2=clean
     private int zoomIdx = 1;
     private int mapSize = 256;
@@ -247,15 +249,8 @@ public class RemoteMapScreen extends WorldMapScreen {
         int halfW = (lw - 3) / 2;
         boolean inFlight = ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null;
 
-        this.addRenderableWidget(Button.builder(Component.literal(inFlight ? "Камера / управление" : "Запустить автопилот"), b -> this.launch())
-                .bounds(lx, ly, lw, bh).build());
-        ly += gap;
-        this.modeButton = Button.builder(Component.literal(this.requireTarget ? "Вылет: по точке" : "Вылет: вручную"), b -> {
-            this.requireTarget = !this.requireTarget;
-            ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.SET_REQUIRE_TARGET, BlockPos.ZERO, this.requireTarget ? "1" : "0"));
-            b.setMessage(Component.literal(this.requireTarget ? "Вылет: по точке" : "Вылет: вручную"));
-        }).bounds(lx, ly, lw, bh).build();
-        this.addRenderableWidget(this.modeButton);
+        this.launchButton = Button.builder(Component.literal(this.launchLabel()), b -> this.launch()).bounds(lx, ly, lw, bh).build();
+        this.addRenderableWidget(this.launchButton);
         ly += gap;
         this.addRenderableWidget(Button.builder(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"), b -> {
             this.cfg.task = 1 - this.cfg.task;
@@ -273,23 +268,18 @@ public class RemoteMapScreen extends WorldMapScreen {
         this.addRenderableWidget(this.wpModeButton);
         ly += gap;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal("Удалить точку"), b -> {
             if (this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
                 this.waypoints.remove(this.selectedWp);
                 this.selectedWp = Math.min(this.selectedWp, this.waypoints.size() - 1);
                 this.syncRoute();
                 this.setNotice("Точка удалена", COL_WARN);
             }
-        }).bounds(lx, ly, halfW, bh).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Двигать"), b -> {
-            this.moveMode = this.selectedWp >= 0;
-            this.setNotice(this.moveMode ? "Кликните новое место точки" : "Сначала выберите точку", COL_ACCENT);
-        }).bounds(lx + halfW + 3, ly, halfW, bh).build());
+        }).bounds(lx, ly, lw, bh).build());
         ly += gap;
         this.addRenderableWidget(Button.builder(Component.literal("Очистить маршрут"), b -> {
             this.waypoints.clear();
             this.selectedWp = -1;
-            this.moveMode = false;
             this.syncRoute();
             this.setNotice("Маршрут очищен", COL_WARN);
         }).bounds(lx, ly, lw, bh).build());
@@ -300,7 +290,6 @@ public class RemoteMapScreen extends WorldMapScreen {
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
         this.addRenderableWidget(Button.builder(Component.literal("Отменить команду"), b -> {
-            this.moveMode = false;
             ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
             this.setNotice("Отмена: БПЛА кружит на месте", COL_ACCENT);
         }).bounds(lx, ly, lw, bh).build());
@@ -331,6 +320,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             b.setMessage(this.fsLabel());
             this.syncCfg();
         }).bounds(rx, ry, lw, bh).build();
+        this.fsButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Что делать БПЛА, если оператор вышел из игры")));
         this.addRenderableWidget(this.fsButton);
         ry += gap;
 
@@ -340,6 +330,7 @@ public class RemoteMapScreen extends WorldMapScreen {
         if (this.marker != null) {
             this.coordBox.setValue(this.marker.getX() + " " + this.marker.getY() + " " + this.marker.getZ());
         }
+        this.coordBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Координаты X Y Z для точки, если не хотите кликать по карте")));
         this.addRenderableWidget(this.coordBox);
         ry += 17;
         this.addRenderableWidget(Button.builder(Component.literal("Добавить точку"), b -> this.applyManual()).bounds(rx, ry, lw, bh).build());
@@ -446,16 +437,21 @@ public class RemoteMapScreen extends WorldMapScreen {
         this.setNotice("WP" + this.waypoints.size() + ": " + x + " " + z, COL_OK);
     }
 
+    private String launchLabel() {
+        if (ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null) {
+            return "Камера";
+        }
+        return this.waypoints.isEmpty() ? "Взлёт вручную" : "Старт маршрута";
+    }
+
     private void launch() {
         if (ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null) {
             ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.LAUNCH, BlockPos.ZERO, this.hand.name()));
             this.onClose();
             return;
         }
-        if (this.requireTarget && this.waypoints.isEmpty()) {
-            this.setNotice("Добавьте точку маршрута!", COL_ERR);
-            return;
-        }
+        this.requireTarget = !this.waypoints.isEmpty();
+        ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.SET_REQUIRE_TARGET, BlockPos.ZERO, this.requireTarget ? "1" : "0"));
         this.syncCfg();
         if (!this.waypoints.isEmpty()) {
             this.syncRoute();
@@ -567,6 +563,9 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public void tick() {
+        if (this.launchButton != null) {
+            this.launchButton.setMessage(Component.literal(this.launchLabel()));
+        }
         if (this.bigNeedsRebuild) {
             this.bigNeedsRebuild = false;
             this.rebuildBigMap();
@@ -586,16 +585,6 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
-        if (btn == 0 && this.moveMode) {
-            BlockPos place = this.screenToWorld(mx, my);
-            if (place != null && this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
-                this.waypoints.set(this.selectedWp, place);
-                this.moveMode = false;
-                this.syncRoute();
-                this.setNotice("Точка перемещена", COL_OK);
-                return true;
-            }
-        }
         if (btn == 1 && mx >= this.mapX && mx < this.mapX + this.mapSize && my >= this.mapY && my < this.mapY + this.mapSize) {
             this.panning = true;
             this.panMouseX = mx;
@@ -614,6 +603,8 @@ public class RemoteMapScreen extends WorldMapScreen {
                     this.setNotice("WP удалена", COL_WARN);
                 } else {
                     this.selectedWp = hit;
+                    this.dragIndex = this.routeLocked ? -1 : hit;
+                    this.dragged = false;
                     BlockPos p = this.waypoints.get(hit);
                     this.coordBox.setValue(p.getX() + " " + p.getY() + " " + p.getZ());
                     this.setNotice("Выбрана WP" + (hit + 1), COL_ACCENT);
@@ -646,6 +637,14 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
+        if (btn == 0 && this.dragIndex >= 0 && this.dragIndex < this.waypoints.size()) {
+            BlockPos place = this.screenToWorld(mx, my);
+            if (place != null && Math.abs(dx) + Math.abs(dy) > 0.0) {
+                this.waypoints.set(this.dragIndex, place);
+                this.dragged = true;
+            }
+            return true;
+        }
         if (this.panning && btn == 1) {
             double blocksPerScreenPx = (double)(TEX_SIZE * this.bpp()) / (double)this.mapSize;
             this.centerX = this.panStartX - (int)Math.round((mx - this.panMouseX) * blocksPerScreenPx);
@@ -658,6 +657,13 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int btn) {
+        if (btn == 0 && this.dragIndex >= 0) {
+            if (this.dragged) {
+                this.syncRoute();
+                this.setNotice("Точка перемещена", COL_OK);
+            }
+            this.dragIndex = -1;
+        }
         if (btn == 1) {
             this.panning = false;
         }
@@ -787,7 +793,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             }
             g.drawCenteredString(this.font, "X:" + hover.getX() + " Y:" + hover.getY() + " Z:" + hover.getZ() + extra, this.width / 2, by, COL_TEXT);
         } else {
-            g.drawCenteredString(this.font, "ЛКМ: точка  |  Shift+ЛКМ: удалить  |  ПКМ: карта  |  Колесо: зум", this.width / 2, by, COL_MUTED);
+            g.drawCenteredString(this.font, "ЛКМ: точка / тянуть  |  Shift+ЛКМ: удалить  |  ПКМ: карта  |  Колесо: зум", this.width / 2, by, COL_MUTED);
         }
     }
 

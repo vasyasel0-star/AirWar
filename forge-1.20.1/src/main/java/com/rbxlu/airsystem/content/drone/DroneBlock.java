@@ -144,6 +144,9 @@ extends BaseEntityBlock {
         if (CargoStore.open(level, blockPos, player)) {
             return InteractionResult.sidedSuccess((boolean)level.isClientSide());
         }
+      if (player.getMainHandItem().getItem() instanceof com.rbxlu.airsystem.content.item.RemoteControlItem) {
+         return InteractionResult.PASS;
+      }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
