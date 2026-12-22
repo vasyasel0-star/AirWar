@@ -327,7 +327,7 @@ public final class ServerPayloadHandler {
                 fl.setAutopilotCfg(cfg.cruiseAlt, cfg.speedPct, cfg.orbitRadius, cfg.routeMode, cfg.failsafe, cfg.rthAlt, null);
             fl.setTask(cfg.task);
             if (cfg.task == 1 && !DroneFlight.supportsRouteDrop(fl.kind())) {
-               player.displayClientMessage(Component.literal("Этот БПЛА не умеет сбрасывать по маршруту").withStyle(ChatFormatting.RED), true);
+               serverPlayer.displayClientMessage(Component.literal("Этот БПЛА не умеет сбрасывать по маршруту").withStyle(ChatFormatting.RED), true);
             }
             }
         }
