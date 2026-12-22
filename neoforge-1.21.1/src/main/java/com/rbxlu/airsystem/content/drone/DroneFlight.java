@@ -999,7 +999,7 @@ public class DroneFlight {
       if (this.cruiseAltitude == 0) {
          if (this.customCruiseAlt > 0) {
             int base = this.hasTarget() ? this.target.getY() : (int)this.position.y;
-            int add = this.state == DroneState.RETURNING && this.rthAlt > 0 ? this.rthAlt : this.customCruiseAlt;
+            int add = this.state == DroneState.RTB && this.rthAlt > 0 ? this.rthAlt : this.customCruiseAlt;
             this.cruiseAltitude = Math.min(this.kind.getCeiling(), base + add);
             return this.cruiseAltitude;
          }
