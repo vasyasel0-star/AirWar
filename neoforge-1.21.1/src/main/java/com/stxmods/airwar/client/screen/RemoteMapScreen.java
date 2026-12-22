@@ -69,6 +69,7 @@ public class RemoteMapScreen extends WorldMapScreen {
     private int dragIndex = -1;
     private boolean dragged = false;
     private Button launchButton;
+    private Button manualButton;
     private int layerMode = 0;
     private int zoomIdx = 1;
     private int mapSize = 256;
@@ -251,8 +252,23 @@ public class RemoteMapScreen extends WorldMapScreen {
         int halfW = (lw - 3) / 2;
         boolean inFlight = this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null;
 
-        this.launchButton = Button.builder(Component.literal(this.launchLabel()), b -> this.launch()).bounds(lx, ly, lw, bh).build();
+        this.launchButton = Button.builder(Component.literal(inFlight ? "Камера" : "Старт автопилота"), b -> this.launch(false)).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.launchButton);
+        ly += gap;
+        this.manualButton = Button.builder(Component.literal(inFlight ? "Вкл. автопилот" : "Старт вручную"), b -> {
+            if (this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null) {
+                if (this.waypoints.isEmpty()) {
+                    this.setNotice("Добавьте точку маршрута!", COL_ERR);
+                } else {
+                    this.syncCfg();
+                    this.syncRoute();
+                    this.setNotice("Автопилот включён", COL_OK);
+                }
+            } else {
+                this.launch(true);
+            }
+        }).bounds(lx, ly, lw, bh).build();
+        this.addRenderableWidget(this.manualButton);
         ly += gap;
         this.addRenderableWidget(Button.builder(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"), b -> {
             this.cfg.task = 1 - this.cfg.task;
@@ -435,20 +451,17 @@ public class RemoteMapScreen extends WorldMapScreen {
         this.setNotice("WP" + this.waypoints.size() + ": " + x + " " + z, COL_OK);
     }
 
-    private String launchLabel() {
-        if (this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null) {
-            return "Камера";
-        }
-        return this.waypoints.isEmpty() ? "Взлёт вручную" : "Старт маршрута";
-    }
-
-    private void launch() {
+    private void launch(boolean manual) {
         if (this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null) {
             send(new RemoteActionPayload(RemoteActionPayload.LAUNCH, BlockPos.ZERO, this.hand.name()));
             this.onClose();
             return;
         }
-        this.requireTarget = !this.waypoints.isEmpty();
+        if (!manual && this.waypoints.isEmpty()) {
+            this.setNotice("Добавьте точку маршрута!", COL_ERR);
+            return;
+        }
+        this.requireTarget = !manual;
         send(new RemoteActionPayload(RemoteActionPayload.SET_REQUIRE_TARGET, BlockPos.ZERO, this.requireTarget ? "1" : "0"));
         this.syncCfg();
         if (!this.waypoints.isEmpty()) {
@@ -549,8 +562,11 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public void tick() {
-        if (this.launchButton != null) {
-            this.launchButton.setMessage(Component.literal(this.launchLabel()));
+        if (this.launchButton != null && this.manualButton != null) {
+            boolean inFlight = this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null;
+            this.launchButton.setMessage(Component.literal(inFlight ? "Камера" : "Старт автопилота"));
+            this.launchButton.active = inFlight || !this.waypoints.isEmpty();
+            this.manualButton.setMessage(Component.literal(inFlight ? "Вкл. автопилот" : "Старт вручную"));
         }
         if (this.bigNeedsRebuild) {
             this.bigNeedsRebuild = false;
