@@ -94,7 +94,7 @@ extends Screen {
         int n2 = this.top();
         Boolean bl = ModDataComponents.get(this.remoteStack(), ModDataComponents.REQUIRE_TARGET);
         this.requireTarget = bl == null || bl;
-        this.modeButton = Button.builder((Component)this.modeLabel(), button -> this.toggleMode()).bounds(n + 10, n2 + this.ry(30, 26), 180, this.ry(18, 16)).build();
+        this.modeButton = com.stxmods.airwar.client.ui.FlatButton.flat((Component)this.modeLabel(), button -> this.toggleMode()).bounds(n + 10, n2 + this.ry(30, 26), 180, this.ry(18, 16)).build();
         this.addRenderableWidget(this.modeButton);
         this.coordinatesBox = new EditBox(this.font, n + 10, n2 + this.ry(72, 62), 180, this.ry(18, 16), (Component)Component.translatable((String)"screen.airwar.remote.coordinates"));
         this.coordinatesBox.setMaxLength(48);
@@ -104,11 +104,11 @@ extends Screen {
             this.coordinatesBox.setValue(targetPoint.toString());
         }
         this.addRenderableWidget(this.coordinatesBox);
-        this.pasteButton = Button.builder((Component)Component.translatable((String)"screen.airwar.remote.paste"), button -> this.pasteFromClipboard()).bounds(n + 10, n2 + this.ry(94, 80), 88, this.ry(18, 16)).build();
+        this.pasteButton = com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"screen.airwar.remote.paste"), button -> this.pasteFromClipboard()).bounds(n + 10, n2 + this.ry(94, 80), 88, this.ry(18, 16)).build();
         this.addRenderableWidget(this.pasteButton);
-        this.saveButton = Button.builder((Component)Component.translatable((String)"screen.airwar.remote.save"), button -> this.saveTarget()).bounds(n + 102, n2 + this.ry(94, 80), 88, this.ry(18, 16)).build();
+        this.saveButton = com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"screen.airwar.remote.save"), button -> this.saveTarget()).bounds(n + 102, n2 + this.ry(94, 80), 88, this.ry(18, 16)).build();
         this.addRenderableWidget(this.saveButton);
-        this.startButton = Button.builder((Component)Component.translatable((String)"screen.airwar.remote.start"), button -> this.start()).bounds(n + 10, n2 + this.ry(116, 98), 180, this.ry(22, 18)).build();
+        this.startButton = com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"screen.airwar.remote.start"), button -> this.start()).bounds(n + 10, n2 + this.ry(116, 98), 180, this.ry(22, 18)).build();
         this.addRenderableWidget(this.startButton);
         this.applyMode();
         this.setInitialFocus((GuiEventListener)this.coordinatesBox);
@@ -205,9 +205,9 @@ extends Screen {
     private void renderPanel(GuiGraphics guiGraphics) {
         int n = this.left();
         int n2 = this.top();
-        guiGraphics.fill(n - 2, n2 - 2, n + this.panelW() + 2, n2 + this.panelH() + 2, Theme.map(-15394790));
-        guiGraphics.fill(n, n2, n + this.panelW(), n2 + this.panelH(), Theme.map(-14407637));
-        guiGraphics.fill(n, n2, n + this.panelW(), n2 + this.ry(20, 14), Theme.map(-14987986));
+      guiGraphics.fill(n - 1, n2 - 1, n + this.panelW() + 1, n2 + this.panelH() + 1, 0x33FFFFFF);
+      guiGraphics.fill(n, n2, n + this.panelW(), n2 + this.panelH(), 0xF2121418);
+      guiGraphics.fill(n + 10, n2 + this.ry(19, 13), n + this.panelW() - 10, n2 + this.ry(20, 14), Theme.map(0xFF5AA9FF));
         guiGraphics.drawCenteredString(this.font, this.title, n + this.panelW() / 2, n2 + this.ry(6, 3), Theme.map(-2039584));
         BlockPos blockPos = ModDataComponents.get(this.remoteStack(), ModDataComponents.LINKED_DRONE);
         UUID uUID = ModDataComponents.get(this.remoteStack(), ModDataComponents.LINKED_FLIGHT);

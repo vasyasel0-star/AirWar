@@ -81,43 +81,47 @@ public class DroneFeedScreen extends Screen {
    }
 
    @Nullable
+   public int netId() {
+       return this.netId;
+   }
+
    public ClientDroneStore.ClientDrone drone() {
       return ClientDroneStore.byNetId(this.netId);
    }
 
    protected void init() {
       int var1 = this.width / 2;
-      this.manualButton = Button.builder(this.manualLabel(), var1x -> this.command(0)).bounds(var1 - 80, 8, 160, 20).build();
+      this.manualButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.manualLabel(), var1x -> this.command(0)).bounds(var1 - 80, 8, 160, 20).build();
       this.addRenderableWidget(this.manualButton);
       ClientDroneStore.ClientDrone var2 = this.drone();
       boolean var3 = var2 != null && (var2.kind().hasWarhead() || var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA);
       if (var3) {
          this.addRenderableWidget(
-            Button.builder(Component.translatable(var2.kind() == DroneKind.BABA_YAGA ? "screen.airwar.feed.drop" : "screen.airwar.feed.strike"), var1x -> this.command(1)).bounds(var1 + 84, 8, 70, 20).build()
+            com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable(var2.kind() == DroneKind.BABA_YAGA ? "screen.airwar.feed.drop" : "screen.airwar.feed.strike"), var1x -> this.command(1)).bounds(var1 + 84, 8, 70, 20).build()
          );
       }
 
       if (var2 != null && var2.kind() == DroneKind.BABA_YAGA) {
          this.addRenderableWidget(
-            Button.builder(Component.translatable("screen.airwar.feed.strike"), var1x -> this.command(8)).bounds(var1 + 84, 56, 70, 20).build()
+            com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.feed.strike"), var1x -> this.command(8)).bounds(var1 + 84, 56, 70, 20).build()
          );
       }
 
       this.addRenderableWidget(
-         Button.builder(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.pendingClose = true).bounds(var1 - 154, 8, 70, 20).build()
+         com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.feed.disconnect"), var1x -> this.pendingClose = true).bounds(var1 - 154, 8, 70, 20).build()
       );
       if (var2 != null && var2.kind().canRecover()) {
-         this.landButton = Button.builder(Component.translatable("screen.airwar.feed.land"), var1x -> this.command(4)).bounds(var1 - 154, 32, 70, 20).build();
+         this.landButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.feed.land"), var1x -> this.command(4)).bounds(var1 - 154, 32, 70, 20).build();
          this.addRenderableWidget(this.landButton);
       }
 
-      this.lookButton = Button.builder(this.lookLabel(), var1x -> {
+      this.lookButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.lookLabel(), var1x -> {
          this.freeLook = !this.freeLook;
          var1x.setMessage(this.lookLabel());
       }).bounds(var1 + 84, 32, 70, 20).build();
       this.addRenderableWidget(this.lookButton);
 
-      this.destructButton = Button.builder(Component.translatable("screen.airwar.feed.self_destruct"), var1x -> {
+      this.destructButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.feed.self_destruct"), var1x -> {
          long var2x = System.currentTimeMillis();
          if (this.destructArmed != 0L && var2x - this.destructArmed < 3000L) {
             this.destructArmed = 0L;

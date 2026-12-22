@@ -78,9 +78,9 @@ public final class ForgeConfigScreen extends Screen {
     protected void init() {
         this.clearWidgets();
         int cx = this.width / 2;
-        this.addRenderableWidget(Button.builder(Component.literal((showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.client.toml")), b -> { showClient = true; page = 0; init(); })
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal((showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.client.toml")), b -> { showClient = true; page = 0; init(); })
                 .bounds(cx - 155, 8, 150, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal((!showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.common.toml")), b -> { showClient = false; page = 0; init(); })
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal((!showClient ? "> " : "") + I18n.get("airwar.configuration.section.airwar.common.toml")), b -> { showClient = false; page = 0; init(); })
                 .bounds(cx + 5, 8, 150, 20).build());
         List<Entry> list = current();
         int from = page * PER_PAGE;
@@ -90,9 +90,9 @@ public final class ForgeConfigScreen extends Screen {
             y += 24;
         }
         int by = this.height - 28;
-        this.addRenderableWidget(Button.builder(Component.literal("<"), b -> { if (page > 0) { page--; init(); } }).bounds(cx - 155, by, 40, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal(">"), b -> { if (page < pages() - 1) { page++; init(); } }).bounds(cx - 110, by, 40, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("airwar.hub.done"), b -> this.onClose()).bounds(cx - 50, by, 205, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal("<"), b -> { if (page > 0) { page--; init(); } }).bounds(cx - 155, by, 40, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(">"), b -> { if (page < pages() - 1) { page++; init(); } }).bounds(cx - 110, by, 40, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.hub.done"), b -> this.onClose()).bounds(cx - 50, by, 205, 20).build());
     }
 
     private void save(Entry e, Object val) {
@@ -119,7 +119,7 @@ public final class ForgeConfigScreen extends Screen {
         int ww = 110;
         if (cur instanceof Boolean b0) {
             final boolean[] state = {b0};
-            Button real = Button.builder(Component.literal(I18n.get(b0 ? "airwar.configuration.on" : "airwar.configuration.off")), b -> {
+            Button real = com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(I18n.get(b0 ? "airwar.configuration.on" : "airwar.configuration.off")), b -> {
                 state[0] = !state[0];
                 b.setMessage(Component.literal(I18n.get(state[0] ? "airwar.configuration.on" : "airwar.configuration.off")));
                 save(e, state[0]);
@@ -128,7 +128,7 @@ public final class ForgeConfigScreen extends Screen {
         } else if (cur instanceof Enum<?> en) {
             Object[] consts = en.getDeclaringClass().getEnumConstants();
             final int[] idx = {en.ordinal()};
-            this.addRenderableWidget(Button.builder(Component.literal(en.name()), b -> {
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(en.name()), b -> {
                 idx[0] = (idx[0] + 1) % consts.length;
                 b.setMessage(Component.literal(((Enum<?>) consts[idx[0]]).name()));
                 save(e, consts[idx[0]]);

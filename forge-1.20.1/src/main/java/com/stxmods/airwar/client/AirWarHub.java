@@ -40,7 +40,7 @@ public final class AirWarHub extends Screen {
    }
 
    private void button(int x, int y, int w, Component text, Button.OnPress press) {
-      this.addRenderableWidget(Button.builder(text, press).bounds(x, y, w, 20).build());
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(text, press).bounds(x, y, w, 20).build());
    }
 
    private void slider(int y, String key, int min, int max, int value, IntConsumer set) {
@@ -66,7 +66,7 @@ public final class AirWarHub extends Screen {
       String[] tabs = {"controls", "pad", "camera", "hud"};
       for (int i = 0; i < tabs.length; i++) {
          final int n = i;
-         Button b = Button.builder(Component.translatable("airwar.hub.tab." + tabs[i]), p -> {
+         Button b = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.hub.tab." + tabs[i]), p -> {
             tab = n;
             this.rebuildWidgets();
          }).bounds(cx - 158 + i * 80, 30, 76, 20).build();
@@ -98,10 +98,6 @@ public final class AirWarHub extends Screen {
          }
       } else {
          this.button(x, y, 220, Component.translatable("airwar.hub.color"), p -> this.minecraft.setScreen(new ColorScreen(this)));
-         this.button(x, y + 24, 220, Component.translatable("airwar.hub.tutorial"), p -> {
-            PilotPrefs.setTutorialDone(false);
-            p.active = false;
-         });
       }
       this.button(x, this.height - 28, 108, Component.translatable("airwar.hub.main"), p -> this.openFull());
       this.button(cx + 2, this.height - 28, 108, Component.translatable("airwar.hub.done"), p -> this.onClose());

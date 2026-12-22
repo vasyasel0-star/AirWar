@@ -60,7 +60,7 @@ public class TargetDesignatorScreen extends Screen {
         for (int i = 0; i < maxHistory; i++) {
             ModDataComponents.TargetPoint pt = history.get(i);
             String label = String.format("%d, %d, %d", pt.x(), pt.y(), pt.z());
-            this.addRenderableWidget(Button.builder(Component.literal(label), b -> this.fillCoords(pt.x(), pt.y(), pt.z()))
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(label), b -> this.fillCoords(pt.x(), pt.y(), pt.z()))
                     .bounds(x0 + 12, y0 + 48 + i * 22, 128, 19)
                     .build());
         }
@@ -88,11 +88,11 @@ public class TargetDesignatorScreen extends Screen {
         this.addRenderableWidget(this.yBox);
         this.addRenderableWidget(this.zBox);
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.designator.save"), b -> this.saveOnly())
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.designator.save"), b -> this.saveOnly())
                 .bounds(rx, y0 + 124, 126, 20)
                 .build());
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.designator.launch"), b -> this.saveAndLaunch())
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.designator.launch"), b -> this.saveAndLaunch())
                 .bounds(rx, y0 + 148, 126, 24)
                 .build());
 

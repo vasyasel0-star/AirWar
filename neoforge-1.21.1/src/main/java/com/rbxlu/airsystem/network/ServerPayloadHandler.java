@@ -283,7 +283,7 @@ public final class ServerPayloadHandler {
             fl.setAutopilotCfg(cfg.cruiseAlt, cfg.speedPct, cfg.orbitRadius, cfg.routeMode, cfg.failsafe, cfg.rthAlt, null);
             fl.setTask(cfg.task);
             if (cfg.task == 1 && !DroneFlight.supportsRouteDrop(fl.kind())) {
-               player.displayClientMessage(Component.literal("Этот БПЛА не умеет сбрасывать по маршруту").withStyle(ChatFormatting.RED), true);
+               player.displayClientMessage(Component.translatable("message.airwar.ap.no_drop").withStyle(ChatFormatting.RED), true);
             }
          }
       }
@@ -296,7 +296,7 @@ public final class ServerPayloadHandler {
       }
         if ("CONFIRM".equals(cmd)) {
             int count = com.stxmods.airwar.util.RouteStore.getWaypoints(stack).size();
-            player.displayClientMessage(Component.literal("Маршрут сохранён, точек: " + count).withStyle(ChatFormatting.GREEN), true);
+            player.displayClientMessage(Component.translatable("message.airwar.ap.route_saved", count).withStyle(ChatFormatting.GREEN), true);
             return;
         }
       if ("HOME".equals(cmd)) {

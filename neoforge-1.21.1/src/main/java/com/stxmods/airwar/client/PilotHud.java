@@ -20,11 +20,10 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Beginner-friendly flight helpers: cursor capture, strike controls, hints, tutorial. */
+/** Beginner-friendly flight helpers: cursor capture, strike controls, hints. */
 public final class PilotHud {
    private static int manualTicks;
    private static int capturedTicks;
-   private static int tutorialTicks;
    private static long toastUntil;
    private static String toastKey = "";
    private static long lastFire;
@@ -77,10 +76,6 @@ public final class PilotHud {
          FlightMode.grab(true);
       }
       capturedTicks = FlightMode.cursorHidden ? capturedTicks + 1 : 0;
-      if (!PilotPrefs.tutorialDone() && ++tutorialTicks >= 400) {
-         PilotPrefs.setTutorialDone(true);
-         tutorialTicks = 0;
-      }
    }
 
    public static void closed() {
@@ -128,9 +123,6 @@ public final class PilotHud {
    }
 
    public static void modeChanged(boolean arcade) {
-      if (!arcade) {
-         toast("airwar.pilot.acro_warning");
-      }
    }
 
    private static void box(GuiGraphics g, Font font, Component text, int width, int y, float scale, int color, int border) {
@@ -183,15 +175,5 @@ public final class PilotHud {
       }
       legend.append(Component.translatable("airwar.pilot.legend"));
       box(g, font, legend, width, height - 20, 0.85F, 0xFFC0C0C0, 0);
-      if (details && !PilotPrefs.tutorialDone()) {
-         int step = Math.min(3, tutorialTicks / 100);
-         Component c = switch (step) {
-            case 0 -> Component.translatable("airwar.pilot.tut1", key(4), key(5));
-            case 1 -> Component.translatable(quad ? "airwar.pilot.tut2" : "airwar.pilot.tut2_plane", key(0), key(1), key(2), key(3));
-            case 2 -> Component.translatable(quad ? "airwar.pilot.tut3" : "airwar.pilot.tut3_plane", key(KeyBinds.STRIKE));
-            default -> Component.translatable("airwar.pilot.tut4", key(KeyBinds.CURSOR));
-         };
-         box(g, font, c, width, height / 2 + 36, 1.2F, 0xFF80FF80, 0);
-      }
    }
 }

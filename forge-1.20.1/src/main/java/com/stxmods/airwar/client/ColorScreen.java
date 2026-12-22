@@ -37,12 +37,12 @@ extends Screen {
         int n = this.width / 2;
         int n2 = this.height / 2 - 40;
         this.addRenderableWidget(new PadSlider(n - 110, n2, 220, 20, "airwar.color.hue", PadPref.HUE, null));
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.tune.reset"), button -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.tune.reset"), button -> {
             PadPref.HUE.set(215);
             PadPref.flush();
             this.minecraft.setScreen((Screen)new ColorScreen(this.parent));
         }).bounds(n - 110, n2 + 90, 108, 20).build());
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.pad.done"), button -> this.onClose()).bounds(n + 2, n2 + 90, 108, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.pad.done"), button -> this.onClose()).bounds(n + 2, n2 + 90, 108, 20).build());
     }
 
     public void onClose() {

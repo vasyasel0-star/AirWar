@@ -130,16 +130,16 @@ extends Screen {
         int n5 = Math.min(list.size(), 6);
         for (n = 0; n < n5; ++n) {
             String string = (String)list.get(n)[1];
-            this.addRenderableWidget(Button.builder((Component)Component.literal((String)(n + 1 + ".  ")).append((Component)list.get(n)[0]), button -> {
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.literal((String)(n + 1 + ".  ")).append((Component)list.get(n)[0]), button -> {
                 DronePickScreen.send(string);
                 this.open();
             }).bounds(n3, n4 + n * 24, n2, 20).build());
         }
         n = n4 + Math.max(n5, 1) * 24 + 8;
         if (list.isEmpty()) {
-            this.addRenderableWidget(Button.builder((Component)Component.translatable("screen.airwar.pick.open_map"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable("screen.airwar.pick.open_map"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
         }
-        this.addRenderableWidget(Button.builder((Component)Component.translatable("screen.airwar.pick.close"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable("screen.airwar.pick.close"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
     }
 
     @Override
@@ -150,8 +150,8 @@ extends Screen {
         int n5 = Math.max(1, Math.min(this.count, 6));
         int n6 = this.height / 2 - 80;
         int n7 = this.height / 2 - 40 + n5 * 24 + 40;
-        guiGraphics.fill(n4, n6, n4 + n3, n7, Theme.map(-535816160));
-        guiGraphics.fill(n4, n6, n4 + n3, n6 + 2, Theme.map(-12605441));
+        guiGraphics.fill(n4, n6, n4 + n3, n7, 0xF2121418);
+        guiGraphics.fill(n4, n6, n4 + n3, n6 + 1, Theme.map(0xFF5AA9FF));
     }
 
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {

@@ -262,7 +262,7 @@ public final class RadarStation {
             String string = n == 0 ? "screen.airwar.radar.alert" : (n == 1 ? "screen.airwar.radar.clear" : "screen.airwar.radar.auto");
             int n5 = n2 - 168 + 8;
             int n6 = n3 - 66 + n * 21;
-            return Button.builder((Component)Component.translatable(string), button -> ModNetwork.sendToServer(new RemoteActionPayload(n4, blockPos, ""))).bounds(n5, n6, 152, 19).build();
+            return com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable(string), button -> ModNetwork.sendToServer(new RemoteActionPayload(n4, blockPos, ""))).bounds(n5, n6, 152, 19).build();
         }
         catch (Throwable throwable) {
             return null;

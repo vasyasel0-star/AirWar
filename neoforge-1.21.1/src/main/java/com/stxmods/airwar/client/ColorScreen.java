@@ -22,12 +22,12 @@ public final class ColorScreen extends Screen {
       int var1 = this.width / 2;
       int var2 = this.height / 2 - 40;
       this.addRenderableWidget(new PadSlider(var1 - 110, var2, 220, 20, "airwar.color.hue", PadPref.HUE, null));
-      this.addRenderableWidget(Button.builder(Component.translatable("airwar.tune.reset"), var1x -> {
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.tune.reset"), var1x -> {
          PadPref.HUE.set(215);
          PadPref.flush();
          this.minecraft.setScreen(new ColorScreen(this.parent));
       }).bounds(var1 - 110, var2 + 90, 108, 20).build());
-      this.addRenderableWidget(Button.builder(Component.translatable("airwar.pad.done"), var1x -> this.onClose()).bounds(var1 + 2, var2 + 90, 108, 20).build());
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.pad.done"), var1x -> this.onClose()).bounds(var1 + 2, var2 + 90, 108, 20).build());
    }
 
    public void onClose() {

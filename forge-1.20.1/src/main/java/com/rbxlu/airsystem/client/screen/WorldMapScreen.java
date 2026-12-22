@@ -100,8 +100,8 @@ extends Screen {
         this.textureId = this.minecraft.getTextureManager().register("airwar_world_map", this.texture);
         this.rebuildMap();
         int n = this.mapTop() + 192 + 8;
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.copy"), button -> this.copyMarker()).bounds(this.mapLeft(), n, 96, 20).build());
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"screen.airwar.map.center"), button -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"screen.airwar.map.copy"), button -> this.copyMarker()).bounds(this.mapLeft(), n, 96, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"screen.airwar.map.center"), button -> {
             if (this.minecraft != null && this.minecraft.player != null) {
                 this.centerX = this.minecraft.player.blockPosition().getX();
                 this.centerZ = this.minecraft.player.blockPosition().getZ();

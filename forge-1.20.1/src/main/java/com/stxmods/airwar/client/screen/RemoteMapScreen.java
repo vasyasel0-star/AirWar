@@ -50,16 +50,16 @@ public class RemoteMapScreen extends WorldMapScreen {
     private static final int TEX_SIZE = 256;
     private static final int[] ZOOM_LEVELS = new int[]{1, 2, 4, 8, 16};
 
-    private static final int COL_BG = 0xEA0B1117;
-    private static final int COL_PANEL = 0xF0101922;
-    private static final int COL_BORDER = 0xFF284255;
-    private static final int COL_ACCENT = 0xFF39C5FF;
+    private static final int COL_BG = 0xEA101216;
+    private static final int COL_PANEL = 0xF016191E;
+    private static final int COL_BORDER = 0xFF262B33;
+    private static final int COL_ACCENT = 0xFF5AA9FF;
     private static final int COL_OK = 0xFF38E58C;
     private static final int COL_WARN = 0xFFFFC845;
     private static final int COL_ERR = 0xFFFF5555;
     private static final int COL_LOOP = 0xFFC084FC;
-    private static final int COL_MUTED = 0xFF8AA0B2;
-    private static final int COL_TEXT = 0xFFE8F1F8;
+    private static final int COL_MUTED = 0xFF8B93A0;
+    private static final int COL_TEXT = 0xFFE6EAF0;
 
     private static final Map<Integer, Deque<Vec3>> DRONE_TRAILS = new HashMap<>();
 
@@ -201,17 +201,17 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     private Component wpModeLabel() {
         return Component.literal(switch (this.cfg.routeMode) {
-            case RouteStore.MODE_LOOP -> "Конец: по кругу";
-            case RouteStore.MODE_RTL -> "Конец: домой";
-            default -> "Конец: один раз";
+            case RouteStore.MODE_LOOP -> com.stxmods.airwar.client.ui.L.t("Конец: по кругу", "End: loop");
+            case RouteStore.MODE_RTL -> com.stxmods.airwar.client.ui.L.t("Конец: домой", "End: go home");
+            default -> com.stxmods.airwar.client.ui.L.t("Конец: один раз", "End: once");
         });
     }
 
     private Component fsLabel() {
         return Component.literal(switch (this.cfg.failsafe) {
-            case RouteStore.FS_LOITER -> "Нет связи: кружить";
-            case RouteStore.FS_LAND -> "Нет связи: сесть";
-            default -> "Нет связи: домой";
+            case RouteStore.FS_LOITER -> com.stxmods.airwar.client.ui.L.t("Нет связи: кружить", "Link lost: orbit");
+            case RouteStore.FS_LAND -> com.stxmods.airwar.client.ui.L.t("Нет связи: сесть", "Link lost: land");
+            default -> com.stxmods.airwar.client.ui.L.t("Нет связи: домой", "Link lost: home");
         });
     }
 
@@ -250,17 +250,17 @@ public class RemoteMapScreen extends WorldMapScreen {
         int halfW = (lw - 3) / 2;
         boolean inFlight = ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null;
 
-        this.launchButton = Button.builder(Component.literal(inFlight ? "Камера" : "Старт автопилота"), b -> this.launch(false)).bounds(lx, ly, lw, bh).build();
+        this.launchButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(inFlight ? com.stxmods.airwar.client.ui.L.t("Камера", "Camera") : com.stxmods.airwar.client.ui.L.t("Старт автопилота", "Start autopilot")), b -> this.launch(false)).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.launchButton);
         ly += gap;
-        this.manualButton = Button.builder(Component.literal(inFlight ? "Вкл. автопилот" : "Старт вручную"), b -> {
+        this.manualButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(inFlight ? com.stxmods.airwar.client.ui.L.t("Вкл. автопилот", "Autopilot on") : com.stxmods.airwar.client.ui.L.t("Старт вручную", "Manual start")), b -> {
             if (ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null) {
                 if (this.waypoints.isEmpty()) {
-                    this.setNotice("Добавьте точку маршрута!", COL_ERR);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Добавьте точку маршрута!", "Add a waypoint first!"), COL_ERR);
                 } else {
                     this.syncCfg();
                     this.syncRoute();
-                    this.setNotice("Автопилот включён", COL_OK);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Автопилот включён", "Autopilot engaged"), COL_OK);
                 }
             } else {
                 this.launch(true);
@@ -268,14 +268,14 @@ public class RemoteMapScreen extends WorldMapScreen {
         }).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.manualButton);
         ly += gap;
-        this.addRenderableWidget(Button.builder(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(this.cfg.task == 1 ? com.stxmods.airwar.client.ui.L.t("Сброс по маршруту", "Drop on route") : com.stxmods.airwar.client.ui.L.t("Цель по маршруту", "Target on route")), b -> {
             this.cfg.task = 1 - this.cfg.task;
-            b.setMessage(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"));
+            b.setMessage(Component.literal(this.cfg.task == 1 ? com.stxmods.airwar.client.ui.L.t("Сброс по маршруту", "Drop on route") : com.stxmods.airwar.client.ui.L.t("Цель по маршруту", "Target on route")));
             this.wpModeButton.active = this.cfg.task == 0;
             this.syncCfg();
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
-        this.wpModeButton = Button.builder(this.wpModeLabel(), b -> {
+        this.wpModeButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.wpModeLabel(), b -> {
             this.cfg.routeMode = (this.cfg.routeMode + 1) % 3;
             b.setMessage(this.wpModeLabel());
             this.syncCfg();
@@ -284,33 +284,33 @@ public class RemoteMapScreen extends WorldMapScreen {
         this.addRenderableWidget(this.wpModeButton);
         ly += gap;
 
-        this.addRenderableWidget(Button.builder(Component.literal("Удалить точку"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Удалить точку", "Delete point")), b -> {
             if (this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
                 this.waypoints.remove(this.selectedWp);
                 this.selectedWp = Math.min(this.selectedWp, this.waypoints.size() - 1);
                 this.syncRoute();
-                this.setNotice("Точка удалена", COL_WARN);
+                this.setNotice(com.stxmods.airwar.client.ui.L.t("Точка удалена", "Point removed"), COL_WARN);
             }
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
-        this.addRenderableWidget(Button.builder(Component.literal("Очистить маршрут"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Очистить маршрут", "Clear route")), b -> {
             this.waypoints.clear();
             this.selectedWp = -1;
             this.syncRoute();
-            this.setNotice("Маршрут очищен", COL_WARN);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Маршрут очищен", "Route cleared"), COL_WARN);
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
-        this.addRenderableWidget(Button.builder(Component.literal("Вернуться домой"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Вернуться домой", "Return home")), b -> {
             ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
-            this.setNotice("Команда возврата отправлена", COL_OK);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Команда возврата отправлена", "Return command sent"), COL_OK);
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
-        this.addRenderableWidget(Button.builder(Component.literal("Отменить команду"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Отменить команду", "Cancel command")), b -> {
             ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
-            this.setNotice("Отмена: БПЛА кружит на месте", COL_ACCENT);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Отмена: БПЛА кружит на месте", "Cancelled: UAV is orbiting"), COL_ACCENT);
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
-        this.addRenderableWidget(Button.builder(Component.literal("Весь маршрут"), b -> this.fitRoute()).bounds(lx, ly, lw, bh).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Весь маршрут", "Whole route")), b -> this.fitRoute()).bounds(lx, ly, lw, bh).build());
 
         int rx = this.rightPanelX + 6;
         int ry = this.mapY + 24;
@@ -318,25 +318,25 @@ public class RemoteMapScreen extends WorldMapScreen {
         int midW = lw - stepW * 2 - 4;
         for (int row = 0; row < 4; row++) {
             final int r = row;
-            Button value = Button.builder(Component.empty(), b -> {}).bounds(rx + stepW + 2, ry, midW, 16).build();
+            Button value = com.stxmods.airwar.client.ui.FlatButton.flat(Component.empty(), b -> {}).bounds(rx + stepW + 2, ry, midW, 16).build();
             value.active = false;
             if (r == 0) this.altLabelBtn = value;
             else if (r == 1) this.spdLabelBtn = value;
             else if (r == 2) this.orbitLabelBtn = value;
             else this.rthLabelBtn = value;
             this.addRenderableWidget(value);
-            this.addRenderableWidget(Button.builder(Component.literal("-"), b -> this.step(r, -1)).bounds(rx, ry, stepW, 16).build());
-            this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(r, 1)).bounds(rx + stepW + midW + 4, ry, stepW, 16).build());
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal("-"), b -> this.step(r, -1)).bounds(rx, ry, stepW, 16).build());
+            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal("+"), b -> this.step(r, 1)).bounds(rx + stepW + midW + 4, ry, stepW, 16).build());
             ry += 27;
         }
         this.refreshLabels();
         ry -= 8;
-        this.fsButton = Button.builder(this.fsLabel(), b -> {
+        this.fsButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.fsLabel(), b -> {
             this.cfg.failsafe = (this.cfg.failsafe + 1) % 3;
             b.setMessage(this.fsLabel());
             this.syncCfg();
         }).bounds(rx, ry, lw, bh).build();
-        this.fsButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Что делать БПЛА, если оператор вышел из игры")));
+        this.fsButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(com.stxmods.airwar.client.ui.L.t("Что делать БПЛА, если оператор вышел из игры", "What the UAV does if the operator leaves the game"))));
         this.addRenderableWidget(this.fsButton);
         ry += gap;
 
@@ -346,16 +346,16 @@ public class RemoteMapScreen extends WorldMapScreen {
         if (this.marker != null) {
             this.coordBox.setValue(this.marker.getX() + " " + this.marker.getY() + " " + this.marker.getZ());
         }
-        this.coordBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Координаты X Y Z для точки, если не хотите кликать по карте")));
+        this.coordBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(com.stxmods.airwar.client.ui.L.t("Координаты X Y Z для точки, если не хотите кликать по карте", "X Y Z of a point, if you don't want to click the map"))));
         this.addRenderableWidget(this.coordBox);
         ry += 17;
-        this.addRenderableWidget(Button.builder(Component.literal("Добавить точку"), b -> this.applyManual()).bounds(rx, ry, lw, bh).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Добавить точку", "Add point")), b -> this.applyManual()).bounds(rx, ry, lw, bh).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Сохранить", "Save")), b -> {
             this.syncCfg();
             this.syncRoute();
             ModNetwork.sendToServer(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "CONFIRM"));
-            this.setNotice("Маршрут отправлен", COL_OK);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Маршрут отправлен", "Route sent"), COL_OK);
         }).bounds(this.rightPanelX + this.panelW - 66, 7, 62, 17).build());
     }
 
@@ -369,10 +369,10 @@ public class RemoteMapScreen extends WorldMapScreen {
     }
 
     private void refreshLabels() {
-        if (this.altLabelBtn != null) this.altLabelBtn.setMessage(Component.literal(this.cfg.cruiseAlt + " м"));
+        if (this.altLabelBtn != null) this.altLabelBtn.setMessage(Component.literal(this.cfg.cruiseAlt + com.stxmods.airwar.client.ui.L.t(" м", " m")));
         if (this.spdLabelBtn != null) this.spdLabelBtn.setMessage(Component.literal(this.cfg.speedPct + "%"));
-        if (this.orbitLabelBtn != null) this.orbitLabelBtn.setMessage(Component.literal(this.cfg.orbitRadius + " м"));
-        if (this.rthLabelBtn != null) this.rthLabelBtn.setMessage(Component.literal(this.cfg.rthAlt + " м"));
+        if (this.orbitLabelBtn != null) this.orbitLabelBtn.setMessage(Component.literal(this.cfg.orbitRadius + com.stxmods.airwar.client.ui.L.t(" м", " m")));
+        if (this.rthLabelBtn != null) this.rthLabelBtn.setMessage(Component.literal(this.cfg.rthAlt + com.stxmods.airwar.client.ui.L.t(" м", " m")));
     }
 
     private void setHomeHere() {
@@ -432,7 +432,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             }
         }
         if (count != 2 && count != 3) {
-            this.setNotice("Неверные координаты", COL_ERR);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Неверные координаты", "Invalid coordinates"), COL_ERR);
             return;
         }
         int x = nums[0];
@@ -440,7 +440,7 @@ public class RemoteMapScreen extends WorldMapScreen {
         int z = count == 3 ? nums[2] : nums[1];
         BlockPos pos = new BlockPos(x, y, z);
         if (this.waypoints.size() >= RouteStore.MAX_WAYPOINTS) {
-            this.setNotice("Макс. точек: " + RouteStore.MAX_WAYPOINTS, COL_ERR);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Макс. точек: ", "Max points: ") + RouteStore.MAX_WAYPOINTS, COL_ERR);
             return;
         }
         this.waypoints.add(pos);
@@ -460,7 +460,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             return;
         }
         if (!manual && this.waypoints.isEmpty()) {
-            this.setNotice("Добавьте точку маршрута!", COL_ERR);
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Добавьте точку маршрута!", "Add a waypoint first!"), COL_ERR);
             return;
         }
         this.requireTarget = !manual;
@@ -578,9 +578,9 @@ public class RemoteMapScreen extends WorldMapScreen {
     public void tick() {
         if (this.launchButton != null && this.manualButton != null) {
             boolean inFlight = ModDataComponents.get(this.remote(), ModDataComponents.LINKED_FLIGHT) != null;
-            this.launchButton.setMessage(Component.literal(inFlight ? "Камера" : "Старт автопилота"));
+            this.launchButton.setMessage(Component.literal(inFlight ? com.stxmods.airwar.client.ui.L.t("Камера", "Camera") : com.stxmods.airwar.client.ui.L.t("Старт автопилота", "Start autopilot")));
             this.launchButton.active = inFlight || !this.waypoints.isEmpty();
-            this.manualButton.setMessage(Component.literal(inFlight ? "Вкл. автопилот" : "Старт вручную"));
+            this.manualButton.setMessage(Component.literal(inFlight ? com.stxmods.airwar.client.ui.L.t("Вкл. автопилот", "Autopilot on") : com.stxmods.airwar.client.ui.L.t("Старт вручную", "Manual start")));
         }
         if (this.bigNeedsRebuild) {
             this.bigNeedsRebuild = false;
@@ -616,25 +616,25 @@ public class RemoteMapScreen extends WorldMapScreen {
                     this.waypoints.remove(hit);
                     this.selectedWp = Math.min(hit, this.waypoints.size() - 1);
                     this.syncRoute();
-                    this.setNotice("WP удалена", COL_WARN);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("WP удалена", "WP removed"), COL_WARN);
                 } else {
                     this.selectedWp = hit;
                     this.dragIndex = this.routeLocked ? -1 : hit;
                     this.dragged = false;
                     BlockPos p = this.waypoints.get(hit);
                     this.coordBox.setValue(p.getX() + " " + p.getY() + " " + p.getZ());
-                    this.setNotice("Выбрана WP" + (hit + 1), COL_ACCENT);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Выбрана WP", "Selected WP") + (hit + 1), COL_ACCENT);
                 }
                 return true;
             }
             if (this.routeLocked) {
-                this.setNotice("Редактирование заблокировано", COL_WARN);
+                this.setNotice(com.stxmods.airwar.client.ui.L.t("Редактирование заблокировано", "Editing locked"), COL_WARN);
                 return true;
             }
             BlockPos world = this.screenToWorld(mx, my);
             if (world != null) {
                 if (this.waypoints.size() >= RouteStore.MAX_WAYPOINTS) {
-                    this.setNotice("Макс. точек: " + RouteStore.MAX_WAYPOINTS, COL_ERR);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Макс. точек: ", "Max points: ") + RouteStore.MAX_WAYPOINTS, COL_ERR);
                     return true;
                 }
                 this.waypoints.add(world);
@@ -676,7 +676,7 @@ public class RemoteMapScreen extends WorldMapScreen {
         if (btn == 0 && this.dragIndex >= 0) {
             if (this.dragged) {
                 this.syncRoute();
-                this.setNotice("Точка перемещена", COL_OK);
+                this.setNotice(com.stxmods.airwar.client.ui.L.t("Точка перемещена", "Point moved"), COL_OK);
             }
             this.dragIndex = -1;
         }
@@ -766,7 +766,7 @@ public class RemoteMapScreen extends WorldMapScreen {
         // Top HUD telemetry bar
         this.renderTopHud(g);
         int labelY = this.mapY + 15;
-        for (String label : new String[]{"Высота полёта (м)", "Скорость полёта (%)", "Радиус разворота (м)", "Высота домой (м)"}) {
+        for (String label : new String[]{com.stxmods.airwar.client.ui.L.t("Высота полёта (м)", "Flight height (m)"), com.stxmods.airwar.client.ui.L.t("Скорость полёта (%)", "Flight speed (%)"), com.stxmods.airwar.client.ui.L.t("Радиус разворота (м)", "Turn radius (m)"), com.stxmods.airwar.client.ui.L.t("Высота домой (м)", "Return height (m)")}) {
             g.drawString(this.font, label, this.rightPanelX + 6, labelY, COL_TEXT, false);
             labelY += 27;
         }
@@ -785,10 +785,10 @@ public class RemoteMapScreen extends WorldMapScreen {
         double maxR = this.maxFlightRangeBlocks();
         int etaSec = (int)Math.round(dist / Math.max(4.0, 14.4 * (this.cfg.speedPct / 100.0)));
         int rangeCol = dist <= maxR * 0.55 ? COL_OK : (dist <= maxR ? COL_WARN : COL_ERR);
-        String range = dist <= maxR * 0.55 ? "хватает" : (dist <= maxR ? "на пределе" : "не хватит");
-        g.drawString(this.font, String.format("Точки: %d/%d  Путь: %d м  Время: %02d:%02d", this.waypoints.size(), RouteStore.MAX_WAYPOINTS,
+        String range = dist <= maxR * 0.55 ? com.stxmods.airwar.client.ui.L.t("хватает", "enough") : (dist <= maxR ? com.stxmods.airwar.client.ui.L.t("на пределе", "at the limit") : com.stxmods.airwar.client.ui.L.t("не хватит", "not enough"));
+        g.drawString(this.font, String.format(com.stxmods.airwar.client.ui.L.t("Точки: %d/%d  Путь: %d м  Время: %02d:%02d", "Points: %d/%d  Path: %d m  Time: %02d:%02d"), this.waypoints.size(), RouteStore.MAX_WAYPOINTS,
                 (int)Math.round(dist), etaSec / 60, etaSec % 60), this.leftPanelX + 8, 8, COL_TEXT, false);
-        g.drawString(this.font, "Топливо: " + range, this.leftPanelX + 8, 17, rangeCol, false);
+        g.drawString(this.font, com.stxmods.airwar.client.ui.L.t("Топливо: ", "Fuel: ") + range, this.leftPanelX + 8, 17, rangeCol, false);
     }
 
     private void renderBottomBar(GuiGraphics g, int mx, int my) {
@@ -809,7 +809,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             }
             g.drawCenteredString(this.font, "X:" + hover.getX() + " Y:" + hover.getY() + " Z:" + hover.getZ() + extra, this.width / 2, by, COL_TEXT);
         } else {
-            g.drawCenteredString(this.font, "ЛКМ: точка / тянуть  |  Shift+ЛКМ: удалить  |  ПКМ: карта  |  Колесо: зум", this.width / 2, by, COL_MUTED);
+            g.drawCenteredString(this.font, com.stxmods.airwar.client.ui.L.t("ЛКМ: точка / тянуть  |  Shift+ЛКМ: удалить  |  ПКМ: карта  |  Колесо: зум", "LMB: point / drag  |  Shift+LMB: delete  |  RMB: map  |  Wheel: zoom"), this.width / 2, by, COL_MUTED);
         }
     }
 

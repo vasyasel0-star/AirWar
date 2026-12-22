@@ -76,9 +76,9 @@ public class WorldMapScreen extends Screen {
       this.rebuildMap();
       int var1 = this.mapTop() + 192 + 8;
       this.addRenderableWidget(
-         Button.builder(Component.translatable("screen.airwar.map.copy"), var1x -> this.copyMarker()).bounds(this.mapLeft(), var1, 96, 20).build()
+         com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.map.copy"), var1x -> this.copyMarker()).bounds(this.mapLeft(), var1, 96, 20).build()
       );
-      this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.map.center"), var1x -> {
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.map.center"), var1x -> {
          if (this.minecraft != null && this.minecraft.player != null) {
             this.centerX = this.minecraft.player.blockPosition().getX();
             this.centerZ = this.minecraft.player.blockPosition().getZ();

@@ -73,7 +73,7 @@ public class RemoteControlScreen extends Screen {
       int var2 = this.top();
       Boolean var3 = (Boolean)this.remoteStack().get((DataComponentType)ModDataComponents.REQUIRE_TARGET.get());
       this.requireTarget = var3 == null || var3;
-      this.modeButton = Button.builder(this.modeLabel(), var1x -> this.toggleMode()).bounds(var1 + 10, var2 + this.ry(30, 26), 180, this.ry(18, 16)).build();
+      this.modeButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.modeLabel(), var1x -> this.toggleMode()).bounds(var1 + 10, var2 + this.ry(30, 26), 180, this.ry(18, 16)).build();
       this.addRenderableWidget(this.modeButton);
       this.coordinatesBox = new EditBox(this.font, var1 + 10, var2 + this.ry(72, 62), 180, this.ry(18, 16), Component.translatable("screen.airwar.remote.coordinates"));
       this.coordinatesBox.setMaxLength(48);
@@ -84,15 +84,15 @@ public class RemoteControlScreen extends Screen {
       }
 
       this.addRenderableWidget(this.coordinatesBox);
-      this.pasteButton = Button.builder(Component.translatable("screen.airwar.remote.paste"), var1x -> this.pasteFromClipboard())
+      this.pasteButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.remote.paste"), var1x -> this.pasteFromClipboard())
          .bounds(var1 + 10, var2 + this.ry(94, 80), 88, this.ry(18, 16))
          .build();
       this.addRenderableWidget(this.pasteButton);
-      this.saveButton = Button.builder(Component.translatable("screen.airwar.remote.save"), var1x -> this.saveTarget())
+      this.saveButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.remote.save"), var1x -> this.saveTarget())
          .bounds(var1 + 102, var2 + this.ry(94, 80), 88, this.ry(18, 16))
          .build();
       this.addRenderableWidget(this.saveButton);
-      this.startButton = Button.builder(Component.translatable("screen.airwar.remote.start"), var1x -> this.start())
+      this.startButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.remote.start"), var1x -> this.start())
          .bounds(var1 + 10, var2 + this.ry(116, 98), 180, this.ry(22, 18))
          .build();
       this.addRenderableWidget(this.startButton);
@@ -182,17 +182,18 @@ public class RemoteControlScreen extends Screen {
       this.statusColor = var2;
    }
 
-   public void render(GuiGraphics var1, int var2, int var3, float var4) {
+   public void renderBackground(GuiGraphics var1, int var2, int var3, float var4) {
+      // the panel is drawn with the background, so the 1.21 menu blur stays behind it
+      super.renderBackground(var1, var2, var3, var4);
       this.renderPanel(var1);
-      super.render(var1, var2, var3, var4);
    }
 
    private void renderPanel(GuiGraphics var1) {
       int var2 = this.left();
       int var3 = this.top();
-      var1.fill(var2 - 2, var3 - 2, var2 + this.panelW() + 2, var3 + this.panelH() + 2, Theme.map(-15394790));
-      var1.fill(var2, var3, var2 + this.panelW(), var3 + this.panelH(), Theme.map(-14407637));
-      var1.fill(var2, var3, var2 + this.panelW(), var3 + this.ry(20, 14), Theme.map(-14987986));
+      var1.fill(var2 - 1, var3 - 1, var2 + this.panelW() + 1, var3 + this.panelH() + 1, 0x33FFFFFF);
+      var1.fill(var2, var3, var2 + this.panelW(), var3 + this.panelH(), 0xF2121418);
+      var1.fill(var2 + 10, var3 + this.ry(19, 13), var2 + this.panelW() - 10, var3 + this.ry(20, 14), Theme.map(0xFF5AA9FF));
       var1.drawCenteredString(this.font, this.title, var2 + this.panelW() / 2, var3 + this.ry(6, 3), Theme.map(-2039584));
       BlockPos var4 = (BlockPos)this.remoteStack().get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
       UUID var5 = (UUID)this.remoteStack().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get());

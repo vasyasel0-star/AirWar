@@ -54,18 +54,18 @@ public final class KeyBindScreen extends Screen {
          int row = i % rows;
          int x = cx - 220 + col * 230;
          int y = top + row * rowH;
-         this.btn[i] = (Button)this.addRenderableWidget(Button.builder(Component.literal(""), b -> {
+         this.btn[i] = (Button)this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(""), b -> {
             this.listening = idx;
             this.refresh();
          }).bounds(x + 120, y, 100, 20).build());
       }
 
-      this.addRenderableWidget(Button.builder(Component.literal(this.ru() ? "Сбросить всё" : "Reset all"), b -> {
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(this.ru() ? "Сбросить всё" : "Reset all"), b -> {
          KeyBinds.resetAll();
          this.listening = -1;
          this.refresh();
       }).bounds(cx - 110, this.height - 28, 105, 20).build());
-      this.addRenderableWidget(Button.builder(Component.literal(this.ru() ? "Готово" : "Done"), b -> this.onClose()).bounds(cx + 5, this.height - 28, 105, 20).build());
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(this.ru() ? "Готово" : "Done"), b -> this.onClose()).bounds(cx + 5, this.height - 28, 105, 20).build());
       this.refresh();
    }
 

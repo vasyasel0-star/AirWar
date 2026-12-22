@@ -267,7 +267,7 @@ public final class RadarStation {
          String var5 = var0 == 0 ? "screen.airwar.radar.alert" : (var0 == 1 ? "screen.airwar.radar.clear" : "screen.airwar.radar.auto");
          int var6 = var2 - 168 + 8;
          int var7 = var3 - 66 + var0 * 21;
-         return Button.builder(
+         return com.stxmods.airwar.client.ui.FlatButton.flat(
                Component.translatable(var5), var2x -> PacketDistributor.sendToServer(new RemoteActionPayload(var4, var1, ""), new CustomPacketPayload[0])
             )
             .bounds(var6, var7, 152, 19)

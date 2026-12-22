@@ -112,7 +112,7 @@ public class DronePickScreen extends Screen {
 
       for (int var6 = 0; var6 < var5; var6++) {
          String var7 = (String)((Object[])var1.get(var6))[1];
-         this.addRenderableWidget(Button.builder(Component.literal(var6 + 1 + ".  ").append((Component)((Object[])var1.get(var6))[0]), var2x -> {
+         this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(var6 + 1 + ".  ").append((Component)((Object[])var1.get(var6))[0]), var2x -> {
             send(var7);
             this.open();
          }).bounds(var3, var4 + var6 * 24, var2, 20).build());
@@ -120,11 +120,11 @@ public class DronePickScreen extends Screen {
 
       int var8 = var4 + Math.max(var5, 1) * 24 + 8;
       if (var1.isEmpty()) {
-         this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.pick.open_map"), var1x -> this.open()).bounds(var3, var8, var2 / 2 - 2, 20).build());
+         this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.pick.open_map"), var1x -> this.open()).bounds(var3, var8, var2 / 2 - 2, 20).build());
       }
 
       this.addRenderableWidget(
-         Button.builder(Component.translatable("screen.airwar.pick.close"), var1x -> this.onClose())
+         com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.pick.close"), var1x -> this.onClose())
             .bounds(var1.isEmpty() ? var3 + var2 / 2 + 2 : var3, var8, var1.isEmpty() ? var2 / 2 - 2 : var2, 20)
             .build()
       );
@@ -137,7 +137,7 @@ public class DronePickScreen extends Screen {
       int var7 = Math.max(1, Math.min(this.count, 6));
       int var8 = this.height / 2 - 80;
       int var9 = this.height / 2 - 40 + var7 * 24 + 40;
-      var1.fill(var6, var8, var6 + var5, var9, Theme.map(-535816160));
+      var1.fill(var6, var8, var6 + var5, var9, 0xF2121418);
       var1.fill(var6, var8, var6 + var5, var8 + 2, Theme.map(-12605441));
    }
 

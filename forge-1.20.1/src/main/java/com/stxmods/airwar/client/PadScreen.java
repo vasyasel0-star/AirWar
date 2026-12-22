@@ -100,22 +100,22 @@ extends Screen {
         for (n = 0; n < 6; ++n) {
             int n3 = n;
             int n4 = this.rowY0 + n * this.rowStep;
-            this.bind[n] = this.addRenderableWidget(Button.builder((Component)Component.literal((String)""), button -> this.start(n3)).bounds(n2 - 20, n4, 130, 20).build());
-            this.reset[n] = this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.pad.reset"), button -> {
+            this.bind[n] = this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.literal((String)""), button -> this.start(n3)).bounds(n2 - 20, n4, 130, 20).build());
+            this.reset[n] = this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.pad.reset"), button -> {
                 this.listening = -1;
                 PadScreen.store(n3, DEF[n3]);
             }).bounds(n2 + 114, n4, 56, 20).build());
         }
-        this.layoutBtn = this.addRenderableWidget(Button.builder((Component)Component.literal((String)""), button -> PadScreen.cycleLayout()).bounds(n2 - 90, 78, 180, 20).build());
+        this.layoutBtn = this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.literal((String)""), button -> PadScreen.cycleLayout()).bounds(n2 - 90, 78, 180, 20).build());
         n = this.rowY0 + 6 * this.rowStep + 8;
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.pad.resetall"), button -> {
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.pad.resetall"), button -> {
             this.listening = -1;
             for (int i = 0; i < 6; ++i) {
                 PadScreen.store(i, DEF[i]);
             }
         }).bounds(n2 - 170, n, 100, 20).build());
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.pad.more"), button -> Minecraft.getInstance().setScreen((Screen)new PadTuneScreen(this))).bounds(n2 - 66, n, 130, 20).build());
-        this.addRenderableWidget(Button.builder((Component)Component.translatable((String)"airwar.pad.done"), button -> this.onClose()).bounds(n2 + 70, n, 100, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.pad.more"), button -> Minecraft.getInstance().setScreen((Screen)new PadTuneScreen(this))).bounds(n2 - 66, n, 130, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable((String)"airwar.pad.done"), button -> this.onClose()).bounds(n2 + 70, n, 100, 20).build());
     }
 
     private static void cycleLayout() {

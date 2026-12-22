@@ -29,12 +29,12 @@ public final class PadTuneScreen extends Screen {
       this.addRenderableWidget(new PadSlider(var1 - 110, var2, 220, 20, "airwar.tune.sens", PadPref.SENS, null));
       this.addRenderableWidget(new PadSlider(var1 - 110, var2 + 26, 220, 20, "airwar.tune.deadzone", PadPref.DEADZONE, null));
       this.addRenderableWidget(new PadSlider(var1 - 110, var2 + 52, 220, 20, "airwar.tune.curve", PadPref.CURVE, null));
-      this.invertBtn = (Button)this.addRenderableWidget(Button.builder(this.invertText(), var1x -> {
+      this.invertBtn = (Button)this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(this.invertText(), var1x -> {
          PadPref.INVERT.set(!PadPref.INVERT.bool());
          PadPref.INVERT.save();
          var1x.setMessage(this.invertText());
       }).bounds(var1 - 110, var2 + 78, 220, 20).build());
-      this.addRenderableWidget(Button.builder(Component.translatable("airwar.tune.reset"), var1x -> {
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.tune.reset"), var1x -> {
          PadPref.SENS.set(60);
          PadPref.DEADZONE.set(10);
          PadPref.CURVE.set(40);
@@ -42,7 +42,7 @@ public final class PadTuneScreen extends Screen {
          PadPref.flush();
          this.rebuild();
       }).bounds(var1 - 110, var2 + 110, 108, 20).build());
-      this.addRenderableWidget(Button.builder(Component.translatable("airwar.pad.done"), var1x -> this.onClose()).bounds(var1 + 2, var2 + 110, 108, 20).build());
+      this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.pad.done"), var1x -> this.onClose()).bounds(var1 + 2, var2 + 110, 108, 20).build());
    }
 
    private void rebuild() {

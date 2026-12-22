@@ -296,6 +296,10 @@ public final class BlastGlow {
             if (!project(g.x, g.y, g.z, cp, w, h, o)) {
                 continue; // behind the camera
             }
+            double away = cp.distanceTo(new Vec3(g.x, g.y, g.z));
+            if (away >= 192.0) {
+                continue; // the ball is visible within 12 chunks only
+            }
             float cx = o[0], cy = o[1], depth = o[2];
             float k = o[3];                                  // pixels per block at the ball
             float rb = g.radius * 1.2f * k * BALL_SCALE;
@@ -306,7 +310,7 @@ public final class BlastGlow {
             float cool = smooth((t - 0.12f) / 0.6f);
             float edge = 1f - 0.5f * smooth((Math.max(Math.abs(cx - w * 0.5f) / w, Math.abs(cy - h * 0.5f) / h) - 0.5f) / 0.8f);
             float pulse = 1f + 0.04f * Mth.sin((g.age + pt) * 1.7f);
-            float a = e * vis * (0.25f + 0.75f * near) * boost * far * Mth.clamp(0.75f + g.power * 0.05f, 0.75f, 1.2f) * edge;
+            float a = e * vis * (0.25f + 0.75f * near) * boost * far * Mth.clamp(0.75f + g.power * 0.05f, 0.75f, 1.2f) * edge * (1f - smooth((float)(away - 160.0) / 32f));
             float gg = Mth.lerp(cool, 0.95f, 0.6f), bb = Mth.lerp(cool, 0.72f, 0.24f);
             if (!started) {
                 gfx.flush();
