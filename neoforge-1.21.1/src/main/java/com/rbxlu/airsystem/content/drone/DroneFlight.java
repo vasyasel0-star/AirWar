@@ -511,6 +511,9 @@ public class DroneFlight {
       this.routeMode = Math.max(0, Math.min(2, mode));
       this.waypointIndex = 0;
       if (!this.waypoints.isEmpty()) {
+            if (this.state == DroneState.ORBIT || this.state == DroneState.RTB) {
+                this.state = DroneState.CRUISE;
+            }
          this.target = this.waypoints.get(0);
          this.cruiseAltitude = 0;
       }
@@ -584,7 +587,7 @@ public class DroneFlight {
             }
             break;
          case RUNWAY:
-            if (this.age <= 40 && !this.runwayBlocked(var1)) {
+            if (this.age <= 40 && Math.abs(terrainUnder(var1, this.position) + 0.45 - this.position.y) <= 1.0 && !this.runwayBlocked(var1)) {
                this.pitch = approach(this.pitch, 0.0F, 2.0F);
                this.position = new Vec3(this.position.x, terrainUnder(var1, this.position) + 0.45, this.position.z);
                float var5 = this.kind.getCruiseSpeed() * 0.7F * (float)this.age / 40.0F;
@@ -628,7 +631,7 @@ public class DroneFlight {
       }
 
       if (!this.manual && this.hasTarget() && this.kind.isMultirotor() && this.hasHome() && this.position.y >= (double)(this.home.getY() + 10)
-         || this.position.y >= (double)(this.cruiseAltitude(var1) - 2) || this.manual && this.age >= 50) {
+         || this.position.y >= (double)(this.cruiseAltitude(var1) - 2) && (this.kind.getLaunch() != DroneKind.Launch.RUNWAY || this.age >= 60) || this.manual && this.age >= 50) {
          this.state = DroneState.CRUISE;
       }
    }
@@ -843,6 +846,11 @@ public class DroneFlight {
    }
 
    private void tickOrbit(ServerLevel var1) {
+        // circling a route point that is not the last one: fly on
+        if (!this.manual && this.waypointIndex + 1 < this.waypoints.size() && this.target.equals(this.waypoints.get(this.waypointIndex))) {
+            this.advanceWaypoint(var1);
+            return;
+        }
       if (!CargoStore.autoLand(this, var1)) {
          if (this.manual) {
             this.applyManualInput();

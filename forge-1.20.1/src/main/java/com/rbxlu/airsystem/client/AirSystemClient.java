@@ -170,7 +170,7 @@ public class AirSystemClient {
     private static void registerGuiLayers(RegisterGuiOverlaysEvent registerGuiOverlaysEvent) {
         registerGuiOverlaysEvent.registerAboveAll("air_raid_alarm", AlarmHud.INSTANCE);
         registerGuiOverlaysEvent.registerAboveAll("blast_flash", BlastOverlay.INSTANCE);
-        registerGuiOverlaysEvent.registerAboveAll("signal_lost", (gui, g, partial, w, h) -> com.stxmods.airwar.client.ui.SignalLost.render(g));
+        registerGuiOverlaysEvent.registerAboveAll("signal_lost", (gui, g, partial, w, h) -> com.stxmods.airwar.client.ui.SignalLost.renderHud(g));
     }
 
     private static void registerReloadListeners(RegisterClientReloadListenersEvent registerClientReloadListenersEvent) {

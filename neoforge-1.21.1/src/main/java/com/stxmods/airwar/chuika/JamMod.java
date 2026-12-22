@@ -132,6 +132,17 @@ public final class JamMod {
       }
    }
 
+   /** A pad this close to a jammer cannot get a link at all. */
+   public static boolean blocksLaunch(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pad) {
+      for (Long packed : JamData.get(level).positions) {
+         net.minecraft.core.BlockPos jammer = net.minecraft.core.BlockPos.of(packed);
+         if (jammer.distSqr(pad) <= KILL_START * KILL_START && (!level.hasChunkAt(jammer) || level.getBlockState(jammer).is(theBlock()))) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    public static float levelFor(double var0) {
       if (var0 > 150.0) {
          return 0.0F;

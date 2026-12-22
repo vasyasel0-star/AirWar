@@ -38,6 +38,16 @@ public final class PilotPrefs {
          System.err.println("[AirWar] cannot save interface settings: " + e);
       }
    }
+   /** Control hints at the bottom of the drone view. */
+   public static boolean hints() {
+      return Boolean.parseBoolean(load().getProperty("hints", "true"));
+   }
+
+   public static void setHints(boolean on) {
+      load().setProperty("hints", Boolean.toString(on));
+      save();
+   }
+
 
    public static boolean tutorialDone() {
       return Boolean.parseBoolean(load().getProperty("tutorialDone", "false"));

@@ -98,6 +98,10 @@ public final class AirWarHub extends Screen {
          }
       } else {
          this.button(x, y, 220, Component.translatable("airwar.hub.color"), p -> this.minecraft.setScreen(new ColorScreen(this)));
+         this.button(x, y + 24, 220, Component.translatable(PilotPrefs.hints() ? "airwar.hub.hints.on" : "airwar.hub.hints.off"), p -> {
+            PilotPrefs.setHints(!PilotPrefs.hints());
+            this.rebuildWidgets();
+         });
       }
       this.button(x, this.height - 28, 108, Component.translatable("airwar.hub.main"), p -> this.openFull());
       this.button(cx + 2, this.height - 28, 108, Component.translatable("airwar.hub.done"), p -> this.onClose());

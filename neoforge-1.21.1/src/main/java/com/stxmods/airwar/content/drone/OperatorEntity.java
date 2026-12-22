@@ -58,6 +58,9 @@ public class OperatorEntity extends LivingEntity {
    }
 
    public boolean hurt(DamageSource var1, float var2) {
+      if (DroneFeedSessions.isCreative(this.owner()) && !var1.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return false;
+      }
       boolean var3 = super.hurt(var1, var2);
       if (var3 && !this.level().isClientSide) {
          ServerPlayer var4 = this.operator();

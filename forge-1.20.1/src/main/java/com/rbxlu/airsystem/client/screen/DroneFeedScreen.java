@@ -110,8 +110,16 @@ extends Screen {
         return this.netId;
     }
 
+    private ClientDroneStore.ClientDrone lastSeen;
+    private int goneTicks;
+    public boolean signalLost;
+
     public ClientDroneStore.ClientDrone drone() {
-        return ClientDroneStore.byNetId(this.netId);
+        ClientDroneStore.ClientDrone now = ClientDroneStore.byNetId(this.netId);
+        if (now != null) {
+            this.lastSeen = now;
+        }
+        return this.lastSeen;
     }
 
     protected void init() {
@@ -178,6 +186,10 @@ extends Screen {
     private boolean pendingClose;
 
     public void tick() {
+        if (this.lastSeen != null && ClientDroneStore.byNetId(this.netId) == null && ++this.goneTicks > 50) {
+            this.onClose();
+            return;
+        }
         if (this.pendingClose) {
             this.pendingClose = false;
             this.onClose();
@@ -281,6 +293,7 @@ extends Screen {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (clientDrone == null) {
             FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)"screen.airwar.feed.no_signal").withStyle(ChatFormatting.BOLD), this.width / 2, this.height / 2, Theme.map(-43691));
+            com.stxmods.airwar.client.ui.SignalLost.render(guiGraphics);
             return;
         }
         FlightMode.drawOverlay(guiGraphics, this.width, this.height, clientDrone);
@@ -292,6 +305,7 @@ extends Screen {
             this.renderSticks(guiGraphics, clientDrone);
          }
          com.stxmods.airwar.client.PilotHud.draw(guiGraphics, this.font, this.width, this.height, this, clientDrone);
+        com.stxmods.airwar.client.ui.SignalLost.render(guiGraphics);
     }
 
     private void renderSticks(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
@@ -307,7 +321,9 @@ extends Screen {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)hintX, (float)(n2 - 11), 0.0f);
         guiGraphics.pose().scale(hintScale, hintScale, 1.0f);
-        guiGraphics.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+        if (com.stxmods.airwar.client.PilotPrefs.hints()) {
+            guiGraphics.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+        }
         guiGraphics.pose().popPose();
         this.line(guiGraphics, n, n2, "screen.airwar.feed.throttle", Math.round(Mth.clamp((float)clientDrone.throttle(), (float)0.0f, (float)1.0f) * 100.0f) + " %");
         this.line(guiGraphics, n, n2 + 11, "screen.airwar.feed.flight_mode", Component.translatable((String)(this.angleMode(clientDrone) ? FlightMode.angleKey() : MouseAcro.acroKey())).getString());

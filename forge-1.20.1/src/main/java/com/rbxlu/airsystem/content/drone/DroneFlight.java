@@ -554,6 +554,9 @@ public class DroneFlight {
         this.routeMode = Math.max(0, Math.min(2, mode));
         this.waypointIndex = 0;
         if (!this.waypoints.isEmpty()) {
+            if (this.state == DroneState.ORBIT || this.state == DroneState.RTB) {
+                this.state = DroneState.CRUISE;
+            }
             this.target = this.waypoints.get(0);
             this.cruiseAltitude = 0;
         }
@@ -625,7 +628,7 @@ public class DroneFlight {
                 return;
             }
             case RUNWAY: {
-                if (this.age <= 40 && !this.runwayBlocked(serverLevel)) {
+                if (this.age <= 40 && Math.abs(terrainUnder(serverLevel, this.position) + 0.45 - this.position.y) <= 1.0 && !this.runwayBlocked(serverLevel)) {
                     this.pitch = DroneFlight.approach(this.pitch, 0.0f, 2.0f);
                     this.position = new Vec3(this.position.x, DroneFlight.terrainUnder(serverLevel, this.position) + 0.45, this.position.z);
                     float f = this.kind.getCruiseSpeed() * 0.7f * (float)this.age / 40.0f;
@@ -669,7 +672,7 @@ public class DroneFlight {
             }
         }
         if (!this.manual && this.hasTarget() && this.kind.isMultirotor() && this.hasHome() && this.position.y >= (double)(this.home.getY() + 10)
-         || this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) || this.manual && this.age >= 50) {
+         || this.position.y >= (double)(this.cruiseAltitude(serverLevel) - 2) && (this.kind.getLaunch() != DroneKind.Launch.RUNWAY || this.age >= 60) || this.manual && this.age >= 50) {
             this.state = DroneState.CRUISE;
         }
     }
@@ -886,6 +889,11 @@ public class DroneFlight {
     }
 
     private void tickOrbit(ServerLevel serverLevel) {
+        // circling a route point that is not the last one: fly on
+        if (!this.manual && this.waypointIndex + 1 < this.waypoints.size() && this.target.equals(this.waypoints.get(this.waypointIndex))) {
+            this.advanceWaypoint(serverLevel);
+            return;
+        }
         if (CargoStore.autoLand(this, serverLevel)) {
             return;
         }

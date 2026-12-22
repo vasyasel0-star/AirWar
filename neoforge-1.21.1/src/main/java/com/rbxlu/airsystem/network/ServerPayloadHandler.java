@@ -387,6 +387,8 @@ public final class ServerPayloadHandler {
                   fail(var0, "message.airwar.remote.error_player_limit");
                } else if (var3.flights().size() >= AirSystemConfig.maxFlights()) {
                   fail(var0, "message.airwar.remote.error_too_many");
+               } else if (com.stxmods.airwar.chuika.JamMod.blocksLaunch(var2, var17)) {
+                  fail(var0, "message.airwar.remote.error_jammed");
                } else if (com.stxmods.airwar.content.drone.LauncherBlock.groundBlocked(var9.getKind())
                   && !com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(var2, var17)) {
                   com.stxmods.airwar.content.drone.LauncherBlock.misfire(var2, var17, var9);

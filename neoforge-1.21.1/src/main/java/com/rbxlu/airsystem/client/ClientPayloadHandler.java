@@ -56,10 +56,20 @@ public final class ClientPayloadHandler {
          if (!var0.open()) {
             PendingFeed.cancel();
             ClientTelemetry.clear();
+            // the server closes the feed by itself only when the flight is over (a manual disconnect closes the screen first)
+            if (var1x.screen instanceof DroneFeedScreen feed) {
+                var own = feed.drone();
+                if (!feed.signalLost && (own == null || (own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
+                        && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED
+                        && own.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE))) {
+                    com.stxmods.airwar.client.ui.SignalLost.show();
+                }
+            }
             if (var1x.screen instanceof DroneFeedScreen) {
                var1x.setScreen(null);
             }
          } else {
+            com.stxmods.airwar.client.ui.SignalLost.cancel();
             PendingFeed.request(var0.entityId());
          }
       });

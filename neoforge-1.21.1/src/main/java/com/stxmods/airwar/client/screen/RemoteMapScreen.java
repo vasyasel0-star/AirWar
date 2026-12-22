@@ -99,6 +99,7 @@ public class RemoteMapScreen extends WorldMapScreen {
     private Button fsButton;
     private Button layerButton;
     private Button altLabelBtn;
+    private final int[] sectionY = new int[4];
     private Button spdLabelBtn;
     private Button orbitLabelBtn;
     private Button rthLabelBtn;
@@ -246,12 +247,14 @@ public class RemoteMapScreen extends WorldMapScreen {
 
         int lx = this.leftPanelX + 6;
         int lw = this.panelW - 12;
-        int ly = this.mapY + 14;
-        int bh = 18;
-        int gap = 19;
+        int ly = this.mapY + 4;
+        int bh = 16;
+        int gap = 17;
         int halfW = (lw - 3) / 2;
         boolean inFlight = this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null;
 
+        this.sectionY[0] = ly;
+        ly += 10;
         this.launchButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(inFlight ? com.stxmods.airwar.client.ui.L.t("Камера", "Camera") : com.stxmods.airwar.client.ui.L.t("Старт автопилота", "Start autopilot")), b -> this.launch(false)).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.launchButton);
         ly += gap;
@@ -270,6 +273,8 @@ public class RemoteMapScreen extends WorldMapScreen {
         }).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.manualButton);
         ly += gap;
+        this.sectionY[1] = ly;
+        ly += 10;
         this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(this.cfg.task == 1 ? com.stxmods.airwar.client.ui.L.t("Сброс по маршруту", "Drop on route") : com.stxmods.airwar.client.ui.L.t("Цель по маршруту", "Target on route")), b -> {
             this.cfg.task = 1 - this.cfg.task;
             b.setMessage(Component.literal(this.cfg.task == 1 ? com.stxmods.airwar.client.ui.L.t("Сброс по маршруту", "Drop on route") : com.stxmods.airwar.client.ui.L.t("Цель по маршруту", "Target on route")));
@@ -286,33 +291,36 @@ public class RemoteMapScreen extends WorldMapScreen {
         this.addRenderableWidget(this.wpModeButton);
         ly += gap;
 
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Удалить точку", "Delete point")), b -> {
+        this.sectionY[2] = ly;
+        ly += 10;
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Удалить", "Delete")), b -> {
             if (this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
                 this.waypoints.remove(this.selectedWp);
                 this.selectedWp = Math.min(this.selectedWp, this.waypoints.size() - 1);
                 this.syncRoute();
                 this.setNotice(com.stxmods.airwar.client.ui.L.t("Точка удалена", "Point removed"), COL_WARN);
             }
-        }).bounds(lx, ly, lw, bh).build());
-        ly += gap;
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Очистить маршрут", "Clear route")), b -> {
+        }).bounds(lx, ly, halfW, bh).build());
+                this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Очистить", "Clear")), b -> {
             this.waypoints.clear();
             this.selectedWp = -1;
             this.syncRoute();
             this.setNotice(com.stxmods.airwar.client.ui.L.t("Маршрут очищен", "Route cleared"), COL_WARN);
-        }).bounds(lx, ly, lw, bh).build());
-        ly += gap;
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Вернуться домой", "Return home")), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
-            this.setNotice(com.stxmods.airwar.client.ui.L.t("Команда возврата отправлена", "Return command sent"), COL_OK);
-        }).bounds(lx, ly, lw, bh).build());
-        ly += gap;
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Отменить команду", "Cancel command")), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
-            this.setNotice(com.stxmods.airwar.client.ui.L.t("Отмена: БПЛА кружит на месте", "Cancelled: UAV is orbiting"), COL_ACCENT);
-        }).bounds(lx, ly, lw, bh).build());
+        }).bounds(lx + halfW + 3, ly, halfW, bh).build());
         ly += gap;
         this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Весь маршрут", "Whole route")), b -> this.fitRoute()).bounds(lx, ly, lw, bh).build());
+        ly += gap;
+        this.sectionY[3] = ly;
+        ly += 10;
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Домой", "Return")), b -> {
+            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Команда возврата отправлена", "Return command sent"), COL_OK);
+        }).bounds(lx, ly, halfW, bh).build());
+                this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Стоп", "Hold")), b -> {
+            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
+            this.setNotice(com.stxmods.airwar.client.ui.L.t("Отмена: БПЛА кружит на месте", "Cancelled: UAV is orbiting"), COL_ACCENT);
+        }).bounds(lx + halfW + 3, ly, halfW, bh).build());
+        ly += gap;
 
         int rx = this.rightPanelX + 6;
         int ry = this.mapY + 24;
@@ -727,7 +735,11 @@ public class RemoteMapScreen extends WorldMapScreen {
             g.drawString(this.font, "E", cx + 6, cy - 3, COL_MUTED, false);
         }
 
-        g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_route"), this.leftPanelX + 6, this.mapY + 4, COL_ACCENT, false);
+        // group titles of the left panel
+        String[] groups = {com.stxmods.airwar.client.ui.L.t("Запуск", "Launch"), com.stxmods.airwar.client.ui.L.t("Задание", "Mission"), com.stxmods.airwar.client.ui.L.t("Маршрут", "Route"), com.stxmods.airwar.client.ui.L.t("Команды", "Commands")};
+        for (int i = 0; i < groups.length; i++) {
+            g.drawString(this.font, groups[i], this.leftPanelX + 6, this.sectionY[i] + 1, COL_ACCENT, false);
+        }
         g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_setup"), this.rightPanelX + 6, this.mapY + 4, COL_ACCENT, false);
         this.renderTopHud(g);
         int labelY = this.mapY + 15;

@@ -81,6 +81,9 @@ extends LivingEntity {
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
+      if (DroneFeedSessions.isCreative(this.owner()) && !damageSource.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return false;
+      }
         ServerPlayer serverPlayer;
         boolean bl = super.hurt(damageSource, f);
         if (bl && !this.level().isClientSide && (serverPlayer = this.operator()) != null && DroneFeedSessions.isBody(this.owner(), this.getUUID())) {

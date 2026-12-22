@@ -80,8 +80,8 @@ public final class ClientDroneStore {
          // a landed drone is removed too: only a destroyed one loses the signal
          if (own != null && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
                && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
+            feed.signalLost = true;
             com.stxmods.airwar.client.ui.SignalLost.show();
-            feed.onClose();
          }
       }
       boolean lost = false;

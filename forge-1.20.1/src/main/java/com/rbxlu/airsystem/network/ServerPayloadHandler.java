@@ -446,6 +446,10 @@ public final class ServerPayloadHandler {
             ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_too_many");
             return;
         }
+        if (com.stxmods.airwar.chuika.JamMod.blocksLaunch(serverLevel, linkedPad)) {
+            ServerPayloadHandler.fail(serverPlayer, "message.airwar.remote.error_jammed");
+            return;
+        }
         if (LauncherBlock.groundBlocked(droneBlockEntity.getKind()) && !LauncherBlock.isOnLauncher((BlockGetter)serverLevel, (BlockPos)linkedPad)) {
             LauncherBlock.misfire(serverLevel, (BlockPos)linkedPad, droneBlockEntity);
             com.rbxlu.airsystem.registry.ModDataComponents.remove(itemStack, (DataComponentType)ModDataComponents.LINKED_DRONE.get());

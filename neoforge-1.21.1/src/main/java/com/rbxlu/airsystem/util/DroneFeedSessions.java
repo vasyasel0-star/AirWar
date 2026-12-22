@@ -89,7 +89,7 @@ public final class DroneFeedSessions {
          var0.teleportTo(var1.x(), var1.y(), var1.z());
       } else {
          var0.teleportTo(var2, var3, var5, var7, Set.of(), var1.yaw(), var1.pitch());
-         if (!(var9 < 0.0F)) {
+         if (!(var9 < 0.0F) && var1.gameType().isCreative() == false) {
             var0.setHealth(Math.max(var9, 0.5F));
             if (var9 <= 0.0F) {
                var0.hurt(var10 != null ? var10 : pick(var0), Float.MAX_VALUE);
@@ -122,8 +122,15 @@ public final class DroneFeedSessions {
             } else {
                ServerLevel var4 = var3.serverLevel();
                DroneFlight var5 = DroneFlightManager.get(var4).byId(((DroneFeedSessions.Session)var2.getValue()).flightId());
+               Session held = (Session)(Object)var2.getValue();
                if (var5 != null && var5.isAlive()) {
-                  follow(var3, var5, (DroneFeedSessions.Session)var2.getValue());
+                  held.last = var5;
+                  held.lostTicks = 0;
+                  follow(var3, var5, held);
+               } else if (held.last != null && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED
+                     && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
+                     && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 30) {
+                  continue;
                } else {
                   var1.remove();
                   restore(var3, (DroneFeedSessions.Session)var2.getValue());
@@ -146,6 +153,12 @@ public final class DroneFeedSessions {
    }
 
    private DroneFeedSessions() {
+   }
+
+   /** Creative (and spectator) pilots leave behind a body that cannot be hurt. */
+   public static boolean isCreative(UUID owner) {
+      Session session = owner == null ? null : SESSIONS.get(owner);
+      return session != null && (session.gameType == GameType.CREATIVE || session.gameType == GameType.SPECTATOR);
    }
 
    public static boolean isBody(UUID var0, UUID var1) {
@@ -183,6 +196,8 @@ public final class DroneFeedSessions {
       private final UUID flightId;
       private UUID bodyId;
       private int lastTrackingUpdate;
+      private DroneFlight last;
+      private int lostTicks;
 
       private Session(ResourceKey<Level> var1, double var2, double var4, double var6, float var8, float var9, GameType var10, UUID var11) {
          this.dimension = var1;

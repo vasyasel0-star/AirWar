@@ -109,8 +109,8 @@ public final class DroneFeedSessions {
         if (f < 0.0f) {
             return;
         }
-        serverPlayer.setHealth(Math.max(f, 0.5f));
-        if (f <= 0.0f) {
+        if (!session.gameType().isCreative()) serverPlayer.setHealth(Math.max(f, 0.5f));
+        if (f <= 0.0f && !session.gameType().isCreative()) {
             serverPlayer.hurt(damageSource != null ? damageSource : DroneFeedSessions.pick(serverPlayer), Float.MAX_VALUE);
         }
     }
@@ -145,13 +145,22 @@ public final class DroneFeedSessions {
             }
             ServerLevel serverLevel = serverPlayer.serverLevel();
             DroneFlight droneFlight = DroneFlightManager.get(serverLevel).byId(entry.getValue().flightId());
+            Session held = entry.getValue();
             if (droneFlight == null || !droneFlight.isAlive()) {
+                // keep the pilot on the camera for 1.5 s after the drone is destroyed (not after a landing)
+                if (held.last != null && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED
+                        && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
+                        && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 30) {
+                    continue;
+                }
                 iterator.remove();
                 DroneFeedSessions.restore(serverPlayer, entry.getValue());
                 ModNetwork.sendToPlayer((ServerPlayer)serverPlayer, new DroneFeedPayload(-1, false));
                 continue;
             }
-            DroneFeedSessions.follow(serverPlayer, droneFlight, entry.getValue());
+            held.last = droneFlight;
+            held.lostTicks = 0;
+            DroneFeedSessions.follow(serverPlayer, droneFlight, held);
         }
     }
 
@@ -174,7 +183,13 @@ public final class DroneFeedSessions {
         SESSIONS = new HashMap<UUID, Session>();
     }
 
-    public static boolean isBody(UUID uUID, UUID uUID2) {
+    /** Creative (and spectator) pilots leave behind a body that cannot be hurt. */
+   public static boolean isCreative(UUID owner) {
+      Session session = owner == null ? null : SESSIONS.get(owner);
+      return session != null && (session.gameType == GameType.CREATIVE || session.gameType == GameType.SPECTATOR);
+   }
+
+   public static boolean isBody(UUID uUID, UUID uUID2) {
         Session session;
         if (uUID != null && uUID2 != null && (session = SESSIONS.get(uUID)) != null) {
             return uUID2.equals(session.bodyId);
@@ -206,6 +221,8 @@ public final class DroneFeedSessions {
         private final UUID flightId;
         private UUID bodyId;
         private int lastTrackingUpdate;
+      private DroneFlight last;
+      private int lostTicks;
 
         private Session(ResourceKey<Level> resourceKey, double d, double d2, double d3, float f, float f2, GameType gameType, UUID uUID) {
             this.dimension = resourceKey;

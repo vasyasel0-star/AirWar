@@ -134,7 +134,7 @@ public final class PilotHud {
       if (border != 0) {
          g.fill(-half - 1, -5, half + 1, 13, border);
       }
-      g.fill(-half, -4, half, 12, 0xD0000000);
+      g.fill(-half, -4, half, 12, 0x90000000);
       g.drawCenteredString(font, text, 0, 0, color);
       g.pose().popPose();
    }
@@ -147,6 +147,9 @@ public final class PilotHud {
          box(g, font, Component.translatable(toastKey), width, height / 2 - 40, 1.0F, 0xFFFFD040, 0);
       }
       if (!d.manual()) {
+         return;
+      }
+      if (!PilotPrefs.hints()) {
          return;
       }
       boolean quad = QuadSpec.of(d.kind()) != null;

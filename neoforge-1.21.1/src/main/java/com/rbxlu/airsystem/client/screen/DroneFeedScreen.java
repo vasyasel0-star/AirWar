@@ -85,9 +85,17 @@ public class DroneFeedScreen extends Screen {
        return this.netId;
    }
 
-   public ClientDroneStore.ClientDrone drone() {
-      return ClientDroneStore.byNetId(this.netId);
-   }
+    private ClientDroneStore.ClientDrone lastSeen;
+    private int goneTicks;
+    public boolean signalLost;
+
+    public ClientDroneStore.ClientDrone drone() {
+        ClientDroneStore.ClientDrone now = ClientDroneStore.byNetId(this.netId);
+        if (now != null) {
+            this.lastSeen = now;
+        }
+        return this.lastSeen;
+    }
 
    protected void init() {
       int var1 = this.width / 2;
@@ -161,6 +169,10 @@ public class DroneFeedScreen extends Screen {
    private boolean pendingClose;
 
    public void tick() {
+        if (this.lastSeen != null && ClientDroneStore.byNetId(this.netId) == null && ++this.goneTicks > 50) {
+            this.onClose();
+            return;
+        }
         if (this.pendingClose) {
             this.pendingClose = false;
             this.onClose();
@@ -297,7 +309,8 @@ public class DroneFeedScreen extends Screen {
          }
          com.stxmods.airwar.client.PilotHud.draw(var1, this.font, this.width, this.height, this, var5);
       }
-   }
+       com.stxmods.airwar.client.ui.SignalLost.render(var1);
+    }
 
    private void renderSticks(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
       if (!ChuikaClient.isChuika(this)) {
@@ -310,7 +323,9 @@ public class DroneFeedScreen extends Screen {
          var1.pose().pushPose();
          var1.pose().translate((float)hintX, (float)(var4 - 11), 0.0F);
          var1.pose().scale(hintScale, hintScale, 1.0F);
-         var1.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+         if (com.stxmods.airwar.client.PilotPrefs.hints()) {
+             var1.drawString(this.font, hintMode, 0, 0, Theme.map(-1184275));
+         }
          var1.pose().popPose();
          this.line(var1, var3, var4, "screen.airwar.feed.throttle", Math.round(Mth.clamp(var2.throttle(), 0.0F, 1.0F) * 100.0F) + " %");
          this.line(
