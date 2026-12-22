@@ -1,7 +1,42 @@
 {
-  "parent": "airwar:item/remote_control_3d",
+  "parent": "builtin/entity",
   "display": {
-    "firstperson_righthand": {"rotation": [-24, -10, 0], "translation": [-6.5, 2.2, 0.0], "scale": [0.58, 0.58, 0.58]},
-    "firstperson_lefthand": {"rotation": [-24, 10, 0], "translation": [-6.5, 2.2, 0.0], "scale": [0.58, 0.58, 0.58]}
+    "firstperson_righthand": {
+      "rotation": [
+        -24,
+        -10,
+        0
+      ],
+      "translation": [
+        -6.5,
+        2.2,
+        0.0
+      ],
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -24,
+        10,
+        0
+      ],
+      "translation": [
+        -6.5,
+        2.2,
+        0.0
+      ],
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ]
+    }
+  },
+  "textures": {
+    "particle": "airwar:item/remote_palette"
   }
 }

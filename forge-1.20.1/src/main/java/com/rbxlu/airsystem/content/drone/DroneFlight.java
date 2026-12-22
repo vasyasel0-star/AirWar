@@ -150,6 +150,8 @@ public class DroneFlight {
     private final java.util.List<BlockPos> waypoints = new java.util.ArrayList<>();
     private int waypointIndex;
     private int routeMode;
+   private int task;
+   private int droppedIndex = -1;
     private int failsafeMode;
     private int customCruiseAlt;
     private float speedMult = 1.0f;
@@ -395,18 +397,16 @@ public class DroneFlight {
                 }
             }
         }
+        this.checkSignal(serverLevel);
+
         if (this.state.isControllable()) {
             --this.fuel;
             if (this.fuel <= 0 && !this.state.isRecovering()) {
-                if (this.failsafeMode == 2 && this.canLand()) {
-                    this.beginReturn(serverLevel);
-                } else if (this.failsafeMode == 1) {
-                    this.state = DroneState.ORBIT;
-                } else if (this.canLand()) {
-                    this.beginReturn(serverLevel);
-                } else {
-                    this.failEngine(serverLevel, null);
-                }
+                if (this.canLand()) {
+               this.beginReturn(serverLevel);
+            } else {
+               this.failEngine(serverLevel, null);
+            }
             } else if (this.fuel > 0 && !this.state.isRecovering() && (this.landingRequested || this.needsReturn())) {
                 this.beginReturn(serverLevel);
             }
@@ -417,8 +417,72 @@ public class DroneFlight {
         return this.state.isFinished();
     }
 
-    public void setRoute(java.util.List<BlockPos> pts, int mode) {
-        this.waypoints.clear();
+    public static boolean supportsRouteDrop(DroneKind k) {
+      return k == DroneKind.ORION || k == DroneKind.SHAHED_129 || k == DroneKind.BAYRAKTAR_TB2
+         || k == DroneKind.VAMPIRE || k == DroneKind.BABA_YAGA;
+   }
+
+   /** 0 = strike at the last waypoint, 1 = one drop per waypoint. */
+   public void setTask(int value) {
+      this.task = value == 1 && supportsRouteDrop(this.kind) ? 1 : 0;
+   }
+
+   private boolean lastWaypoint() {
+      return this.waypoints.isEmpty() || this.waypointIndex >= this.waypoints.size() - 1;
+   }
+
+   private void dropAtWaypoint(ServerLevel level) {
+      if (this.droppedIndex >= this.waypointIndex) {
+         return;
+      }
+      this.droppedIndex = this.waypointIndex;
+      DroneFlightManager manager = DroneFlightManager.get(level);
+      Munition munition = this.releaseMunition(manager.nextNetId());
+      if (munition != null) {
+         manager.addMunition(munition);
+         level.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_LAUNCH.get(), SoundSource.NEUTRAL, 3.0F, 1.4F);
+      } else if (this.kind == DroneKind.BABA_YAGA) {
+         com.stxmods.airwar.content.drone.CargoStore.dropOne(this, level);
+      }
+   }
+
+   private void checkSignal(ServerLevel level) {
+      if (this.operator == null || this.age % 20 != 0 || !this.state.isControllable() || this.state.isRecovering()
+         || level.getServer().getPlayerList().getPlayer(this.operator) != null || (!this.manual && !this.waypoints.isEmpty())) {
+         return;
+      }
+      if (this.manual) {
+         this.manual = false;
+         this.input = 0;
+      } else if (this.state != DroneState.CRUISE || this.kind.getRole() == DroneKind.Role.KAMIKAZE) {
+         return;
+      }
+      if (this.failsafeMode == 2 && this.kind.isMultirotor()) {
+         this.landingPad = BlockPos.containing(this.position.x, terrainUnder(level, this.position), this.position.z);
+         this.landingRequested = true;
+         this.state = DroneState.LANDING;
+      } else if (this.failsafeMode == 1 || !this.beginReturn(level)) {
+         this.commandOrbitHere();
+      }
+   }
+
+   public void setRoute(java.util.List<BlockPos> pts, int mode) {
+      int done = this.waypointIndex;
+      if (pts != null && !this.waypoints.isEmpty() && pts.size() > done
+         && pts.subList(0, done + 1).equals(this.waypoints.subList(0, Math.min(done + 1, this.waypoints.size())))) {
+         // The flown part is unchanged: keep progress so that no point is served twice.
+         this.waypoints.clear();
+         this.waypoints.addAll(pts);
+         this.routeMode = Math.max(0, Math.min(2, mode));
+         this.target = this.waypoints.get(done);
+         this.cruiseAltitude = 0;
+         if (this.state == DroneState.ORBIT) {
+            this.state = DroneState.CRUISE;
+         }
+         return;
+      }
+      this.droppedIndex = -1;
+      this.waypoints.clear();
         if (pts != null) {
             this.waypoints.addAll(pts);
         }
@@ -532,7 +596,7 @@ public class DroneFlight {
                 float yawErr = Math.abs(Mth.degreesDifference(this.yaw, targetYaw));
                 this.steer(targetYaw, this.turnRate() * (d3 < 90.0 ? 2.0f : 1.3f));
                 double d5 = this.position.y - (double)this.target.getY();
-                if (this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.age >= 16 && d5 >= 8.0 && d3 < d5 * 1.8 + 14.0 && yawErr < 55.0f) {
+                if (this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.task == 0 && this.lastWaypoint() && this.age >= 16 && d5 >= 8.0 && d3 < d5 * 1.8 + 14.0 && yawErr < 55.0f) {
                     this.state = DroneState.DIVE;
                     serverLevel.playSound(null, this.position.x, this.position.y, this.position.z, (SoundEvent)ModSounds.DRONE_DIVE.get(), SoundSource.NEUTRAL, 6.0f, 1.0f);
                     return;
@@ -571,16 +635,31 @@ public class DroneFlight {
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d4 * 1.4), (double)-25.0, (double)20.0), 1.5f);
         this.advance(serverLevel, this.kind.getCruiseSpeed() * this.throttle * speedScale * this.speedMult);
         double d5 = this.position.y - (double)this.target.getY();
-        boolean isLastWp = this.waypoints.isEmpty() || this.waypointIndex >= this.waypoints.size() - 1;
-        double wpReach = Math.max(22.0, (double)this.orbitRadius * 0.9);
-        if (!isLastWp && d3 < wpReach) {
+         boolean isLastWp = this.lastWaypoint();
+         double wpReach = Math.max(22.0, (double)this.orbitRadius * 0.9);
+         boolean passed = d3 < wpReach * 2.0 && yawErr > 100.0f;
+         if (!this.waypoints.isEmpty() && this.task == 1) {
+            // Drop run: get close to the point (or just past it), release once, move on; go home after the last one.
+            if (d3 < 10.0 || d3 < 45.0 && yawErr > 90.0f || passed) {
+               this.dropAtWaypoint(serverLevel);
+               if (!isLastWp) {
+                  this.advanceWaypoint(serverLevel);
+               } else if (!this.beginReturn(serverLevel)) {
+                  this.commandOrbitHere();
+               }
+            }
+            return;
+         }
+         if (!isLastWp) {
+            if (d3 < wpReach || passed) {
+               this.advanceWaypoint(serverLevel);
+            }
+            return;
+         }
+         if (!this.waypoints.isEmpty() && this.routeMode != 0 && d3 < wpReach && this.kind.getRole() != DroneKind.Role.KAMIKAZE) {
             this.advanceWaypoint(serverLevel);
             return;
-        }
-        if (!this.waypoints.isEmpty() && isLastWp && this.routeMode != 0 && d3 < wpReach && this.kind.getRole() != DroneKind.Role.KAMIKAZE) {
-            this.advanceWaypoint(serverLevel);
-            return;
-        }
+         }
         boolean bl2 = bl = this.kind.getRole() == DroneKind.Role.KAMIKAZE && this.hasTarget();
         if (bl && d3 < d5 * 1.8 + 12.0 && (yawErr < 65.0f || d3 < 10.0)) {
             this.state = DroneState.DIVE;
@@ -753,7 +832,7 @@ public class DroneFlight {
             this.steer((float)(Mth.atan2((double)vec32.z, (double)vec32.x) * 57.29577951308232) - 90.0f, diveTurn);
             this.pitch = DroneFlight.approach(this.pitch, (float)(-Mth.atan2((double)vec32.y, (double)d) * 57.29577951308232), divePitch);
         }
-        if (this.advance(serverLevel, this.kind.getCruiseSpeed() * 1.45f * this.throttle)) {
+        if (this.advance(serverLevel, this.kind.getCruiseSpeed() * (!this.manual && !this.waypoints.isEmpty() ? 1.6f : 1.45f * this.throttle))) {
             return;
         }
         if (vec32.lengthSqr() < 2.25) {
@@ -767,10 +846,11 @@ public class DroneFlight {
         double d2 = (double)blockPos.getZ() + 0.5 - this.position.z;
         double d3 = Math.sqrt(d * d + d2 * d2);
         this.steer((float)(Mth.atan2((double)d2, (double)d) * 57.29577951308232) - 90.0f, this.turnRate());
-        double d4 = (double)blockPos.getY() + 24.0;
+        double cruiseHome = Math.min((double)this.kind.getCeiling(), (double)blockPos.getY() + Math.max(24, this.rthAlt));
+      double d4 = d3 > Math.max(60, this.rthAlt * 3) ? cruiseHome : (double)blockPos.getY() + 24.0;
         double d5 = d4 - this.position.y;
         this.pitch = DroneFlight.approach(this.pitch, (float)Mth.clamp((double)(-d5 * 1.2), (double)-22.0, (double)18.0), 1.5f);
-        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle);
+        this.advance(serverLevel, this.kind.getCruiseSpeed() * 0.85f * this.throttle * this.speedMult);
         if (d3 < AutoPilot.captureRadius(this) && Math.abs(d5) < AutoPilot.captureAlt(this)) {
             this.landingPad = this.findLandingPad(serverLevel);
             this.state = DroneState.LANDING;
@@ -1237,6 +1317,8 @@ public class DroneFlight {
             compoundTag.putInt("Slot", this.slot);
         }
         compoundTag.putInt("WpIdx", this.waypointIndex);
+        compoundTag.putInt("Task", this.task);
+        compoundTag.putInt("DropIdx", this.droppedIndex);
         compoundTag.putInt("RouteMode", this.routeMode);
         compoundTag.putInt("FsMode", this.failsafeMode);
         compoundTag.putInt("CustomAlt", this.customCruiseAlt);
@@ -1287,6 +1369,8 @@ public class DroneFlight {
             droneFlight.slot = compoundTag.getInt("Slot");
         }
         droneFlight.waypointIndex = compoundTag.getInt("WpIdx");
+        droneFlight.task = compoundTag.getInt("Task");
+        droneFlight.droppedIndex = compoundTag.contains("DropIdx") ? compoundTag.getInt("DropIdx") : -1;
         droneFlight.routeMode = compoundTag.getInt("RouteMode");
         droneFlight.failsafeMode = compoundTag.getInt("FsMode");
         droneFlight.customCruiseAlt = compoundTag.getInt("CustomAlt");

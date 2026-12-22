@@ -367,7 +367,7 @@ extends Screen {
          boolean details = com.stxmods.airwar.client.PilotHud.details(clientDrone);
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.state", Component.translatable((String)("state.airwar." + clientDrone.state().name().toLowerCase())).getString());
         if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(new Object[]{vec3.y, string}));
-        if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
+        this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(new Object[]{d, string2}));
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(new Object[]{vec3.x, vec3.y, vec3.z}));
          this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.target", (String)(bl && ClientTelemetry.hasTarget() ? blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ() : "\u2014"));
         if (details) this.line(guiGraphics, n, rowY + 11 * row++, "screen.airwar.feed.distance", bl && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(new Object[]{d2, string}) : "\u2014");

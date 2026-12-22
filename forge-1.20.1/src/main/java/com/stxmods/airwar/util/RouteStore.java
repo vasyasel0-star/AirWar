@@ -41,6 +41,7 @@ public final class RouteStore {
         public int routeMode = MODE_ONCE;
         public int failsafe = FS_RTL;
         public int rthAlt = 85;
+        public int task = 0;
         @Nullable
         public BlockPos home = null;
 
@@ -52,6 +53,7 @@ public final class RouteStore {
             sb.append(";mode=").append(routeMode);
             sb.append(";fs=").append(failsafe);
             sb.append(";rth=").append(rthAlt);
+            sb.append(";task=").append(task);
             if (home != null) {
                 sb.append(";home=").append(home.getX()).append(',').append(home.getY()).append(',').append(home.getZ());
             }
@@ -75,6 +77,7 @@ public final class RouteStore {
                         case "r" -> c.orbitRadius = clamp(Integer.parseInt(v), 16, 80);
                         case "mode" -> c.routeMode = clamp(Integer.parseInt(v), 0, 2);
                         case "fs" -> c.failsafe = clamp(Integer.parseInt(v), 0, 2);
+                        case "task" -> c.task = clamp(Integer.parseInt(v), 0, 1);
                         case "rth" -> c.rthAlt = clamp(Integer.parseInt(v), 40, 220);
                         case "home" -> {
                             String[] xyz = v.split(",");
@@ -173,6 +176,7 @@ public final class RouteStore {
         if (root.contains("r")) cfg.orbitRadius = clamp(root.getInt("r"), 16, 80);
         if (root.contains("mode")) cfg.routeMode = clamp(root.getInt("mode"), 0, 2);
         if (root.contains("fs")) cfg.failsafe = clamp(root.getInt("fs"), 0, 2);
+        if (root.contains("task")) cfg.task = clamp(root.getInt("task"), 0, 1);
         if (root.contains("rth")) cfg.rthAlt = clamp(root.getInt("rth"), 40, 220);
         if (root.contains("hx")) {
             cfg.home = new BlockPos(root.getInt("hx"), root.getInt("hy"), root.getInt("hz"));
@@ -190,6 +194,7 @@ public final class RouteStore {
         root.putInt("r", clamp(cfg.orbitRadius, 16, 80));
         root.putInt("mode", clamp(cfg.routeMode, 0, 2));
         root.putInt("fs", clamp(cfg.failsafe, 0, 2));
+        root.putInt("task", clamp(cfg.task, 0, 1));
         root.putInt("rth", clamp(cfg.rthAlt, 40, 220));
         if (cfg.home != null) {
             root.putInt("hx", cfg.home.getX());

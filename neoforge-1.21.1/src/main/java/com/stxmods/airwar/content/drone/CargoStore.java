@@ -331,6 +331,25 @@ public final class CargoStore {
       }
    }
 
+    public static boolean dropOne(DroneFlight flight, ServerLevel level) {
+        NonNullList<ItemStack> items = IN_FLIGHT.get(flight.id());
+        if (items == null) {
+            return false;
+        }
+        for (ItemStack stack : items) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            Vec3 pos = flight.position();
+            net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(level, pos.x, pos.y - 0.9, pos.z, stack.split(1));
+            entity.setDeltaMovement(flight.velocity().x * 0.5, -0.05, flight.velocity().z * 0.5);
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
+            return true;
+        }
+        return false;
+    }
+
     public static boolean dropCommand(DroneFlight flight, net.minecraft.server.level.ServerPlayer player) {
         if (flight.kind() != DroneKind.BABA_YAGA) {
             return false;

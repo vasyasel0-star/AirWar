@@ -280,7 +280,11 @@ public final class ServerPayloadHandler {
       if (flightId != null) {
          DroneFlight fl = DroneFlightManager.get(player.serverLevel()).byId(flightId);
          if (fl != null && fl.isAlive() && fl.isOperator(player)) {
-            fl.setAutopilotCfg(cfg.cruiseAlt, cfg.speedPct, cfg.orbitRadius, cfg.routeMode, cfg.failsafe, cfg.rthAlt, cfg.home);
+            fl.setAutopilotCfg(cfg.cruiseAlt, cfg.speedPct, cfg.orbitRadius, cfg.routeMode, cfg.failsafe, cfg.rthAlt, null);
+            fl.setTask(cfg.task);
+            if (cfg.task == 1 && !DroneFlight.supportsRouteDrop(fl.kind())) {
+               player.displayClientMessage(Component.literal("Этот БПЛА не умеет сбрасывать по маршруту").withStyle(ChatFormatting.RED), true);
+            }
          }
       }
    }
@@ -290,6 +294,11 @@ public final class ServerPayloadHandler {
       if (stack.isEmpty()) {
          return;
       }
+        if ("CONFIRM".equals(cmd)) {
+            int count = com.stxmods.airwar.util.RouteStore.getWaypoints(stack).size();
+            player.displayClientMessage(Component.literal("Маршрут сохранён, точек: " + count).withStyle(ChatFormatting.GREEN), true);
+            return;
+        }
       if ("HOME".equals(cmd)) {
          com.stxmods.airwar.util.RouteStore.AutopilotCfg cfg = com.stxmods.airwar.util.RouteStore.getCfg(stack);
          cfg.home = pos;
@@ -390,7 +399,8 @@ public final class ServerPayloadHandler {
                   DroneFlight var15 = var3.launch(var2, var9.getKind(), var9.launchPosition(), var14, var13, var17, var0);
                   var15.setFit(var18);
                   com.stxmods.airwar.util.RouteStore.AutopilotCfg apCfg = com.stxmods.airwar.util.RouteStore.getCfg(var1);
-                  var15.setAutopilotCfg(apCfg.cruiseAlt, apCfg.speedPct, apCfg.orbitRadius, apCfg.routeMode, apCfg.failsafe, apCfg.rthAlt, apCfg.home);
+                  var15.setAutopilotCfg(apCfg.cruiseAlt, apCfg.speedPct, apCfg.orbitRadius, apCfg.routeMode, apCfg.failsafe, apCfg.rthAlt, null);
+                  var15.setTask(apCfg.task);
                   List<BlockPos> savedWps = com.stxmods.airwar.util.RouteStore.getWaypoints(var1);
                   if (!savedWps.isEmpty() && !var12) {
                      var15.setRoute(savedWps, apCfg.routeMode);

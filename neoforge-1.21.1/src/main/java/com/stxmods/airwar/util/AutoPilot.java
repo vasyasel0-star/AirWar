@@ -77,8 +77,7 @@ public final class AutoPilot {
 
    public static void ensureHome(DroneFlight var0, ServerLevel var1) {
       try {
-         boolean var2 = COMMANDED.containsKey(var0);
-         if (var0.hasHome() && !var2) {
+         if (var0.hasHome()) {
             return;
          }
 

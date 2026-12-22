@@ -66,6 +66,7 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     private boolean requireTarget = true;
     private boolean routeLocked = false;
+    private boolean moveMode = false;
     private int layerMode = 0;
     private int zoomIdx = 1;
     private int mapSize = 256;
@@ -172,9 +173,9 @@ public class RemoteMapScreen extends WorldMapScreen {
                 this.marker = this.waypoints.get(0);
                 this.selectedWp = this.waypoints.size() - 1;
             }
-            LocalPlayer p = Minecraft.getInstance().player;
-            if (this.cfg.home == null && p != null) {
-                this.cfg.home = p.blockPosition();
+            BlockPos pad = (BlockPos)stack.get((DataComponentType)ModDataComponents.LINKED_DRONE.get());
+            if (pad != null) {
+                this.cfg.home = pad;
             }
         } catch (Throwable ignored) {
         }
@@ -198,19 +199,19 @@ public class RemoteMapScreen extends WorldMapScreen {
     }
 
     private Component wpModeLabel() {
-        return switch (this.cfg.routeMode) {
-            case RouteStore.MODE_LOOP -> Component.translatable("screen.airwar.ap.mode_loop");
-            case RouteStore.MODE_RTL -> Component.translatable("screen.airwar.ap.mode_rtl");
-            default -> Component.translatable("screen.airwar.ap.mode_once");
-        };
+        return Component.literal(switch (this.cfg.routeMode) {
+            case RouteStore.MODE_LOOP -> "Конец: по кругу";
+            case RouteStore.MODE_RTL -> "Конец: домой";
+            default -> "Конец: один раз";
+        });
     }
 
     private Component fsLabel() {
-        return switch (this.cfg.failsafe) {
-            case RouteStore.FS_LOITER -> Component.translatable("screen.airwar.ap.fs_loiter");
-            case RouteStore.FS_LAND -> Component.translatable("screen.airwar.ap.fs_land");
-            default -> Component.translatable("screen.airwar.ap.fs_rtl");
-        };
+        return Component.literal(switch (this.cfg.failsafe) {
+            case RouteStore.FS_LOITER -> "Нет связи: кружить";
+            case RouteStore.FS_LAND -> "Нет связи: сесть";
+            default -> "Нет связи: домой";
+        });
     }
 
     private Component layerLabel() {
@@ -244,197 +245,129 @@ public class RemoteMapScreen extends WorldMapScreen {
         int lw = this.panelW - 12;
         int ly = this.mapY + 14;
         int bh = 18;
-        int gap = 20;
-
+        int gap = 19;
+        int halfW = (lw - 3) / 2;
         boolean inFlight = this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null;
-        this.addRenderableWidget(Button.builder(
-                Component.translatable(inFlight ? "screen.airwar.ap.open_feed" : "screen.airwar.map.launch"),
-                b -> this.launch()).bounds(lx, ly, lw, 20).build());
-        ly += 24;
 
-        this.modeButton = Button.builder(this.modeLabel(), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal(inFlight ? "Камера / управление" : "Запустить автопилот"), b -> this.launch())
+                .bounds(lx, ly, lw, bh).build());
+        ly += gap;
+        this.modeButton = Button.builder(Component.literal(this.requireTarget ? "Вылет: по точке" : "Вылет: вручную"), b -> {
             this.requireTarget = !this.requireTarget;
             send(new RemoteActionPayload(RemoteActionPayload.SET_REQUIRE_TARGET, BlockPos.ZERO, this.requireTarget ? "1" : "0"));
-            this.modeButton.setMessage(this.modeLabel());
+            b.setMessage(Component.literal(this.requireTarget ? "Вылет: по точке" : "Вылет: вручную"));
         }).bounds(lx, ly, lw, bh).build();
         this.addRenderableWidget(this.modeButton);
         ly += gap;
-
-        this.wpModeButton = Button.builder(this.wpModeLabel(), b -> {
-            this.cfg.routeMode = (this.cfg.routeMode + 1) % 3;
-            this.wpModeButton.setMessage(this.wpModeLabel());
+        this.addRenderableWidget(Button.builder(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"), b -> {
+            this.cfg.task = 1 - this.cfg.task;
+            b.setMessage(Component.literal(this.cfg.task == 1 ? "Сброс по маршруту" : "Цель по маршруту"));
+            this.wpModeButton.active = this.cfg.task == 0;
             this.syncCfg();
-        }).bounds(lx, ly, lw, bh).build();
-        this.addRenderableWidget(this.wpModeButton);
-        ly += gap + 4;
-
-        int halfW = (lw - 3) / 2;
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.undo"), b -> {
-            if (!this.waypoints.isEmpty()) {
-                this.waypoints.remove(this.waypoints.size() - 1);
-                this.selectedWp = this.waypoints.size() - 1;
-                this.syncRoute();
-                this.setNotice("WP удалена", COL_WARN);
-            }
-        }).bounds(lx, ly, halfW, bh).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.clear"), b -> {
-            this.waypoints.clear();
-            this.selectedWp = -1;
-            this.syncRoute();
-            this.setNotice("Маршрут очищен", COL_WARN);
-        }).bounds(lx + halfW + 3, ly, halfW, bh).build());
-        ly += gap;
-
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.reverse"), b -> {
-            if (this.waypoints.size() > 1) {
-                Collections.reverse(this.waypoints);
-                this.syncRoute();
-                this.setNotice("Маршрут развернут", COL_ACCENT);
-            }
-        }).bounds(lx, ly, halfW, bh).build());
-        this.lockButton = Button.builder(Component.translatable(this.routeLocked ? "screen.airwar.ap.unlock" : "screen.airwar.ap.lock"), b -> {
-            this.routeLocked = !this.routeLocked;
-            this.lockButton.setMessage(Component.translatable(this.routeLocked ? "screen.airwar.ap.unlock" : "screen.airwar.ap.lock"));
-        }).bounds(lx + halfW + 3, ly, halfW, bh).build();
-        this.addRenderableWidget(this.lockButton);
-        ly += gap;
-
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.fit"), b -> this.fitRoute()).bounds(lx, ly, halfW, bh).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.set_home"), b -> this.setHomeHere()).bounds(lx + halfW + 3, ly, halfW, bh).build());
-        ly += gap + 4;
-
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.cmd_rtl"), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
-            this.setNotice("RTL отправлен", COL_OK);
         }).bounds(lx, ly, lw, bh).build());
         ly += gap;
+        this.wpModeButton = Button.builder(this.wpModeLabel(), b -> {
+            this.cfg.routeMode = (this.cfg.routeMode + 1) % 3;
+            b.setMessage(this.wpModeLabel());
+            this.syncCfg();
+        }).bounds(lx, ly, lw, bh).build();
+        this.wpModeButton.active = this.cfg.task == 0;
+        this.addRenderableWidget(this.wpModeButton);
+        ly += gap;
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.cmd_orbit"), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
-            this.setNotice("Орбита отправлена", COL_ACCENT);
+        this.addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> {
+            if (this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
+                this.waypoints.remove(this.selectedWp);
+                this.selectedWp = Math.min(this.selectedWp, this.waypoints.size() - 1);
+                this.syncRoute();
+                this.setNotice("Точка удалена", COL_WARN);
+            }
         }).bounds(lx, ly, halfW, bh).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.cmd_next"), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "NEXT"));
-            this.setNotice("След. точка", COL_ACCENT);
+        this.addRenderableWidget(Button.builder(Component.literal("Двигать"), b -> {
+            this.moveMode = this.selectedWp >= 0;
+            this.setNotice(this.moveMode ? "Кликните новое место точки" : "Сначала выберите точку", COL_ACCENT);
         }).bounds(lx + halfW + 3, ly, halfW, bh).build());
+        ly += gap;
+        this.addRenderableWidget(Button.builder(Component.literal("Очистить маршрут"), b -> {
+            this.waypoints.clear();
+            this.selectedWp = -1;
+            this.moveMode = false;
+            this.syncRoute();
+            this.setNotice("Маршрут очищен", COL_WARN);
+        }).bounds(lx, ly, lw, bh).build());
+        ly += gap;
+        this.addRenderableWidget(Button.builder(Component.literal("Вернуться домой"), b -> {
+            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
+            this.setNotice("Команда возврата отправлена", COL_OK);
+        }).bounds(lx, ly, lw, bh).build());
+        ly += gap;
+        this.addRenderableWidget(Button.builder(Component.literal("Отменить команду"), b -> {
+            this.moveMode = false;
+            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
+            this.setNotice("Отмена: БПЛА кружит на месте", COL_ACCENT);
+        }).bounds(lx, ly, lw, bh).build());
+        ly += gap;
+        this.addRenderableWidget(Button.builder(Component.literal("Весь маршрут"), b -> this.fitRoute()).bounds(lx, ly, lw, bh).build());
 
         int rx = this.rightPanelX + 6;
-        int ry = this.mapY + 14;
-        int stepW = 20;
+        int ry = this.mapY + 24;
+        int stepW = 18;
         int midW = lw - stepW * 2 - 4;
-
-        this.addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-            this.cfg.cruiseAlt = Mth.clamp(this.cfg.cruiseAlt - 10, 40, 220);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx, ry, stepW, bh).build());
-        this.altLabelBtn = Button.builder(Component.literal("ALT " + this.cfg.cruiseAlt + "m"), b -> {}).bounds(rx + stepW + 2, ry, midW, bh).build();
-        this.altLabelBtn.active = false;
-        this.addRenderableWidget(this.altLabelBtn);
-        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-            this.cfg.cruiseAlt = Mth.clamp(this.cfg.cruiseAlt + 10, 40, 220);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx + stepW + midW + 4, ry, stepW, bh).build());
-        ry += gap;
-
-        this.addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-            this.cfg.speedPct = Mth.clamp(this.cfg.speedPct - 10, 50, 130);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx, ry, stepW, bh).build());
-        this.spdLabelBtn = Button.builder(Component.literal("SPD " + this.cfg.speedPct + "%"), b -> {}).bounds(rx + stepW + 2, ry, midW, bh).build();
-        this.spdLabelBtn.active = false;
-        this.addRenderableWidget(this.spdLabelBtn);
-        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-            this.cfg.speedPct = Mth.clamp(this.cfg.speedPct + 10, 50, 130);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx + stepW + midW + 4, ry, stepW, bh).build());
-        ry += gap;
-
-        this.addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-            this.cfg.orbitRadius = Mth.clamp(this.cfg.orbitRadius - 4, 16, 80);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx, ry, stepW, bh).build());
-        this.orbitLabelBtn = Button.builder(Component.literal("RAD " + this.cfg.orbitRadius + "m"), b -> {}).bounds(rx + stepW + 2, ry, midW, bh).build();
-        this.orbitLabelBtn.active = false;
-        this.addRenderableWidget(this.orbitLabelBtn);
-        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-            this.cfg.orbitRadius = Mth.clamp(this.cfg.orbitRadius + 4, 16, 80);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx + stepW + midW + 4, ry, stepW, bh).build());
-        ry += gap;
-
-        this.addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-            this.cfg.rthAlt = Mth.clamp(this.cfg.rthAlt - 10, 40, 220);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx, ry, stepW, bh).build());
-        this.rthLabelBtn = Button.builder(Component.literal("RTH " + this.cfg.rthAlt + "m"), b -> {}).bounds(rx + stepW + 2, ry, midW, bh).build();
-        this.rthLabelBtn.active = false;
-        this.addRenderableWidget(this.rthLabelBtn);
-        this.addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-            this.cfg.rthAlt = Mth.clamp(this.cfg.rthAlt + 10, 40, 220);
-            this.refreshLabels();
-            this.syncCfg();
-        }).bounds(rx + stepW + midW + 4, ry, stepW, bh).build());
-        ry += gap;
-
+        for (int row = 0; row < 4; row++) {
+            final int r = row;
+            Button value = Button.builder(Component.empty(), b -> {}).bounds(rx + stepW + 2, ry, midW, 16).build();
+            value.active = false;
+            if (r == 0) this.altLabelBtn = value;
+            else if (r == 1) this.spdLabelBtn = value;
+            else if (r == 2) this.orbitLabelBtn = value;
+            else this.rthLabelBtn = value;
+            this.addRenderableWidget(value);
+            this.addRenderableWidget(Button.builder(Component.literal("-"), b -> this.step(r, -1)).bounds(rx, ry, stepW, 16).build());
+            this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(r, 1)).bounds(rx + stepW + midW + 4, ry, stepW, 16).build());
+            ry += 27;
+        }
+        this.refreshLabels();
+        ry -= 8;
         this.fsButton = Button.builder(this.fsLabel(), b -> {
             this.cfg.failsafe = (this.cfg.failsafe + 1) % 3;
-            this.fsButton.setMessage(this.fsLabel());
+            b.setMessage(this.fsLabel());
             this.syncCfg();
         }).bounds(rx, ry, lw, bh).build();
         this.addRenderableWidget(this.fsButton);
-        ry += gap + 4;
-
-        this.addRenderableWidget(Button.builder(Component.literal("Z-"), b -> {
-            this.zoomIdx = Mth.clamp(this.zoomIdx + 1, 0, ZOOM_LEVELS.length - 1);
-            this.bigNeedsRebuild = true;
-        }).bounds(rx, ry, halfW, bh).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Z+"), b -> {
-            this.zoomIdx = Mth.clamp(this.zoomIdx - 1, 0, ZOOM_LEVELS.length - 1);
-            this.bigNeedsRebuild = true;
-        }).bounds(rx + halfW + 3, ry, halfW, bh).build());
         ry += gap;
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.map.center"), b -> {
-            LocalPlayer p = Minecraft.getInstance().player;
-            if (p != null) {
-                this.centerX = p.blockPosition().getX();
-                this.centerZ = p.blockPosition().getZ();
-                this.bigNeedsRebuild = true;
-            }
-        }).bounds(rx, ry, lw, bh).build());
-        ry += gap;
-
-        this.layerButton = Button.builder(this.layerLabel(), b -> {
-            this.layerMode = (this.layerMode + 1) % 3;
-            this.layerButton.setMessage(this.layerLabel());
-        }).bounds(rx, ry, lw, bh).build();
-        this.addRenderableWidget(this.layerButton);
-        ry += gap + 4;
-
-        this.coordBox = new EditBox(this.font, rx, ry, lw, bh, Component.translatable("screen.airwar.remote.coordinates"));
+        this.coordBox = new EditBox(this.font, rx, ry, lw, 16, Component.translatable("screen.airwar.remote.coordinates"));
         this.coordBox.setMaxLength(40);
         this.coordBox.setHint(Component.literal("x y z"));
         if (this.marker != null) {
             this.coordBox.setValue(this.marker.getX() + " " + this.marker.getY() + " " + this.marker.getZ());
         }
         this.addRenderableWidget(this.coordBox);
-        ry += gap;
+        ry += 17;
+        this.addRenderableWidget(Button.builder(Component.literal("Добавить точку"), b -> this.applyManual()).bounds(rx, ry, lw, bh).build());
 
-        this.addRenderableWidget(Button.builder(Component.translatable("screen.airwar.ap.add_wp"), b -> this.applyManual()).bounds(rx, ry, lw, bh).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> {
+            this.syncCfg();
+            this.syncRoute();
+            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "CONFIRM"));
+            this.setNotice("Маршрут отправлен", COL_OK);
+        }).bounds(this.rightPanelX + this.panelW - 66, 7, 62, 17).build());
+    }
+
+    private void step(int row, int dir) {
+        if (row == 0) this.cfg.cruiseAlt = Mth.clamp(this.cfg.cruiseAlt + dir * 10, 40, 220);
+        else if (row == 1) this.cfg.speedPct = Mth.clamp(this.cfg.speedPct + dir * 10, 50, 130);
+        else if (row == 2) this.cfg.orbitRadius = Mth.clamp(this.cfg.orbitRadius + dir * 4, 16, 80);
+        else this.cfg.rthAlt = Mth.clamp(this.cfg.rthAlt + dir * 10, 40, 220);
+        this.refreshLabels();
+        this.syncCfg();
     }
 
     private void refreshLabels() {
-        if (this.altLabelBtn != null) this.altLabelBtn.setMessage(Component.literal("ALT " + this.cfg.cruiseAlt + "m"));
-        if (this.spdLabelBtn != null) this.spdLabelBtn.setMessage(Component.literal("SPD " + this.cfg.speedPct + "%"));
-        if (this.orbitLabelBtn != null) this.orbitLabelBtn.setMessage(Component.literal("RAD " + this.cfg.orbitRadius + "m"));
-        if (this.rthLabelBtn != null) this.rthLabelBtn.setMessage(Component.literal("RTH " + this.cfg.rthAlt + "m"));
+        if (this.altLabelBtn != null) this.altLabelBtn.setMessage(Component.literal(this.cfg.cruiseAlt + " м"));
+        if (this.spdLabelBtn != null) this.spdLabelBtn.setMessage(Component.literal(this.cfg.speedPct + "%"));
+        if (this.orbitLabelBtn != null) this.orbitLabelBtn.setMessage(Component.literal(this.cfg.orbitRadius + " м"));
+        if (this.rthLabelBtn != null) this.rthLabelBtn.setMessage(Component.literal(this.cfg.rthAlt + " м"));
     }
 
     private void setHomeHere() {
@@ -512,6 +445,11 @@ public class RemoteMapScreen extends WorldMapScreen {
     }
 
     private void launch() {
+        if (this.remote().get((DataComponentType)ModDataComponents.LINKED_FLIGHT.get()) != null) {
+            send(new RemoteActionPayload(RemoteActionPayload.LAUNCH, BlockPos.ZERO, this.hand.name()));
+            this.onClose();
+            return;
+        }
         if (this.requireTarget && this.waypoints.isEmpty()) {
             this.setNotice("Добавьте точку маршрута!", COL_ERR);
             return;
@@ -631,6 +569,16 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
+        if (btn == 0 && this.moveMode) {
+            BlockPos place = this.screenToWorld(mx, my);
+            if (place != null && this.selectedWp >= 0 && this.selectedWp < this.waypoints.size()) {
+                this.waypoints.set(this.selectedWp, place);
+                this.moveMode = false;
+                this.syncRoute();
+                this.setNotice("Точка перемещена", COL_OK);
+                return true;
+            }
+        }
         if (btn == 1 && mx >= this.mapX && mx < this.mapX + this.mapSize && my >= this.mapY && my < this.mapY + this.mapSize) {
             this.panning = true;
             this.panMouseX = mx;
@@ -760,6 +708,11 @@ public class RemoteMapScreen extends WorldMapScreen {
         g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_route"), this.leftPanelX + 6, this.mapY + 4, COL_ACCENT, false);
         g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_setup"), this.rightPanelX + 6, this.mapY + 4, COL_ACCENT, false);
         this.renderTopHud(g);
+        int labelY = this.mapY + 15;
+        for (String label : new String[]{"Высота полёта (м)", "Скорость полёта (%)", "Радиус разворота (м)", "Высота домой (м)"}) {
+            g.drawString(this.font, label, this.rightPanelX + 6, labelY, COL_TEXT, false);
+            labelY += 27;
+        }
         this.renderBottomBar(g, mx, my);
 
         for (var r : this.renderables) {
@@ -770,15 +723,12 @@ public class RemoteMapScreen extends WorldMapScreen {
     private void renderTopHud(GuiGraphics g) {
         double dist = this.totalRouteDistance();
         double maxR = this.maxFlightRangeBlocks();
-        double spdBps = Math.max(4.0, 14.4 * (this.cfg.speedPct / 100.0));
-        int etaSec = (int)Math.round(dist / spdBps);
+        int etaSec = (int)Math.round(dist / Math.max(4.0, 14.4 * (this.cfg.speedPct / 100.0)));
         int rangeCol = dist <= maxR * 0.55 ? COL_OK : (dist <= maxR ? COL_WARN : COL_ERR);
-        String rangeStatus = dist <= maxR * 0.55 ? "OK" : (dist <= maxR ? "LOW" : "MAX!");
-        String hud = String.format("WP: %d/%d   DIST: %dm   ETA: %02d:%02d   Z: 1:%d   RANGE: %s",
-                this.waypoints.size(), RouteStore.MAX_WAYPOINTS, (int)Math.round(dist), etaSec / 60, etaSec % 60, this.bpp(), rangeStatus);
-        g.drawString(this.font, hud, this.leftPanelX + 8, 12, COL_TEXT, false);
-        g.fill(this.rightPanelX + this.panelW - 44, 10, this.rightPanelX + this.panelW - 8, 22, rangeCol);
-        g.drawCenteredString(this.font, rangeStatus, this.rightPanelX + this.panelW - 26, 12, 0xFF061015);
+        String range = dist <= maxR * 0.55 ? "хватает" : (dist <= maxR ? "на пределе" : "не хватит");
+        g.drawString(this.font, String.format("Точки: %d/%d  Путь: %d м  Время: %02d:%02d", this.waypoints.size(), RouteStore.MAX_WAYPOINTS,
+                (int)Math.round(dist), etaSec / 60, etaSec % 60), this.leftPanelX + 8, 8, COL_TEXT, false);
+        g.drawString(this.font, "Топливо: " + range, this.leftPanelX + 8, 17, rangeCol, false);
     }
 
     private void renderBottomBar(GuiGraphics g, int mx, int my) {
@@ -799,7 +749,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             }
             g.drawCenteredString(this.font, "X:" + hover.getX() + " Y:" + hover.getY() + " Z:" + hover.getZ() + extra, this.width / 2, by, COL_TEXT);
         } else {
-            g.drawCenteredString(this.font, "ЛКМ: +WP  |  Shift+ЛКМ: удалить  |  ПКМ: двигать  |  Колесо: зум", this.width / 2, by, COL_MUTED);
+            g.drawCenteredString(this.font, "ЛКМ: точка  |  Shift+ЛКМ: удалить  |  ПКМ: карта  |  Колесо: зум", this.width / 2, by, COL_MUTED);
         }
     }
 

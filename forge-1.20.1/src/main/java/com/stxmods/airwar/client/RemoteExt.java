@@ -26,5 +26,9 @@ implements IClientItemExtensions {
     public HumanoidModel.ArmPose getArmPose(LivingEntity livingEntity, InteractionHand interactionHand, ItemStack itemStack) {
         return null;
     }
-}
 
+    @Override
+    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+        return RemoteScreenRenderer.get();
+    }
+}

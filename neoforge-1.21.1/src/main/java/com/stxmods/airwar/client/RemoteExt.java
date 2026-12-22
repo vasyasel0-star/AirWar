@@ -15,4 +15,9 @@ public class RemoteExt implements IClientItemExtensions {
    public ArmPose getArmPose(LivingEntity var1, InteractionHand var2, ItemStack var3) {
       return null;
    }
+
+    @Override
+    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+        return RemoteScreenRenderer.get();
+    }
 }

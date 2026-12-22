@@ -90,8 +90,7 @@ public final class AutoPilot {
         try {
             int n;
             int n2;
-            boolean bl = COMMANDED.containsKey(droneFlight);
-            if (droneFlight.hasHome() && !bl) {
+            if (droneFlight.hasHome()) {
                 return;
             }
             if (droneFlight.kind().getRecovery() != DroneKind.Recovery.RUNWAY) {

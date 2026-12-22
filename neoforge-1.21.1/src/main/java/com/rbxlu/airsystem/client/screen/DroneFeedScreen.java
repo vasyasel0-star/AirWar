@@ -379,7 +379,7 @@ public class DroneFeedScreen extends Screen {
          boolean details = com.stxmods.airwar.client.PilotHud.details(var2);
          this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.state", Component.translatable("state.airwar." + var2.state().name().toLowerCase()).getString());
          if (details) this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(var6.y, var13));
-         if (details) this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(var7, var14));
+         this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(var7, var14));
          this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(var6.x, var6.y, var6.z));
          this.line(
             var1,

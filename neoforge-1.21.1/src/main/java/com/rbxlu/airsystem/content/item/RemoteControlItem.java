@@ -7,7 +7,6 @@
 package com.rbxlu.airsystem.content.item;
 
 import com.rbxlu.airsystem.client.ClientHooks;
-import com.stxmods.airwar.client.RemoteExt;
 import com.rbxlu.airsystem.content.drone.DroneBlockEntity;
 import com.rbxlu.airsystem.content.drone.DroneKind;
 import com.stxmods.airwar.network.SelectDrone;
@@ -121,9 +120,5 @@ public class RemoteControlItem extends Item {
       }
 
       var3.add(Component.translatable("tooltip.airwar.remote.hint").withStyle(ChatFormatting.DARK_GRAY));
-   }
-
-   public void initializeClient(Consumer var1) {
-      var1.accept(new RemoteExt());
    }
 }
