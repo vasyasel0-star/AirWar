@@ -39,7 +39,7 @@ public final class HornetGun {
          Vec3 var3 = var1.forward();
          double var4 = 0.012;
          var3 = new Vec3(var3.x + (Math.random() - 0.5) * var4, var3.y + (Math.random() - 0.5) * var4, var3.z + (Math.random() - 0.5) * var4).normalize();
-         Vec3 var6 = var1.position().add(var3.scale(0.7));
+         Vec3 var6 = var1.position().add(var3.scale(0.7)).add(0.0, 0.15, 0.0); // muzzle height of the rifle
          // up to 256 blocks, but never ray-trace into unloaded chunks
         double range = 16.0;
         while (range < 256.0 && var0.hasChunkAt(net.minecraft.core.BlockPos.containing(var6.add(var3.scale(range + 8.0))))) {
@@ -117,7 +117,7 @@ public final class HornetGun {
             SHOT = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("airwar", "hornet_shot"));
          }
 
-         var0.playSound(null, var6.x, var6.y, var6.z, SHOT, SoundSource.NEUTRAL, 1.3F, 0.95F + (float)Math.random() * 0.12F);
+         var0.playSound(null, var6.x, var6.y, var6.z, SHOT, SoundSource.NEUTRAL, 6.0F, 0.95F + (float)Math.random() * 0.12F);
          return true;
       }
    }

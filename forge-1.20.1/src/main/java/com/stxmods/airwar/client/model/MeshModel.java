@@ -51,6 +51,7 @@ public final class MeshModel {
     private static MeshModel liutyi;
     private static MeshModel bayraktarTb2;
     private static MeshModel vampire;
+    private static MeshModel queenHornet;
    private static MeshModel orlan10;
    private static MeshModel fpv10;
    private static MeshModel fpv7;
@@ -224,6 +225,12 @@ public final class MeshModel {
                 bayraktarTb2 = new MeshModel(new ResourceLocation("airwar", "meshes/bayraktar_tb2.mesh"));
             }
             return bayraktarTb2;
+        }
+        if (kind == DroneKind.QUEEN_HORNET) {
+            if (queenHornet == null) {
+                queenHornet = new MeshModel(new ResourceLocation("airwar", "meshes/queen_hornet.mesh"));
+            }
+            return queenHornet;
         }
         if (kind == DroneKind.VAMPIRE) {
             if (vampire == null) {
