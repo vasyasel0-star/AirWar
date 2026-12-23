@@ -396,7 +396,7 @@ public final class FlightMode {
                   int var12 = (int)((float)var2 * 0.206F);
                   int var13 = var12 * 620 / 412;
                   int var14 = var2 - (int)((float)var13 * 1.0F);
-                  var0.blit(texWarhead, (var1 - var12) / 2, var14, var12, var13, 0.0F, 0.0F, 412, 620, 412, 620);
+                  // no warhead picture over the camera
                }
 
                RenderSystem.disableBlend();

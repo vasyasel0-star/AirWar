@@ -381,6 +381,23 @@ public class DroneFeedScreen extends Screen {
       var1.fill(var2, var10, var2 + var7, var11, Theme.map(-1184275));
    }
 
+   private double shownSpeed;
+   private long shownAt;
+
+   /** Palianytsia tops out at 800 and Geran-5 at 500 on the speedometer only; their numbers climb smoothly. */
+   private double speedometer(DroneKind kind, double real) {
+       double top = kind == DroneKind.PALIANYTSIA ? 800.0 : kind == DroneKind.GERAN_5 ? 500.0 : 0.0;
+       if (top == 0.0) {
+           return real;
+       }
+       double aim = Math.min(top, real * top / 300.0);
+       long now = System.currentTimeMillis();
+       double step = Math.min(now - this.shownAt, 100L) * 0.1; // 100 km/h per second
+       this.shownAt = now;
+       this.shownSpeed += Math.max(-step, Math.min(step, aim - this.shownSpeed));
+       return this.shownSpeed;
+   }
+
    private void renderTelemetry(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {
       if (!JamClient.locked()) {
          int var3 = com.stxmods.airwar.chuika.ChuikaClient.isChuika(this) ? 54 : 30;
@@ -389,7 +406,7 @@ public class DroneFeedScreen extends Screen {
          int row = 0;
          byte var5 = 11;
          Vec3 var6 = var2.position();
-         double var7 = var2.speed() * 20.0 * 3.6;
+         double var7 = this.speedometer(var2.kind(), var2.speed() * 20.0 * 3.6 / com.rbxlu.airsystem.content.drone.DroneFlight.PACE);
          boolean var9 = ClientTelemetry.isFor(this.netId);
          BlockPos var10 = ClientTelemetry.target();
          double var11 = var6.distanceTo(Vec3.atCenterOf(var10));
@@ -397,20 +414,10 @@ public class DroneFeedScreen extends Screen {
          String var14 = Component.translatable("screen.airwar.feed.unit.speed").getString();
          int var15 = var9 ? Mth.clamp(ClientTelemetry.fuel() * 100 / AirSystemConfig.droneFlightTicks(), 0, 100) : 0;
          boolean details = com.stxmods.airwar.client.PilotHud.details(var2);
-         this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.state", Component.translatable("state.airwar." + var2.state().name().toLowerCase()).getString());
-         if (details) this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.altitude", "%.0f %s".formatted(var6.y, var13));
          this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.speed", "%.0f %s".formatted(var7, var14));
          this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.position", "%.0f / %.0f / %.0f".formatted(var6.x, var6.y, var6.z));
-         this.line(
-            var1,
-            var3,
-            rowY + 11 * row++,
-            "screen.airwar.feed.target",
-            var9 && ClientTelemetry.hasTarget() ? var10.getX() + " " + var10.getY() + " " + var10.getZ() : "—"
-         );
-         if (details) this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.distance", var9 && ClientTelemetry.hasTarget() ? "%.0f %s".formatted(var11, var13) : "—");
-         if (details) this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.fuel", var9 ? var15 + " %" : "—");
-         if (details && var9 && (var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA)) {
+         this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.fuel", var9 ? var15 + " %" : "—");
+         if (var9 && (var2.kind().getRole() == DroneKind.Role.STRIKE || var2.kind() == DroneKind.BABA_YAGA)) {
             this.line(var1, var3, rowY + 11 * row++, "screen.airwar.feed.munitions", String.valueOf(ClientTelemetry.munitions()));
          }
 

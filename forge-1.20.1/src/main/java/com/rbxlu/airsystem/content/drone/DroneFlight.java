@@ -408,7 +408,9 @@ public class DroneFlight {
         this.checkSignal(serverLevel);
 
         if (this.state.isControllable()) {
-            --this.fuel;
+            if (this.age % 4 != 0) {
+               --this.fuel;
+            }
             if (this.fuel <= 0 && !this.state.isRecovering()) {
                 if (this.canLand()) {
                this.beginReturn(serverLevel);
@@ -735,7 +737,7 @@ public class DroneFlight {
          if (d3 < turnRadius * 2.0 + 30.0) {
             this.nearTicks++;
          }
-         boolean circling = this.nearTicks > (int)((turnRadius * 2.0 + 30.0) / Math.max(0.1f, speed) + 180.0f / Math.max(0.5f, this.turnRate())) + 20;
+         boolean circling = this.nearTicks > (int)((turnRadius * 2.0 + 30.0) / Math.max(0.1f, speed * (float)PACE) + 180.0f / Math.max(0.5f, this.turnRate())) + 20;
          boolean passed = circling || this.closest < Math.max(wpReach, turnRadius * 2.0 + 10.0) && d3 > this.closest + 6.0;
          if (!this.waypoints.isEmpty() && this.task == 1) {
             // Drop run: get close to the point (or just past it), release once, move on; go home after the last one.
@@ -865,7 +867,7 @@ public class DroneFlight {
             this.move(serverLevel, this.velocity);
             return;
         }
-        Vec3 vec3 = this.position.add(this.velocity);
+        Vec3 vec3 = this.position.add(this.velocity.scale(PACE));
         BlockHitResult blockHitResult = serverLevel.clip(new ClipContext(this.position, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity)null));
         if (blockHitResult.getType() == HitResult.Type.MISS) {
             this.position = vec3;
@@ -1145,8 +1147,11 @@ public class DroneFlight {
         return this.move(serverLevel, this.velocity);
     }
 
+    /** Real flight pace: drones cover 0.75 of the distance, so fast ones do not outrun chunk loading. */
+    public static final double PACE = 0.75;
+
     private boolean move(ServerLevel serverLevel, Vec3 vec3) {
-        Vec3 vec32 = this.position.add(vec3);
+        Vec3 vec32 = this.position.add(vec3.scale(PACE));
         BlockHitResult blockHitResult = serverLevel.clip(new ClipContext(this.position, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity)null));
         if (blockHitResult.getType() != HitResult.Type.MISS) {
             if (serverLevel.getBlockState(blockHitResult.getBlockPos()).getBlock() instanceof DroneNetBlock) {

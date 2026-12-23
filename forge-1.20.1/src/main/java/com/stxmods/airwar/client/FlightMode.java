@@ -380,13 +380,6 @@ public final class FlightMode {
         int n7 = (int)((float)n2 * 0.3f);
         guiGraphics.blit(texBladeL, 0, n7 + n5, n3, n4, 0.0f, (float)((int)(System.nanoTime() / 20000000L) % 12 * 160), 512, 160, 512, 1920);
         guiGraphics.blit(texBladeR, n - n3, n7 + (int)((float)n2 * 0.03f) + n6, n3, n4, 0.0f, (float)(((int)(System.nanoTime() / 20000000L) + 5) % 12 * 160), 512, 160, 512, 1920);
-        boolean bl2 = bl = FlightMode.ovl((Object)clientDrone.kind()) && (clientDrone.kind().hasWarhead() || clientDrone.kind().getRole() == DroneKind.Role.STRIKE && ClientTelemetry.isFor(clientDrone.netId()) && ClientTelemetry.munitions() > 0);
-        if (bl) {
-            int n8 = (int)((float)n2 * 0.206f);
-            int n9 = n8 * 620 / 412;
-            int n10 = n2 - (int)((float)n9 * 1.0f);
-            guiGraphics.blit(texWarhead, (n - n8) / 2, n10, n8, n9, 0.0f, 0.0f, 412, 620, 412, 620);
-        }
         RenderSystem.disableBlend();
     }
 
