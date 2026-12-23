@@ -28,6 +28,7 @@ public final class MeshModel {
     private static MeshModel geran3;
     private static MeshModel gerbera;
     private static MeshModel bober;
+    private static MeshModel furia;
     private static MeshModel s70;
     private static MeshModel geran5;
    private static MeshModel shahed107;
@@ -104,6 +105,12 @@ public final class MeshModel {
                 bober = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/bober.mesh"), 0.75f);
             }
             return bober;
+        }
+        if (kind == DroneKind.FURIA) {
+            if (furia == null) {
+                furia = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/furia.mesh"));
+            }
+            return furia;
         }
         if (kind == DroneKind.GERAN_3) {
             if (geran3 == null) {

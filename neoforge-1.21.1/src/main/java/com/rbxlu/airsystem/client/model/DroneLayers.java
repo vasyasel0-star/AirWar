@@ -2818,7 +2818,7 @@ public final class DroneLayers {
             case SHAHED_129 -> NewUavModels.createShahed129();
             case BAYRAKTAR_TB2 -> createBayraktarTb2();
             case BOBER -> createBober();
-            case FURIA -> NewUavModels.createFuria();
+            case FURIA -> createFuriaMesh();
             case SUPERCAM_S350 -> createSupercamS350();
             case FPV_7 -> createFpv7();
             case FPV_10 -> createFpv10();
@@ -2865,7 +2865,7 @@ public final class DroneLayers {
          case LANCET_3 -> new Vector3f(0.0F, 4.5F, -21.1F);
          case KUB_BLA -> new Vector3f(0.0F, 0.8F, -14.0F);
          case ORION -> new Vector3f(0.0F, 10.9F, -40.6F);
-         case S_70 -> new Vector3f(0.0f, 15.5f, -52.0f);
+         case S_70 -> new Vector3f(0.0f, 14.0f, -64.0f); // just ahead of the nose tip (z -60.5)
          case LELEKA_100 -> new Vector3f(0.0F, 1.4F, -13.9F);
          case SHARK -> new Vector3f(0.0f, -1.0f, -19.5f);
          case LIUTYI -> new Vector3f(0.0f, -2.0f, -31.0f);
@@ -2875,8 +2875,8 @@ public final class DroneLayers {
          case SHAHED_107 -> new Vector3f(0.0F, 6.5F, -20.0F);
          case SHAHED_129 -> new Vector3f(0.0F, 11.8F, -47.0F);
          case BAYRAKTAR_TB2 -> new Vector3f(0.0f, 0.0f, -45.0f);
-         case BOBER -> new Vector3f(0.0f, 9.45f, -20.25f); // nose of the UJ-26 mesh, on the fuselage axis
-         case FURIA -> new Vector3f(0.0F, 1.5F, -13.5F);
+         case BOBER -> new Vector3f(0.0f, 9.0f, -24.5f); // just ahead of the nose probe (tip at z -21.7)
+         case FURIA -> new Vector3f(0.0F, 4.5F, -16.5F); // under and ahead of the camera dome
          case SUPERCAM_S350 -> new Vector3f(0.0F, 3.2F, -7.0F);
          case FPV_7 -> new Vector3f(0.0F, 3.4F, -6.2F);
          case FPV_10 -> new Vector3f(0.0f, 7.3f, -9.0f);
@@ -2894,6 +2894,13 @@ public final class DroneLayers {
 
    private DroneLayers() {
    }
+
+    public static LayerDefinition createFuriaMesh() {
+        // mesh drone (meshes/furia.mesh, tools/gen_furia.py): body-only layer, the propeller is a triangle group of the mesh.
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
+    }
 
     public static LayerDefinition createBober() {
         // mesh drone (meshes/bober.mesh, UJ-26 Beaver): body-only layer, the propeller is a triangle group of the mesh.
