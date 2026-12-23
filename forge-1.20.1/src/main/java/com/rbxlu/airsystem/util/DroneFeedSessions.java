@@ -147,10 +147,10 @@ public final class DroneFeedSessions {
             DroneFlight droneFlight = DroneFlightManager.get(serverLevel).byId(entry.getValue().flightId());
             Session held = entry.getValue();
             if (droneFlight == null || !droneFlight.isAlive()) {
-                // keep the pilot on the camera for 1.5 s after the drone is destroyed (not after a landing)
+                // keep the pilot on the camera for 0.75 s (the static screen, see SignalLost) after the drone is destroyed (not after a landing)
                 if (held.last != null && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED
                         && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
-                        && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 30) {
+                        && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 15) {
                     continue;
                 }
                 iterator.remove();

@@ -12,8 +12,7 @@ import net.minecraft.network.chat.Component;
 
 /** Short gray "signal lost" screen after the controlled drone is destroyed. */
 public final class SignalLost {
-   private static final long DURATION = 900L;
-   private static final long FADE = 250L;
+   private static final long DURATION = 800L;
    private static long start;
    private static boolean pending;
 
@@ -37,7 +36,7 @@ public final class SignalLost {
          start = System.currentTimeMillis();
       }
       long left = start + DURATION - System.currentTimeMillis();
-      return left <= 0L ? 0 : (int)(255L * Math.min(left, FADE) / FADE);
+      return left <= 0L ? 0 : 255;
    }
 
    /** Solid gray with static; drawn before the drone instruments. */

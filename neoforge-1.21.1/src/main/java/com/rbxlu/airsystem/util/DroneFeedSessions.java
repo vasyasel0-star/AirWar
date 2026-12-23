@@ -129,7 +129,7 @@ public final class DroneFeedSessions {
                   follow(var3, var5, held);
                } else if (held.last != null && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED
                      && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
-                     && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 30) {
+                     && held.last.state() != com.rbxlu.airsystem.content.drone.DroneState.IDLE && ++held.lostTicks < 15) {
                   continue;
                } else {
                   var1.remove();
