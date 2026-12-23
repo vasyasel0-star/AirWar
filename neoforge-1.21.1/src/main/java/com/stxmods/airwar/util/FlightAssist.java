@@ -90,7 +90,7 @@ public final class FlightAssist {
    }
 
    public static void apply(DroneFlight var0, ServerLevel var1) {
-      if (!AcroNet.post(var0)) {
+      if (!AcroNet.post(var0, var1)) {
          apply$orig(var0, var1);
       }
    }

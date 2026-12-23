@@ -853,7 +853,8 @@ public class DroneFlight {
         Vector3f vector3f2 = quaternionf.transform(new Vector3f(0.0f, 1.0f, 0.0f));
         double d = (double)(this.thrust * quadSpec.thrustToWeight()) * 0.024525;
         if (spaceHeld && !quadSpec.selfLevel()) {
-            d *= 1.0 + (AcroNet.BOOST - 1.0) * spaceScale;
+            // SPACE thrust: x1.5 in normal flight, full AcroNet.BOOST near the ground
+            d *= 1.5 + (AcroNet.BOOST - 1.5) * spaceScale;
         }
         double d2 = (double)this.kind.getCruiseSpeed() * 1.3;
         double d3 = (double)quadSpec.thrustToWeight() * 0.024525 / (d2 * d2) * Lift.dragScale();

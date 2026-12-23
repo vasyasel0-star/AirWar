@@ -123,7 +123,7 @@ public final class AcroNet {
       }
    }
 
-   public static boolean post(DroneFlight var0) {
+   public static boolean post(DroneFlight var0, net.minecraft.server.level.ServerLevel level) {
       AcroNet.Q var1 = M.get(var0);
       if (var1 != null && var1.active) {
          var1.active = false;
@@ -142,7 +142,7 @@ public final class AcroNet {
                }
 
                double var5 = var1.up ? 1.0 : (var1.down ? -1.0 : 0.0);
-               double var7 = var5 * ((double)var1.mag / 15.0) * (var5 > 0.0 ? 0.6 : 0.22);
+               double var7 = var5 * ((double)var1.mag / 15.0) * (var5 > 0.0 ? 0.8 - 0.2 * Lift.spaceScale(level, var0.position) : 0.22);
                var1.vt = var1.vt + (var7 - var1.vt) * (var1.up ? 0.6 : 0.25);
                double var9 = Math.cos(Math.toRadians((double)var0.pitch)) * Math.cos(Math.toRadians((double)var0.roll));
                if (var9 < 0.3) {
@@ -153,7 +153,7 @@ public final class AcroNet {
 
                   return true;
                } else {
-                  double var15 = var1.up ? BOOST : 1.0;
+                  double var15 = var1.up ? 1.5 + (BOOST - 1.5) * Lift.spaceScale(level, var0.position) : 1.0;
                   double var11 = (var1.up ? 0.45 : 0.2) / 0.024525;
                   double var13 = (1.0 / var9 + (var1.vt - var4.y) * var11) / ((double)var3 * var15);
                   var13 = Math.max(0.0, Math.min(1.0, var13));

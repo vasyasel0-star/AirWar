@@ -124,7 +124,7 @@ public final class AcroNet {
         return q != null && q.active && q.up;
     }
 
-    public static boolean post(DroneFlight droneFlight) {
+    public static boolean post(DroneFlight droneFlight, net.minecraft.server.level.ServerLevel level) {
         Q q = M.get(droneFlight);
         if (q == null || !q.active) {
             return false;
@@ -143,7 +143,7 @@ public final class AcroNet {
             droneFlight.velocity = vec3 = new Vec3(vec3.x * 0.8, vec3.y, vec3.z * 0.8);
         }
         double d = q.up ? 1.0 : (q.down ? -1.0 : 0.0);
-        double d2 = d * ((double)q.mag / 15.0) * (d > 0.0 ? 0.6 : 0.22);
+        double d2 = d * ((double)q.mag / 15.0) * (d > 0.0 ? 0.8 - 0.2 * Lift.spaceScale(level, droneFlight.position) : 0.22);
         q.vt += (d2 - q.vt) * (q.up ? 0.6 : 0.25);
         double d3 = Math.cos(Math.toRadians(droneFlight.pitch)) * Math.cos(Math.toRadians(droneFlight.roll));
         if (d3 < 0.3) {
@@ -153,7 +153,7 @@ public final class AcroNet {
             }
             return true;
         }
-        double d5 = q.up ? BOOST : 1.0;
+        double d5 = q.up ? 1.5 + (BOOST - 1.5) * Lift.spaceScale(level, droneFlight.position) : 1.0;
         double d4 = (q.up ? 0.45 : 0.2) / 0.024525;
         double d6 = (1.0 / d3 + (q.vt - vec3.y) * d4) / ((double)f * d5);
         d6 = Math.max(0.0, Math.min(1.0, d6));

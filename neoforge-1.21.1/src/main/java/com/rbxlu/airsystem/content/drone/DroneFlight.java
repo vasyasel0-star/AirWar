@@ -801,7 +801,8 @@ public class DroneFlight {
          Vector3f var10 = var8.transform(new Vector3f(0.0F, 1.0F, 0.0F));
          double var11 = (double)(this.thrust * var2.thrustToWeight()) * 0.024525;
          if (spaceHeld && !var2.selfLevel()) {
-            var11 *= 1.0 + (AcroNet.BOOST - 1.0) * spaceScale;
+            // SPACE thrust: x1.5 in normal flight, full AcroNet.BOOST near the ground
+            var11 *= 1.5 + (AcroNet.BOOST - 1.5) * spaceScale;
          }
          var11 *= Lift.thrustScale();
          double var13 = (double)this.kind.getCruiseSpeed() * 1.3;

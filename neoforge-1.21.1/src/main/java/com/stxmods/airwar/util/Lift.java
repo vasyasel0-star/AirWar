@@ -91,7 +91,7 @@ public final class Lift {
          Vec3 to = pos.add(0.0, -14.0, 0.0);
          net.minecraft.world.phys.BlockHitResult hit = level.clip(
             new net.minecraft.world.level.ClipContext(
-               pos, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity)null
+               pos, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()
             )
          );
          double agl = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 14.0 : pos.y - hit.getLocation().y;
