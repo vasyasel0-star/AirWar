@@ -659,6 +659,13 @@ public class DroneFlight {
          double var8 = (double)this.cruiseAltitude(var1) - this.position.y;
          this.pitch = approach(this.pitch, (float)Mth.clamp(-var8 * 1.4, -25.0, 20.0), 1.5F);
          float speed = this.kind.getCruiseSpeed() * this.throttle * this.speedMult;
+      // a route point is passed by flying near it, also while climbing or going around an obstacle
+      if (!this.lastWaypoint() && this.task != 1
+            && var6 < Math.max(Math.max(24.0, this.orbitRadius * 0.9), speed / Math.max(0.01, Math.toRadians(this.turnRate())) * 1.5)) {
+         this.advanceWaypoint(var1);
+         this.advance(var1, speed);
+         return;
+      }
       if (this.avoidObstacle(var1, speed, var6)) {
          return;
       }
@@ -679,7 +686,7 @@ public class DroneFlight {
          if (var6 < turnRadius * 2.0 + 30.0) {
             this.nearTicks++;
          }
-         boolean circling = this.nearTicks > (int)(360.0F / Math.max(0.5F, this.turnRate())) + 60;
+         boolean circling = this.nearTicks > (int)((turnRadius * 2.0 + 30.0) / Math.max(0.1F, speed) + 180.0F / Math.max(0.5F, this.turnRate())) + 20;
          boolean passed = circling || this.closest < Math.max(wpReach, turnRadius * 2.0 + 10.0) && var6 > this.closest + 6.0;
          if (!this.waypoints.isEmpty() && this.task == 1) {
             // Drop run: get close to the point (or just past it), release once, move on; go home after the last one.

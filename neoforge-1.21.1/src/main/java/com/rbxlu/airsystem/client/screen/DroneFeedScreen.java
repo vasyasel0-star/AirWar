@@ -275,6 +275,7 @@ public class DroneFeedScreen extends Screen {
    }
 
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+        com.stxmods.airwar.client.ui.SignalLost.background(var1);
         if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
                 if (hideChild instanceof net.minecraft.client.gui.components.AbstractWidget) {
@@ -309,7 +310,7 @@ public class DroneFeedScreen extends Screen {
          }
          com.stxmods.airwar.client.PilotHud.draw(var1, this.font, this.width, this.height, this, var5);
       }
-       com.stxmods.airwar.client.ui.SignalLost.render(var1);
+       com.stxmods.airwar.client.ui.SignalLost.text(var1);
     }
 
    private void renderSticks(GuiGraphics var1, ClientDroneStore.ClientDrone var2) {

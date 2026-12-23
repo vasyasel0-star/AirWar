@@ -53,7 +53,7 @@ public class RemoteMapScreen extends WorldMapScreen {
 
     private static final int COL_BG = 0xEA101216;
     private static final int COL_PANEL = 0xF016191E;
-    private static final int COL_BORDER = 0xFF262B33;
+    private static final int COL_BORDER = 0xFF2F5478;
     private static final int COL_ACCENT = 0xFF5AA9FF;
     private static final int COL_OK = 0xFF38E58C;
     private static final int COL_WARN = 0xFFFFC845;
@@ -99,7 +99,7 @@ public class RemoteMapScreen extends WorldMapScreen {
     private Button fsButton;
     private Button layerButton;
     private Button altLabelBtn;
-    private final int[] sectionY = new int[4];
+    private final int[] sectionY = new int[3];
     private Button spdLabelBtn;
     private Button orbitLabelBtn;
     private Button rthLabelBtn;
@@ -308,19 +308,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             this.setNotice(com.stxmods.airwar.client.ui.L.t("Маршрут очищен", "Route cleared"), COL_WARN);
         }).bounds(lx + halfW + 3, ly, halfW, bh).build());
         ly += gap;
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Весь маршрут", "Whole route")), b -> this.fitRoute()).bounds(lx, ly, lw, bh).build());
-        ly += gap;
-        this.sectionY[3] = ly;
-        ly += 10;
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Домой", "Return")), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "RTL"));
-            this.setNotice(com.stxmods.airwar.client.ui.L.t("Команда возврата отправлена", "Return command sent"), COL_OK);
-        }).bounds(lx, ly, halfW, bh).build());
-                this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Стоп", "Hold")), b -> {
-            send(new RemoteActionPayload(RemoteActionPayload.FLIGHT_CMD, BlockPos.ZERO, "ORBIT"));
-            this.setNotice(com.stxmods.airwar.client.ui.L.t("Отмена: БПЛА кружит на месте", "Cancelled: UAV is orbiting"), COL_ACCENT);
-        }).bounds(lx + halfW + 3, ly, halfW, bh).build());
-        ly += gap;
+
 
         int rx = this.rightPanelX + 6;
         int ry = this.mapY + 24;
@@ -614,7 +602,7 @@ public class RemoteMapScreen extends WorldMapScreen {
                     this.dragged = false;
                     BlockPos p = this.waypoints.get(hit);
                     this.coordBox.setValue(p.getX() + " " + p.getY() + " " + p.getZ());
-                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Выбрана WP", "Selected WP") + (hit + 1), COL_ACCENT);
+                    this.setNotice(com.stxmods.airwar.client.ui.L.t("Выбрана WP", "Selected WP") + (hit + 1), Theme.map(COL_ACCENT));
                 }
                 return true;
             }
@@ -696,14 +684,11 @@ public class RemoteMapScreen extends WorldMapScreen {
     public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
         g.fill(0, 0, this.width, this.height, 0xCC060A0F);
         g.fill(this.leftPanelX, 4, this.rightPanelX + this.panelW, 26, COL_PANEL);
-        g.fill(this.leftPanelX, 4, this.rightPanelX + this.panelW, 6, COL_ACCENT);
-        g.fill(this.leftPanelX - 1, this.mapY - 1, this.leftPanelX + this.panelW + 1, this.mapY + this.mapSize + 1, COL_BORDER);
+        g.fill(this.leftPanelX - 1, this.mapY - 1, this.leftPanelX + this.panelW + 1, this.mapY + this.mapSize + 1, Theme.map(COL_BORDER));
         g.fill(this.leftPanelX, this.mapY, this.leftPanelX + this.panelW, this.mapY + this.mapSize, COL_BG);
-        g.fill(this.leftPanelX, this.mapY, this.leftPanelX + this.panelW, this.mapY + 2, COL_ACCENT);
-        g.fill(this.rightPanelX - 1, this.mapY - 1, this.rightPanelX + this.panelW + 1, this.mapY + this.mapSize + 1, COL_BORDER);
+        g.fill(this.rightPanelX - 1, this.mapY - 1, this.rightPanelX + this.panelW + 1, this.mapY + this.mapSize + 1, Theme.map(COL_BORDER));
         g.fill(this.rightPanelX, this.mapY, this.rightPanelX + this.panelW, this.mapY + this.mapSize, COL_BG);
-        g.fill(this.rightPanelX, this.mapY, this.rightPanelX + this.panelW, this.mapY + 2, COL_ACCENT);
-        g.fill(this.mapX - 2, this.mapY - 2, this.mapX + this.mapSize + 2, this.mapY + this.mapSize + 2, COL_BORDER);
+        g.fill(this.mapX - 2, this.mapY - 2, this.mapX + this.mapSize + 2, this.mapY + this.mapSize + 2, Theme.map(COL_BORDER));
         g.fill(this.mapX - 1, this.mapY - 1, this.mapX + this.mapSize + 1, this.mapY + this.mapSize + 1, 0xFF000000);
     }
 
@@ -736,11 +721,12 @@ public class RemoteMapScreen extends WorldMapScreen {
         }
 
         // group titles of the left panel
-        String[] groups = {com.stxmods.airwar.client.ui.L.t("Запуск", "Launch"), com.stxmods.airwar.client.ui.L.t("Задание", "Mission"), com.stxmods.airwar.client.ui.L.t("Маршрут", "Route"), com.stxmods.airwar.client.ui.L.t("Команды", "Commands")};
+        String[] groups = {com.stxmods.airwar.client.ui.L.t("Запуск", "Launch"), com.stxmods.airwar.client.ui.L.t("Задание", "Mission"), com.stxmods.airwar.client.ui.L.t("Маршрут", "Route")};
         for (int i = 0; i < groups.length; i++) {
-            g.drawString(this.font, groups[i], this.leftPanelX + 6, this.sectionY[i] + 1, COL_ACCENT, false);
+            g.drawString(this.font, groups[i], this.leftPanelX + 6, this.sectionY[i] + 1, Theme.map(COL_ACCENT), false);
+            g.fill(this.leftPanelX + 10 + this.font.width(groups[i]), this.sectionY[i] + 4, this.leftPanelX + this.panelW - 6, this.sectionY[i] + 5, Theme.map(COL_BORDER));
         }
-        g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_setup"), this.rightPanelX + 6, this.mapY + 4, COL_ACCENT, false);
+        g.drawString(this.font, Component.translatable("screen.airwar.ap.panel_setup"), this.rightPanelX + 6, this.mapY + 4, Theme.map(COL_ACCENT), false);
         this.renderTopHud(g);
         int labelY = this.mapY + 15;
         for (String label : new String[]{com.stxmods.airwar.client.ui.L.t("Высота полёта (м)", "Flight height (m)"), com.stxmods.airwar.client.ui.L.t("Скорость полёта (%)", "Flight speed (%)"), com.stxmods.airwar.client.ui.L.t("Радиус разворота (м)", "Turn radius (m)"), com.stxmods.airwar.client.ui.L.t("Высота домой (м)", "Return height (m)")}) {
@@ -867,7 +853,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             BlockPos b = this.waypoints.get(i + 1);
             accum += Math.hypot(b.getX() - a.getX(), b.getZ() - a.getZ());
             boolean over = accum > maxR;
-            int col = accum <= maxR * 0.55 ? COL_ACCENT : (over ? COL_ERR : COL_WARN);
+            int col = accum <= maxR * 0.55 ? Theme.map(COL_ACCENT) : (over ? COL_ERR : COL_WARN);
             int x1 = (int)Math.round(this.worldToScreenX(a.getX()));
             int y1 = (int)Math.round(this.worldToScreenY(a.getZ()));
             int x2 = (int)Math.round(this.worldToScreenX(b.getX()));
@@ -902,7 +888,7 @@ public class RemoteMapScreen extends WorldMapScreen {
             boolean sel = i == this.selectedWp;
             if (sel) g.fill(sx - 6, sy - 6, sx + 7, sy + 7, 0x8839C5FF);
             g.fill(sx - 4, sy - 4, sx + 5, sy + 5, 0xFF0A1118);
-            g.fill(sx - 3, sy - 3, sx + 4, sy + 4, i == 0 ? COL_OK : (sel ? COL_WARN : COL_ACCENT));
+            g.fill(sx - 3, sy - 3, sx + 4, sy + 4, i == 0 ? COL_OK : (sel ? COL_WARN : Theme.map(COL_ACCENT)));
             g.drawString(this.font, String.valueOf(i + 1), sx + 6, sy - 4, COL_TEXT, true);
         }
     }

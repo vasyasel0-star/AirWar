@@ -25,14 +25,19 @@ public class FlatButton extends Button {
    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
       int x = this.getX(), y = this.getY(), w = this.getWidth(), h = this.getHeight();
       boolean hover = this.active && this.isHoveredOrFocused();
-      int bg = !this.active ? 0x80181B20 : hover ? 0xF02C323B : 0xE01E2229;
-      // rounded corners: the four corner pixels stay empty
-      g.fill(x + 1, y, x + w - 1, y + 1, bg);
-      g.fill(x, y + 1, x + w, y + h - 1, bg);
-      g.fill(x + 1, y + h - 1, x + w - 1, y + h, bg);
+      // square HUD-style button: thin outline in the interface color chosen in the settings
+      int accent = Theme.map(0xFF5AA9FF);
+      int rgb = accent & 0xFFFFFF;
+      int edge = !this.active ? 0x28FFFFFF : hover ? accent : 0x70000000 | rgb;
+      g.fill(x, y, x + w, y + h, 0xB0080A0C);
       if (hover) {
-         g.fill(x + 3, y + h - 1, x + w - 3, y + h, Theme.map(0xFF5AA9FF));
+         g.fill(x, y, x + w, y + h, 0x38000000 | rgb);
+         g.fill(x, y, x + 2, y + h, accent);
       }
+      g.fill(x, y, x + w, y + 1, edge);
+      g.fill(x, y + h - 1, x + w, y + h, edge);
+      g.fill(x, y + 1, x + 1, y + h - 1, edge);
+      g.fill(x + w - 1, y + 1, x + w, y + h - 1, edge);
       int color = !this.active ? 0x5B6370 : hover ? 0xFFFFFF : 0xD5DAE1;
       this.renderString(g, Minecraft.getInstance().font, color | 0xFF000000);
    }

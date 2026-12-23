@@ -147,6 +147,9 @@ public final class PilotHud {
          box(g, font, Component.translatable(toastKey), width, height / 2 - 40, 1.0F, 0xFFFFD040, 0);
       }
       if (!d.manual()) {
+         if (PilotPrefs.hints()) {
+            box(g, font, Component.translatable("airwar.pilot.auto"), width, height - 20, 0.85F, 0xFFFFFFFF, 0);
+         }
          return;
       }
       if (!PilotPrefs.hints()) {

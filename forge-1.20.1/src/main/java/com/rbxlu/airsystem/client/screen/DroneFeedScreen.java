@@ -277,6 +277,7 @@ extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int n, int n2, float f) {
+        com.stxmods.airwar.client.ui.SignalLost.background(guiGraphics);
         if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
                 if (hideChild instanceof net.minecraft.client.gui.components.AbstractWidget) {
@@ -293,7 +294,7 @@ extends Screen {
         ClientDroneStore.ClientDrone clientDrone = this.drone();
         if (clientDrone == null) {
             FeedUi.hint(guiGraphics, this.font, (Component)Component.translatable((String)"screen.airwar.feed.no_signal").withStyle(ChatFormatting.BOLD), this.width / 2, this.height / 2, Theme.map(-43691));
-            com.stxmods.airwar.client.ui.SignalLost.render(guiGraphics);
+            com.stxmods.airwar.client.ui.SignalLost.text(guiGraphics);
             return;
         }
         FlightMode.drawOverlay(guiGraphics, this.width, this.height, clientDrone);
@@ -305,7 +306,7 @@ extends Screen {
             this.renderSticks(guiGraphics, clientDrone);
          }
          com.stxmods.airwar.client.PilotHud.draw(guiGraphics, this.font, this.width, this.height, this, clientDrone);
-        com.stxmods.airwar.client.ui.SignalLost.render(guiGraphics);
+        com.stxmods.airwar.client.ui.SignalLost.text(guiGraphics);
     }
 
     private void renderSticks(GuiGraphics guiGraphics, ClientDroneStore.ClientDrone clientDrone) {
