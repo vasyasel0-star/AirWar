@@ -48,6 +48,7 @@ public final class ModCreativeTabs {
                acceptById(var1, "chuika");
                acceptById(var1, "signal_jammer");
                var1.accept((ItemLike)ModItems.SHAHED_LAUNCHER.get());
+               var1.accept((ItemLike)ModItems.HEAVY_LAUNCHER.get());
                var1.accept((ItemLike)ModItems.RADAR.get());
                var1.accept((ItemLike)ModItems.DRONE_NET.get());
                NetRoofReg.tab(var1);
@@ -69,7 +70,7 @@ public final class ModCreativeTabs {
          "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "cargo_drone", "baba_yaga",
          "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_2", "geran_3", "garpiya_a1", "gerbera",
          "shahed_129", "s_70", "orion", "bayraktar_tb2", "bober", "uj_22",
-         "lancet_1", "lancet_3", "molniya", "orlan_10", "orlan_30", "palianytsia", "geran_5"
+         "lancet_1", "lancet_3", "molniya", "orlan_10", "orlan_30", "tu_141", "palianytsia", "geran_5"
       };
       java.util.List<DroneKind> out = new java.util.ArrayList<>();
       for (String id : order) {

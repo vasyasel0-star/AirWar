@@ -68,6 +68,12 @@ public final class ModBlocks {
             Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
          )
    );
+   public static final DeferredHolder<Block, com.stxmods.airwar.content.drone.HeavyLauncherBlock> HEAVY_LAUNCHER = BLOCKS.register(
+      "heavy_launcher",
+      () -> new com.stxmods.airwar.content.drone.HeavyLauncherBlock(
+            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+         )
+   );
    public static final DeferredHolder<Block, RadarBlock> RADAR = BLOCKS.register(
       "radar",
       () -> new RadarBlock(

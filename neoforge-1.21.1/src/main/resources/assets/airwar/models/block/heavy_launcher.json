@@ -1,0 +1,1 @@
+{"loader": "neoforge:obj", "model": "airwar:models/block/heavy_launcher.obj", "flip_v": true, "automatic_culling": false, "ambientocclusion": false, "textures": {"particle": "airwar:block/launcher_black"}}

@@ -50,7 +50,8 @@ public enum DroneKind {
    PALIANYTSIA("palianytsia", DroneKind.Role.KAMIKAZE, 2.0F, 2.0F, 2.605F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 9081241),
    BABA_YAGA("baba_yaga", DroneKind.Role.RECON, 1.6F, 1.8F, 1.5F, 0.07F, 200, 3, 0.0F, false, 0, DroneKind.EngineSound.ELECTRIC, 7240568),
    GERAN_5("geran_5", DroneKind.Role.KAMIKAZE, 3.0F, 2.9F, 2.17F, 0.04F, 240, 4, 5.0F, false, 28, DroneKind.EngineSound.JET, 6316128),
-    MOLNIYA("molniya", DroneKind.Role.KAMIKAZE, 2.1f, 2.1f, 1.15f, 0.045f, 180, 3, 3.5f, false, 20, DroneKind.EngineSound.ELECTRIC, 0xAAADAE);
+    MOLNIYA("molniya", DroneKind.Role.KAMIKAZE, 2.1f, 2.1f, 1.15f, 0.045f, 180, 3, 3.5f, false, 20, DroneKind.EngineSound.ELECTRIC, 0xAAADAE),
+    TU_141("tu_141", DroneKind.Role.RECON, 8.0f, 2.2f, 2.6f, 0.022f, 320, 5, 0.0f, false, 0, DroneKind.EngineSound.JET, 0xC4CACC);
    private final String id;
    private final DroneKind.Role role;
    private final float length;
@@ -125,7 +126,7 @@ public enum DroneKind {
 
    /** large UAVs: 15 hits to shoot down and a slow, heavy fall animation */
    public boolean isHeavy() {
-       return this == ORION || this == SHAHED_129 || this == S_70 || this == BAYRAKTAR_TB2 || this == LIUTYI;
+       return this == ORION || this == SHAHED_129 || this == S_70 || this == BAYRAKTAR_TB2 || this == LIUTYI || this == TU_141;
    }
 
    public int getCoreHits() {

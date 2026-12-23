@@ -70,6 +70,11 @@ extends Block {
         super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
 
+    /** Missile-like drones: only the heavy launcher can start them. */
+    public static boolean needsHeavy(DroneKind kind) {
+        return kind == DroneKind.TU_141 || kind == DroneKind.PALIANYTSIA || kind == DroneKind.GERAN_5;
+    }
+
     /** Drones that need a launch rail. */
     public static boolean requiresLauncher(DroneKind droneKind) {
         return droneKind.getLaunch() == DroneKind.Launch.ROCKET;
@@ -77,12 +82,16 @@ extends Block {
 
     /** Drones that cannot be connected to / launched from the bare ground (launcher-only, Shahed 101/107 included). */
     public static boolean groundBlocked(DroneKind kind) {
-        return requiresLauncher(kind) || kind == DroneKind.SHAHED_101 || kind == DroneKind.SHAHED_107;
+        return requiresLauncher(kind) || needsHeavy(kind) || kind == DroneKind.SHAHED_101 || kind == DroneKind.SHAHED_107;
     }
 
     /** True when the drone block at dronePos stands on a launcher. */
     public static boolean isOnLauncher(BlockGetter blockGetter, BlockPos dronePos) {
-        return blockGetter.getBlockState(dronePos.below()).getBlock() instanceof LauncherBlock;
+        Block below = blockGetter.getBlockState(dronePos.below()).getBlock();
+        if (blockGetter.getBlockEntity(dronePos) instanceof DroneBlockEntity drone && needsHeavy(drone.getKind())) {
+            return below instanceof HeavyLauncherBlock;
+        }
+        return below instanceof LauncherBlock;
     }
 
     /** Rocket fired on the ground: the drone blows up where it stands. */

@@ -59,6 +59,7 @@ public final class ModItems {
     public static final RegistryObject<BlockItem> DRONE_NET = ITEMS.register("drone_net", () -> new BlockItem((Block)ModBlocks.DRONE_NET.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> ASSEMBLY_BENCH = ITEMS.register("assembly_bench", () -> new BlockItem((Block)ModBlocks.ASSEMBLY_BENCH.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> SHAHED_LAUNCHER = ITEMS.register("shahed_launcher", () -> new BlockItem((Block)ModBlocks.SHAHED_LAUNCHER.get(), new Item.Properties()));
+    public static final RegistryObject<BlockItem> HEAVY_LAUNCHER = ITEMS.register("heavy_launcher", () -> new BlockItem((Block)ModBlocks.HEAVY_LAUNCHER.get(), new Item.Properties()));
     public static final RegistryObject<Item> DRONE_FUEL = ITEMS.register("drone_fuel", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BATTERY_PACK = ITEMS.register("battery_pack", () -> new Item(new Item.Properties()));
 

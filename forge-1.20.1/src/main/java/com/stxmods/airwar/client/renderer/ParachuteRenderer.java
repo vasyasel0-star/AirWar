@@ -41,6 +41,9 @@ public final class ParachuteRenderer {
 
     public static void render(PoseStack poseStack, MultiBufferSource multiBufferSource, ClientDroneStore.ClientDrone clientDrone, float f, int n) {
         float f2 = Math.max(1.1f, clientDrone.kind().getWingspan() * 0.6f);
+        if (clientDrone.kind() == com.rbxlu.airsystem.content.drone.DroneKind.TU_141) {
+            f2 = 2.8f; // long, heavy airframe: bigger canopy
+        }
         float f3 = f2 * 1.7f;
         float f4 = (float)clientDrone.age() + f;
         poseStack.pushPose();

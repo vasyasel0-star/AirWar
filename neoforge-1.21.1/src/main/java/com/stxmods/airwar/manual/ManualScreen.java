@@ -141,6 +141,10 @@ public final class ManualScreen extends Screen {
       all.add(new Block(0, this.t("ПУСКОВАЯ И ШАХЕДЫ", "LAUNCHER & SHAHEDS"), null));
       all.add(new Block(1, this.t("Одноразовые дальние ударные дроны", "One-way long-range strike drones"), null));
       all.add(new Block(3, "", new String[]{"shahed_launcher", "shahed_136", "geran_2"}));
+      all.add(new Block(3, "", new String[]{"heavy_launcher", "tu_141", "palianytsia"}));
+      all.add(new Block(2, this.t(
+         "Пусковая установка для ракет: только с неё стартуют TU-141, Паляница и Герань-5.",
+         "Missile launcher: the only way to start the TU-141, Palianytsia and Geran-5."), null));
       all.add(new Block(5, this.t("ПУСКОВАЯ УСТАНОВКА", "LAUNCH RAIL"), null));
       all.add(new Block(2, this.t(
          "Рельс для старта Шахедов. Ставь на открытой площадке направляющей в сторону пуска, над ней не должно быть блоков.",

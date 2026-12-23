@@ -60,6 +60,7 @@ public final class MeshModel {
    private static MeshModel granat4;
     private static MeshModel eleron3;
     private static MeshModel kubBla;
+    private static MeshModel tu141;
     private static MeshModel zala42108;
     private static MeshModel zala42116e;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
@@ -282,6 +283,12 @@ public final class MeshModel {
                 eleron3 = new MeshModel(new ResourceLocation("airwar", "meshes/eleron_3.mesh"));
             }
             return eleron3;
+        }
+        if (kind == DroneKind.TU_141) {
+            if (tu141 == null) {
+                tu141 = new MeshModel(new ResourceLocation("airwar", "meshes/tu_141.mesh"));
+            }
+            return tu141;
         }
         if (kind == DroneKind.KUB_BLA) {
             if (kubBla == null) {

@@ -70,6 +70,7 @@ public final class JamPanel {
          "shahed_238",
          "shark",
          "supercam_s350",
+         "tu_141",
          "uj_22",
          "vampire",
          "zala_421_08",

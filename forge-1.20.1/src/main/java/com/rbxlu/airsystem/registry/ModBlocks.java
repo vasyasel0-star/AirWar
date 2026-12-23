@@ -55,6 +55,7 @@ public final class ModBlocks {
     public static final RegistryObject<DroneNetBlock> DRONE_NET = BLOCKS.register("drone_net", () -> new DroneNetBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).strength(1.0f, 2.0f).sound(SoundType.WOOL).noOcclusion().isViewBlocking((blockState, blockGetter, blockPos) -> false).isSuffocating((blockState, blockGetter, blockPos) -> false)));
     public static final RegistryObject<AssemblyBenchBlock> ASSEMBLY_BENCH = BLOCKS.register("assembly_bench", () -> new AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<LauncherBlock> SHAHED_LAUNCHER = BLOCKS.register("shahed_launcher", () -> new LauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<com.stxmods.airwar.content.drone.HeavyLauncherBlock> HEAVY_LAUNCHER = BLOCKS.register("heavy_launcher", () -> new com.stxmods.airwar.content.drone.HeavyLauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
 
     public static void register(IEventBus iEventBus) {
         BLOCKS.register(iEventBus);

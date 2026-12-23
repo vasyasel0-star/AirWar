@@ -103,7 +103,7 @@ public final class DroneFlightRenderer {
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
          double dz = (double)pos.getZ() + 0.5 - cam.z;
-         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(1.5))) {
+         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(be.getKind() == DroneKind.TU_141 ? 4.5 : 1.5))) {
             continue;
          }
 
@@ -124,7 +124,11 @@ public final class DroneFlightRenderer {
             ps.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
             if (com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
                ps.translate(0.0, 0.0125, 0.0);
-               ps.mulPose(Axis.XP.rotationDegrees(22.5F));
+               if (level.getBlockState(pos.below()).getBlock() instanceof com.stxmods.airwar.content.drone.HeavyLauncherBlock) {
+                  // per-model belly height, so every missile rests on the rails
+                  ps.translate(0.0, be.getKind() == DroneKind.PALIANYTSIA ? -0.17 : be.getKind() == DroneKind.GERAN_5 ? 0.21 : 0.25, 0.0);
+               }
+               ps.mulPose(Axis.XP.rotationDegrees(level.getBlockState(pos.below()).getBlock() instanceof com.stxmods.airwar.content.drone.HeavyLauncherBlock ? 14.0F : 22.5F));
                if (be.getKind() == com.rbxlu.airsystem.content.drone.DroneKind.MOLNIYA) {
                   ps.translate(0.0, 0.23, 0.0); // booms rest on top of the launcher rails
                }
