@@ -384,15 +384,17 @@ public class DroneFeedScreen extends Screen {
    private double shownSpeed;
    private long shownAt;
 
-   /** Palianytsia tops out at 800 and Geran-5 at 500 on the speedometer only; their numbers climb smoothly. */
+   /** Speedometer-only maximums for the jets (S-70 1000, Palianytsia 800, other jets 500); the numbers climb smoothly. */
    private double speedometer(DroneKind kind, double real) {
-       double top = kind == DroneKind.PALIANYTSIA ? 800.0 : kind == DroneKind.GERAN_5 ? 500.0 : 0.0;
+       double top = kind == DroneKind.S_70 ? 1000.0 : kind == DroneKind.PALIANYTSIA ? 800.0
+                : kind == DroneKind.GERAN_5 || kind == DroneKind.GERAN_3 || kind == DroneKind.SHAHED_238 ? 500.0 : 0.0;
        if (top == 0.0) {
            return real;
        }
-       double aim = Math.min(top, real * top / 300.0);
+       // full throttle in level flight already reads the maximum; a dive stays capped there
+        double aim = Math.min(top, real * top / (kind.getCruiseSpeed() * 72.0));
        long now = System.currentTimeMillis();
-       double step = Math.min(now - this.shownAt, 100L) * 0.1; // 100 km/h per second
+       double step = Math.min(now - this.shownAt, 100L) * 0.25; // 250 km/h per second
        this.shownAt = now;
        this.shownSpeed += Math.max(-step, Math.min(step, aim - this.shownSpeed));
        return this.shownSpeed;
@@ -406,7 +408,7 @@ public class DroneFeedScreen extends Screen {
          int row = 0;
          byte var5 = 11;
          Vec3 var6 = var2.position();
-         double var7 = this.speedometer(var2.kind(), var2.speed() * 20.0 * 3.6 / com.rbxlu.airsystem.content.drone.DroneFlight.PACE);
+         double var7 = this.speedometer(var2.kind(), var2.speed() * 20.0 * 3.6 / com.rbxlu.airsystem.content.drone.DroneFlight.paceOf(var2.kind()));
          boolean var9 = ClientTelemetry.isFor(this.netId);
          BlockPos var10 = ClientTelemetry.target();
          double var11 = var6.distanceTo(Vec3.atCenterOf(var10));

@@ -363,7 +363,7 @@ public class DroneFlight {
 
 
       if (this.state.isControllable()) {
-         if (this.age % 4 != 0) {
+         if (paceOf(this.kind) == 1.0 || this.age % 4 != 0) {
             this.fuel--;
          }
          if (this.fuel <= 0 && !this.state.isRecovering()) {
@@ -693,7 +693,7 @@ public class DroneFlight {
          if (var6 < turnRadius * 2.0 + 30.0) {
             this.nearTicks++;
          }
-         boolean circling = this.nearTicks > (int)((turnRadius * 2.0 + 30.0) / Math.max(0.1F, speed * (float)PACE) + 180.0F / Math.max(0.5F, this.turnRate())) + 20;
+         boolean circling = this.nearTicks > (int)((turnRadius * 2.0 + 30.0) / Math.max(0.1F, speed * (float)paceOf(this.kind)) + 180.0F / Math.max(0.5F, this.turnRate())) + 20;
          boolean passed = circling || this.closest < Math.max(wpReach, turnRadius * 2.0 + 10.0) && var6 > this.closest + 6.0;
          if (!this.waypoints.isEmpty() && this.task == 1) {
             // Drop run: get close to the point (or just past it), release once, move on; go home after the last one.
@@ -821,7 +821,7 @@ public class DroneFlight {
          if (this.velocity.length() >= 0.625) {
             this.move(var1, this.velocity);
          } else {
-            Vec3 var17 = this.position.add(this.velocity.scale(PACE));
+            Vec3 var17 = this.position.add(this.velocity.scale(paceOf(this.kind)));
             BlockHitResult var18 = var1.clip(new ClipContext(this.position, var17, Block.COLLIDER, Fluid.NONE, CollisionContext.empty()));
             if (var18.getType() == Type.MISS) {
                this.position = var17;
@@ -1108,8 +1108,16 @@ public class DroneFlight {
    /** Real flight pace: drones cover 0.75 of the distance, so fast ones do not outrun chunk loading. */
    public static final double PACE = 0.75;
 
+   /** Small multirotors and the P1-Sun keep their original pace; every other drone uses PACE. */
+   public static double paceOf(DroneKind kind) {
+      return switch (kind) {
+         case FPV_7, FPV_10, FPV_SCOUT, BABA_YAGA, VAMPIRE, QUEEN_HORNET, CARGO, STRIZH -> 1.0;
+         default -> PACE;
+      };
+   }
+
    private boolean move(ServerLevel var1, Vec3 var2) {
-      Vec3 var3 = this.position.add(var2.scale(PACE));
+      Vec3 var3 = this.position.add(var2.scale(paceOf(this.kind)));
       BlockHitResult var4 = var1.clip(new ClipContext(this.position, var3, Block.COLLIDER, Fluid.NONE, CollisionContext.empty()));
       if (var4.getType() != Type.MISS) {
          if (var1.getBlockState(var4.getBlockPos()).getBlock() instanceof DroneNetBlock) {
