@@ -56,7 +56,7 @@ public final class JamPanel {
          "lancet_1",
          "lancet_3",
          "leleka_100",
-         "liutyi",
+         "liutyi", "molniya",
          "orion",
          "orlan_10",
          "orlan_30",

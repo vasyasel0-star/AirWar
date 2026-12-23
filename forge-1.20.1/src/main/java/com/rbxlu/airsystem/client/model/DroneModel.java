@@ -33,6 +33,7 @@ public class DroneModel {
     private final ModelPart[] rotors;
     private float scale = 1.0f;
     private MeshModel mesh;
+    private MeshModel extra;
     private float spinRad;
 
     public DroneModel(ModelPart modelPart) {
@@ -87,6 +88,12 @@ public class DroneModel {
             this.mesh.render(poseStack, vertexConsumer, n, n2, this.spinRad);
         } else {
             this.root.render(poseStack, vertexConsumer, n, n2, 1.0f, 1.0f, 1.0f, 1.0f);
+            if (this.extra != null) {
+                poseStack.pushPose();
+                this.body.translateAndRotate(poseStack);
+                this.extra.render(poseStack, vertexConsumer, n, n2, 0.0F);
+                poseStack.popPose();
+            }
         }
         poseStack.popPose();
     }
@@ -94,6 +101,7 @@ public class DroneModel {
     public DroneModel(ModelPart modelPart, DroneKind droneKind) {
         this(modelPart);
         this.mesh = MeshModel.forKind(droneKind);
+        this.extra = MeshModel.extraFor(droneKind);
         float f = ShahedScale.of(droneKind.getId());
         if (droneKind == DroneKind.STRIZH) {
             f = f * 0.7f;

@@ -101,23 +101,19 @@ public final class BabaYagaModel {
 
    private static void bomb(PartDefinition body, float x, float y, float z) {
       PartDefinition bomb = part(body, CubeListBuilder.create(), x, y, z, 0.0F, 0.0F, 0.0F);
-      cylZ(bomb, OLIVE, 1.05F, -2.0F, 3.0F, 12);
-      // rounded nose in three steps
-      cylZ(bomb, OLIVE, 0.95F, -2.6F, -2.0F, 12);
-      cylZ(bomb, OLIVE2, 0.72F, -3.1F, -2.6F, 8);
-      cylZ(bomb, OLIVE2, 0.4F, -3.5F, -3.1F, 8);
-      // tapered tail
-      cylZ(bomb, OLIVE2, 0.8F, 3.0F, 3.6F, 8);
-      cylZ(bomb, OLIVE2, 0.55F, 3.6F, 4.2F, 8);
-      CubeListBuilder tail = CubeListBuilder.create();
-      // open ring cage at the back
-      box(tail, DARKER, -1.2F, -1.4F, 4.1F, 2.4F, 0.3F, 0.9F);
-      box(tail, DARKER, -1.2F, 1.1F, 4.1F, 2.4F, 0.3F, 0.9F);
-      box(tail, DARKER, -1.4F, -1.2F, 4.1F, 0.3F, 2.4F, 0.9F);
-      box(tail, DARKER, 1.1F, -1.2F, 4.1F, 0.3F, 2.4F, 0.9F);
-      bomb.addOrReplaceChild("tail", tail, PartPose.ZERO);
+      // the rocket itself is a smooth mesh: meshes/baba_yaga_rockets.mesh
+      // two clamp rings around the bomb, each hung on a cradle bar
+      CubeListBuilder clamp = CubeListBuilder.create();
+      for (float cz : new float[]{-1.0F, 1.8F}) {
+         box(clamp, BLACK, -1.18F, -1.22F, cz, 2.36F, 0.24F, 0.5F);
+         box(clamp, BLACK, -1.18F, 0.98F, cz, 2.36F, 0.24F, 0.5F);
+         box(clamp, BLACK, -1.2F, -1.2F, cz + 0.01F, 0.22F, 2.4F, 0.48F);
+         box(clamp, BLACK, 0.98F, -1.2F, cz + 0.01F, 0.22F, 2.4F, 0.48F);
+         box(clamp, BLACK, -0.25F, -1.6F, cz + 0.05F, 0.5F, 0.45F, 0.4F);
+      }
+      bomb.addOrReplaceChild("clamp", clamp, PartPose.ZERO);
       // shackle holding it to the rack
-      bomb.addOrReplaceChild("clip", box(DARKG, -0.45F, -1.6F, -0.5F, 0.9F, 0.7F, 1.0F), PartPose.ZERO);
+      bomb.addOrReplaceChild("clip", box(BLACK, -0.45F, -1.6F, -0.5F, 0.9F, 0.7F, 1.0F), PartPose.ZERO);
    }
 
    public static LayerDefinition create() {
@@ -148,7 +144,6 @@ public final class BabaYagaModel {
       // ---- gimbal under the nose
       box(hub, DARKG, -1.6F, 2.4F, -5.2F, 3.2F, 0.7F, 3.0F);
       box(hub, HULL, -1.3F, 3.1F, -5.8F, 2.6F, 2.5F, 2.8F);
-      box(hub, GLASS, -0.7F, 3.8F, -6.15F, 1.4F, 1.1F, 0.4F);
       // ---- bomb rack: bar on two posts
       box(hub, CARBON, -5.4F, 3.1F, 1.2F, 10.8F, 0.9F, 1.0F);
       box(hub, DARKG, -4.9F, 2.4F, 1.2F, 0.9F, 0.8F, 1.0F);
@@ -161,6 +156,15 @@ public final class BabaYagaModel {
       plate(body, HULL, 0.0F, -1.6F, 0.0F, 5.0F, 3.2F, 16);
       plate(body, PLATE, 0.0F, 1.6F, 0.0F, 5.6F, 0.8F, 16);
       plate(body, GREY, 0.0F, -3.3F, 1.6F, 1.7F, 0.75F, 12);
+
+      // ---- bomb cradle: two cross bars on posts that carry the clamps of every bomb
+      CubeListBuilder cradle = CubeListBuilder.create();
+      for (float z : new float[]{0.45F, 3.25F}) {
+         box(cradle, CARBON, -5.3F, 3.2F, z, 10.6F, 0.7F, 0.7F);
+         box(cradle, DARKG, -5.25F, 2.0F, z + 0.05F, 0.6F, 1.25F, 0.6F);
+         box(cradle, DARKG, 4.65F, 2.0F, z + 0.05F, 0.6F, 1.25F, 0.6F);
+      }
+      part(body, cradle, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
 
       // ---- bombs
       for (int i = 0; i < 4; i++) {

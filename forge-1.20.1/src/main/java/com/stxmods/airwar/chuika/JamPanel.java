@@ -60,7 +60,7 @@ public final class JamPanel {
     private static final int CH = 74;
     private static final int MAXC = 6;
     private static final int MAXN = 18;
-    private static final Set<String> ICONS = new HashSet<String>(Arrays.asList("bayraktar_tb2", "bober", "eleron_3", "fpv_10", "fpv_7", "fpv_scout", "furia", "garpiya_a1", "geran_2", "geran_3", "gerbera", "granat_4", "kub_bla", "lancet_1", "lancet_3", "leleka_100", "liutyi", "orion", "orlan_10", "orlan_30", "ram_ii", "s_70", "shahed_101", "shahed_107", "shahed_129", "shahed_131", "shahed_136", "shahed_238", "shark", "supercam_s350", "uj_22", "vampire", "zala_421_08", "zala_421_16e"));
+    private static final Set<String> ICONS = new HashSet<String>(Arrays.asList("bayraktar_tb2", "bober", "eleron_3", "fpv_10", "fpv_7", "fpv_scout", "furia", "garpiya_a1", "geran_2", "geran_3", "gerbera", "granat_4", "kub_bla", "lancet_1", "lancet_3", "leleka_100", "liutyi", "molniya", "orion", "orlan_10", "orlan_30", "ram_ii", "s_70", "shahed_101", "shahed_107", "shahed_129", "shahed_131", "shahed_136", "shahed_238", "shark", "supercam_s350", "uj_22", "vampire", "zala_421_08", "zala_421_16e"));
     private static boolean open;
     private static boolean picked;
     private static Screen last;

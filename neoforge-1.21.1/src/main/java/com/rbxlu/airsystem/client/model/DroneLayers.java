@@ -2736,6 +2736,13 @@ public final class DroneLayers {
       return LayerDefinition.create(mesh, 16, 16);
    }
 
+   public static LayerDefinition createMolniya() {
+        // mesh drone (meshes/molniya.mesh, tools/gen_molniya.py): body-only layer, the propeller is a triangle group of the mesh
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, -2.1F, 0.0F));
+        return LayerDefinition.create(mesh, 16, 16);
+    }
+
    public static LayerDefinition createAerialBomb() {
       MeshDefinition var0 = new MeshDefinition();
       PartDefinition var1 = var0.getRoot();
@@ -2828,6 +2835,7 @@ public final class DroneLayers {
             case GERAN_3 -> JetMeshModel.create();
             case GARPIYA_A1 -> GarpiyaModel.createGarpiyaA1();
             case GERBERA -> createGerbera();
+            case MOLNIYA -> createMolniya();
             default -> createFpvScout();
          };
       }
@@ -2887,6 +2895,7 @@ public final class DroneLayers {
          case GERAN_5 -> new Vector3f(0.0f, 1.63f, -46.5f); // nose of the mesh drawn x2.316
          case GARPIYA_A1 -> new Vector3f(0.0F, 6.5F, -37.8F);
          case GERBERA -> new Vector3f(0.0F, 6.4F, -28.0F);
+         case MOLNIYA -> new Vector3f(0.0f, 1.0f, -17.0f); // just ahead of the propeller
          default -> new Vector3f(0.0F, 3.0F, -6.0F);
       };
    }

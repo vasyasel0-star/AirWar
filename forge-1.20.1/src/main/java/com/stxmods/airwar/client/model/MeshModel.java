@@ -36,6 +36,7 @@ public final class MeshModel {
     private static MeshModel shahed238;
     private static MeshModel geran3;
     private static MeshModel gerbera;
+    private static MeshModel molniya;
     private static MeshModel bober;
     private static MeshModel furia;
     private static MeshModel s70;
@@ -92,12 +93,43 @@ public final class MeshModel {
     }
 
     /** Mesh model of the drone kind, or null when the kind still uses the box model. */
+    private static MeshModel garpiyaA1;
+    private static MeshModel palianytsia;
+    private static MeshModel babaYagaRockets;
+    /** Smooth mesh drawn on top of a box model. */
+    public static MeshModel extraFor(DroneKind kind) {
+        if (kind != DroneKind.BABA_YAGA) {
+            return null;
+        }
+        if (babaYagaRockets == null) {
+            babaYagaRockets = new MeshModel(new ResourceLocation("airwar", "meshes/baba_yaga_rockets.mesh"));
+        }
+        return babaYagaRockets;
+    }
     public static MeshModel forKind(DroneKind kind) {
+        if (kind == DroneKind.GARPIYA_A1) {
+            if (garpiyaA1 == null) {
+                garpiyaA1 = new MeshModel(new ResourceLocation("airwar", "meshes/garpiya_a1.mesh"));
+            }
+            return garpiyaA1;
+        }
+        if (kind == DroneKind.PALIANYTSIA) {
+            if (palianytsia == null) {
+                palianytsia = new MeshModel(new ResourceLocation("airwar", "meshes/palianytsia.mesh"));
+            }
+            return palianytsia;
+        }
         if (kind == DroneKind.SHAHED_238) {
             if (shahed238 == null) {
                 shahed238 = new MeshModel(new ResourceLocation("airwar", "meshes/shahed_238.mesh"));
             }
             return shahed238;
+        }
+        if (kind == DroneKind.MOLNIYA) {
+            if (molniya == null) {
+                molniya = new MeshModel(new ResourceLocation("airwar", "meshes/molniya.mesh"));
+            }
+            return molniya;
         }
         if (kind == DroneKind.GERBERA) {
             if (gerbera == null) {
