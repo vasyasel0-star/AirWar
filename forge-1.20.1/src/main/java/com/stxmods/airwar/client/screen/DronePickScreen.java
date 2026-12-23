@@ -133,13 +133,17 @@ extends Screen {
             this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.literal((String)(n + 1 + ".  ")).append((Component)list.get(n)[0]), button -> {
                 DronePickScreen.send(string);
                 this.open();
-            }).bounds(n3, n4 + n * 24, n2, 20).build());
+            }).bounds(n3, n4 + n * 24, string.startsWith("F") ? n2 - 64 : n2, 20).build());
+            if (string.startsWith("F")) {
+                this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(com.stxmods.airwar.client.ui.L.t("Домой", "Home")),
+                        b -> {
+                            DronePickScreen.send("H" + string.substring(1));
+                            this.onClose();
+                        }).bounds(n3 + n2 - 60, n4 + n * 24, 60, 20).build());
+            }
         }
         n = n4 + Math.max(n5, 1) * 24 + 8;
-        if (list.isEmpty()) {
-            this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable("screen.airwar.pick.open_map"), button -> this.open()).bounds(n3, n, n2 / 2 - 2, 20).build());
-        }
-        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable("screen.airwar.pick.close"), button -> this.onClose()).bounds(list.isEmpty() ? n3 + n2 / 2 + 2 : n3, n, list.isEmpty() ? n2 / 2 - 2 : n2, 20).build());
+        this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat((Component)Component.translatable("screen.airwar.pick.close"), button -> this.onClose()).bounds(n3, n, n2, 20).build());
     }
 
     @Override

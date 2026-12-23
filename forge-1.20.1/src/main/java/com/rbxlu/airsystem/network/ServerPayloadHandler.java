@@ -228,7 +228,11 @@ public final class ServerPayloadHandler {
                 case 3: 
                 case 4: {
                     if (remoteActionPayload.action() == 4) {
-                        SelectDrone.run(serverPlayer, remoteActionPayload.label());
+                        if (remoteActionPayload.label().startsWith("H")) {
+                           sendHome(serverPlayer, remoteActionPayload.label().substring(1));
+                        } else {
+                           SelectDrone.run(serverPlayer, remoteActionPayload.label());
+                        }
                         return;
                     }
                     ServerPayloadHandler.setRequireTarget(serverPlayer, "1".equals(remoteActionPayload.label()));
@@ -330,6 +334,28 @@ public final class ServerPayloadHandler {
                serverPlayer.displayClientMessage(Component.translatable("message.airwar.ap.no_drop").withStyle(ChatFormatting.RED), true);
             }
             }
+        }
+    }
+
+    /** "Home" button in the remote menu: recall a drone without opening its camera. */
+    private static void sendHome(ServerPlayer player, String id) {
+        if (findHeld(player, RemoteControlItem.class).isEmpty()) {
+            return;
+        }
+        DroneFlight fl;
+        try {
+            fl = DroneFlightManager.get(player.serverLevel()).byId(java.util.UUID.fromString(id));
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        if (fl == null || !fl.isAlive() || !fl.isOperator(player)) {
+            return;
+        }
+        fl.setManual(false);
+        if (fl.beginReturn(player.serverLevel())) {
+            player.displayClientMessage(Component.translatable("message.airwar.drone.landing").withStyle(ChatFormatting.GREEN), true);
+        } else {
+            fail(player, fl.kind().canRecover() ? "message.airwar.drone.landing_impossible" : "message.airwar.drone.landing_one_way");
         }
     }
 
@@ -467,6 +493,9 @@ public final class ServerPayloadHandler {
         List<BlockPos> savedWps = com.stxmods.airwar.util.RouteStore.getWaypoints(itemStack);
         if (!savedWps.isEmpty() && !bl2) {
             droneFlight2.setRoute(savedWps, apCfg.routeMode);
+        } else if (savedWps.isEmpty() && !bl2 && apCfg.task == 1) {
+            // one mark without a route is a one-point route, otherwise nothing is ever dropped
+            droneFlight2.setRoute(List.of(blockPos), apCfg.routeMode);
         }
         if (bl2) {
             droneFlight2.setManual(true);

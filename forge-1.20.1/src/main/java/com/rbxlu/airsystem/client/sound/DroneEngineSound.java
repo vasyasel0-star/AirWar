@@ -73,6 +73,11 @@ extends AbstractTickableSoundInstance {
         this.x = vec3.x;
         this.y = vec3.y;
         this.z = vec3.z;
+        // inside the camera only DroneCamSound plays
+        if (DroneCamSound.viewing(this.drone) && ModSounds.camera(this.drone.kind()) != null) {
+            this.volume = 0.0f;
+            return;
+        }
         if (this.drone.chute()) {
             this.volume = 0.0f;
             return;

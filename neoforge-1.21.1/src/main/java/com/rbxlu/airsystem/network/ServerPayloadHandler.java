@@ -186,7 +186,11 @@ public final class ServerPayloadHandler {
                   case 3:
                   case 4:
                      if (var0.action() == 4) {
-                        SelectDrone.run(var2, var0.label());
+                        if (var0.label().startsWith("H")) {
+                           sendHome(var2, var0.label().substring(1));
+                        } else {
+                           SelectDrone.run(var2, var0.label());
+                        }
                         return;
                      }
 
@@ -288,6 +292,28 @@ public final class ServerPayloadHandler {
          }
       }
    }
+
+    /** "Home" button in the remote menu: recall a drone without opening its camera. */
+    private static void sendHome(ServerPlayer player, String id) {
+        if (findHeld(player, RemoteControlItem.class).isEmpty()) {
+            return;
+        }
+        DroneFlight fl;
+        try {
+            fl = DroneFlightManager.get(player.serverLevel()).byId(java.util.UUID.fromString(id));
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        if (fl == null || !fl.isAlive() || !fl.isOperator(player)) {
+            return;
+        }
+        fl.setManual(false);
+        if (fl.beginReturn(player.serverLevel())) {
+            player.displayClientMessage(Component.translatable("message.airwar.drone.landing").withStyle(ChatFormatting.GREEN), true);
+        } else {
+            fail(player, fl.kind().canRecover() ? "message.airwar.drone.landing_impossible" : "message.airwar.drone.landing_one_way");
+        }
+    }
 
    private static void flightCmd(ServerPlayer player, BlockPos pos, String cmd) {
       ItemStack stack = findHeld(player, RemoteControlItem.class);
@@ -406,6 +432,9 @@ public final class ServerPayloadHandler {
                   List<BlockPos> savedWps = com.stxmods.airwar.util.RouteStore.getWaypoints(var1);
                   if (!savedWps.isEmpty() && !var12) {
                      var15.setRoute(savedWps, apCfg.routeMode);
+                  } else if (savedWps.isEmpty() && !var12 && apCfg.task == 1) {
+                     // one mark without a route is a one-point route, otherwise nothing is ever dropped
+                     var15.setRoute(List.of(var13), apCfg.routeMode);
                   }
                   if (var12) {
                      var15.setManual(true);

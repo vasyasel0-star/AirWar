@@ -63,7 +63,12 @@ public final class HornetGun {
         double d = 0.012;
         vec3 = new Vec3(vec3.x + (Math.random() - 0.5) * d, vec3.y + (Math.random() - 0.5) * d, vec3.z + (Math.random() - 0.5) * d).normalize();
         Vec3 vec32 = droneFlight.position().add(vec3.scale(0.7));
-        Vec3 vec33 = vec32.add(vec3.scale(96.0));
+        // up to 256 blocks, but never ray-trace into unloaded chunks
+        double range = 16.0;
+        while (range < 256.0 && serverLevel.hasChunkAt(net.minecraft.core.BlockPos.containing(vec32.add(vec3.scale(range + 8.0))))) {
+            range += 8.0;
+        }
+        Vec3 vec33 = vec32.add(vec3.scale(range));
         Vec3 vec34 = vec32;
         Vec3 vec35 = vec33;
         for (int i = 0; i < 8; ++i) {
@@ -89,13 +94,31 @@ public final class HornetGun {
             object = object2;
             vec36 = (Vec3)optional.get();
         }
+        // drones are not entities, so they are traced separately
+        DroneFlight struck = null;
+        for (DroneFlight other : com.rbxlu.airsystem.content.drone.DroneFlightManager.get(serverLevel).inBox(aABB)) {
+            if (other == droneFlight || other.state().isFinished()) {
+                continue;
+            }
+            Optional<Vec3> point = other.box().inflate(0.35).clip(vec32, vec35);
+            if (point.isPresent() && vec32.distanceTo(point.get()) < d2) {
+                d2 = vec32.distanceTo(point.get());
+                struck = other;
+                vec36 = point.get();
+            }
+        }
+        if (struck != null) {
+            object = null;
+            vec35 = vec36;
+            struck.hit(serverLevel, vec36, true, serverPlayer);
+        }
         if (object != null) {
             vec35 = vec36;
             object.hurt(serverPlayer.damageSources().playerAttack((Player)serverPlayer), 5.0f);
         }
         TracerPayload object3 = new TracerPayload(vec32.x, vec32.y, vec32.z, vec35.x, vec35.y, vec35.z);
         for (ServerPlayer player : serverLevel.players()) {
-            if (!(player.position().distanceTo(vec32) < 128.0)) continue;
+            if (!(player.position().distanceTo(vec32) < 320.0)) continue;
             ModNetwork.sendToPlayer(player, object3);
         }
         if (SHOT == null) {

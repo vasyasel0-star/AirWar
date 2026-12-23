@@ -64,6 +64,9 @@ public final class BlastFx {
     /** Effects are visible from this far (blocks). */
     private static final double MAX_DRAW_DIST = 192.0; // 12 chunks
     private static final List<Pt> PARTS = new ArrayList<>();
+    // reused every frame instead of allocating new lists
+    private static final List<Pt> SMOKE_DRAW = new ArrayList<>();
+    private static final List<Pt> ADD_DRAW = new ArrayList<>();
     private static final List<Column> COLUMNS = new ArrayList<>();
 
     private BlastFx() {
@@ -87,6 +90,7 @@ public final class BlastFx {
         boolean blast;
         int light = 0xF000F0;
         double camDist;
+        double key;
 
         Pt at(double x, double y, double z) {
             this.x = this.px = this.sx = x;
@@ -339,7 +343,6 @@ public final class BlastFx {
         }
 
         // procedural fire balls: the main hot ball and a smaller one that rises out of it
-        // (the orange turbulent BlastBall is not spawned any more: the reference ball is a smooth white-yellow sun)
         realistic(lv, at, P, R, Rb, bcy, lod, smokeDelay, r);
 
         // 6) only burning targets keep a small smoke plume afterwards; a plain hit leaves just the cap and the skirt
@@ -648,7 +651,6 @@ public final class BlastFx {
         }
         tickTracks(lv);
         BlastGlow.tick();
-        BlastBall.tick();
         RandomSource r = lv.random;
         Iterator<Column> ci = COLUMNS.iterator();
         while (ci.hasNext()) {
@@ -710,7 +712,6 @@ public final class BlastFx {
 
     public static void clear() {
         BlastGlow.clear();
-        BlastBall.clear();
         PARTS.clear();
         COLUMNS.clear();
         TRACKS.clear();
@@ -759,18 +760,21 @@ public final class BlastFx {
         Camera cam = ev.getCamera();
         Vec3 cp = cam.getPosition();
         PoseStack ps = ev.getPoseStack();
+        org.joml.Vector3f look = cam.getLookVector();
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         double maxSq = MAX_DRAW_DIST * MAX_DRAW_DIST;
 
-        List<Pt> smoke = new ArrayList<>();
-        List<Pt> addv = new ArrayList<>();
+        List<Pt> smoke = SMOKE_DRAW;
+        smoke.clear();
+        List<Pt> addv = ADD_DRAW;
+        addv.clear();
         for (Pt p : PARTS) {
             if (p.delay > 0) {
                 continue;
             }
             double dx = p.x - cp.x, dy = p.y - cp.y, dz = p.z - cp.z;
             p.camDist = dx * dx + dy * dy + dz * dz;
-            if (p.camDist > maxSq) {
+            if (p.camDist > maxSq || dx * look.x() + dy * look.y() + dz * look.z() < -(3.0 * Math.max(p.size0, p.size1) * farK(p) + 4.0)) {
                 continue;
             }
             (p.type == T_SMOKE ? smoke : addv).add(p);
@@ -846,7 +850,10 @@ public final class BlastFx {
 
         // pass 3: additive fire, glows and the flash
         if (!addv.isEmpty()) {
-            addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
+            for (Pt p : addv) {
+                p.key = layerKey(p);
+            }
+            addv.sort((a, b) -> Double.compare(a.key, b.key));
             // the big ball layers are drawn by BlastGlow (screen space, anchored to the impact point) for both modes
             boolean packOn = true; // the ball is always drawn by BlastGlow, with and without shader packs
             for (Pt p : addv) {
@@ -933,7 +940,6 @@ public final class BlastFx {
                 quad(ps, vc, cam, cp, x, y, z, size, roll, false, 0f, 0f, 1f, 1f, r, g, b, Math.min(a, 1f), 0xF000F0);
             }
         }
-        BlastBall.render(ps, buf, cam, cp, pt);
         buf.endBatch();
     }
 
@@ -1058,8 +1064,10 @@ public final class BlastFx {
         Vec3 cp = mc.gameRenderer.getMainCamera().getPosition();
         float w = gfx.guiWidth(), h = gfx.guiHeight();
         double maxSq = MAX_DRAW_DIST * MAX_DRAW_DIST;
-        List<Pt> smoke = new ArrayList<>();
-        List<Pt> addv = new ArrayList<>();
+        List<Pt> smoke = SMOKE_DRAW;
+        smoke.clear();
+        List<Pt> addv = ADD_DRAW;
+        addv.clear();
         for (Pt p : PARTS) {
             if (p.delay > 0) {
                 continue;
@@ -1150,7 +1158,10 @@ public final class BlastFx {
         }
 
         if (!addv.isEmpty()) {
-            addv.sort((a, b) -> Double.compare(layerKey(a), layerKey(b)));
+            for (Pt p : addv) {
+                p.key = layerKey(p);
+            }
+            addv.sort((a, b) -> Double.compare(a.key, b.key));
             RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
             ResourceLocation cur = null;
             com.mojang.blaze3d.vertex.BufferBuilder bb = null;

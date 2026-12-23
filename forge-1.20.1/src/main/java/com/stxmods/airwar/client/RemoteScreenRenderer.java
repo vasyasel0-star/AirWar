@@ -56,6 +56,10 @@ public final class RemoteScreenRenderer extends BlockEntityWithoutLevelRenderer 
         BakedModel body = mc.getModelManager().getModel(new ResourceLocation("airwar", "item/remote_control_3d"));
         mc.getItemRenderer().renderModelLists(body, stack, light, overlay, pose, buffers.getBuffer(Sheets.cutoutBlockSheet()));
 
+        // the status is this player's own: never paint it on remotes held by others
+        if (!context.firstPerson() && (mc.player == null || stack != mc.player.getMainHandItem() && stack != mc.player.getOffhandItem())) {
+            return;
+        }
         RemoteLinkState.Mode mode = RemoteLinkState.mode();
         if (mode == RemoteLinkState.Mode.IDLE) {
             return;

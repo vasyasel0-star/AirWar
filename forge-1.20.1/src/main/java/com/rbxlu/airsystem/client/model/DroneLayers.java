@@ -18,7 +18,6 @@
  */
 package com.rbxlu.airsystem.client.model;
 
-import com.stxmods.airwar.client.model.S70Mesh;
 import com.stxmods.airwar.client.model.BabaYagaModel;
 import com.stxmods.airwar.client.model.Leleka100Model;
 import com.stxmods.airwar.client.model.ScoutModel;

@@ -56,6 +56,11 @@ public class DroneEngineSound extends AbstractTickableSoundInstance {
          this.x = var1.x;
          this.y = var1.y;
          this.z = var1.z;
+         // inside the camera only DroneCamSound plays
+         if (DroneCamSound.viewing(this.drone) && ModSounds.camera(this.drone.kind()) != null) {
+             this.volume = 0.0f;
+             return;
+         }
          if (this.drone.chute()) {
             this.volume = 0.0F;
          } else if (this.drone.engineDead()) {

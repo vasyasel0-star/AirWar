@@ -29,6 +29,10 @@ public final class MeshModel {
     public static boolean far;
     /** Set by the renderer for very distant drones or large swarms: draws a lightweight bounding box instead of full mesh. */
     public static boolean lodBox;
+    /** Set by the renderer beyond LOD_DISTANCE: draws the simplified mesh. */
+    public static boolean lod;
+    public static final double LOD_DISTANCE_SQ = 240.0 * 240.0;
+    private int[] lodIdx;
     private static MeshModel shahed238;
     private static MeshModel geran3;
     private static MeshModel gerbera;
@@ -262,6 +266,38 @@ public final class MeshModel {
         return null;
     }
 
+    /** Vertex clustering: merges vertices that share a grid cell and face the same way. Props are left out. */
+    private void buildLod(int nv) {
+        float cell = Math.max(this.maxX - this.minX, Math.max(this.maxY - this.minY, this.maxZ - this.minZ)) / 24.0f;
+        if (cell <= 0.0f) {
+            return;
+        }
+        java.util.HashMap<Long, Integer> cells = new java.util.HashMap<>();
+        int[] rep = new int[nv];
+        for (int v = 0; v < nv; v++) {
+            long key = (long)((this.pos[v * 3] - this.minX) / cell)
+                    | (long)((this.pos[v * 3 + 1] - this.minY) / cell) << 8
+                    | (long)((this.pos[v * 3 + 2] - this.minZ) / cell) << 16
+                    | (this.nrmF[v * 3] < 0.0f ? 1L << 24 : 0L)
+                    | (this.nrmF[v * 3 + 1] < 0.0f ? 1L << 25 : 0L)
+                    | (this.nrmF[v * 3 + 2] < 0.0f ? 1L << 26 : 0L);
+            Integer first = cells.putIfAbsent(key, v);
+            rep[v] = first == null ? v : first;
+        }
+        int body = this.propStart > 0 && this.propStart < this.tris ? this.propStart : this.tris;
+        int[] out = new int[body * 3];
+        int n = 0;
+        for (int t = 0; t < body; t++) {
+            int a = rep[this.idx[t * 3]], b = rep[this.idx[t * 3 + 1]], c = rep[this.idx[t * 3 + 2]];
+            if (a != b && b != c && a != c) {
+                out[n++] = a;
+                out[n++] = b;
+                out[n++] = c;
+            }
+        }
+        this.lodIdx = n > 0 ? java.util.Arrays.copyOf(out, n) : null;
+    }
+
     private void load() {
         this.tried = true;
         try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(this.file).orElseThrow().open();){
@@ -367,6 +403,7 @@ public final class MeshModel {
                     this.idx[i2] = tmp;
                 }
             }
+            this.buildLod(nv);
             this.ok = true;
         }
         catch (Throwable t) {
@@ -396,9 +433,10 @@ public final class MeshModel {
         }
         float cs = (float)Math.cos(propRad);
         float sn = (float)Math.sin(propRad);
-        int tEnd = this.tris;
+        int[] ix = lod && this.lodIdx != null ? this.lodIdx : this.idx;
+        int tEnd = ix.length / 3;
         for (int t = 0; t < tEnd; ++t) {
-            boolean prop = !far && t >= this.propStart;
+            boolean prop = !far && ix == this.idx && t >= this.propStart;
             int grp = 0;
             float gcs = cs;
             float gsn = sn;
@@ -414,7 +452,7 @@ public final class MeshModel {
             int base = t * 3;
             float lastPx = 0f, lastPy = 0f, lastPz = 0f, lastNx = 0f, lastNy = 0f, lastNz = 0f, lastU = 0f, lastV = 0f;
             for (int k = 0; k < 3; ++k) {
-                int v = this.idx[base + k];
+                int v = ix[base + k];
                 int v3 = v * 3;
                 float x = this.pos[v3];
                 float y = this.pos[v3 + 1];

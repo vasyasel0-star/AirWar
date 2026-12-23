@@ -85,8 +85,9 @@ public final class ClientDroneStore {
       }
       boolean lost = false;
       for (Integer var2 : var0) {
+         boolean mine = OWN.remove(var2);
          ClientDrone gone = DRONES.remove(var2);
-         if (gone != null && gone.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
+         if (mine && gone != null && gone.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
             lost = true;
          }
          MUNITIONS.remove(var2);
@@ -177,7 +178,11 @@ public final class ClientDroneStore {
       }
    }
 
+   /** Net ids of this player's own drones, learned from telemetry (only the operator receives it). */
+   public static final java.util.Set<Integer> OWN = new java.util.HashSet<>();
+
    public static void clear() {
+      OWN.clear();
       DRONES.clear();
       MUNITIONS.clear();
    }

@@ -40,7 +40,12 @@ public final class HornetGun {
          double var4 = 0.012;
          var3 = new Vec3(var3.x + (Math.random() - 0.5) * var4, var3.y + (Math.random() - 0.5) * var4, var3.z + (Math.random() - 0.5) * var4).normalize();
          Vec3 var6 = var1.position().add(var3.scale(0.7));
-         Vec3 var7 = var6.add(var3.scale(96.0));
+         // up to 256 blocks, but never ray-trace into unloaded chunks
+        double range = 16.0;
+        while (range < 256.0 && var0.hasChunkAt(net.minecraft.core.BlockPos.containing(var6.add(var3.scale(range + 8.0))))) {
+            range += 8.0;
+        }
+        Vec3 var7 = var6.add(var3.scale(range));
          Vec3 var8 = var6;
          Vec3 var9 = var7;
 
@@ -77,6 +82,24 @@ public final class HornetGun {
             }
          }
 
+         // drones are not entities, so they are traced separately
+         DroneFlight struck = null;
+         for (DroneFlight other : com.rbxlu.airsystem.content.drone.DroneFlightManager.get(var0).inBox(var14)) {
+             if (other == var1 || other.state().isFinished()) {
+                 continue;
+             }
+             Optional<Vec3> point = other.box().inflate(0.35).clip(var6, var9);
+             if (point.isPresent() && var6.distanceTo(point.get()) < var21) {
+                 var21 = var6.distanceTo(point.get());
+                 struck = other;
+                 var13 = point.get();
+             }
+         }
+         if (struck != null) {
+             var12 = null;
+             var9 = var13;
+             struck.hit(var0, var13, true, var2);
+         }
          if (var12 != null) {
             var9 = var13;
             var12.hurt(var2.damageSources().playerAttack(var2), 5.0F);
@@ -85,7 +108,7 @@ public final class HornetGun {
          TracerPayload var22 = new TracerPayload(var6.x, var6.y, var6.z, var9.x, var9.y, var9.z);
 
          for (ServerPlayer var24 : var0.players()) {
-            if (var24.position().distanceTo(var6) < 128.0) {
+            if (var24.position().distanceTo(var6) < 320.0) {
                PacketDistributor.sendToPlayer(var24, var22, new CustomPacketPayload[0]);
             }
          }

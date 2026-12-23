@@ -108,7 +108,9 @@ public final class DroneFlightRenderer {
             DroneModel m = model(be.getKind());
             m.setup(com.rbxlu.airsystem.content.drone.DroneState.IDLE, false, 0.0F, 0.0F);
             int light = LevelRenderer.getLightColor(level, pos);
+            com.stxmods.airwar.client.model.MeshModel.lod = dx * dx + dy * dy + dz * dz > com.stxmods.airwar.client.model.MeshModel.LOD_DISTANCE_SQ;
             m.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(be.getKind().texture())), light, OverlayTexture.NO_OVERLAY, -1);
+            com.stxmods.airwar.client.model.MeshModel.lod = false;
          } catch (Throwable t) {
             System.err.println("[AirWar] block drone render failed: " + t);
          } finally {
@@ -162,12 +164,14 @@ public final class DroneFlightRenderer {
                      var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
                      int var14 = LevelRenderer.getLightColor(var1.level, var7);
                      VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));
-                     com.stxmods.airwar.client.model.MeshModel.far = false; // no LOD: props keep spinning at any distance
-                     com.stxmods.airwar.client.model.MeshModel.lodBox = false; // no LOD: always the full mesh, never a box
+                     com.stxmods.airwar.client.model.MeshModel.lod = lodD > com.stxmods.airwar.client.model.MeshModel.LOD_DISTANCE_SQ;
+                     com.stxmods.airwar.client.model.MeshModel.far = false; // props keep spinning up close
+                     com.stxmods.airwar.client.model.MeshModel.lodBox = false; // never a box
                      if (true) { // no cap on the number of far drones
                         var13.render(var5, var15, var14, OverlayTexture.NO_OVERLAY, -1);
                      }
                      com.stxmods.airwar.client.model.MeshModel.far = false;
+                     com.stxmods.airwar.client.model.MeshModel.lod = false;
                      com.stxmods.airwar.client.model.MeshModel.lodBox = false;
                      var5.popPose();
                   }

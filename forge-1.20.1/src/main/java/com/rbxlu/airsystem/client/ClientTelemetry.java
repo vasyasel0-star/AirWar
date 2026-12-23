@@ -25,6 +25,7 @@ public final class ClientTelemetry {
 
     public static void accept(DroneTelemetryPayload droneTelemetryPayload) {
         netId = droneTelemetryPayload.netId();
+      ClientDroneStore.OWN.add(netId);
         target = droneTelemetryPayload.target();
         fuel = droneTelemetryPayload.fuel();
         munitions = droneTelemetryPayload.munitions();

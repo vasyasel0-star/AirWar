@@ -429,7 +429,7 @@ public class DroneFlight {
 
     public static boolean supportsRouteDrop(DroneKind k) {
       return k == DroneKind.ORION || k == DroneKind.SHAHED_129 || k == DroneKind.BAYRAKTAR_TB2
-         || k == DroneKind.VAMPIRE || k == DroneKind.BABA_YAGA;
+         || k == DroneKind.VAMPIRE || k == DroneKind.BABA_YAGA || k == DroneKind.S_70;
    }
 
    /** 0 = strike at the last waypoint, 1 = one drop per waypoint. */
