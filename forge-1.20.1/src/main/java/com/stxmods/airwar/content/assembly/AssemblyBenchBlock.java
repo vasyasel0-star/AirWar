@@ -69,39 +69,73 @@ public class AssemblyBenchBlock
 extends BaseEntityBlock {
     
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Block.box((double)0.0, (double)0.0, (double)0.0, (double)16.0, (double)14.0, (double)16.0);
+    /** false = main half (block entity, model, drop), true = second half. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty EXTENSION =
+          net.minecraft.world.level.block.state.properties.BooleanProperty.create("extension");
 
     public AssemblyBenchBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue((Property)FACING, (Comparable)Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(EXTENSION, false));
     }
 
     
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(new Property[]{FACING});
+        builder.add(FACING, EXTENSION);
     }
 
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)blockPlaceContext.getHorizontalDirection().getOpposite());
+      BlockState state = this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+      BlockPos other = partner(state, blockPlaceContext.getClickedPos());
+      Level level = blockPlaceContext.getLevel();
+      boolean free = level.getBlockState(other).canBeReplaced(blockPlaceContext)
+            && level.getWorldBorder().isWithinBounds(other)
+            && level.isUnobstructed(state, other, CollisionContext.empty());
+      return free ? state : null;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE;
+        // outline of the whole table, whichever half is aimed at
+      Direction side = toPartner(blockState);
+      int x = side.getStepX() * 16;
+      int z = side.getStepZ() * 16;
+      return Block.box(Math.min(0, x), 0.0, Math.min(0, z), 16 + Math.max(0, x), 14.0, 16 + Math.max(0, z));
     }
 
+   public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+      return Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0);
+   }
+
+   private static Direction toPartner(BlockState state) {
+      Direction side = state.getValue(FACING).getClockWise();
+      return state.getValue(EXTENSION) ? side.getOpposite() : side;
+   }
+
+   private static BlockPos partner(BlockState state, BlockPos pos) {
+      return pos.relative(toPartner(state));
+   }
+
+   @Override
+   public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+      level.setBlock(partner(state, pos), state.setValue(EXTENSION, true), 3);
+   }
+
     public RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
+        return blockState.getValue(EXTENSION) ? RenderShape.INVISIBLE : RenderShape.MODEL;
     }
 
     @Nullable
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new AssemblyBenchBlockEntity(blockPos, blockState);
+        return blockState.getValue(EXTENSION) ? null : new AssemblyBenchBlockEntity(blockPos, blockState);
     }
 
     @Override
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+      if (blockState.getValue(EXTENSION)) {
+         blockPos = partner(blockState, blockPos);
+      }
+
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -119,8 +153,30 @@ extends BaseEntityBlock {
             AssemblyBenchBlockEntity assemblyBenchBlockEntity = (AssemblyBenchBlockEntity)blockEntity;
             Containers.dropContents((Level)level, (BlockPos)blockPos, assemblyBenchBlockEntity.contents());
         }
+      if (!blockState.is(blockState2.getBlock())) {
+         BlockPos other = partner(blockState, blockPos);
+         BlockState half = level.getBlockState(other);
+         if (half.is(this) && half.getValue(EXTENSION) != blockState.getValue(EXTENSION) && half.getValue(FACING) == blockState.getValue(FACING)) {
+            if (blockState.getValue(EXTENSION)) {
+               level.destroyBlock(other, true); // the main half carries the drop and the contents
+            } else {
+               level.removeBlock(other, false);
+            }
+         }
+      }
+
         super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
+
+   @Override
+   public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+      // creative: breaking the second half must not drop the table
+      if (!level.isClientSide && player.isCreative() && state.getValue(EXTENSION)) {
+         BlockPos main = partner(state, pos);
+         if (level.getBlockState(main).is(this)) {
+            level.destroyBlock(main, false, player);
+         }
+      }
+      super.playerWillDestroy(level, pos, state, player);
+   }
 }
-
-

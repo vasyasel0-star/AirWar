@@ -166,6 +166,7 @@ extends SavedData {
             ChunkForcing.release(serverLevel, ((DroneFlight)object).id());
             if (((DroneFlight)object).state() == DroneState.LANDED) {
                 this.rebindRemote(serverLevel, (DroneFlight)object);
+                this.sendLanded(serverLevel, (DroneFlight)object);
             }
             if (arrayList == null) {
                 arrayList = new ArrayList();
@@ -220,6 +221,19 @@ extends SavedData {
     private void checkProjectiles(ServerLevel serverLevel, DroneFlight droneFlight) {
         DroneKill.scan(serverLevel, droneFlight);
     }
+
+   /** Tells clients the drone landed before it is removed, so they do not treat the removal as a lost signal. */
+   private void sendLanded(ServerLevel level, DroneFlight flight) {
+      double range = AirSystemConfig.syncRange();
+      DroneSyncPayload payload = new DroneSyncPayload(
+            java.util.List.of(DroneSyncPayload.Snapshot.of(flight)), java.util.List.of());
+
+      for (ServerPlayer player : level.players()) {
+         if (player.getUUID().equals(flight.operator()) || player.position().distanceToSqr(flight.position()) <= range * range) {
+            ModNetwork.sendToPlayer(player, payload);
+         }
+      }
+   }
 
     private void sync(ServerLevel serverLevel) {
         if (serverLevel.players().isEmpty()) {

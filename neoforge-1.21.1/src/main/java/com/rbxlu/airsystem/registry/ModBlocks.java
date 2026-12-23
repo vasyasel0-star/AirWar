@@ -94,7 +94,7 @@ public final class ModBlocks {
          )
    );
    public static final DeferredHolder<Block, AssemblyBenchBlock> ASSEMBLY_BENCH = BLOCKS.register(
-      "assembly_bench", () -> new AssemblyBenchBlock(Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion())
+      "assembly_bench", () -> new AssemblyBenchBlock(Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
    );
 
    public static void register(IEventBus var0) {

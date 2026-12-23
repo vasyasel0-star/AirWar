@@ -44,7 +44,9 @@ public final class TargetDesignatorRenderer extends BlockEntityWithoutLevelRende
         if (ctx == ItemDisplayContext.GUI) {
             ps.mulPose(Axis.YP.rotationDegrees(25.0f));
             ps.mulPose(Axis.XP.rotationDegrees(-12.0f));
-            ps.scale(1.15f, 1.15f, 1.15f);
+            ps.scale(1.05f, 1.05f, 1.05f);
+            // body plus antenna spans y -0.29..0.565: centre it so it stays inside the slot
+            ps.translate(0.0, -0.1375, 0.0);
         } else if (ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
             ps.translate(0.0, 0.04, 0.02);
             ps.mulPose(Axis.YP.rotationDegrees(ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ? -14.0f : 14.0f));

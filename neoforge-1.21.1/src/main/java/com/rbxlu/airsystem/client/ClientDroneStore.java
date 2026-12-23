@@ -78,15 +78,15 @@ public final class ClientDroneStore {
       if (current.screen instanceof com.rbxlu.airsystem.client.screen.DroneFeedScreen feed && var0.contains(feed.netId())) {
          ClientDrone own = feed.drone();
          // a landed drone is removed too: only a destroyed one loses the signal
-         if (own != null && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDING
-               && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
+         if (own != null && own.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
             feed.signalLost = true;
             com.stxmods.airwar.client.ui.SignalLost.show();
          }
       }
       boolean lost = false;
       for (Integer var2 : var0) {
-         if (DRONES.remove(var2) != null) {
+         ClientDrone gone = DRONES.remove(var2);
+         if (gone != null && gone.state() != com.rbxlu.airsystem.content.drone.DroneState.LANDED) {
             lost = true;
          }
          MUNITIONS.remove(var2);
