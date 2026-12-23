@@ -373,7 +373,7 @@ extends Screen {
 
     /** Speedometer-only maximums for the jets (S-70 and TU-141 1000, Palianytsia 800, other jets 500); the numbers climb smoothly. */
     private double speedometer(DroneKind kind, double real) {
-        double top = kind == DroneKind.S_70 || kind == DroneKind.TU_141 ? 1000.0 : kind == DroneKind.PALIANYTSIA ? 800.0
+        double top = kind == DroneKind.FP_5 ? 950.0 : kind == DroneKind.S_70 || kind == DroneKind.TU_141 ? 1000.0 : kind == DroneKind.PALIANYTSIA ? 800.0
                 : kind == DroneKind.GERAN_5 || kind == DroneKind.GERAN_3 || kind == DroneKind.SHAHED_238 ? 500.0 : 0.0;
         if (top == 0.0) {
             return real;

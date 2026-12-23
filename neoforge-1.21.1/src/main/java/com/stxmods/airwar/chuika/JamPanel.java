@@ -71,6 +71,7 @@ public final class JamPanel {
          "shark",
          "supercam_s350",
          "tu_141",
+         "fp_5",
          "uj_22",
          "vampire",
          "zala_421_08",
@@ -114,7 +115,7 @@ public final class JamPanel {
          return false;
       } else {
          String var1 = var0.kind().getId();
-         return "fpv_10".equals(var1) || "fpv_scout".equals(var1) || "fpv_7".equals(var1);
+         return "fpv_10".equals(var1) || "fpv_scout".equals(var1) || "fpv_7".equals(var1) || "tu_141".equals(var1);
       }
    }
 

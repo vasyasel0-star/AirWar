@@ -2836,7 +2836,7 @@ public final class DroneLayers {
             case GARPIYA_A1 -> GarpiyaModel.createGarpiyaA1();
             case GERBERA -> createGerbera();
             case MOLNIYA -> createMolniya();
-            case TU_141 -> createFuriaMesh(); // body-only layer for a mesh drone
+            case TU_141, FP_5 -> createFuriaMesh(); // body-only layer for a mesh drone
             default -> createFpvScout();
          };
       }
@@ -2897,7 +2897,8 @@ public final class DroneLayers {
          case GARPIYA_A1 -> new Vector3f(0.0F, 6.5F, -27.5f);
          case GERBERA -> new Vector3f(0.0F, 6.4F, -28.0F);
          case MOLNIYA -> new Vector3f(0.0f, 1.0f, -17.0f); // just ahead of the propeller
-         case TU_141 -> new Vector3f(0.0f, -2.0f, -66.0f); // ahead of the nose probe
+         case FP_5 -> new Vector3f(0.0f, -5.0f, -66.0f);
+            case TU_141 -> new Vector3f(0.0f, -2.0f, -66.0f); // ahead of the nose probe
          default -> new Vector3f(0.0F, 3.0F, -6.0F);
       };
    }

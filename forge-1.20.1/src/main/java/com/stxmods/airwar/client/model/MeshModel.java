@@ -61,6 +61,10 @@ public final class MeshModel {
     private static MeshModel eleron3;
     private static MeshModel kubBla;
     private static MeshModel tu141;
+    private static MeshModel fp5;
+    private static MeshModel strizh;
+    /** AMS2 rotors that spin around the nose axis (P1-Sun): rotCz then holds the y of each hub. */
+    private boolean axial;
     private static MeshModel zala42108;
     private static MeshModel zala42116e;
    /** Quad mesh (magic AMS2): tris [0, propStart) = body, then 4 rotor groups spun around the vertical axis. */
@@ -284,6 +288,19 @@ public final class MeshModel {
             }
             return eleron3;
         }
+        if (kind == DroneKind.FP_5) {
+            if (fp5 == null) {
+                fp5 = new MeshModel(new ResourceLocation("airwar", "meshes/fp_5.mesh"));
+            }
+            return fp5;
+        }
+        if (kind == DroneKind.STRIZH) {
+            if (strizh == null) {
+                strizh = new MeshModel(new ResourceLocation("airwar", "meshes/strizh.mesh"));
+                strizh.axial = true;
+            }
+            return strizh;
+        }
         if (kind == DroneKind.TU_141) {
             if (tu141 == null) {
                 tu141 = new MeshModel(new ResourceLocation("airwar", "meshes/tu_141.mesh"));
@@ -506,7 +523,15 @@ public final class MeshModel {
                 float nx = this.nrmF[v3];
                 float ny = this.nrmF[v3 + 1];
                 float nz = this.nrmF[v3 + 2];
-                if (prop && this.rotEnd != null) {
+                if (prop && this.rotEnd != null && this.axial) {
+                    float dx = x - this.rotCx[grp];
+                    float dy = y - this.rotCz[grp];
+                    x = this.rotCx[grp] + dx * gcs - dy * gsn;
+                    y = this.rotCz[grp] + dx * gsn + dy * gcs;
+                    float rnx = nx * gcs - ny * gsn;
+                    ny = nx * gsn + ny * gcs;
+                    nx = rnx;
+                } else if (prop && this.rotEnd != null) {
                     float dx = x - this.rotCx[grp];
                     float dz = z - this.rotCz[grp];
                     x = this.rotCx[grp] + dx * gcs - dz * gsn;

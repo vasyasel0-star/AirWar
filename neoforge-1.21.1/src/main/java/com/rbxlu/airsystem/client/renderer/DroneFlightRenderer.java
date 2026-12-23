@@ -80,7 +80,7 @@ public final class DroneFlightRenderer {
          double dx = (double)pos.getX() + 0.5 - cam.x;
          double dy = (double)pos.getY() + 0.5 - cam.y;
          double dz = (double)pos.getZ() + 0.5 - cam.z;
-         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(be.getKind() == DroneKind.TU_141 ? 4.5 : 1.5))) {
+         if (dx * dx + dy * dy + dz * dz > MAX_DRAW_SQ || !frustum.isVisible(new AABB(pos).inflate(be.getKind() == DroneKind.TU_141 || be.getKind() == DroneKind.FP_5 ? 4.5 : 1.5))) {
             continue;
          }
 

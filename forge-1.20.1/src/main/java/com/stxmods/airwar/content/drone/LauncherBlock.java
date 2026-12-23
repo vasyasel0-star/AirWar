@@ -72,7 +72,7 @@ extends Block {
 
     /** Missile-like drones: only the heavy launcher can start them. */
     public static boolean needsHeavy(DroneKind kind) {
-        return kind == DroneKind.TU_141 || kind == DroneKind.PALIANYTSIA || kind == DroneKind.GERAN_5;
+        return kind == DroneKind.TU_141 || kind == DroneKind.PALIANYTSIA || kind == DroneKind.GERAN_5 || kind == DroneKind.FP_5;
     }
 
     /** Drones that need a launch rail. */

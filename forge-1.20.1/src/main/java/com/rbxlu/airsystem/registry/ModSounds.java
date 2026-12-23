@@ -96,7 +96,7 @@ public final class ModSounds {
         }
         return switch (droneKind) {
             case SHAHED_238, GERAN_3, GERAN_5 -> (SoundEvent)DRONE_JET.get();
-            case PALIANYTSIA -> (SoundEvent)DRONE_TURBOFAN.get();
+            case PALIANYTSIA, FP_5 -> (SoundEvent)DRONE_TURBOFAN.get();
             case SHAHED_131, SHAHED_136, SHAHED_101, SHAHED_107, GERAN_2 -> (SoundEvent)SHAHED_ENGINE.get();
             case ORLAN_10, ORLAN_30, GRANAT_4, GARPIYA_A1 -> (SoundEvent)DRONE_SINGLE.get();
             case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2 -> (SoundEvent)DRONE_PISTON.get();
@@ -141,7 +141,7 @@ public final class ModSounds {
             case QUEEN_HORNET: return 0.85f;
             case BABA_YAGA: return 0.78f;
             // jets
-            case S_70: return 1.0f;
+            case S_70: case FP_5: return 1.0f;
             case SHAHED_238: case GERAN_3: return 1.05f;
             case PALIANYTSIA: case GERAN_5: return 1.15f;
             // piston planes: bigger airframe -> lower tone
