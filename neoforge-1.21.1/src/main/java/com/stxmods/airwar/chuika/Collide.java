@@ -53,6 +53,11 @@ public final class Collide {
             for (DroneFlight var14 : var11) {
                if (active(var14) && !(var14.velocity().length() < 0.25)) {
                   for (Entity var6 : var1.getEntities(null, sweep(var14))) {
+                     // drone proxies (villager noise, target locks) sit right on the drone; bats and stands are no obstacle
+                     if (var6 instanceof com.stxmods.airwar.content.drone.ProxyEntity || var6 instanceof net.minecraft.world.entity.ambient.AmbientCreature
+                           || var6 instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+                        continue;
+                     }
                      if (var6 instanceof LivingEntity var7 && var7.isAlive() && !var7.isSpectator()) {
                         UUID var8 = var14.operator();
                         if (var8 == null || !var8.equals(var6.getUUID()) && (!(var6 instanceof OperatorEntity var9) || !var8.equals(var9.owner()))) {

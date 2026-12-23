@@ -76,6 +76,8 @@ public final class Collide {
             if (!Collide.active(droneFlight) || droneFlight.velocity().length() < 0.25) continue;
             for (Entity droneFlight2 : serverLevel.getEntities((Entity)null, Collide.sweep(droneFlight))) {
                 OperatorEntity operatorEntity;
+                if (droneFlight2 instanceof com.stxmods.airwar.content.drone.ProxyEntity || droneFlight2 instanceof net.minecraft.world.entity.ambient.AmbientCreature
+                      || droneFlight2 instanceof net.minecraft.world.entity.decoration.ArmorStand) continue;
                 if (!(droneFlight2 instanceof LivingEntity living) || !living.isAlive() || living.isSpectator() || (uUID = droneFlight.operator()) != null && (uUID.equals(droneFlight2.getUUID()) || droneFlight2 instanceof OperatorEntity && uUID.equals((operatorEntity = (OperatorEntity)((Object)droneFlight2)).owner()))) continue;
                 droneFlight.detonate(serverLevel, droneFlight.position());
                 continue block1;

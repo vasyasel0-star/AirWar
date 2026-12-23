@@ -630,6 +630,11 @@ public class DroneFlight {
          }
       }
 
+      // on a route the rest of the climb is done on the way, not in circles around the first point
+      if (!this.manual && this.hasTarget() && !this.lastWaypoint() && this.hasHome() && this.age >= 50 && this.position.y >= this.home.getY() + 12) {
+         this.state = DroneState.CRUISE;
+         return;
+      }
       if (!this.manual && this.hasTarget() && this.kind.isMultirotor() && this.hasHome() && this.position.y >= (double)(this.home.getY() + 10)
          || this.position.y >= (double)(this.cruiseAltitude(var1) - 2) && (this.kind.getLaunch() != DroneKind.Launch.RUNWAY || this.age >= 60) || this.manual && this.age >= 50) {
          this.state = DroneState.CRUISE;
