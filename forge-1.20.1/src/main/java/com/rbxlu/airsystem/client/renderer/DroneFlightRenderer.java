@@ -125,6 +125,9 @@ public final class DroneFlightRenderer {
             if (com.stxmods.airwar.content.drone.LauncherBlock.isOnLauncher(level, pos)) {
                ps.translate(0.0, 0.0125, 0.0);
                ps.mulPose(Axis.XP.rotationDegrees(22.5F));
+               if (be.getKind() == com.rbxlu.airsystem.content.drone.DroneKind.MOLNIYA) {
+                  ps.translate(0.0, 0.23, 0.0); // booms rest on top of the launcher rails
+               }
             }
 
             ps.scale(-1.0F, -1.0F, 1.0F);

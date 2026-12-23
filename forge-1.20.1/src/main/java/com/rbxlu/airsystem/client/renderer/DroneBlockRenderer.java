@@ -72,6 +72,9 @@ implements BlockEntityRenderer<DroneBlockEntity> {
         if (onLauncher) {
             poseStack.translate(0.0, 0.0125, 0.0);
             poseStack.mulPose(Axis.XP.rotationDegrees(22.5f));
+            if (droneBlockEntity.getKind() == com.rbxlu.airsystem.content.drone.DroneKind.MOLNIYA) {
+               poseStack.translate(0.0, 0.23, 0.0); // booms rest on top of the launcher rails
+            }
         }
         poseStack.scale(-1.0f, -1.0f, 1.0f);
         DroneModel droneModel = this.model(droneBlockEntity.getKind());

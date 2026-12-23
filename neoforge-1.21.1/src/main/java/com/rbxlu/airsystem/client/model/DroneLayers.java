@@ -2893,7 +2893,7 @@ public final class DroneLayers {
          case GERAN_2 -> new Vector3f(0.0F, 6.5F, -40.5F);
          case GERAN_3 -> new Vector3f(0.0F, 6.5F, -33.0F);
          case GERAN_5 -> new Vector3f(0.0f, 1.63f, -46.5f); // nose of the mesh drawn x2.316
-         case GARPIYA_A1 -> new Vector3f(0.0F, 6.5F, -37.8F);
+         case GARPIYA_A1 -> new Vector3f(0.0F, 6.5F, -27.5f);
          case GERBERA -> new Vector3f(0.0F, 6.4F, -28.0F);
          case MOLNIYA -> new Vector3f(0.0f, 1.0f, -17.0f); // just ahead of the propeller
          default -> new Vector3f(0.0F, 3.0F, -6.0F);
