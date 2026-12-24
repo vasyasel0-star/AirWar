@@ -69,7 +69,8 @@ public final class JamClient {
     }
 
     private static void fx(boolean bl) {
-        boolean pack = com.stxmods.airwar.client.handler.BlastGlow.shadersOn(); fxOk = JamFx.fx(bl && !pack) || (bl && pack);
+        JamFx.fx(false); // the chain is drawn by FeedWeather, with or without a shader pack
+        fxOk = !com.stxmods.airwar.client.FeedWeather.thermalBroken();
     }
 
     private static void toggle() {

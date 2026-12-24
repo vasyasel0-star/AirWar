@@ -79,6 +79,18 @@ public class LauncherPartBlock extends Block {
         }
     }
 
+    /** Adds missing pieces to a launcher that was placed before they existed. */
+    public static void heal(Level level, BlockPos master, Direction facing, boolean heavy) {
+        for (double[] r : table(heavy)) {
+            int k = (int) r[0];
+            BlockPos p = cell(master, facing, k);
+            if (level.getBlockState(p).canBeReplaced()) {
+                level.setBlock(p, ModBlocks.LAUNCHER_PART.get().defaultBlockState()
+                        .setValue(FACING, facing).setValue(HEAVY, heavy).setValue(SLOT, k + 4), 3);
+            }
+        }
+    }
+
     public static void clear(Level level, BlockPos master, Direction facing, boolean heavy) {
         for (double[] r : table(heavy)) {
             BlockPos p = cell(master, facing, (int) r[0]);
@@ -103,7 +115,12 @@ public class LauncherPartBlock extends Block {
             if ((int) r[0] != state.getValue(SLOT) - 4) {
                 continue;
             }
-            double x1 = r[1], x2 = r[2], z1 = r[3], z2 = r[4], h = Math.min(top, r[5]);
+            int k = (int) r[0];
+            boolean last = state.getValue(HEAVY) ? Math.abs(k) == 4 : true;
+            double x1 = Math.min(r[1], 0), x2 = Math.max(r[2], 16);
+            // no gaps between neighbouring pieces; only the far ends keep the model's length
+            double z1 = last && k < 0 ? r[3] : 0, z2 = last && k > 0 ? r[4] : 16;
+            double h = top;
             return switch (state.getValue(FACING)) {
                 case EAST -> Block.box(16 - z2, 0, x1, 16 - z1, h, x2);
                 case SOUTH -> Block.box(16 - x2, 0, 16 - z2, 16 - x1, h, 16 - z1);
@@ -125,7 +142,7 @@ public class LauncherPartBlock extends Block {
     public VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
         // drones and projectiles pass, so a launch from the rail is not broken
         if (context instanceof EntityCollisionContext e && e.getEntity() instanceof LivingEntity) {
-            return box(state, 32);
+            return box(state, 24); // too high to step or jump onto
         }
         return Shapes.empty();
     }

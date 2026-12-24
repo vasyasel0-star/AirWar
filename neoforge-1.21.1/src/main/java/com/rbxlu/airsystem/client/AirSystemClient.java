@@ -83,6 +83,7 @@ public class AirSystemClient {
       NeoForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::onFeedCameraAngles);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.stxmods.airwar.client.FeedWeather::camera);
+      NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::lockFeedCamera);
       NeoForge.EVENT_BUS.addListener(ScreenShakeHandler::onCameraAngles);
       NeoForge.EVENT_BUS.addListener(AirSystemClient::onCameraSetup);
       NeoForge.EVENT_BUS.addListener(BlastOverlay::onComputeFov);
@@ -163,6 +164,8 @@ public class AirSystemClient {
       }
    }
 
+   private static Vec3 feedCamPos;
+
    private static void onCameraSetup(Pre var0) {
       FeedCamFix.frame();
       FreeLook.frame();
@@ -173,6 +176,7 @@ public class AirSystemClient {
             float var4 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
             Vec3 var5 = AcroQuat.fixCam(var6.lerpPosition(var4).add(cameraMount(var6, var4)));
             var5 = CamClear.push(var1.level, var5);
+        feedCamPos = var5;
             var5 = new Vec3(var5.x, var5.y - (double)var1.player.getEyeHeight(), var5.z);
             var1.player.setPos(var5.x, var5.y, var5.z);
             var1.player.xOld = var5.x;
@@ -253,4 +257,15 @@ public class AirSystemClient {
       ClientTelemetry.clear();
       PendingFeed.cancel();
    }
+
+    /** Crouching / crawling poses change the player's eye height under ledges, so quad cameras are set directly. */
+    private static void lockFeedCamera(ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (feedCamPos == null || !(mc.screen instanceof DroneFeedScreen screen) || screen.freeLook()
+                || com.stxmods.airwar.client.GimbalCam.active() || !mc.options.getCameraType().isFirstPerson()
+                || screen.drone() == null || QuadSpec.of(screen.drone().kind()) == null) {
+            return;
+        }
+        com.stxmods.airwar.client.FeedCamFix.setCameraPos(event.getCamera(), feedCamPos.x, feedCamPos.y, feedCamPos.z);
+    }
 }

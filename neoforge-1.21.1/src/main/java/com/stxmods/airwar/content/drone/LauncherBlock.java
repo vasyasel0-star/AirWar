@@ -62,6 +62,10 @@ extends Block {
         return (BlockState)this.defaultBlockState().setValue(FACING, facing);
     }
 
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        LauncherPartBlock.heal(level, pos, state.getValue(FACING), this instanceof HeavyLauncherBlock);
+    }
+
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
         LauncherPartBlock.place(level, pos, state.getValue(FACING), this instanceof HeavyLauncherBlock);
     }
@@ -78,7 +82,8 @@ extends Block {
         double x2 = heavy ? 25 : 22;
         double z1 = heavy ? -16 : -6.5;
         double z2 = heavy ? 32 : 22.5;
-        double top = heavy ? 20 : 18;
+        double top = context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e
+                && e.getEntity() instanceof net.minecraft.world.entity.LivingEntity ? 24 : heavy ? 20 : 18;
         return switch (facing) {
             case EAST -> Block.box(16 - z2, 0, x1, 16 - z1, top, x2);
             case SOUTH -> Block.box(16 - x2, 0, 16 - z2, 16 - x1, top, 16 - z1);

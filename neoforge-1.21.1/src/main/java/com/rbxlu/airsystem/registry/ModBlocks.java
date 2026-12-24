@@ -65,13 +65,13 @@ public final class ModBlocks {
    public static final DeferredHolder<Block, com.stxmods.airwar.content.drone.LauncherBlock> SHAHED_LAUNCHER = BLOCKS.register(
       "shahed_launcher",
       () -> new com.stxmods.airwar.content.drone.LauncherBlock(
-            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().randomTicks()
          )
    );
    public static final DeferredHolder<Block, com.stxmods.airwar.content.drone.HeavyLauncherBlock> HEAVY_LAUNCHER = BLOCKS.register(
       "heavy_launcher",
       () -> new com.stxmods.airwar.content.drone.HeavyLauncherBlock(
-            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()
+            Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().randomTicks()
          )
    );
    public static final DeferredHolder<Block, RadarBlock> RADAR = BLOCKS.register(

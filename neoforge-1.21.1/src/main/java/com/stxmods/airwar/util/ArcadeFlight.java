@@ -70,7 +70,7 @@ public final class ArcadeFlight {
          boolean var8 = var2 < 0;
          com.stxmods.airwar.content.drone.QuadSpec spec = com.stxmods.airwar.content.drone.QuadSpec.of(var0.kind());
          boolean fpv = spec != null && !spec.selfLevel();
-         double var43 = (double)var0.kind().getCruiseSpeed() * (fpv ? 1.8 : 0.6);
+         double var43 = (double)var0.kind().getCruiseSpeed() * (fpv ? 1.35 : 0.6);
          double var11 = var41 > 0.0F ? var43 : var43 * 0.5;
          float var19 = 0.0F;
          double var13;
@@ -99,7 +99,7 @@ public final class ArcadeFlight {
             float var40 = Math.max(-40.0F, Math.min(40.0F, var19 * 3.0F + var6 * 10.0F));
             var4[1] += (var40 - var4[1]) * 0.3F;
          } else {
-            var0.yaw += var6 * 4.0F;
+            var0.yaw += var6 * (spec != null && !spec.selfLevel() ? 2.0f : 4.0f);
             double var46 = Math.toRadians((double)var0.yaw);
             var13 = -Math.sin(var46) * (double)var41 * var11;
             var15 = (double)var42 * (fpv ? 0.5 : 0.42);
@@ -114,22 +114,27 @@ public final class ArcadeFlight {
 
          double var47 = fpv ? 0.06 : (var8 ? 0.07 : 0.12);
          double var49 = fpv ? 0.025 : (var8 ? 0.16 : 0.12);
-         double var50 = fpv ? 0.08 : 0.2;
-         double var51 = fpv ? 0.055 : (var8 ? 0.25 : 0.2);
+         double var50 = fpv ? 0.16 : 0.2;
+         double var51 = fpv ? 0.11 : (var8 ? 0.25 : 0.2);
          if (fpv) {
+            // inertia only on W/S; A/D react at once
+            double rad = Math.toRadians(var0.yaw);
             double[] t = TARGET.get(var0);
             if (t == null) {
-                t = new double[]{var4[2], var4[4]};
-                TARGET.put(var0, t);
+               double now = -Math.sin(rad) * var4[2] + Math.cos(rad) * var4[4];
+               t = new double[]{now, now};
+               TARGET.put(var0, t);
             }
-            t[0] += (var13 - t[0]) * 0.09;
-            t[1] += (var17 - t[1]) * 0.09;
-            var13 = t[0];
-            var17 = t[1];
-        }
-         var4[2] = (float)((double)var4[2] + (var13 - (double)var4[2]) * (Math.abs(var13) > (double)Math.abs(var4[2]) ? var47 : var49));
+            t[0] += ((double)var41 * var11 - t[0]) * 0.18;
+            t[1] += (t[0] - t[1]) * (Math.abs(t[0]) > Math.abs(t[1]) ? 0.12 : 0.05);
+            double side = var8 ? (double)var6 * var43 * 0.467 : 0.0;
+            var4[2] = (float)(-Math.sin(rad) * t[1] - Math.cos(rad) * side);
+            var4[4] = (float)(Math.cos(rad) * t[1] - Math.sin(rad) * side);
+         } else {
+            var4[2] = (float)((double)var4[2] + (var13 - (double)var4[2]) * (Math.abs(var13) > (double)Math.abs(var4[2]) ? var47 : var49));
+            var4[4] = (float)((double)var4[4] + (var17 - (double)var4[4]) * (Math.abs(var17) > (double)Math.abs(var4[4]) ? var47 : var49));
+         }
          var4[3] = (float)((double)var4[3] + (var15 - (double)var4[3]) * (Math.abs(var15) > (double)Math.abs(var4[3]) ? var50 : var51));
-         var4[4] = (float)((double)var4[4] + (var17 - (double)var4[4]) * (Math.abs(var17) > (double)Math.abs(var4[4]) ? var47 : var49));
          var0.pitch = var4[0];
          var0.roll = var4[1];
          var0.pitchRate = 0.0F;

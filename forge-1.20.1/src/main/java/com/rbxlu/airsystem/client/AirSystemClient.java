@@ -131,6 +131,7 @@ public class AirSystemClient {
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::onFeedCameraAngles);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.stxmods.airwar.client.FeedWeather::camera);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::lockFeedCamera);
         MinecraftForge.EVENT_BUS.addListener(ScreenShakeHandler::onCameraAngles);
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onCameraSetup);
         MinecraftForge.EVENT_BUS.addListener(BlastOverlay::onComputeFov);
@@ -217,6 +218,8 @@ public class AirSystemClient {
         }
     }
 
+    private static Vec3 feedCamPos;
+
     private static void onCameraSetup(TickEvent.RenderTickEvent pre) {
         if (pre.phase != TickEvent.Phase.START) {
             return;
@@ -236,6 +239,7 @@ public class AirSystemClient {
         float f = pre.renderTickTime;
         Vec3 vec3 = AcroQuat.fixCam(((ClientDroneStore.ClientDrone)object).lerpPosition(f).add(AirSystemClient.cameraMount((ClientDroneStore.ClientDrone)object, f)));
         vec3 = CamClear.push((net.minecraft.world.level.Level)minecraft.level, vec3);
+        feedCamPos = vec3;
         vec3 = new Vec3(vec3.x, vec3.y - (double)minecraft.player.getEyeHeight(), vec3.z);
         minecraft.player.setPos(vec3.x, vec3.y, vec3.z);
         minecraft.player.xOld = vec3.x;
@@ -307,5 +311,15 @@ public class AirSystemClient {
         ClientTelemetry.clear();
         PendingFeed.cancel();
     }
-}
 
+    /** Crouching / crawling poses change the player's eye height under ledges, so quad cameras are set directly. */
+    private static void lockFeedCamera(ViewportEvent.ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (feedCamPos == null || !(mc.screen instanceof DroneFeedScreen screen) || screen.freeLook()
+                || com.stxmods.airwar.client.GimbalCam.active() || !mc.options.getCameraType().isFirstPerson()
+                || screen.drone() == null || QuadSpec.of(screen.drone().kind()) == null) {
+            return;
+        }
+        com.stxmods.airwar.client.FeedCamFix.setCameraPos(event.getCamera(), feedCamPos.x, feedCamPos.y, feedCamPos.z);
+    }
+}

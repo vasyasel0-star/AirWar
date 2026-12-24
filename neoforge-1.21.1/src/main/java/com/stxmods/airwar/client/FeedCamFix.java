@@ -374,7 +374,7 @@ public final class FeedCamFix {
 
    private static Method camSet;
 
-   static void setCameraPos(net.minecraft.client.Camera cam, double x, double y, double z) {
+   public static void setCameraPos(net.minecraft.client.Camera cam, double x, double y, double z) {
         try {
             Method sp = camSet;
             if (sp == null) {
