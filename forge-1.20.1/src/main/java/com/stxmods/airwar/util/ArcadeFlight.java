@@ -120,20 +120,22 @@ public final class ArcadeFlight {
         }
         double d18 = fpv ? 0.06 : (bl ? 0.07 : 0.12);
         d6 = fpv ? 0.025 : (bl ? 0.16 : 0.12);
-        d5 = fpv ? 0.16 : 0.2;
-        d4 = fpv ? 0.11 : (bl ? 0.25 : 0.2);
+        d5 = fpv ? 0.3 : 0.2;
+        d4 = fpv ? 0.22 : (bl ? 0.25 : 0.2);
         if (fpv) {
-            // inertia only on W/S; A/D react at once
+            // light inertia on W/S and A/D
             double rad = Math.toRadians(droneFlight.yaw);
             double[] t = TARGET.get(droneFlight);
             if (t == null) {
                 double now = -Math.sin(rad) * fArray[2] + Math.cos(rad) * fArray[4];
-                t = new double[]{now, now};
+                t = new double[]{now, now, 0.0, 0.0};
                 TARGET.put(droneFlight, t);
             }
-            t[0] += ((double)f * d10 - t[0]) * 0.18;
-            t[1] += (t[0] - t[1]) * (Math.abs(t[0]) > Math.abs(t[1]) ? 0.12 : 0.05);
-            double side = bl ? (double)f2 * d7 * 0.467 : 0.0;
+            t[0] += ((double)f * d10 - t[0]) * 0.36;
+            t[1] += (t[0] - t[1]) * (Math.abs(t[0]) > Math.abs(t[1]) ? 0.24 : 0.1);
+            t[2] += ((bl ? (double)f2 * d7 * 0.467 : 0.0) - t[2]) * 0.36;
+            t[3] += (t[2] - t[3]) * (Math.abs(t[2]) > Math.abs(t[3]) ? 0.24 : 0.1);
+            double side = t[3];
             fArray[2] = (float)(-Math.sin(rad) * t[1] - Math.cos(rad) * side);
             fArray[4] = (float)(Math.cos(rad) * t[1] - Math.sin(rad) * side);
         } else {
