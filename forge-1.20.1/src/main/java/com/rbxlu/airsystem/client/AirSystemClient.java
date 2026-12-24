@@ -130,6 +130,7 @@ public class AirSystemClient {
         iEventBus.addListener(AirSystemClient::registerReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::onFeedCameraAngles);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.stxmods.airwar.client.FeedWeather::camera);
         MinecraftForge.EVENT_BUS.addListener(ScreenShakeHandler::onCameraAngles);
         MinecraftForge.EVENT_BUS.addListener(AirSystemClient::onCameraSetup);
         MinecraftForge.EVENT_BUS.addListener(BlastOverlay::onComputeFov);
@@ -246,6 +247,10 @@ public class AirSystemClient {
     }
 
     private static void onFeedCameraAngles(ViewportEvent.ComputeCameraAngles computeCameraAngles) {
+        if (com.stxmods.airwar.client.GimbalCam.active()) {
+            com.stxmods.airwar.client.GimbalCam.apply(computeCameraAngles);
+            return;
+        }
         QuadSpec quadSpec;
         DroneFeedScreen droneFeedScreen;
         Minecraft minecraft = Minecraft.getInstance();

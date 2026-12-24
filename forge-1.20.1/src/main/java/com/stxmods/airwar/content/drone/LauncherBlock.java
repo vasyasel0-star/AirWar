@@ -49,7 +49,15 @@ extends Block {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue((Property)FACING, (Comparable)blockPlaceContext.getHorizontalDirection());
+        Direction facing = blockPlaceContext.getHorizontalDirection();
+        if (!LauncherPartBlock.fits(blockPlaceContext, facing, this instanceof HeavyLauncherBlock)) {
+            return null;
+        }
+        return (BlockState)this.defaultBlockState().setValue(FACING, facing);
+    }
+
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        LauncherPartBlock.place(level, pos, state.getValue(FACING), this instanceof HeavyLauncherBlock);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -75,6 +83,7 @@ extends Block {
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!level.isClientSide && !blockState.is(blockState2.getBlock())) {
+            LauncherPartBlock.clear(level, blockPos, blockState.getValue(FACING), this instanceof HeavyLauncherBlock);
             BlockPos above = blockPos.above();
             BlockEntity blockEntity = level.getBlockEntity(above);
             if (blockEntity instanceof DroneBlockEntity) {

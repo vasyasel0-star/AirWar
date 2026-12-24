@@ -102,6 +102,8 @@ public final class ModBlocks {
    public static final DeferredHolder<Block, AssemblyBenchBlock> ASSEMBLY_BENCH = BLOCKS.register(
       "assembly_bench", () -> new AssemblyBenchBlock(Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
    );
+   public static final DeferredHolder<Block, com.stxmods.airwar.content.drone.LauncherPartBlock> LAUNCHER_PART = BLOCKS.register("launcher_part", () -> new com.stxmods.airwar.content.drone.LauncherPartBlock(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().dynamicShape().noLootTable().isViewBlocking((s, g, p) -> false).isSuffocating((s, g, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
 
    public static void register(IEventBus var0) {
       BLOCKS.register(var0);

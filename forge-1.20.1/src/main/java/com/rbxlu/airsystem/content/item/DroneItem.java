@@ -75,7 +75,7 @@ extends Item {
     public InteractionResult useOn(UseOnContext useOnContext) {
         BlockPos blockPos;
         Level level = useOnContext.getLevel();
-        if (!level.getBlockState(blockPos = (level.getBlockState(useOnContext.getClickedPos()).getBlock() instanceof com.stxmods.airwar.content.drone.LauncherBlock ? useOnContext.getClickedPos().above() : useOnContext.getClickedPos().relative(useOnContext.getClickedFace()))).canBeReplaced()) {
+        if (!level.getBlockState(blockPos = (level.getBlockState(com.stxmods.airwar.content.drone.LauncherPartBlock.master(useOnContext.getLevel(), useOnContext.getClickedPos())).getBlock() instanceof com.stxmods.airwar.content.drone.LauncherBlock ? com.stxmods.airwar.content.drone.LauncherPartBlock.master(useOnContext.getLevel(), useOnContext.getClickedPos()).above() : com.stxmods.airwar.content.drone.LauncherPartBlock.master(useOnContext.getLevel(), useOnContext.getClickedPos()).relative(useOnContext.getClickedFace()))).canBeReplaced()) {
             return InteractionResult.FAIL;
         }
         if (!level.getBlockState(blockPos.below()).isSolid()) {

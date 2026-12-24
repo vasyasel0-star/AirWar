@@ -124,10 +124,11 @@ public class DroneFeedScreen extends Screen {
       }
 
       this.lookButton = com.stxmods.airwar.client.ui.FlatButton.flat(this.lookLabel(), var1x -> {
-         this.freeLook = !this.freeLook;
+         com.stxmods.airwar.client.GimbalCam.toggle(this, this.drone());
          var1x.setMessage(this.lookLabel());
       }).bounds(var1 + 84, 32, 70, 20).build();
       this.addRenderableWidget(this.lookButton);
+      this.lookButton.visible = this.drone() == null || !this.drone().kind().getId().startsWith("fpv");
 
       this.destructButton = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("screen.airwar.feed.self_destruct"), var1x -> {
          long var2x = System.currentTimeMillis();
@@ -152,7 +153,7 @@ public class DroneFeedScreen extends Screen {
    }
 
    private Component lookLabel() {
-      return Component.translatable(this.freeLook ? "screen.airwar.feed.look_free" : "screen.airwar.feed.look_locked");
+      return Component.translatable(com.stxmods.airwar.client.GimbalCam.active() ? "screen.airwar.feed.look_free" : "screen.airwar.feed.look_locked");
    }
 
    private void command(int var1) {
@@ -277,6 +278,8 @@ public class DroneFeedScreen extends Screen {
    }
 
    public void render(GuiGraphics var1, int var2, int var3, float var4) {
+        if (this.lookButton != null) this.lookButton.setMessage(this.lookLabel());
+        com.stxmods.airwar.client.FeedWeather.render(var1, var4);
         com.stxmods.airwar.client.ui.SignalLost.background(var1);
         if (com.stxmods.airwar.chuika.ChuikaClient.isChuika(this)) {
             for (net.minecraft.client.gui.components.events.GuiEventListener hideChild : this.children()) {
@@ -520,7 +523,7 @@ public class DroneFeedScreen extends Screen {
          return true;
       }
       ClientDroneStore.ClientDrone var4 = this.drone();
-      if (var4 != null && QuadSpec.of(var4.kind()) == null
+      if (var4 != null && (QuadSpec.of(var4.kind()) == null || com.stxmods.airwar.client.GimbalCam.active())
             && (var1 == KeyBinds.get(KeyBinds.PLANE_CAMERA) || KeyBinds.get(KeyBinds.PLANE_CAMERA) == 342 && var1 == 346)) {
          com.stxmods.airwar.client.GimbalCam.toggle(this, var4);
          return true;

@@ -69,7 +69,7 @@ public final class JamClient {
     }
 
     private static void fx(boolean bl) {
-        fxOk = JamFx.fx(bl);
+        boolean pack = com.stxmods.airwar.client.handler.BlastGlow.shadersOn(); fxOk = JamFx.fx(bl && !pack) || (bl && pack);
     }
 
     private static void toggle() {

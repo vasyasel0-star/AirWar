@@ -22,6 +22,9 @@ public final class ArcadeFlight {
     public static final int INPUT_ARCADE = 512;
     private static final float TURN_DEG = 4.0f;
     private static final Map<DroneFlight, float[]> STATE = new WeakHashMap<DroneFlight, float[]>();
+    /** FPV: smoothed target speed, so acceleration starts gently. */
+    private static final java.util.Map<DroneFlight, double[]> TARGET = new java.util.WeakHashMap<DroneFlight, double[]>();
+
 
     private ArcadeFlight() {
     }
@@ -60,7 +63,13 @@ public final class ArcadeFlight {
             double d8 = vec3.x - (double)fArray[2];
             double d9 = vec3.y - (double)fArray[3];
             d7 = vec3.z - (double)fArray[4];
-            if (d8 * d8 + d9 * d9 + d7 * d7 > 0.0625) {
+            com.stxmods.airwar.content.drone.QuadSpec q = com.stxmods.airwar.content.drone.QuadSpec.of(droneFlight.kind());
+            double kept = (double) fArray[2] * fArray[2] + (double) fArray[3] * fArray[3] + (double) fArray[4] * fArray[4];
+            boolean hit = q != null && !q.selfLevel()
+                    ? kept > 0.09 && vec3.lengthSqr() < kept * 0.09
+                    : d8 * d8 + d9 * d9 + d7 * d7 > 0.0625;
+            if (hit) {
+                TARGET.remove(droneFlight);
                 fArray[2] = (float)vec3.x;
                 fArray[3] = (float)vec3.y;
                 fArray[4] = (float)vec3.z;
@@ -72,7 +81,7 @@ public final class ArcadeFlight {
         boolean bl = n < 0;
         com.stxmods.airwar.content.drone.QuadSpec spec = com.stxmods.airwar.content.drone.QuadSpec.of(droneFlight.kind());
         boolean fpv = spec != null && !spec.selfLevel();
-        d7 = (double)droneFlight.kind().getCruiseSpeed() * (fpv ? 0.85 : 0.6);
+        d7 = (double)droneFlight.kind().getCruiseSpeed() * (fpv ? 1.8 : 0.6);
         double d10 = f > 0.0f ? d7 : d7 * 0.5;
         float f4 = 0.0f;
         if (bl) {
@@ -109,10 +118,21 @@ public final class ArcadeFlight {
         if (d2 > 0.0 && droneFlight.position.y > (double)(serverLevel.getMaxBuildHeight() - 4)) {
             d2 = 0.0;
         }
-        double d18 = fpv ? 0.055 : (bl ? 0.07 : 0.12);
-        d6 = fpv ? 0.045 : (bl ? 0.16 : 0.12);
-        d5 = fpv ? 0.12 : 0.2;
-        d4 = fpv ? 0.1 : (bl ? 0.25 : 0.2);
+        double d18 = fpv ? 0.06 : (bl ? 0.07 : 0.12);
+        d6 = fpv ? 0.025 : (bl ? 0.16 : 0.12);
+        d5 = fpv ? 0.08 : 0.2;
+        d4 = fpv ? 0.055 : (bl ? 0.25 : 0.2);
+        if (fpv) {
+            double[] t = TARGET.get(droneFlight);
+            if (t == null) {
+                t = new double[]{fArray[2], fArray[4]};
+                TARGET.put(droneFlight, t);
+            }
+            t[0] += (d3 - t[0]) * 0.09;
+            t[1] += (d - t[1]) * 0.09;
+            d3 = t[0];
+            d = t[1];
+        }
         fArray[2] = (float)((double)fArray[2] + (d3 - (double)fArray[2]) * (Math.abs(d3) > (double)Math.abs(fArray[2]) ? d18 : d6));
         fArray[3] = (float)((double)fArray[3] + (d2 - (double)fArray[3]) * (Math.abs(d2) > (double)Math.abs(fArray[3]) ? d5 : d4));
         fArray[4] = (float)((double)fArray[4] + (d - (double)fArray[4]) * (Math.abs(d) > (double)Math.abs(fArray[4]) ? d18 : d6));

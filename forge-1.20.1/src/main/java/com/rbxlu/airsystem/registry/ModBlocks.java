@@ -56,6 +56,8 @@ public final class ModBlocks {
     public static final RegistryObject<AssemblyBenchBlock> ASSEMBLY_BENCH = BLOCKS.register("assembly_bench", () -> new AssemblyBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<LauncherBlock> SHAHED_LAUNCHER = BLOCKS.register("shahed_launcher", () -> new LauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
     public static final RegistryObject<com.stxmods.airwar.content.drone.HeavyLauncherBlock> HEAVY_LAUNCHER = BLOCKS.register("heavy_launcher", () -> new com.stxmods.airwar.content.drone.HeavyLauncherBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<com.stxmods.airwar.content.drone.LauncherPartBlock> LAUNCHER_PART = BLOCKS.register("launcher_part", () -> new com.stxmods.airwar.content.drone.LauncherPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion().dynamicShape().noLootTable().isViewBlocking((s, g, p) -> false).isSuffocating((s, g, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
 
     public static void register(IEventBus iEventBus) {
         BLOCKS.register(iEventBus);

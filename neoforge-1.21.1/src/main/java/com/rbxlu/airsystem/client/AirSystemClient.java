@@ -82,6 +82,7 @@ public class AirSystemClient {
       var1.addListener(AirSystemClient::registerReloadListeners);
       NeoForge.EVENT_BUS.addListener(AirSystemClient::onClientTick);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, AirSystemClient::onFeedCameraAngles);
+      NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.stxmods.airwar.client.FeedWeather::camera);
       NeoForge.EVENT_BUS.addListener(ScreenShakeHandler::onCameraAngles);
       NeoForge.EVENT_BUS.addListener(AirSystemClient::onCameraSetup);
       NeoForge.EVENT_BUS.addListener(BlastOverlay::onComputeFov);
@@ -185,6 +186,10 @@ public class AirSystemClient {
    }
 
    private static void onFeedCameraAngles(ComputeCameraAngles var0) {
+        if (com.stxmods.airwar.client.GimbalCam.active()) {
+            com.stxmods.airwar.client.GimbalCam.apply(var0);
+            return;
+        }
       Minecraft var1 = Minecraft.getInstance();
       if (var1.screen instanceof DroneFeedScreen var2 && !var2.freeLook()) {
          ClientDroneStore.ClientDrone var8 = var2.drone();

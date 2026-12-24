@@ -31,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class WorldMapScreen extends Screen {
    private static final int MAP_PIXELS = 192;
-   private static final int[] ZOOM_LEVELS = new int[]{1, 2, 4, 8, 16};
+   private static final int[] ZOOM_LEVELS = new int[]{1, 2, 4, 8, 16, 32};
    public final InteractionHand hand;
    private DynamicTexture texture;
    private ResourceLocation textureId;

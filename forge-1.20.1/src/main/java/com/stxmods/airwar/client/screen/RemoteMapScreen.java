@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RemoteMapScreen extends WorldMapScreen {
     private static final int TEX_SIZE = 256;
-    private static final int[] ZOOM_LEVELS = new int[]{1, 2, 4, 8, 16};
+    private static final int[] ZOOM_LEVELS = new int[]{1, 2, 4, 8, 16, 32};
 
     private static final int COL_BG = 0xEA101216;
     private static final int COL_PANEL = 0xF016191E;
@@ -70,7 +70,7 @@ public class RemoteMapScreen extends WorldMapScreen {
     private Button launchButton;
     private Button manualButton;
     private int layerMode = 0; // 0=all, 1=route+range, 2=clean
-    private int zoomIdx = 1;
+    private int zoomIdx = 2;
     private int mapSize = 256;
     private int mapX;
     private int mapY;

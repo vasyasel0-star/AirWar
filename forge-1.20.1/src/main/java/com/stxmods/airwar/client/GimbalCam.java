@@ -44,7 +44,7 @@ public final class GimbalCam {
             stop();
             return;
         }
-        if (drone == null || QuadSpec.of(drone.kind()) != null || ChuikaClient.isChuika(screen) || JamClient.locked()) {
+        if (drone == null || drone.kind().getId().startsWith("fpv") || ChuikaClient.isChuika(screen) || JamClient.locked()) {
             return;
         }
         active = true;

@@ -15,6 +15,9 @@ public final class ArcadeFlight {
    public static final int INPUT_ARCADE = 512;
    private static final float TURN_DEG = 4.0F;
    private static final Map<DroneFlight, float[]> STATE = new WeakHashMap<>();
+    /** FPV: smoothed target speed, so acceleration starts gently. */
+    private static final java.util.Map<DroneFlight, double[]> TARGET = new java.util.WeakHashMap<DroneFlight, double[]>();
+
 
    private ArcadeFlight() {
    }
@@ -48,7 +51,13 @@ public final class ArcadeFlight {
             double var5 = var3.x - (double)var4[2];
             double var7 = var3.y - (double)var4[3];
             double var9 = var3.z - (double)var4[4];
-            if (var5 * var5 + var7 * var7 + var9 * var9 > 0.0625) {
+            com.stxmods.airwar.content.drone.QuadSpec q = com.stxmods.airwar.content.drone.QuadSpec.of(var0.kind());
+            double kept = (double) var4[2] * var4[2] + (double) var4[3] * var4[3] + (double) var4[4] * var4[4];
+            boolean hit = q != null && !q.selfLevel()
+                    ? kept > 0.09 && var3.lengthSqr() < kept * 0.09
+                    : var5 * var5 + var7 * var7 + var9 * var9 > 0.0625;
+            if (hit) {
+                TARGET.remove(var0);
                var4[2] = (float)var3.x;
                var4[3] = (float)var3.y;
                var4[4] = (float)var3.z;
@@ -61,7 +70,7 @@ public final class ArcadeFlight {
          boolean var8 = var2 < 0;
          com.stxmods.airwar.content.drone.QuadSpec spec = com.stxmods.airwar.content.drone.QuadSpec.of(var0.kind());
          boolean fpv = spec != null && !spec.selfLevel();
-         double var43 = (double)var0.kind().getCruiseSpeed() * (fpv ? 0.85 : 0.6);
+         double var43 = (double)var0.kind().getCruiseSpeed() * (fpv ? 1.8 : 0.6);
          double var11 = var41 > 0.0F ? var43 : var43 * 0.5;
          float var19 = 0.0F;
          double var13;
@@ -103,10 +112,21 @@ public final class ArcadeFlight {
             var15 = 0.0;
          }
 
-         double var47 = fpv ? 0.055 : (var8 ? 0.07 : 0.12);
-         double var49 = fpv ? 0.045 : (var8 ? 0.16 : 0.12);
-         double var50 = fpv ? 0.12 : 0.2;
-         double var51 = fpv ? 0.1 : (var8 ? 0.25 : 0.2);
+         double var47 = fpv ? 0.06 : (var8 ? 0.07 : 0.12);
+         double var49 = fpv ? 0.025 : (var8 ? 0.16 : 0.12);
+         double var50 = fpv ? 0.08 : 0.2;
+         double var51 = fpv ? 0.055 : (var8 ? 0.25 : 0.2);
+         if (fpv) {
+            double[] t = TARGET.get(var0);
+            if (t == null) {
+                t = new double[]{var4[2], var4[4]};
+                TARGET.put(var0, t);
+            }
+            t[0] += (var13 - t[0]) * 0.09;
+            t[1] += (var17 - t[1]) * 0.09;
+            var13 = t[0];
+            var17 = t[1];
+        }
          var4[2] = (float)((double)var4[2] + (var13 - (double)var4[2]) * (Math.abs(var13) > (double)Math.abs(var4[2]) ? var47 : var49));
          var4[3] = (float)((double)var4[3] + (var15 - (double)var4[3]) * (Math.abs(var15) > (double)Math.abs(var4[3]) ? var50 : var51));
          var4[4] = (float)((double)var4[4] + (var17 - (double)var4[4]) * (Math.abs(var17) > (double)Math.abs(var4[4]) ? var47 : var49));

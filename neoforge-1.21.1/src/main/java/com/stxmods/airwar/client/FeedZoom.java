@@ -30,7 +30,7 @@ public final class FeedZoom {
          return true;
       } else {
          try {
-            return Minecraft.getInstance().screen instanceof DroneFeedScreen && (FlightMode.cursorHidden || FreeLook.active());
+            return Minecraft.getInstance().screen instanceof DroneFeedScreen && (GimbalCam.active() || FlightMode.cursorHidden || FreeLook.active());
          } catch (Throwable var1) {
             RC.log(var1);
             return false;
