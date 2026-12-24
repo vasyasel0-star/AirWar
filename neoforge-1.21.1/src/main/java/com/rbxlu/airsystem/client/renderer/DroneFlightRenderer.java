@@ -167,7 +167,7 @@ public final class DroneFlightRenderer {
                      var5.mulPose(Axis.ZP.rotationDegrees(FlightMode.rRoll(FeedCamFix.sr(var9, var2), var9)));
                      var5.scale(-1.0F, -1.0F, 1.0F);
                      DroneModel var13 = model(var9.kind());
-                     var13.setup(var9.state(), var9.engineDead(), var9.propellerSpin(), (float)var9.age() + var2);
+                     var13.setup(var9.state(), var9.engineDead(), var9.propellerSpin(var2), (float)var9.age() + var2);
                      var7.set(Mth.floor(var10.x), Mth.floor(var10.y), Mth.floor(var10.z));
                      int var14 = LevelRenderer.getLightColor(var1.level, var7);
                      VertexConsumer var15 = var6.getBuffer(RenderType.entityCutoutNoCull(var9.kind().texture()));

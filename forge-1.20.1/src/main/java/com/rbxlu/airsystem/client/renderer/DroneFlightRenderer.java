@@ -198,7 +198,7 @@ public final class DroneFlightRenderer {
             poseStack.mulPose(Axis.ZP.rotationDegrees(FlightMode.rRoll(FeedCamFix.sr(object, f), object)));
             poseStack.scale(-1.0f, -1.0f, 1.0f);
             DroneModel droneModel = DroneFlightRenderer.model(object.kind());
-            droneModel.setup(object.state(), object.engineDead(), object.propellerSpin(), (float)object.age() + f);
+            droneModel.setup(object.state(), object.engineDead(), object.propellerSpin(f), (float)object.age() + f);
             mutableBlockPos.set(Mth.floor((double)vec3.x), Mth.floor((double)vec3.y), Mth.floor((double)vec3.z));
             int n = LevelRenderer.getLightColor((BlockAndTintGetter)minecraft.level, (BlockPos)mutableBlockPos);
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull((ResourceLocation)object.kind().texture()));

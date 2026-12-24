@@ -45,6 +45,7 @@ public final class MeshModel {
    private static MeshModel fpvScout;
     private static MeshModel shark;
     private static MeshModel liutyi;
+    private static MeshModel tb01;
     private static MeshModel bayraktarTb2;
     private static MeshModel vampire;
     private static MeshModel queenHornet;
@@ -259,6 +260,12 @@ public final class MeshModel {
                 shark = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/shark.mesh"));
             }
             return shark;
+        }
+        if (kind == DroneKind.TB_01) {
+            if (tb01 == null) {
+                tb01 = new MeshModel(ResourceLocation.fromNamespaceAndPath("airwar", "meshes/tb_01.mesh"));
+            }
+            return tb01;
         }
         if (kind == DroneKind.LIUTYI) {
             if (liutyi == null) {

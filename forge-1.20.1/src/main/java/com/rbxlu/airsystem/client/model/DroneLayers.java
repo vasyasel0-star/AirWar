@@ -399,7 +399,7 @@ public final class DroneLayers {
             case S_70 -> DroneLayers.createS70();
             case LELEKA_100 -> Leleka100Model.create();
             case SHARK -> CustomUavModels.createShark();
-            case LIUTYI -> DroneLayers.createLiutyi();
+            case LIUTYI, TB_01 -> DroneLayers.createLiutyi();
             case UJ_22 -> DroneLayers.createUj22();
             case RAM_II -> DroneLayers.createRamIi();
             case SHAHED_101 -> Shahed101Model.create();
@@ -453,7 +453,8 @@ public final class DroneLayers {
             case S_70 -> new Vector3f(0.0f, 14.0f, -64.0f); // just ahead of the nose tip (z -60.5)
             case LELEKA_100 -> new Vector3f(0.0f, 1.4f, -13.9f);
             case SHARK -> new Vector3f(0.0f, -1.0f, -19.5f);
-            case LIUTYI -> new Vector3f(0.0f, -2.0f, -31.0f);
+            case TB_01 -> new Vector3f(0.0f, -2.0f, -31.0f);
+            case LIUTYI -> new Vector3f(0.0f, 4.0f, -40.0f);
             case UJ_22 -> new Vector3f(0.0f, -5.2f, -30.5f);
             case RAM_II -> new Vector3f(0.0f, 1.5f, -14.5f);
             case SHAHED_101 -> new Vector3f(0.0f, 5.5f, -17.0f);

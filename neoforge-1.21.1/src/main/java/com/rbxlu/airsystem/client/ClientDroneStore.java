@@ -212,6 +212,7 @@ public final class ClientDroneStore {
       private float targetRoll;
       private int lerpSteps;
       private float propellerSpin;
+      private float spinStep;
       private double speed;
       private int age;
       private int silentTicks;
@@ -242,6 +243,11 @@ public final class ClientDroneStore {
 
       public boolean manual() {
          return this.manual;
+      }
+
+      /** Angle between ticks, so a fast propeller turns smoothly. spinStep stays 0 for other drones. */
+      public float propellerSpin(float partial) {
+          return this.propellerSpin - this.spinStep * (1.0f - partial);
       }
 
       public float propellerSpin() {
@@ -324,6 +330,14 @@ public final class ClientDroneStore {
          this.age++;
          this.silentTicks++;
          this.advance();
+         if (this.kind == com.rbxlu.airsystem.content.drone.DroneKind.LIUTYI
+                || this.kind == com.rbxlu.airsystem.content.drone.DroneKind.BOBER) {
+             // pusher propeller: turns in flight and on the ground with throttle, windmills when the engine is dead
+             boolean running = this.state.isAirborne() || this.throttle > 0.05f;
+             this.spinStep = !running ? 0.0f : (this.engineDead ? 6.0f : 30.0f + 25.0f * this.throttle);
+             this.propellerSpin = (this.propellerSpin + this.spinStep) % 360.0f;
+             return;
+         }
          if (this.state.isAirborne()) {
             float var1 = switch (this.kind.getEngineSound()) {
                case JET -> 3.6F;

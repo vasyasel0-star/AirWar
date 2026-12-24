@@ -32,7 +32,7 @@ public enum DroneKind {
     S_70("s_70", Role.STRIKE, 7.0f, 9.0f, 2.8f, 0.025f, 320, 5, 0.0f, false, 0, EngineSound.JET, 3027512),
     LELEKA_100("leleka_100", Role.RECON, 1.6f, 2.0f, 0.95f, 0.055f, 220, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 12633268),
     SHARK("shark", Role.RECON, 2.2f, 3.0f, 1.05f, 0.05f, 260, 3, 0.0f, false, 0, EngineSound.ELECTRIC, 0xA6AA9A),
-    LIUTYI("liutyi", Role.KAMIKAZE, 4.4f, 4.2f, 1.3f, 0.03f, 260, 3, 6.0f, true, 34, EngineSound.PISTON, 2764339),
+    LIUTYI("liutyi", Role.KAMIKAZE, 4.8f, 8.0f, 1.3f, 0.03f, 260, 3, 6.0f, true, 34, EngineSound.PISTON, 2764339),
     UJ_22("uj_22", Role.KAMIKAZE, 3.4f, 4.0f, 1.25f, 0.035f, 240, 3, 5.0f, false, 30, EngineSound.PISTON, 6054228),
     RAM_II("ram_ii", Role.KAMIKAZE, 1.7f, 2.0f, 1.35f, 0.055f, 200, 3, 3.5f, true, 22, EngineSound.ELECTRIC, 7371362),
     SHAHED_101("shahed_101", Role.KAMIKAZE, 1.9f, 1.7f, 1.0f, 0.038f, 200, 3, 3.5f, false, 22, EngineSound.PISTON, 12629134),
@@ -58,7 +58,8 @@ public enum DroneKind {
     GERAN_5("geran_5", Role.KAMIKAZE, 3.0f, 2.9f, 2.17f, 0.04f, 240, 4, 5.0f, false, 28, EngineSound.JET, 6316128),
     MOLNIYA("molniya", Role.KAMIKAZE, 2.1f, 2.1f, 1.15f, 0.045f, 180, 3, 3.5f, false, 20, EngineSound.ELECTRIC, 0xAAADAE),
     TU_141("tu_141", Role.RECON, 8.0f, 2.2f, 2.6f, 0.022f, 320, 5, 0.0f, false, 0, EngineSound.JET, 0xC4CACC),
-    FP_5("fp_5", Role.KAMIKAZE, 8.0f, 4.0f, 2.6f, 0.022f, 320, 5, 10.0f, true, 50, EngineSound.JET, 0x42454A);
+    FP_5("fp_5", Role.KAMIKAZE, 8.0f, 4.0f, 2.6f, 0.022f, 320, 5, 10.0f, true, 50, EngineSound.JET, 0x42454A),
+    TB_01("tb_01", Role.KAMIKAZE, 4.4f, 4.2f, 1.3f, 0.03f, 260, 3, 6.0f, true, 34, EngineSound.PISTON, 2764339);
     private final String id;
     private final Role role;
     private final float length;
@@ -119,7 +120,7 @@ public enum DroneKind {
 
     /** large UAVs: 15 hits to shoot down and a slow, heavy fall animation */
     public boolean isHeavy() {
-        return this == ORION || this == SHAHED_129 || this == S_70 || this == BAYRAKTAR_TB2 || this == LIUTYI || this == TU_141 || this == FP_5;
+        return this == ORION || this == SHAHED_129 || this == S_70 || this == BAYRAKTAR_TB2 || this == LIUTYI || this == TB_01 || this == TU_141 || this == FP_5;
     }
 
     public int getCoreHits() {
@@ -167,7 +168,7 @@ public enum DroneKind {
     }
 
     public boolean canRecover() {
-        return this.role.canRecover() || this == BOBER || this == UJ_22 || this == LIUTYI;
+        return this.role.canRecover() || this == BOBER || this == UJ_22 || this == LIUTYI || this == TB_01;
     }
 
     public Launch getLaunch() {
@@ -183,7 +184,7 @@ public enum DroneKind {
         }
         return switch (droneKind) {
             case SHAHED_131, SHAHED_136, SHAHED_238, GERAN_2, GERAN_3, GARPIYA_A1, GERBERA -> Launch.ROCKET;
-            case ORION, S_70, LIUTYI, UJ_22, SHAHED_129, BAYRAKTAR_TB2, BOBER -> Launch.RUNWAY;
+            case ORION, S_70, LIUTYI, TB_01, UJ_22, SHAHED_129, BAYRAKTAR_TB2, BOBER -> Launch.RUNWAY;
             default -> Launch.CATAPULT;
         };
     }
@@ -203,7 +204,7 @@ public enum DroneKind {
             return Recovery.VERTICAL;
         }
         return switch (droneKind) {
-            case ORION, S_70, LIUTYI, SHAHED_129, BAYRAKTAR_TB2, BOBER, UJ_22 -> Recovery.RUNWAY;
+            case ORION, S_70, LIUTYI, TB_01, SHAHED_129, BAYRAKTAR_TB2, BOBER, UJ_22 -> Recovery.RUNWAY;
             default -> Recovery.PARACHUTE;
         };
     }

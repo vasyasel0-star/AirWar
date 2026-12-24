@@ -40,7 +40,7 @@ public final class JamPanel {
    private static final int MAXN = 18;
    private static final Set<String> ICONS = new HashSet<>(
       Arrays.asList(
-         "bayraktar_tb2",
+         "bayraktar_tb2", "tb_01",
          "bober",
          "eleron_3",
          "fpv_10",
