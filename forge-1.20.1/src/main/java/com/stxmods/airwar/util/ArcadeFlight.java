@@ -21,6 +21,10 @@ import net.minecraft.world.phys.Vec3;
 public final class ArcadeFlight {
     public static final int INPUT_ARCADE = 512;
     private static final float TURN_DEG = 4.0f;
+    /** FPV arcade: share of the gap to the wanted velocity closed each tick. Smaller = more drift. */
+    private static final double FPV_GRIP = 0.09;
+    /** Same, with the sticks released. Smaller = longer glide (0.1 = the original braking). */
+    private static final double FPV_COAST = 0.1;
     private static final Map<DroneFlight, float[]> STATE = new WeakHashMap<DroneFlight, float[]>();
     /** FPV: smoothed target speed, so acceleration starts gently. */
     private static final java.util.Map<DroneFlight, double[]> TARGET = new java.util.WeakHashMap<DroneFlight, double[]>();
@@ -123,21 +127,26 @@ public final class ArcadeFlight {
         d5 = fpv ? 0.3 : 0.2;
         d4 = fpv ? 0.22 : (bl ? 0.25 : 0.2);
         if (fpv) {
-            // light inertia on W/S and A/D
+            // inertia: the velocity lives in world space, so a quick turn drifts instead of snapping to the new heading
             double rad = Math.toRadians(droneFlight.yaw);
+            double sin = Math.sin(rad);
+            double cos = Math.cos(rad);
             double[] t = TARGET.get(droneFlight);
             if (t == null) {
-                double now = -Math.sin(rad) * fArray[2] + Math.cos(rad) * fArray[4];
-                t = new double[]{now, now, 0.0, 0.0};
+                // smoothed stick input: [0] forward, [1] side
+                t = new double[]{-sin * fArray[2] + cos * fArray[4], -cos * fArray[2] - sin * fArray[4]};
                 TARGET.put(droneFlight, t);
             }
-            t[0] += ((double)f * d10 - t[0]) * 0.36;
-            t[1] += (t[0] - t[1]) * (Math.abs(t[0]) > Math.abs(t[1]) ? 0.24 : 0.1);
-            t[2] += ((bl ? (double)f2 * d7 * 0.467 : 0.0) - t[2]) * 0.36;
-            t[3] += (t[2] - t[3]) * (Math.abs(t[2]) > Math.abs(t[3]) ? 0.24 : 0.1);
-            double side = t[3];
-            fArray[2] = (float)(-Math.sin(rad) * t[1] - Math.cos(rad) * side);
-            fArray[4] = (float)(Math.cos(rad) * t[1] - Math.sin(rad) * side);
+            boolean pushing = f != 0.0f || (bl && f2 != 0.0f);
+            // released sticks brake exactly like before the inertia change
+            double ease = pushing ? 0.3 : 0.36;
+            t[0] += ((double)f * d10 - t[0]) * ease;
+            t[1] += ((bl ? (double)f2 * d7 * 0.467 : 0.0) - t[1]) * ease;
+            double wantX = -sin * t[0] - cos * t[1];
+            double wantZ = cos * t[0] - sin * t[1];
+            double grip = pushing ? FPV_GRIP : FPV_COAST;
+            fArray[2] = (float)(fArray[2] + (wantX - fArray[2]) * grip);
+            fArray[4] = (float)(fArray[4] + (wantZ - fArray[4]) * grip);
         } else {
             fArray[2] = (float)((double)fArray[2] + (d3 - (double)fArray[2]) * (Math.abs(d3) > (double)Math.abs(fArray[2]) ? d18 : d6));
             fArray[4] = (float)((double)fArray[4] + (d - (double)fArray[4]) * (Math.abs(d) > (double)Math.abs(fArray[4]) ? d18 : d6));
