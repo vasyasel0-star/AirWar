@@ -15,9 +15,11 @@ public final class KeyBindScreen extends Screen {
    private final Screen parent;
    private final Button[] btn = new Button[KeyBinds.COUNT];
    private int listening = -1;
+   private final boolean plane;
 
-   public KeyBindScreen(Screen parent) {
+   public KeyBindScreen(Screen parent, boolean plane) {
       super(Component.literal("AirWar"));
+      this.plane = plane;
       this.parent = parent;
    }
 
@@ -31,6 +33,14 @@ public final class KeyBindScreen extends Screen {
 
    private String label(int i) {
       return this.ru() ? KeyBinds.RU[i] : KeyBinds.EN[i];
+   }
+
+   private int first() {
+      return this.plane ? KeyBinds.PLANE : 0;
+   }
+
+   private int size() {
+      return this.plane ? KeyBinds.COUNT - KeyBinds.PLANE : KeyBinds.PLANE;
    }
 
    private void refresh() {
@@ -48,10 +58,11 @@ public final class KeyBindScreen extends Screen {
       int rowH = 24;
       int rows = 6;
 
-      for (int i = 0; i < KeyBinds.COUNT; i++) {
+      for (int n = 0; n < this.size(); n++) {
+         final int i = this.first() + n;
          final int idx = i;
-         int col = i / rows;
-         int row = i % rows;
+         int col = n / rows;
+         int row = n % rows;
          int x = cx - 220 + col * 230;
          int y = top + row * rowH;
          this.btn[i] = (Button)this.addRenderableWidget(com.stxmods.airwar.client.ui.FlatButton.flat(Component.literal(""), b -> {
@@ -90,7 +101,7 @@ public final class KeyBindScreen extends Screen {
    public void render(GuiGraphics g, int mx, int my, float pt) {
       this.renderBackground(g);
       int cx = this.width / 2;
-      g.drawCenteredString(this.font, Component.literal(this.ru() ? "Управление дронами" : "Drone controls"), cx, 18, -1);
+      g.drawCenteredString(this.font, Component.literal(this.plane ? (this.ru() ? "Управление: дальние БПЛА" : "Controls: long-range UAVs") : (this.ru() ? "Управление: FPV дроны" : "Controls: FPV drones")), cx, 18, -1);
       g.drawCenteredString(
          this.font,
          Component.literal(this.ru() ? "Нажми на кнопку, затем нужную клавишу. Esc — отмена." : "Click a button, then press the key. Esc cancels."),
@@ -100,9 +111,10 @@ public final class KeyBindScreen extends Screen {
       );
       int rows = 6;
 
-      for (int i = 0; i < KeyBinds.COUNT; i++) {
-         int col = i / rows;
-         int row = i % rows;
+      for (int n = 0; n < this.size(); n++) {
+         int i = this.first() + n;
+         int col = n / rows;
+         int row = n % rows;
          int x = cx - 220 + col * 230;
          int y = 52 + row * 24;
          g.drawString(this.font, this.label(i), x, y + 6, i == this.listening ? -256 : -1);

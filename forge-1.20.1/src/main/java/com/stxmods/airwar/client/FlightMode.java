@@ -140,6 +140,9 @@ public final class FlightMode {
 
     private static void poll(long l) {
         boolean bl;
+        if (GimbalCam.active()) {
+            return;
+        }
         if (FeedCamExt.skipPoll(l)) {
             return;
         }
@@ -300,6 +303,9 @@ public final class FlightMode {
     }
 
     public static boolean keepDrone(boolean bl, Object object) {
+        if (object instanceof ClientDroneStore.ClientDrone own && GimbalCam.hides(own.netId())) {
+            return false;
+        }
         if (mode != mode) {
             return bl;
         }

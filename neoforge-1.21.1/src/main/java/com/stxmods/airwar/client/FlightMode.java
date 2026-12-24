@@ -129,7 +129,7 @@ public final class FlightMode {
    }
 
    private static void poll(long var0) {
-      if (!FeedCamExt.skipPoll(var0)) {
+      if (!GimbalCam.active() && !FeedCamExt.skipPoll(var0)) {
          if (!JamClient.locked()) {
             boolean var2 = GLFW.glfwGetInputMode(var0, 208897) == 212995;
             boolean var3 = GLFW.glfwGetKey(var0, KeyBinds.get(KeyBinds.CURSOR)) == 1 || KeyBinds.get(KeyBinds.CURSOR) == 342 && GLFW.glfwGetKey(var0, 346) == 1;
@@ -304,6 +304,9 @@ public final class FlightMode {
    }
 
    public static boolean keepDrone(boolean var0, Object var1) {
+      if (var1 instanceof ClientDroneStore.ClientDrone own && GimbalCam.hides(own.netId())) {
+         return false;
+      }
       if (mode != mode) {
          return var0;
       } else if (var0 && freshAny()) {

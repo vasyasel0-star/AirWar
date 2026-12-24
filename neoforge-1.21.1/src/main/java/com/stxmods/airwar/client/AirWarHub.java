@@ -69,13 +69,13 @@ public final class AirWarHub extends Screen {
    protected void init() {
       int cx = this.width / 2;
       int x = cx - 110;
-      String[] tabs = {"controls", "pad", "camera", "hud"};
+      String[] tabs = {"controls", "uav", "pad", "camera", "hud"};
       for (int i = 0; i < tabs.length; i++) {
          final int n = i;
          Button b = com.stxmods.airwar.client.ui.FlatButton.flat(Component.translatable("airwar.hub.tab." + tabs[i]), p -> {
             tab = n;
             this.rebuildWidgets();
-         }).bounds(cx - 158 + i * 80, 30, 76, 20).build();
+         }).bounds(cx - 179 + i * 72, 30, 70, 20).build();
          b.active = i != tab;
          this.addRenderableWidget(b);
       }
@@ -92,11 +92,13 @@ public final class AirWarHub extends Screen {
             FreeLook.cameraTilt = v;
             FreeLook.saveConfig();
          });
-         this.button(x, y + 72, 220, Component.translatable("airwar.hub.keys"), p -> this.minecraft.setScreen(new KeyBindScreen(this)));
+         this.button(x, y + 72, 220, Component.translatable("airwar.hub.keys"), p -> this.minecraft.setScreen(new KeyBindScreen(this, false)));
       } else if (tab == 1) {
+         this.button(x, y, 220, Component.translatable("airwar.hub.keys_uav"), p -> this.minecraft.setScreen(new KeyBindScreen(this, true)));
+      } else if (tab == 2) {
          this.button(x, y, 220, Component.translatable("airwar.hub.pad"), p -> this.minecraft.setScreen(new PadScreen(this, null)));
          this.button(x, y + 24, 220, Component.translatable("airwar.tune.title"), p -> this.minecraft.setScreen(new PadTuneScreen(this)));
-      } else if (tab == 2) {
+      } else if (tab == 3) {
          String[] keys = {"airwar.hub.bank", "airwar.hub.vol_drone", "airwar.hub.vol_alarm", "airwar.hub.vol_call"};
          for (int i = 0; i < keys.length; i++) {
             final int id = i + 1;
@@ -124,7 +126,7 @@ public final class AirWarHub extends Screen {
    public void render(GuiGraphics g, int mx, int my, float pt) {
       super.render(g, mx, my, pt);
       g.drawCenteredString(this.font, this.title, this.width / 2, 14, -1);
-      if (tab == 1) {
+      if (tab == 2) {
          g.drawCenteredString(this.font, PadNames.status(), this.width / 2, 116, -1);
       }
    }

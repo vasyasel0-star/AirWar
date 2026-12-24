@@ -70,7 +70,9 @@ public final class ArcadeFlight {
         float f2 = ((n & 8) != 0 ? 1.0f : 0.0f) - ((n & 2) != 0 ? 1.0f : 0.0f);
         float f3 = ((n & 0x10) != 0 ? 1.0f : 0.0f) - ((n & 0x20) != 0 ? 1.0f : 0.0f);
         boolean bl = n < 0;
-        d7 = (double)droneFlight.kind().getCruiseSpeed() * 0.6;
+        com.stxmods.airwar.content.drone.QuadSpec spec = com.stxmods.airwar.content.drone.QuadSpec.of(droneFlight.kind());
+        boolean fpv = spec != null && !spec.selfLevel();
+        d7 = (double)droneFlight.kind().getCruiseSpeed() * (fpv ? 0.85 : 0.6);
         double d10 = f > 0.0f ? d7 : d7 * 0.5;
         float f4 = 0.0f;
         if (bl) {
@@ -91,7 +93,7 @@ public final class ArcadeFlight {
             double d15 = -Math.sin(d6);
             double d16 = d7 * 0.7;
             d3 = d11 * (double)f * d10 + d14 * (double)f2 * d16;
-            d2 = d12 * (double)f * d10 + (double)f3 * 0.42;
+            d2 = d12 * (double)f * d10 + (double)f3 * (fpv ? 0.5 : 0.42);
             d = d13 * (double)f * d10 + d15 * (double)f2 * d16;
             float f7 = Math.max(-40.0f, Math.min(40.0f, f4 * 3.0f + f2 * 10.0f));
             fArray[1] = fArray[1] + (f7 - fArray[1]) * 0.3f;
@@ -99,7 +101,7 @@ public final class ArcadeFlight {
             droneFlight.yaw += f2 * 4.0f;
             double d17 = Math.toRadians(droneFlight.yaw);
             d3 = -Math.sin(d17) * (double)f * d10;
-            d2 = (double)f3 * 0.42;
+            d2 = (double)f3 * (fpv ? 0.5 : 0.42);
             d = Math.cos(d17) * (double)f * d10;
             fArray[0] = fArray[0] + (f * 14.0f - fArray[0]) * 0.25f;
             fArray[1] = fArray[1] + (f2 * 12.0f - fArray[1]) * 0.2f;
@@ -107,10 +109,10 @@ public final class ArcadeFlight {
         if (d2 > 0.0 && droneFlight.position.y > (double)(serverLevel.getMaxBuildHeight() - 4)) {
             d2 = 0.0;
         }
-        double d18 = bl ? 0.07 : 0.12;
-        d6 = bl ? 0.16 : 0.12;
-        d5 = bl ? 0.2 : 0.2;
-        d4 = bl ? 0.25 : 0.2;
+        double d18 = fpv ? 0.055 : (bl ? 0.07 : 0.12);
+        d6 = fpv ? 0.045 : (bl ? 0.16 : 0.12);
+        d5 = fpv ? 0.12 : 0.2;
+        d4 = fpv ? 0.1 : (bl ? 0.25 : 0.2);
         fArray[2] = (float)((double)fArray[2] + (d3 - (double)fArray[2]) * (Math.abs(d3) > (double)Math.abs(fArray[2]) ? d18 : d6));
         fArray[3] = (float)((double)fArray[3] + (d2 - (double)fArray[3]) * (Math.abs(d2) > (double)Math.abs(fArray[3]) ? d5 : d4));
         fArray[4] = (float)((double)fArray[4] + (d - (double)fArray[4]) * (Math.abs(d) > (double)Math.abs(fArray[4]) ? d18 : d6));

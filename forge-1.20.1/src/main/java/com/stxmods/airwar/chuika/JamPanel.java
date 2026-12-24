@@ -99,8 +99,7 @@ public final class JamPanel {
         if (clientDrone == null) {
             return false;
         }
-        String string = clientDrone.kind().getId();
-        return "fpv_10".equals(string) || "fpv_scout".equals(string) || "fpv_7".equals(string) || "tu_141".equals(string);
+        String string = clientDrone.kind().getId(); return !clientDrone.kind().hasWarhead() || "fpv_10".equals(string) || "fpv_scout".equals(string) || "fpv_7".equals(string) || "tu_141".equals(string);
     }
 
     private static boolean active(Screen screen) {

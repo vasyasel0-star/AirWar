@@ -178,7 +178,8 @@ public class DroneFeedScreen extends Screen {
             this.onClose();
             return;
         }
-      HornetClient.tick(this.drone());
+      com.stxmods.airwar.client.GimbalCam.tick(this, this.drone());
+        HornetClient.tick(this.drone());
       FlightMode.screenTick();
       com.stxmods.airwar.client.PilotHud.tick(this, this.drone());
       if (this.destructArmed != 0L && System.currentTimeMillis() - this.destructArmed >= 3000L) {
@@ -220,35 +221,36 @@ public class DroneFeedScreen extends Screen {
          if (var1.manual() && this.minecraft != null) {
             long var2 = this.minecraft.getWindow().getWindow();
             int var4 = 0;
-            if (PadInput.keyDown(var2, KeyBinds.get(0))) {
+            boolean quad = QuadSpec.of(var1.kind()) != null;
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 0)))) {
                var4 |= 1;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(2))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 2)))) {
                var4 |= 4;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(1))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 1)))) {
                var4 |= 2;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(3))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 3)))) {
                var4 |= 8;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(4))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 4)))) {
                var4 |= 16;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(5))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 5)))) {
                var4 |= 32;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(6))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 6)))) {
                var4 |= 64;
             }
 
-            if (PadInput.keyDown(var2, KeyBinds.get(7))) {
+            if (PadInput.keyDown(var2, KeyBinds.get(KeyBinds.move(quad, 7)))) {
                var4 |= 128;
             }
 
@@ -518,6 +520,11 @@ public class DroneFeedScreen extends Screen {
          return true;
       }
       ClientDroneStore.ClientDrone var4 = this.drone();
+      if (var4 != null && QuadSpec.of(var4.kind()) == null
+            && (var1 == KeyBinds.get(KeyBinds.PLANE_CAMERA) || KeyBinds.get(KeyBinds.PLANE_CAMERA) == 342 && var1 == 346)) {
+         com.stxmods.airwar.client.GimbalCam.toggle(this, var4);
+         return true;
+      }
       if (var1 == KeyBinds.get(KeyBinds.MODE) && var4 != null && QuadSpec.of(var4.kind()) != null) {
          this.angleMode = FlightMode.next();
          com.stxmods.airwar.client.PilotHud.modeChanged(this.angleMode);
@@ -570,6 +577,7 @@ public class DroneFeedScreen extends Screen {
 
    @Override
    public void removed() {
+      com.stxmods.airwar.client.GimbalCam.stop();
       com.stxmods.airwar.client.PilotHud.closed();
       super.removed();
    }

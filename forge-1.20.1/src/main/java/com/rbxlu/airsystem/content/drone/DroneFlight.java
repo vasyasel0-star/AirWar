@@ -798,6 +798,7 @@ public class DroneFlight {
         if (CargoStore.groundCheck(this, serverLevel)) {
             return;
         }
+        com.stxmods.airwar.util.SoftLand.observe(this, serverLevel);
         AcroQuat.pop(this);
         QuadSpec quadSpec = QuadSpec.of(this.kind);
         this.state = DroneState.CRUISE;
@@ -875,8 +876,12 @@ public class DroneFlight {
             return;
         }
         this.position = blockHitResult.getLocation().add(Vec3.atLowerCornerOf((Vec3i)blockHitResult.getDirection().getNormal()).scale(0.05));
+        Vec3 impact = this.velocity;
         this.velocity = Vec3.ZERO;
         if (blockHitResult.getDirection() == Direction.UP) {
+            if (com.stxmods.airwar.util.SoftLand.tryLand(this, serverLevel, impact)) {
+                return;
+            }
             this.pitch = DroneFlight.approach(this.pitch, 0.0f, 6.0f);
             this.roll = DroneFlight.approach(this.roll, 0.0f, 6.0f);
         }

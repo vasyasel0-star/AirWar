@@ -115,7 +115,7 @@ public final class JamPanel {
          return false;
       } else {
          String var1 = var0.kind().getId();
-         return "fpv_10".equals(var1) || "fpv_scout".equals(var1) || "fpv_7".equals(var1) || "tu_141".equals(var1);
+         return !var0.kind().hasWarhead() || "fpv_10".equals(var1) || "fpv_scout".equals(var1) || "fpv_7".equals(var1) || "tu_141".equals(var1);
       }
    }
 

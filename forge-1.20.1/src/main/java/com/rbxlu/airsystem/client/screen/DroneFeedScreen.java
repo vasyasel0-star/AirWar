@@ -196,6 +196,7 @@ extends Screen {
             return;
         }
         ClientDroneStore.ClientDrone clientDrone;
+        com.stxmods.airwar.client.GimbalCam.tick(this, this.drone());
         HornetClient.tick(this.drone());
         FlightMode.screenTick();
       com.stxmods.airwar.client.PilotHud.tick(this, this.drone());
@@ -239,28 +240,29 @@ extends Screen {
         }
         long l = this.minecraft.getWindow().getWindow();
         int n = 0;
-        if (PadInput.keyDown(l, KeyBinds.get(0))) {
+        boolean quad = QuadSpec.of(clientDrone.kind()) != null;
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 0)))) {
             n |= 1;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(2))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 2)))) {
             n |= 4;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(1))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 1)))) {
             n |= 2;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(3))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 3)))) {
             n |= 8;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(4))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 4)))) {
             n |= 0x10;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(5))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 5)))) {
             n |= 0x20;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(6))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 6)))) {
             n |= 0x40;
         }
-        if (PadInput.keyDown(l, KeyBinds.get(7))) {
+        if (PadInput.keyDown(l, KeyBinds.get(KeyBinds.move(quad, 7)))) {
             n |= 0x80;
         }
         if (this.angleMode(clientDrone)) {
@@ -480,6 +482,11 @@ extends Screen {
          return true;
       }
         ClientDroneStore.ClientDrone clientDrone = this.drone();
+        if (clientDrone != null && QuadSpec.of(clientDrone.kind()) == null
+                && (n == KeyBinds.get(KeyBinds.PLANE_CAMERA) || KeyBinds.get(KeyBinds.PLANE_CAMERA) == 342 && n == 346)) {
+            com.stxmods.airwar.client.GimbalCam.toggle(this, clientDrone);
+            return true;
+        }
         if (n == KeyBinds.get(KeyBinds.MODE) && clientDrone != null && QuadSpec.of(clientDrone.kind()) != null) {
             this.angleMode = FlightMode.next();
          com.stxmods.airwar.client.PilotHud.modeChanged(this.angleMode);
@@ -534,6 +541,7 @@ extends Screen {
 
    @Override
    public void removed() {
+      com.stxmods.airwar.client.GimbalCam.stop();
       com.stxmods.airwar.client.PilotHud.closed();
       super.removed();
    }

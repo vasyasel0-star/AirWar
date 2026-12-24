@@ -62,6 +62,23 @@ extends Block {
         return SHAPE;
     }
 
+    /** Collision follows the big model. Vanilla only supports shapes reaching one block beyond their own cell. */
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
+        Direction facing = (Direction)state.getValue((Property)FACING);
+        boolean heavy = this instanceof HeavyLauncherBlock;
+        double x1 = heavy ? -9 : -6;
+        double x2 = heavy ? 25 : 22;
+        double z1 = heavy ? -16 : -6.5;
+        double z2 = heavy ? 32 : 22.5;
+        double top = heavy ? 20 : 18;
+        return switch (facing) {
+            case EAST -> Block.box(16 - z2, 0, x1, 16 - z1, top, x2);
+            case SOUTH -> Block.box(16 - x2, 0, 16 - z2, 16 - x1, top, 16 - z1);
+            case WEST -> Block.box(z1, 0, 16 - x2, z2, top, 16 - x1);
+            default -> Block.box(x1, 0, z1, x2, top, z2);
+        };
+    }
+
     protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!level.isClientSide && !blockState.is(blockState2.getBlock())) {
             BlockPos above = blockPos.above();

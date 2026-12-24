@@ -59,7 +59,9 @@ public final class ArcadeFlight {
          float var6 = ((var2 & 8) != 0 ? 1.0F : 0.0F) - ((var2 & 2) != 0 ? 1.0F : 0.0F);
          float var42 = ((var2 & 16) != 0 ? 1.0F : 0.0F) - ((var2 & 32) != 0 ? 1.0F : 0.0F);
          boolean var8 = var2 < 0;
-         double var43 = (double)var0.kind().getCruiseSpeed() * 0.6;
+         com.stxmods.airwar.content.drone.QuadSpec spec = com.stxmods.airwar.content.drone.QuadSpec.of(var0.kind());
+         boolean fpv = spec != null && !spec.selfLevel();
+         double var43 = (double)var0.kind().getCruiseSpeed() * (fpv ? 0.85 : 0.6);
          double var11 = var41 > 0.0F ? var43 : var43 * 0.5;
          float var19 = 0.0F;
          double var13;
@@ -83,7 +85,7 @@ public final class ArcadeFlight {
             double var36 = -Math.sin(var22);
             double var38 = var43 * 0.7;
             var13 = var28 * (double)var41 * var11 + var34 * (double)var6 * var38;
-            var15 = var30 * (double)var41 * var11 + (double)var42 * 0.42;
+            var15 = var30 * (double)var41 * var11 + (double)var42 * (fpv ? 0.5 : 0.42);
             var17 = var32 * (double)var41 * var11 + var36 * (double)var6 * var38;
             float var40 = Math.max(-40.0F, Math.min(40.0F, var19 * 3.0F + var6 * 10.0F));
             var4[1] += (var40 - var4[1]) * 0.3F;
@@ -91,7 +93,7 @@ public final class ArcadeFlight {
             var0.yaw += var6 * 4.0F;
             double var46 = Math.toRadians((double)var0.yaw);
             var13 = -Math.sin(var46) * (double)var41 * var11;
-            var15 = (double)var42 * 0.42;
+            var15 = (double)var42 * (fpv ? 0.5 : 0.42);
             var17 = Math.cos(var46) * (double)var41 * var11;
             var4[0] += (var41 * 14.0F - var4[0]) * 0.25F;
             var4[1] += (var6 * 12.0F - var4[1]) * 0.2F;
@@ -101,10 +103,10 @@ public final class ArcadeFlight {
             var15 = 0.0;
          }
 
-         double var47 = var8 ? 0.07 : 0.12;
-         double var49 = var8 ? 0.16 : 0.12;
-         double var50 = var8 ? 0.2 : 0.2;
-         double var51 = var8 ? 0.25 : 0.2;
+         double var47 = fpv ? 0.055 : (var8 ? 0.07 : 0.12);
+         double var49 = fpv ? 0.045 : (var8 ? 0.16 : 0.12);
+         double var50 = fpv ? 0.12 : 0.2;
+         double var51 = fpv ? 0.1 : (var8 ? 0.25 : 0.2);
          var4[2] = (float)((double)var4[2] + (var13 - (double)var4[2]) * (Math.abs(var13) > (double)Math.abs(var4[2]) ? var47 : var49));
          var4[3] = (float)((double)var4[3] + (var15 - (double)var4[3]) * (Math.abs(var15) > (double)Math.abs(var4[3]) ? var50 : var51));
          var4[4] = (float)((double)var4[4] + (var17 - (double)var4[4]) * (Math.abs(var17) > (double)Math.abs(var4[4]) ? var47 : var49));

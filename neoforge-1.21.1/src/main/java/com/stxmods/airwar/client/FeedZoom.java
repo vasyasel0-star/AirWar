@@ -38,7 +38,19 @@ public final class FeedZoom {
       }
    }
 
+   public static double zoom() {
+      return zoom;
+   }
+
+   public static void reset() {
+      zoom = 1.0;
+   }
+
    private static void scroll(double var0) {
+      if (GimbalCam.active()) {
+         zoom = Math.max(0.06, Math.min(1.0, zoom * Math.pow(0.85, var0)));
+         return;
+      }
       if (!FeedCamExt.scrolled(var0)) {
          if (var0 != 0.0) {
             zoom = Math.max(0.12, Math.min(1.0, zoom * Math.pow(0.88, var0)));

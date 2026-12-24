@@ -100,7 +100,7 @@ public final class PilotHud {
       if (off(screen) || d == null) {
          return false;
       }
-      if (code == KeyBinds.get(KeyBinds.STRIKE) && armed(d)) {
+      if (code == KeyBinds.get(QuadSpec.of(d.kind()) != null ? KeyBinds.STRIKE : KeyBinds.PLANE_STRIKE) && armed(d)) {
          fire(screen, d.kind() == DroneKind.BABA_YAGA ? 8 : 1);
          return true;
       }
@@ -109,7 +109,7 @@ public final class PilotHud {
 
    public static void click(DroneFeedScreen screen, ClientDroneStore.ClientDrone d) {
       // Queen Hornet fires on the left button in HornetClient already.
-      if (d != null && !off(screen) && d.manual() && armed(d) && capturedTicks > 10 && !hornet(d)) {
+      if (d != null && !off(screen) && !GimbalCam.active() && d.manual() && armed(d) && capturedTicks > 10 && !hornet(d)) {
          fire(screen, 1);
       }
    }
@@ -149,6 +149,9 @@ public final class PilotHud {
       if (!d.manual()) {
          if (PilotPrefs.hints()) {
             box(g, font, Component.translatable("airwar.pilot.auto"), width, height - 20, 0.85F, 0xFFFFFFFF, 0);
+            if (QuadSpec.of(d.kind()) == null) {
+               box(g, font, Component.translatable("airwar.pilot.camera", key(KeyBinds.PLANE_CAMERA)), width, height - 36, 0.85F, 0xFFC0C0C0, 0);
+            }
          }
          return;
       }
@@ -160,7 +163,7 @@ public final class PilotHud {
       if (details) {
          Component c;
          if (!quad) {
-            c = Component.translatable("airwar.pilot.plane", key(0), key(2), key(1), key(3), key(4), key(5));
+            c = Component.translatable("airwar.pilot.plane", key(KeyBinds.PLANE), key(KeyBinds.PLANE + 2), key(KeyBinds.PLANE + 1), key(KeyBinds.PLANE + 3), key(KeyBinds.PLANE + 4), key(KeyBinds.PLANE + 5));
          } else if (FlightMode.mode == 2) {
             c = Component.translatable("airwar.pilot.arcade", key(0), key(2), key(1), key(3), key(4), key(5));
          } else {
@@ -172,12 +175,15 @@ public final class PilotHud {
       if (armed(d)) {
          String strike = d.kind() == DroneKind.BABA_YAGA ? "airwar.pilot.legend_cargo"
             : hornet(d) ? "airwar.pilot.legend_hornet" : quad ? "airwar.pilot.legend_strike" : "airwar.pilot.legend_key";
-         legend.append(Component.translatable(strike, key(KeyBinds.STRIKE))).append("   ");
+         legend.append(Component.translatable(strike, key(quad ? KeyBinds.STRIKE : KeyBinds.PLANE_STRIKE))).append("   ");
       }
       if (quad) {
          legend.append(Component.translatable("airwar.pilot.cursor", key(KeyBinds.CURSOR)).withStyle(ChatFormatting.BOLD))
             .append(Component.translatable(FlightMode.cursorHidden ? "airwar.pilot.cursor_off" : "airwar.pilot.cursor_on"))
             .append("   ");
+      }
+      if (!quad) {
+         legend.append(Component.translatable("airwar.pilot.camera", key(KeyBinds.PLANE_CAMERA))).append("   ");
       }
       legend.append(Component.translatable("airwar.pilot.legend"));
       box(g, font, legend, width, height - 20, 0.85F, 0xFFC0C0C0, 0);

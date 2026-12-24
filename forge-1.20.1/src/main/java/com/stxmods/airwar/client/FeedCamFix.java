@@ -377,6 +377,34 @@ public final class FeedCamFix {
         pe.xo = d8; pe.xOld = d8; pe.yo = d9; pe.yOld = d9; pe.zo = d10; pe.zOld = d10;
     }
 
+    static void setCameraPos(net.minecraft.client.Camera cam, double x, double y, double z) {
+        try {
+            Method sp = camSet;
+            if (sp == null) {
+                for (String nm : new String[]{"setPosition", "m_90584_"}) {
+                    for (Class<?> c = cam.getClass(); c != null && sp == null; c = c.getSuperclass()) {
+                        try {
+                            sp = c.getDeclaredMethod(nm, Double.TYPE, Double.TYPE, Double.TYPE);
+                        }
+                        catch (NoSuchMethodException ex) {
+                            // next
+                        }
+                    }
+                    if (sp != null) break;
+                }
+                if (sp == null) {
+                    return;
+                }
+                sp.setAccessible(true);
+                camSet = sp;
+            }
+            sp.invoke(cam, x, y, z);
+        }
+        catch (Throwable t) {
+            RC.log(t);
+        }
+    }
+
     private static void unclip(Object object) throws Throwable {
         Object object2 = FeedCamFix.mc();
         Object object3 = RC.getField(object2.getClass(), "player").get(object2);
@@ -468,6 +496,7 @@ public final class FeedCamFix {
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         try {
             FeedCamFix.unclip(event.getCamera());
+            GimbalCam.apply(event);
         }
         catch (Throwable throwable) {
             RC.log(throwable);

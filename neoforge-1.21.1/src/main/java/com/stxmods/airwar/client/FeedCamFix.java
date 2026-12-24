@@ -372,7 +372,35 @@ public final class FeedCamFix {
       }
    }
 
-   private static void unclip(Object var0) throws Throwable {
+   static void setCameraPos(net.minecraft.client.Camera cam, double x, double y, double z) {
+        try {
+            Method sp = camSet;
+            if (sp == null) {
+                for (String nm : new String[]{"setPosition", "m_90584_"}) {
+                    for (Class<?> c = cam.getClass(); c != null && sp == null; c = c.getSuperclass()) {
+                        try {
+                            sp = c.getDeclaredMethod(nm, Double.TYPE, Double.TYPE, Double.TYPE);
+                        }
+                        catch (NoSuchMethodException ex) {
+                            // next
+                        }
+                    }
+                    if (sp != null) break;
+                }
+                if (sp == null) {
+                    return;
+                }
+                sp.setAccessible(true);
+                camSet = sp;
+            }
+            sp.invoke(cam, x, y, z);
+        }
+        catch (Throwable t) {
+            RC.log(t);
+        }
+    }
+
+    private static void unclip(Object var0) throws Throwable {
       Object var1 = mc();
       Object var2 = RC.getField(var1.getClass(), "player").get(var1);
       Object var3 = RC.getField(var1.getClass(), "screen").get(var1);
@@ -470,6 +498,7 @@ public final class FeedCamFix {
             Consumer var11 = var0x -> {
                try {
                   unclip(var0x);
+                  GimbalCam.apply((net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles)var0x);
                } catch (Throwable var2x) {
                   RC.log(var2x);
                }

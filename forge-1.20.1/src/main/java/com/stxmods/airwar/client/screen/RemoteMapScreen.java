@@ -489,7 +489,9 @@ public class RemoteMapScreen extends WorldMapScreen {
                 int wz = this.centerZ + (j - half) * step;
                 int h = lvl.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz);
                 if (h <= lvl.getMinBuildHeight() + 1) {
-                    img.setPixelRGBA(i, j, Theme.map(0xFF0E1821));
+                    // not loaded right now: draw what was seen earlier
+                    int seen = com.stxmods.airwar.client.MapMemory.color(wx, wz);
+                    img.setPixelRGBA(i, j, seen != 0 ? seen : Theme.map(0xFF0E1821));
                     continue;
                 }
                 mpos.set(wx, h - 1, wz);

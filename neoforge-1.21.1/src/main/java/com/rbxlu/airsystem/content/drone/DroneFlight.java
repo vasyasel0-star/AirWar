@@ -753,8 +753,9 @@ public class DroneFlight {
 
    private void tickQuad(ServerLevel var1) {
       if (!CargoStore.groundCheck(this, var1)) {
-         AcroQuat.pop(this);
-         QuadSpec var2 = QuadSpec.of(this.kind);
+         com.stxmods.airwar.util.SoftLand.observe(this, var1);
+        AcroQuat.pop(this);
+        QuadSpec var2 = QuadSpec.of(this.kind);
          this.state = DroneState.CRUISE;
          int var3 = (this.input & 1) != 0 ? 1 : ((this.input & 4) != 0 ? -1 : 0);
          int var4 = (this.input & 8) != 0 ? 1 : ((this.input & 2) != 0 ? -1 : 0);
@@ -828,8 +829,12 @@ public class DroneFlight {
                this.position = var17;
             } else {
                this.position = var18.getLocation().add(Vec3.atLowerCornerOf(var18.getDirection().getNormal()).scale(0.05));
+               Vec3 impact = this.velocity;
                this.velocity = Vec3.ZERO;
                if (var18.getDirection() == Direction.UP) {
+                  if (com.stxmods.airwar.util.SoftLand.tryLand(this, var1, impact)) {
+                     return;
+                  }
                   this.pitch = approach(this.pitch, 0.0F, 6.0F);
                   this.roll = approach(this.roll, 0.0F, 6.0F);
                }
