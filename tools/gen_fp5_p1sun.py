@@ -105,7 +105,11 @@ FP = f.data()
 fp_tex = atlas((17, 18, 21), [.13, .27, .46, .66, .88], .085)
 
 # ---------------- P1-Sun: чёрный, камера в носу ----------------
-BLACK, ARM, SILVER, MOTOR = (0, 0, 256, 128), (8, 136, 72, 248), (80, 136, 128, 248), (6, 6, 40, 40)
+BLACK, ARM, MOTOR = (0, 0, 256, 128), (8, 136, 72, 248), (6, 6, 40, 40)
+# отдельные участки атласа P1-Sun (координаты в 256-х долях, картинка 512x512)
+HOUSING, METAL, BARREL = (84, 140, 124, 244), (130, 200, 138, 208), (140, 140, 180, 180)
+LENS = (202, 138, 246, 182)
+BLADE, BAND, TIP = (142, 200, 150, 208), (156, 200, 164, 208), (170, 200, 178, 208)
 body = Mesh()
 zs = [-8.6, -8.55, -8.45, -8.3, -8.15, -7.9, -7.6, -7.2, -6.7, -6.1, -5.4, -4.6, -3.6, -1, 2, 4.5, 6.4, 7.8, 8.5, 8.6]
 rs = [.03, .25, .45, .62, .75, .96, 1.15, 1.36, 1.55, 1.72, 1.85, 1.94, 2.0, 2.05, 2.0, 1.8, 1.45, 1.0, .55, .03]
@@ -126,24 +130,50 @@ for q in t:
         Q.append((r * np.cos(a), r * np.sin(a), z))
 for i in range(48):
     for j in range(2):
-        a = i * 3 + j; I += [(a, a + 1, a + 4), (a, a + 4, a + 3)]
+        a = i * 3 + j; I += [(a, a + 4, a + 1), (a, a + 3, a + 4)]
 body.add(Q, I, [(40, 40)] * len(Q))
-body.loft([(z, rad(z) * .3) for z in np.linspace(-8.2, -4.6, 8)], n=32, reg=DARK, inward=True)  # дно ниши
+body.loft([(z, rad(z) * .3) for z in np.linspace(-8.2, -4.6, 8)], n=32, reg=DARK)  # дно ниши
+for i in range(48):  # стенки ниши, чтобы не было просвета внутрь корпуса
+    W = []
+    for q, f_ in ((t[i], 1), (t[i + 1], 1), (t[i + 1], .3), (t[i], .3)):
+        z = ZC + HZ * .94 * np.cos(q); a = -np.pi / 2 + HA * .94 * np.sin(q); r = (rad(z) - .06) * f_
+        W.append((r * np.cos(a), r * np.sin(a), z))
+    for k3 in ((0, 1, 2), (0, 2, 3)):
+        V = np.array([W[j] for j in k3])
+        if np.cross(V[1] - V[0], V[2] - V[0]) @ (np.array((0, -1.0, ZC)) - V.mean(0)) < 0: V = V[::-1]
+        body.add(V, [(0, 1, 2)], [(40, 40)] * 3)
 tilt = np.radians(32)
 fw = np.array((0, -np.sin(tilt), -np.cos(tilt))); rt = np.array((1., 0, 0)); up = np.cross(fw, rt)
 O = np.array((0, -.62, -6.35))
 def mid(reg): return [((reg[0] + reg[2]) / 2, (reg[1] + reg[3]) / 2)] * 3
 def tri(a, b, c_, reg): body.add([a, b, c_], [(0, 1, 2)], mid(reg))
-box = [O + rt * x * .58 + up * y * .52 + fw * z * .5 for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
-for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-    tri(box[q[0]], box[q[1]], box[q[2]], SILVER); tri(box[q[0]], box[q[2]], box[q[3]], SILVER)
-def disc(d0, r0, d1, r1, reg, n=28):    # кольцо объектива
-    ring = lambda d, r: [O + fw * d + r * (np.cos(a) * rt + np.sin(a) * up) for a in np.linspace(0, 2 * np.pi, n + 1)]
-    A, B = ring(d0, r0), ring(d1, r1)
+def pt(d, r, a): return O + fw * d + r * (np.cos(a) * rt + np.sin(a) * up)
+def ring(d0, r0, d1, r1, reg, n=28):    # пояс объектива (между двумя окружностями)
+    a = np.linspace(0, 2 * np.pi, n + 1)
     for i in range(n):
-        tri(A[i], A[i + 1], B[i + 1], reg); tri(A[i], B[i + 1], B[i], reg)
-disc(.5, .44, .74, .42, DARK); disc(.74, .42, .74, .3, SILVER); disc(.74, .3, .66, .26, DARK)
-disc(.66, .26, .77, .14, GLASS); disc(.77, .14, .8, .005, GLASS)
+        A, B, C, D = pt(d0, r0, a[i]), pt(d0, r0, a[i + 1]), pt(d1, r1, a[i + 1]), pt(d1, r1, a[i])
+        tri(A, B, C, reg); tri(A, C, D, reg)
+# подвес: тёмно-серый корпус и боковые оси
+box = [O + rt * x * .66 + up * y * .6 + fw * z * .42 - fw * .08 for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+    tri(box[q[0]], box[q[1]], box[q[2]], HOUSING); tri(box[q[0]], box[q[2]], box[q[3]], HOUSING)
+for x in (-1, 1):
+    body.loft([(-6.62, .03), (-6.6, .24), (-6.1, .24), (-6.08, .03)], x * .74, -.62, 12, METAL)
+# тубус: чёрная бленда, рифлёное кольцо фокусировки, серебристая кромка
+ring(.3, .62, .56, .62, HOUSING); ring(.56, .62, .6, .58, METAL); ring(.6, .58, .86, .58, BARREL)
+ring(.86, .58, .92, .54, METAL); ring(.92, .54, .92, .46, METAL); ring(.92, .46, .8, .42, BARREL)
+# выпуклая линза с рисунком объектива (плоская проекция на квадрат LENS)
+lx, ly = (LENS[0] + LENS[2]) / 2, (LENS[1] + LENS[3]) / 2
+lr = (LENS[2] - LENS[0]) / 2
+rads, deps = (0, .16, .3, .42), (.9, .885, .85, .8)
+def luv(r, a): return (lx + lr * r / .42 * np.cos(a), ly - lr * r / .42 * np.sin(a))
+a = np.linspace(0, 2 * np.pi, 29)
+for k in range(3):
+    for i in range(28):
+        q = [(rads[k], a[i], deps[k]), (rads[k + 1], a[i], deps[k + 1]), (rads[k + 1], a[i + 1], deps[k + 1]), (rads[k], a[i + 1], deps[k])]
+        for t3 in ((0, 1, 2), (0, 2, 3)):
+            if k == 0 and t3 == (0, 2, 3): continue
+            body.add([pt(q[j][2], q[j][0], q[j][1]) for j in t3], [(0, 1, 2)], [luv(q[j][0], q[j][1]) for j in t3])
 for k in range(4):  # крылышки и гондолы моторов
     a = np.pi / 4 + k * np.pi / 2; c, s = np.cos(a), np.sin(a)
     body.fin(((1.6 * c, 1.6 * s, 2.3), 4.2), ((6.7 * c, 6.7 * s, 2.8), 3.6), .5, ARM)
@@ -161,21 +191,39 @@ for k in range(4):
     r.loft([(7.05, .36), (7.55, .3), (7.95, .03)], mx, my, 14, MOTOR)
     for b in (.3, .3 + np.pi):
         d = np.array((np.cos(b), np.sin(b), 0)); t = np.array((-d[1], d[0], 0)); o = np.array((mx, my, 7.35))
-        pts = [o + d * q + t * w + (0, 0, w * .35) for q, w in ((.25, -.14), (.9, -.34), (1.75, -.2), (2.05, 0), (1.75, .14), (.9, .24), (.25, .14))]
-        r.flat(pts, [(0, i, i + 1) for i in range(1, 6)], [(150, 150)] * 7)
+        # сечения лопасти: (вылет, передняя кромка, задняя кромка); чёрная, серая полоска, светлый кончик
+        cut = [(.25, -.15, .15), (.7, -.33, .24), (1.15, -.34, .26), (1.5, -.3, .23), (1.68, -.27, .21),
+               (1.95, -.2, .17), (2.1, -.11, .1), (2.16, -.01, .02)]
+        for i in range(len(cut) - 1):
+            (q0, a0, b0), (q1, a1, b1) = cut[i], cut[i + 1]
+            V = [o + d * q + t * w + (0, 0, w * .35) for q, w in ((q0, a0), (q1, a1), (q1, b1), (q0, b0))]
+            reg = BLADE if i < 3 else BAND if i == 3 else TIP
+            r.flat(V, [(0, 1, 2), (0, 2, 3)], [((reg[0] + reg[2]) / 2, (reg[1] + reg[3]) / 2)] * 4)
     p, n, u, i = r.data(); off = len(P); P += list(p); N += list(n); U += list(u); I += list(i + off); counts.append(len(i))
 P, N, U, I = map(np.array, (P, N, U, I))
+def lens_texture(n):
+    """линза: чёрное кольцо, глубокое стекло с просветлением (синий/фиолетовый), зрачок и два блика"""
+    k = 4; c = n * k / 2
+    im = Image.new('RGB', (n * k, n * k), (8, 8, 10)); d = ImageDraw.Draw(im)
+    def disc(r, col, dx=0., dy=0.): d.ellipse([c + (dx - r) * c, c + (dy - r) * c, c + (dx + r) * c, c + (dy + r) * c], fill=col)
+    disc(.94, (46, 48, 54)); disc(.86, (6, 6, 8)); disc(.74, (38, 30, 70)); disc(.64, (20, 44, 82))
+    disc(.5, (26, 82, 118), .04, .05); disc(.4, (12, 30, 56)); disc(.24, (2, 4, 9))
+    disc(.2, (232, 244, 255), -.3, -.32); disc(.09, (170, 214, 255), .27, .3)
+    return im.resize((n, n), Image.LANCZOS)
+
 def sun_atlas():
     rng = np.random.default_rng(5)
     a = np.array((15, 16, 18), float) + (rng.random((512, 512, 1)) - .5) * 3
     im = Image.fromarray(a.clip(0, 255).astype('uint8')); d = ImageDraw.Draw(im)
     for x in (.18, .74): d.line([int(x * 512), 0, int(x * 512), 255], fill=(34, 36, 40), width=2)
-    d.rectangle([160, 272, 255, 495], fill=(44, 47, 52))                     # корпус камеры
-    d.rectangle([272, 272, 367, 495], fill=(7, 7, 8)); d.rectangle([400, 272, 495, 495], fill=(30, 58, 82))
+    def box(reg, col): d.rectangle([reg[0] * 2 - 4, reg[1] * 2 - 4, reg[2] * 2 + 3, reg[3] * 2 + 3], fill=col)
+    box(HOUSING, (58, 62, 68)); box(METAL, (132, 138, 146)); box(BARREL, (14, 14, 16))
+    box(BLADE, (10, 10, 11)); box(BAND, (78, 82, 88)); box(TIP, (196, 200, 204))
+    im.paste(lens_texture((LENS[2] - LENS[0]) * 2), (LENS[0] * 2, LENS[1] * 2))
     font = ImageFont.load_default(size=40)
     t = Image.new('L', (170, 50), 0); ImageDraw.Draw(t).text((85, 25), 'P1-SUN', font=font, fill=255, anchor='mm', stroke_width=1, stroke_fill=255)
     t = t.rotate(180).resize((200, 46))
-    for ang in (.75, .5):  # верх и бок
+    for ang in (.5,):  # только один борт
         im.paste((232, 234, 236), (130, int(ang * 256) - 23), t)
     return im
 
@@ -188,7 +236,7 @@ for ver in ('forge-1.20.1', 'neoforge-1.21.1'):
     open(A + '/meshes/strizh.mesh', 'wb').write(struct.pack('<4sIII4i4f4f', b'AMS2', len(P), len(I), nbody, *counts, *cx, *cy) + pack(P, N, U, I))
     for name, d, tex in (('fp_5', FP, fp_tex), ('strizh', (P, N, U, I), sun_tex)):
         tex.save(A + f'/textures/entity/drone/{name}.png', optimize=True)
-        render(name, data=d, T=np.array(tex.convert('RGBA')))[0].save(A + f'/textures/item/{name}.png', optimize=True)
+        render(name, data=d, T=np.array(tex.convert('RGBA')), fill=.74 if name == 'strizh' else 1)[0].save(A + f'/textures/item/{name}.png', optimize=True)
 np.savez('/tmp/models.npz', sP=P, sU=U, sI=I, fP=FP[0], fU=FP[2], fI=FP[3])
 fp_tex.save('/tmp/fp.png'); sun_tex.save('/tmp/sun.png')
 print('FP-5', len(FP[0]), len(FP[3]), '| P1-Sun', len(P), len(I))

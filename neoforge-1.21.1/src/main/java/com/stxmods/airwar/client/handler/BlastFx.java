@@ -62,7 +62,7 @@ public final class BlastFx {
 
     private static final int MAX_PARTICLES = 4500;
     /** Effects are visible from this far (blocks). */
-    private static final double MAX_DRAW_DIST = 192.0; // 12 chunks
+    private static final double MAX_DRAW_DIST = 384.0; // 24 chunks
     private static final List<Pt> PARTS = new ArrayList<>();
     // reused every frame instead of allocating new lists
     private static final List<Pt> SMOKE_DRAW = new ArrayList<>();

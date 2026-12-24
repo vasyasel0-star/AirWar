@@ -28,6 +28,10 @@ public final class MeshModel {
     public static boolean lod;
     public static final double LOD_DISTANCE_SQ = 240.0 * 240.0;
     private int[] lodIdx;
+    private int[] quads;
+    private int[] lodQuads;
+    private int quadPropStart;
+    private int[] quadRotEnd;
     private static MeshModel shahed238;
     private static MeshModel geran3;
     private static MeshModel gerbera;
@@ -378,6 +382,71 @@ public final class MeshModel {
         this.lodIdx = n > 0 ? java.util.Arrays.copyOf(out, n) : null;
     }
 
+    /**
+     * Склеивает соседние треугольники [from, to) в четырёхугольники: картинка та же, а вершин на отрисовку меньше
+     * (игра всё равно рисует четырёхугольники, одиночный треугольник уходит с повторённой вершиной).
+     */
+    static int pairQuads(int[] ix, int from, int to, int[] out, int n) {
+        java.util.HashMap<Long, Integer> edges = new java.util.HashMap<>();
+        for (int t = from; t < to; t++) {
+            for (int e = 0; e < 3; e++) {
+                edges.put((long)ix[t * 3 + e] << 32 | ix[t * 3 + (e + 1) % 3], t);
+            }
+        }
+        boolean[] used = new boolean[Math.max(0, to - from)];
+        for (int t = from; t < to; t++) {
+            if (used[t - from]) {
+                continue;
+            }
+            used[t - from] = true;
+            int q0 = ix[t * 3], q1 = ix[t * 3 + 1], q2 = ix[t * 3 + 2], q3 = q2;
+            for (int e = 0; e < 3; e++) {
+                int a = ix[t * 3 + e], b = ix[t * 3 + (e + 1) % 3];
+                Integer s = edges.get((long)b << 32 | a);
+                if (s == null || used[s - from]) {
+                    continue;
+                }
+                used[s - from] = true;
+                q0 = b;
+                q1 = ix[t * 3 + (e + 2) % 3];
+                q2 = a;
+                q3 = ix[s * 3] + ix[s * 3 + 1] + ix[s * 3 + 2] - a - b;
+                break;
+            }
+            out[n++] = q0;
+            out[n++] = q1;
+            out[n++] = q2;
+            out[n++] = q3;
+        }
+        return n;
+    }
+
+    /** Quads for drawing: body first, then the propeller / each rotor, so the spinning parts stay separate. */
+    private void buildQuads() {
+        int[] out = new int[this.tris * 4];
+        int ps = Math.max(0, Math.min(this.propStart, this.tris));
+        int n = pairQuads(this.idx, 0, ps, out, 0);
+        this.quadPropStart = n / 4;
+        if (this.rotEnd != null) {
+            this.quadRotEnd = new int[4];
+            int from = ps;
+            for (int g = 0; g < 4; g++) {
+                int to = g == 3 ? this.tris : Math.max(from, Math.min(this.rotEnd[g], this.tris));
+                n = pairQuads(this.idx, from, to, out, n);
+                this.quadRotEnd[g] = n / 4;
+                from = to;
+            }
+        } else {
+            n = pairQuads(this.idx, ps, this.tris, out, n);
+        }
+        this.quads = java.util.Arrays.copyOf(out, n);
+        if (this.lodIdx != null) {
+            int[] far = new int[this.lodIdx.length / 3 * 4];
+            int m = pairQuads(this.lodIdx, 0, this.lodIdx.length / 3, far, 0);
+            this.lodQuads = java.util.Arrays.copyOf(far, m);
+        }
+    }
+
     private void load() {
       this.tried = true;
 
@@ -489,6 +558,7 @@ public final class MeshModel {
                }
             }
             this.buildLod(nv);
+            this.buildQuads();
             this.ok = true;
       } catch (Throwable t) {
          System.err.println("[AirWar] cannot load mesh " + this.file + ": " + t);
@@ -515,15 +585,15 @@ public final class MeshModel {
       float cs = (float)Math.cos(propRad);
       float sn = (float)Math.sin(propRad);
 
-      int[] ix = lod && this.lodIdx != null ? this.lodIdx : this.idx;
-      int tEnd = ix.length / 3;
+      int[] ix = lod && this.lodQuads != null ? this.lodQuads : this.quads;
+      int tEnd = ix.length / 4;
       for (int t = 0; t < tEnd; t++) {
-         boolean prop = !far && ix == this.idx && t >= this.propStart;
+         boolean prop = !far && ix == this.quads && t >= this.quadPropStart;
          int grp = 0;
          float gcs = cs;
          float gsn = sn;
          if (prop && this.rotEnd != null) {
-            while (grp < 3 && t >= this.rotEnd[grp]) {
+            while (grp < 3 && t >= this.quadRotEnd[grp]) {
                grp++;
             }
 
@@ -532,9 +602,8 @@ public final class MeshModel {
             }
          }
 
-         int base = t * 3;
-         float lastX = 0F, lastY = 0F, lastZ = 0F, lastNx = 0F, lastNy = 0F, lastNz = 0F, lastU = 0F, lastV = 0F;
-         for (int k = 0; k < 3; k++) {
+         int base = t * 4;
+         for (int k = 0; k < 4; k++) {
             int v = ix[base + k];
             int v3 = v * 3;
             float x = this.pos[v3];
@@ -578,18 +647,7 @@ public final class MeshModel {
                .setOverlay(overlay)
                .setLight(light)
                .setNormal(pose, nx, ny, nz);
-            if (k == 2) {
-               lastX = x; lastY = y; lastZ = z;
-               lastNx = nx; lastNy = ny; lastNz = nz;
-               lastU = u; lastV = tv;
-            }
          }
-         vc.addVertex(pose, lastX, lastY, lastZ)
-            .setColor(color)
-            .setUv(lastU, lastV)
-            .setOverlay(overlay)
-            .setLight(light)
-            .setNormal(pose, lastNx, lastNy, lastNz);
       }
    }
 
