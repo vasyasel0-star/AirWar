@@ -25,6 +25,11 @@ public final class ArcadeFlight {
     private static final double FPV_GRIP = 0.09;
     /** Same, with the sticks released. Smaller = longer glide (0.1 = the original braking). */
     private static final double FPV_COAST = 0.1;
+    /** Fast glide: below FROM braking is unchanged, at TO and above it is the softest. Blocks per tick, x72 = km/h. */
+    private static final double FAST_FROM = 1.1;
+    private static final double FAST_TO = 2.1;
+    /** Braking at full speed. Smaller = more inertia. */
+    private static final double FPV_COAST_FAST = 0.045;
     private static final Map<DroneFlight, float[]> STATE = new WeakHashMap<DroneFlight, float[]>();
     /** FPV: smoothed target speed, so acceleration starts gently. */
     private static final java.util.Map<DroneFlight, double[]> TARGET = new java.util.WeakHashMap<DroneFlight, double[]>();
@@ -145,6 +150,12 @@ public final class ArcadeFlight {
             double wantX = -sin * t[0] - cos * t[1];
             double wantZ = cos * t[0] - sin * t[1];
             double grip = pushing ? FPV_GRIP : FPV_COAST;
+            // no W/S at high speed: the drone keeps some momentum; it fades out as the drone slows down
+            if (f == 0.0f) {
+                double fast = (Math.hypot(fArray[2], fArray[4]) - FAST_FROM) / (FAST_TO - FAST_FROM);
+                fast = Math.max(0.0, Math.min(1.0, fast));
+                grip += (FPV_COAST_FAST - grip) * fast;
+            }
             fArray[2] = (float)(fArray[2] + (wantX - fArray[2]) * grip);
             fArray[4] = (float)(fArray[4] + (wantZ - fArray[4]) * grip);
         } else {

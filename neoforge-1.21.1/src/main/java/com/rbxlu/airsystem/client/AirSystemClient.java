@@ -174,8 +174,9 @@ public class AirSystemClient {
          ClientDroneStore.ClientDrone var6 = var2.drone();
          if (var6 != null) {
             float var4 = var0.getPartialTick().getGameTimeDeltaPartialTick(false);
-            Vec3 var5 = AcroQuat.fixCam(var6.lerpPosition(var4).add(cameraMount(var6, var4)));
-            var5 = CamClear.push(var1.level, var5);
+            Vec3 center = var6.lerpPosition(var4);
+            Vec3 var5 = center.add(cameraMount(var6, var4));
+            var5 = CamClear.push(var1.level, center, var5, var1.player);
         feedCamPos = var5;
             var5 = new Vec3(var5.x, var5.y - (double)var1.player.getEyeHeight(), var5.z);
             var1.player.setPos(var5.x, var5.y, var5.z);

@@ -5,8 +5,12 @@
  */
 package com.stxmods.airwar.client;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -26,10 +30,24 @@ public final class CamClear {
    private CamClear() {
    }
 
-   public static Vec3 push(Level level, Vec3 pos) {
-      if (level == null || pos == null) {
-         return pos;
+   /**
+    * Stops the camera on the drone's side of any block between the drone and its camera mount, so it can neither see
+    * through a floor or wall nor end up on top of a roof.
+    */
+   private static Vec3 keepInside(Level level, Vec3 drone, Vec3 cam, Entity viewer) {
+      BlockHitResult hit = level.clip(new ClipContext(drone, cam, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
+      if (hit.getType() == HitResult.Type.MISS || hit.isInside()) {
+         return cam;
       }
+      Vec3 p = hit.getLocation();
+      return p.add(hit.getDirection().getStepX() * R, hit.getDirection().getStepY() * R, hit.getDirection().getStepZ() * R);
+   }
+
+   public static Vec3 push(Level level, Vec3 drone, Vec3 mount, Entity viewer) {
+      if (level == null || mount == null) {
+         return mount;
+      }
+      Vec3 pos = keepInside(level, drone, mount, viewer);
 
       double tx = 0.0;
       double ty = 0.0;
@@ -85,6 +103,7 @@ public final class CamClear {
       ox += (tx - ox) * k;
       oy += (ty - oy) * k;
       oz += (tz - oz) * k;
-      return new Vec3(pos.x + ox, pos.y + oy, pos.z + oz);
+      // the smoothed offset may lag behind, so check the final point once more
+      return keepInside(level, drone, new Vec3(pos.x + ox, pos.y + oy, pos.z + oz), viewer);
    }
 }
