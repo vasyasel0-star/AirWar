@@ -28,7 +28,7 @@ public final class ThermalLayer<T extends LivingEntity, M extends EntityModel<T>
     @Override
     public void render(PoseStack ps, MultiBufferSource buf, int light, T entity, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!Pilot.isThermalOn() || entity == Minecraft.getInstance().player || entity.isSpectator()) {
+        if (!Pilot.isThermalOn() || entity == Minecraft.getInstance().player || entity.isSpectator() || entity.isInvisible()) {
             return;
         }
         VertexConsumer vc = buf.getBuffer(RenderType.eyes(TEX));

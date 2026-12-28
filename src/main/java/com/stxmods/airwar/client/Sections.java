@@ -16,25 +16,19 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Draws the user's original horizontal full-width section headers in the Creative tab:
- * dark slate header bars spanning all 9 slots with colored accent edges (blue for Equipment,
- * amber/coral for Drones), clean padding squares, hidden tooltips, and blocked clicks.
+ * dark slate header bars spanning all 9 slots with colored accent edges (blue for equipment,
+ * amber for drones), clean padding squares, hidden tooltips, and blocked clicks.
  */
 @Mod.EventBusSubscriber(modid = AirWar.ID, value = Dist.CLIENT)
 public final class Sections {
     private static final int BODY = 0xFF262A30;
     private static final int ACC_GEAR = 0xFF4FB3D9;
-    private static final int ACC_FPV = 0xFF38E58C;
-    private static final int ACC_STRIKE = 0xFFE28A5B;
-    private static final int ACC_RECON = 0xFF5AA9FF;
+    private static final int ACC_DRONES = 0xFFE2A93B;
     private static final int PAD_BG = 0xFF8B8B8B;
     private static final int LABEL_FG = 0xFFEAF2F8;
 
     private static int accentFor(String title) {
-        if (title.endsWith("gear")) return ACC_GEAR;
-        if (title.endsWith("fpv")) return ACC_FPV;
-        if (title.endsWith("strike")) return ACC_STRIKE;
-        if (title.endsWith("recon")) return ACC_RECON;
-        return ACC_GEAR;
+        return title.endsWith("drones") ? ACC_DRONES : ACC_GEAR;
     }
 
     @SubscribeEvent

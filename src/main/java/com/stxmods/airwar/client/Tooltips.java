@@ -1,0 +1,45 @@
+package com.stxmods.airwar.client;
+
+import com.stxmods.airwar.AirWar;
+import com.stxmods.airwar.DroneItem;
+import com.stxmods.airwar.DroneType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.List;
+
+/** Grey help lines under the names of AirWar items. */
+@Mod.EventBusSubscriber(modid = AirWar.ID, value = Dist.CLIENT)
+public final class Tooltips {
+    @SubscribeEvent
+    public static void add(ItemTooltipEvent e) {
+        Item item = e.getItemStack().getItem();
+        var id = ForgeRegistries.ITEMS.getKey(item);
+        if (id == null || !id.getNamespace().equals(AirWar.ID) || id.getPath().equals("section")) return;
+        List<Component> lines = e.getToolTip();
+        int at = Math.min(1, lines.size());
+        if (item instanceof DroneItem drone) {
+            DroneType t = drone.type();
+            String role = t.dropper() ? "dropper" : t.shooter() ? "gun" : t.warhead > 0 ? "strike" : "recon";
+            lines.add(at++, line("tooltip.airwar.role." + role, ChatFormatting.GRAY));
+            lines.add(at++, line("tooltip.airwar.speed", ChatFormatting.DARK_GRAY, Math.round(t.maxSpeed * 3.6f)));
+            if (t.oneWay()) lines.add(at++, line("tooltip.airwar.warhead", ChatFormatting.RED, String.format("%.1f", t.warhead)));
+            if (t.maxAmmo() > 0) lines.add(at++, line("tooltip.airwar.ammo", ChatFormatting.GOLD, t.maxAmmo()));
+            if (drone.heavy()) lines.add(at++, line("msg.airwar.need_heavy", ChatFormatting.YELLOW));
+            else if (drone.needsRail()) lines.add(at++, line("msg.airwar.need_launcher", ChatFormatting.YELLOW));
+            lines.add(at, line("tooltip.airwar.drone_hint", ChatFormatting.DARK_GRAY));
+        } else {
+            lines.add(at, line("tooltip.airwar." + id.getPath(), ChatFormatting.GRAY));
+        }
+    }
+
+    private static Component line(String key, ChatFormatting color, Object... args) {
+        return Component.translatable(key, args).withStyle(color);
+    }
+}

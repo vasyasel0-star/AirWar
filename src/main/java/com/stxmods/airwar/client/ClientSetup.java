@@ -44,7 +44,6 @@ public final class ClientSetup {
         DroneEntity.localPhysics = Pilot::physics;
         DroneEntity.soundStarter = d -> {
             Minecraft.getInstance().getSoundManager().queueTickingSound(new EngineSound(d, false));
-            Minecraft.getInstance().getSoundManager().queueTickingSound(new EngineSound(d, true));
         };
     }
 
@@ -65,6 +64,7 @@ public final class ClientSetup {
         e.register(Pilot.ASSIST);
         e.register(Pilot.NVG);
         e.register(Pilot.FREELOOK);
+        e.register(Pilot.THERMAL);
         e.register(Pilot.LAND);
     }
 
@@ -75,9 +75,11 @@ public final class ClientSetup {
             if (pr != null) addThermal(pr);
         }
         for (net.minecraft.world.entity.EntityType<?> type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
-            net.minecraft.client.renderer.entity.EntityRenderer<?> r = e.getRenderer((net.minecraft.world.entity.EntityType) type);
-            if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> lr) {
-                addThermal(lr);
+            try {
+                Object r = e.getRenderer((net.minecraft.world.entity.EntityType) type);
+                if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> lr) addThermal(lr);
+            } catch (ClassCastException ignored) {
+                // not a living entity
             }
         }
     }
@@ -89,6 +91,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void reload(RegisterClientReloadListenersEvent e) {
-        e.registerReloadListener((ResourceManagerReloadListener) rm -> Mesh.clear());
+        e.registerReloadListener((ResourceManagerReloadListener) rm -> {
+            Mesh.clear();
+            Thermal.reset();
+        });
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -43,6 +42,7 @@ public final class Pilot {
     public static final KeyMapping CAMERA = key("camera", GLFW.GLFW_KEY_V);
     public static final KeyMapping ASSIST = key("assist", GLFW.GLFW_KEY_H);
     public static final KeyMapping NVG = key("nvg", GLFW.GLFW_KEY_N);
+    public static final KeyMapping THERMAL = key("thermal", GLFW.GLFW_KEY_T);
     public static final KeyMapping FREELOOK = key("freelook", GLFW.GLFW_KEY_LEFT_ALT);
 
     public static final KeyMapping LAND = key("land", GLFW.GLFW_KEY_K);
@@ -55,8 +55,6 @@ public final class Pilot {
     private static boolean acroPreferred;
     /** 0 = OFF, 1 = NVG (green), 2 = THERMAL (real post-shader + glowing entities) */
     private static int opticsMode;
-    private static final ResourceLocation THERMAL_SHADER = new ResourceLocation(AirWar.ID, "shaders/post/thermal.json");
-    private static boolean thermalLoaded;
     private static boolean freeLook;
     private static float lookYaw, lookPitch;
     private static float fpvZoom = 1.0f;
@@ -64,25 +62,11 @@ public final class Pilot {
     private static long lastLookNs;
     private static int pendingId, pendingTicks;
     private static Vec3 home;
+    private static long flightStart;
     private static final Random RNG = new Random();
 
     public static boolean isThermalOn() {
         return drone != null && opticsMode == 2;
-    }
-
-    private static void syncThermalShader(Minecraft mc) {
-        boolean want = drone != null && opticsMode == 2;
-        if (want == thermalLoaded) return;
-        thermalLoaded = want;
-        try {
-            if (want) {
-                mc.gameRenderer.loadEffect(THERMAL_SHADER);
-            } else {
-                mc.gameRenderer.shutdownEffect();
-            }
-        } catch (Throwable ignored) {
-            thermalLoaded = false;
-        }
     }
 
     private static KeyMapping key(String name, int code) {
@@ -115,10 +99,12 @@ public final class Pilot {
         Minecraft mc = Minecraft.getInstance();
         pendingTicks = 0;
         drone = d;
+        flightStart = System.currentTimeMillis();
         flight = new Flight(d);
         flight.acro = acroPreferred && d.droneType().quad;
         flight.assist = Settings.acroAssist;
         d.localPilot = true;
+        mc.getSoundManager().queueTickingSound(new EngineSound(d, true));
         fpvZoom = 1.0f;
         jamLevel = 0f;
         lastLookNs = 0L;
@@ -169,7 +155,6 @@ public final class Pilot {
         jamLevel = 0f;
         freeLook = false;
         opticsMode = 0;
-        syncThermalShader(mc);
     }
 
     private static void leave(boolean detonate) {
@@ -356,8 +341,7 @@ public final class Pilot {
             Settings.save();
         }
         while (NVG.consumeClick()) {
-            opticsMode = (opticsMode + 1) % 3;
-            syncThermalShader(mc);
+            opticsMode = opticsMode == 1 ? 0 : 1;
         }
         while (FREELOOK.consumeClick()) {
             freeLook = !freeLook;
@@ -382,6 +366,16 @@ public final class Pilot {
         while (mc.options.keyDrop.consumeClick()) {}
         while (mc.options.keyInventory.consumeClick()) {}
         while (mc.options.keySwapOffhand.consumeClick()) {}
+        // T is also the chat key: while flying it belongs to the thermal camera
+        if (mc.options.keyChat.getKey().equals(THERMAL.getKey())) {
+            while (mc.options.keyChat.consumeClick()) {}
+        }
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.Key e) {
+        if (drone == null || Minecraft.getInstance().screen != null || e.getAction() != GLFW.GLFW_PRESS) return;
+        if (THERMAL.matches(e.getKey(), e.getScanCode())) opticsMode = opticsMode == 2 ? 0 : 2;
     }
 
     private static void cycleCamera(Minecraft mc) {
@@ -561,8 +555,6 @@ public final class Pilot {
         }
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth(), h = g.guiHeight();
-        int col = Settings.hudColor();
-        int dimCol = (col & 0x00FFFFFF) | 0x66000000;
 
         // Tactical optics overlay for NVG (Thermal uses the real post-processing shader + ThermalLayer!)
         if (opticsMode == 1) {
@@ -570,7 +562,7 @@ public final class Pilot {
             for (int y = 0; y < h; y += 3) {
                 g.fill(0, y, w, y + 1, 0x16000000);
             }
-        } else if (opticsMode == 2 && !thermalLoaded) {
+        } else if (opticsMode == 2 && Thermal.broken()) {
             // Fallback monochrome tint only if shader failed to load (e.g. incompatible shaderpack)
             g.fill(0, 0, w, h, 0x48DCE4EA);
         }
@@ -587,205 +579,14 @@ public final class Pilot {
             }
         }
 
-        double dist = home != null ? Math.hypot(drone.getX() - home.x, drone.getZ() - home.z) : 0.0;
-        boolean isQuad = drone.droneType().quad;
-        boolean isMissile = !isQuad && drone.droneType().engine == com.stxmods.airwar.DroneType.Engine.JET;
-        String mode = !isQuad ? (isMissile ? "SEEKER" : "UAV")
-                : !flight.acro ? "ARCADE"
-                : flight.assist ? "ACRO+ANGLE" : "ACRO";
+        // airframe specific display
+        DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));
 
-        String camStr = switch (Settings.cameraMode) {
-            case 1 -> String.format("3P %.1fm", Settings.thirdPersonDist);
-            case 2 -> String.format("FRONT %.1fm", Settings.thirdPersonDist);
-            default -> String.format("FPV %.1fx", fpvZoom);
-        };
-
-        // Subtle realistic camera vignette & fine analog scanlines (stronger in FPV)
-        g.fill(0, 0, w, 12, 0x38000000);
-        g.fill(0, h - 12, w, h, 0x38000000);
-        g.fill(0, 12, 12, h - 12, 0x26000000);
-        g.fill(w - 12, 12, w, h - 12, 0x26000000);
-        if (Settings.cameraMode == 0 && isQuad) {
-            for (int sy = 0; sy < h; sy += 4) {
-                g.fill(0, sy, w, sy + 1, 0x0C000000);
-            }
+        if (jamLevel > 0.25f && System.currentTimeMillis() / 220L % 2 == 0) {
+            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 44, 0xFFFF4444);
         }
-
-        // Top compass heading tape
-        drawCompass(g, mc, w, isMissile ? 0xFFFFB02E : col, isMissile ? 0x66FFB02E : dimCol);
-
-        // Distinct reticle & camera overlay per drone class
-        if (isMissile) {
-            drawMissileHud(g, mc, w, h);
-        } else if (!isQuad) {
-            drawPlaneHud(g, mc, w, h, col, dimCol);
-        } else {
-            drawFpvHud(g, mc, w, h, col, dimCol);
-        }
-
-        int hudCol = isMissile ? 0xFFFFB02E : col;
-        // Top-left status badges
-        g.drawString(mc.font, mode, 10, 10, hudCol);
-        g.drawString(mc.font, camStr, 10, 22, 0xFFD9E2E5);
-        int badgeY = 34;
-        if (opticsMode == 1) {
-            g.drawString(mc.font, "NVG", 10, badgeY, 0xFF42FF8A);
-            badgeY += 12;
-        } else if (opticsMode == 2) {
-            g.drawString(mc.font, "THERM", 10, badgeY, 0xFFFFFFFF);
-            badgeY += 12;
-        }
-        if (freeLook) {
-            g.drawString(mc.font, "GIMBAL [ALT]", 10, badgeY, 0xFFFFD166);
-            badgeY += 12;
-        }
-        if (isQuad && (System.currentTimeMillis() / 550L) % 2 == 0) {
-            g.drawString(mc.font, "● REC", 10, badgeY, 0xFFFF4444);
-        }
-        if (jamLevel > 0.25f) {
-            boolean blink = (System.currentTimeMillis() / 220L) % 2 == 0;
-            if (blink) g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 34, 0xFFFF4444);
-        }
-
-        // Top-right signal bars + optional toggleable hints
-        drawSignalBars(g, w - 34, 10, dist, hudCol);
-        if (Settings.showHints) {
-            String hint = "B/ESC  V:CAM  ALT:LOOK  N:OPT";
-            g.drawString(mc.font, hint, w - mc.font.width(hint) - 10, 24, 0xFF9AA7AE);
-            if (isQuad && flight.acro) {
-                String hHint = flight.assist ? "H:ANGLE ON" : "H:ANGLE OFF";
-                g.drawString(mc.font, hHint, w - mc.font.width(hHint) - 10, 36, flight.assist ? col : 0xFF9AA7AE);
-            }
-        }
-
-        // Bottom-left telemetry + vertical throttle bar
-        int thrPct = (int) (flight.throttle * 100);
-        int barH = 44;
-        int bx = 10, by = h - 18 - barH;
-        g.fill(bx, by, bx + 6, by + barH, 0x8010161A);
-        int filled = Mth.clamp((int) (flight.throttle * barH), 0, barH);
-        g.fill(bx + 1, by + barH - filled, bx + 5, by + barH, hudCol);
-
-        int spdKmh = (int) (flight.velocity().length() * 3.6f);
-        g.drawString(mc.font, "SPD " + spdKmh + " km/h", 22, h - 48, hudCol);
-        g.drawString(mc.font, "THR " + thrPct + "%", 22, h - 36, hudCol);
-        g.drawString(mc.font, "ALT " + (int) drone.getY() + " m", 22, h - 24, hudCol);
-        if (isQuad) {
-            float volts = Math.max(12.6f, 16.8f - (float) (dist * 0.002f) - flight.throttle * 0.6f);
-            g.drawString(mc.font, String.format("%.1fV", volts), 22, h - 60, volts < 14.0f ? 0xFFFF5555 : hudCol);
-        }
-
-        if (drone.droneType().maxAmmo() > 0) {
-            String ammo = (drone.droneType().dropper() ? "BOMB " : "AMMO ") + drone.ammo() + "  [LMB]";
-            g.drawCenteredString(mc.font, ammo, w / 2, h - 36, drone.ammo() > 0 ? hudCol : 0xFFFF5555);
-        }
-
-        // Bottom-right distance, coords & drone name
-        String sig = (int) dist + " m";
-        g.drawString(mc.font, sig, w - mc.font.width(sig) - 10, h - 24, hudCol);
-        String dName = Component.translatable("item.airwar." + drone.droneType().id).getString();
-        g.drawString(mc.font, dName, w - mc.font.width(dName) - 10, h - 36, 0xFFD9E2E5);
-        if (!isQuad) {
-            String xz = (int) drone.getX() + " / " + (int) drone.getZ();
-            g.drawString(mc.font, xz, w - mc.font.width(xz) - 10, h - 48, 0xFF9AA7AE);
-        }
-
-        if (!isQuad && !flight.launched && Settings.showHints) {
-            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.launch"), w / 2, h / 2 + 26, 0xFFFFD166);
-        }
-    }
-
-    private static void drawFpvHud(GuiGraphics g, Minecraft mc, int w, int h, int col, int dimCol) {
-        drawHorizon(g, w, h, col, dimCol);
-    }
-
-    private static void drawPlaneHud(GuiGraphics g, Minecraft mc, int w, int h, int col, int dimCol) {
-        drawHorizon(g, w, h, col, dimCol);
-        // Optical GCS outer corner frame
-        int pad = 26, len = 18;
-        g.fill(pad, pad, pad + len, pad + 1, dimCol);
-        g.fill(pad, pad, pad + 1, pad + len, dimCol);
-        g.fill(w - pad - len, pad, w - pad, pad + 1, dimCol);
-        g.fill(w - pad, pad, w - pad + 1, pad + len, dimCol);
-        g.fill(pad, h - pad, pad + len, h - pad + 1, dimCol);
-        g.fill(pad, h - pad - len, pad + 1, h - pad, dimCol);
-        g.fill(w - pad - len, h - pad, w - pad, h - pad + 1, dimCol);
-        g.fill(w - pad, h - pad - len, w - pad + 1, h - pad, dimCol);
-        String sensor = opticsMode == 2 ? "IR" : opticsMode == 1 ? "NVG" : "EO";
-        g.drawCenteredString(mc.font, sensor + " " + String.format("%.1fx", fpvZoom), w / 2, h - 22, col);
-    }
-
-    private static void drawMissileHud(GuiGraphics g, Minecraft mc, int w, int h) {
-        int cx = w / 2, cy = h / 2;
-        int acc = 0xFFFF4433;
-        int dim = 0xAAFFB02E;
-        // Bold guidance reticle + lock box
-        g.fill(cx - 22, cy - 22, cx - 10, cy - 21, acc);
-        g.fill(cx - 22, cy - 22, cx - 21, cy - 10, acc);
-        g.fill(cx + 10, cy - 22, cx + 22, cy - 21, acc);
-        g.fill(cx + 21, cy - 22, cx + 22, cy - 10, acc);
-        g.fill(cx - 22, cy + 21, cx - 10, cy + 22, acc);
-        g.fill(cx - 22, cy + 10, cx - 21, cy + 22, acc);
-        g.fill(cx + 10, cy + 21, cx + 22, cy + 22, acc);
-        g.fill(cx + 21, cy + 10, cx + 22, cy + 22, acc);
-        g.fill(cx - 6, cy, cx + 7, cy + 1, dim);
-        g.fill(cx, cy - 6, cx + 1, cy + 7, dim);
-        g.drawCenteredString(mc.font, "LOCK // " + (int) Math.abs(drone.getXRot()) + "°", cx, cy + 28, dim);
-        if (flight.launched) {
-            g.drawCenteredString(mc.font, "ARMED", cx, h - 22, acc);
-        }
-    }
-
-    private static void drawCompass(GuiGraphics g, Minecraft mc, int w, int col, int dimCol) {
-        int cx = w / 2;
-        int y = 8;
-        int heading = Math.round(((drone.getYRot() % 360f) + 360f) % 360f);
-        String card = heading >= 338 || heading < 23 ? "S"
-                : heading < 68 ? "SW"
-                : heading < 113 ? "W"
-                : heading < 158 ? "NW"
-                : heading < 203 ? "N"
-                : heading < 248 ? "NE"
-                : heading < 293 ? "E" : "SE";
-        g.fill(cx - 42, y - 2, cx + 42, y + 12, 0x660B1014);
-        g.fill(cx - 42, y + 11, cx + 42, y + 12, dimCol);
-        g.drawCenteredString(mc.font, card + " " + heading + "°", cx, y, col);
-    }
-
-    private static void drawHorizon(GuiGraphics g, int w, int h, int col, int dimCol) {
-        int cx = w / 2, cy = h / 2;
-        // Clean FPV crosshair brackets
-        g.fill(cx - 10, cy, cx - 3, cy + 1, col);
-        g.fill(cx + 4, cy, cx + 11, cy + 1, col);
-        g.fill(cx, cy - 8, cx + 1, cy - 3, col);
-        g.fill(cx, cy + 4, cx + 1, cy + 9, col);
-
-        // Subtle pitch ladder (in 1st person)
-        if (Settings.cameraMode == 0) {
-            g.pose().pushPose();
-            g.pose().translate(cx, cy, 0);
-            float rollRad = (float) Math.toRadians(-drone.roll * 0.65f);
-            g.pose().mulPose(com.mojang.math.Axis.ZP.rotation(rollRad));
-            int pitchOff = (int) (drone.getXRot() * 1.1f);
-            for (int deg = -20; deg <= 20; deg += 10) {
-                if (deg == 0) continue;
-                int py = pitchOff + (int) (deg * 1.6f);
-                if (py < -52 || py > 52) continue;
-                g.fill(-28, py, -16, py + 1, dimCol);
-                g.fill(16, py, 28, py + 1, dimCol);
-            }
-            g.pose().popPose();
-        }
-    }
-
-    private static void drawSignalBars(GuiGraphics g, int x, int y, double dist, int col) {
-        float distStrength = Mth.clamp(1f - (float) (dist / 800.0), 0.1f, 1f);
-        float eff = Math.max(0f, distStrength - jamLevel * 0.85f);
-        int bars = eff > 0.78f ? 4 : eff > 0.52f ? 3 : eff > 0.28f ? 2 : eff > 0.10f ? 1 : 0;
-        for (int i = 0; i < 4; i++) {
-            int bh = 3 + i * 2;
-            int bc = i < bars ? (bars <= 1 ? 0xFFFF4444 : col) : 0x55333C42;
-            g.fill(x + i * 5, y + 10 - bh, x + i * 5 + 3, y + 10, bc);
+        if (!drone.droneType().quad && !flight.launched && Settings.showHints) {
+            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.launch"), w / 2, h / 2 + 52, 0xFFFFD166);
         }
     }
 

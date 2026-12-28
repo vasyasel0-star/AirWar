@@ -19,7 +19,7 @@ import org.joml.Vector3f;
  * - Balanced, grippy damping so Acro carves cleanly without feeling slippery
  */
 public final class Flight {
-    private static final float G = 9.81f, DT = 0.05f, CRASH = 8.0f;
+    private static final float G = 9.81f, DT = 0.05f;
     private static final int SUB = 5;
 
     public record Input(float forward, float side, float lift, float yaw, float mouseX, float mouseY) {}
@@ -49,7 +49,7 @@ public final class Flight {
         DroneType t = d.droneType();
         if (!t.quad) plane(d, t, in);
         else if (acro) acro(d, t, in);
-        else arcade(d, in);
+        else arcade(d, t, in);
         // holding Shift near the ground gives a soft touchdown
         if (t.quad && in.lift < 0) {
             double h = height(d, 6);
@@ -62,15 +62,15 @@ public final class Flight {
         d.roll = (float) Math.toDegrees(e.z);
     }
 
-    /** Arcade quad: snappy horizontal speed (22 m/s), crisp vertical climb/descend (14 m/s). */
-    private void arcade(DroneEntity d, Input in) {
+    /** Arcade quad: horizontal speed by type, climb and descent at half of it. */
+    private void arcade(DroneEntity d, DroneType t, Input in) {
         float yaw = d.getYRot() + in.mouseX * 0.15f + in.yaw * 4f;
         float camPitch = Mth.clamp(d.getXRot() + in.mouseY * 0.15f, -89, 89);
         float r = yaw * Mth.DEG_TO_RAD;
         Vector3f want = new Vector3f(
-                (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * 22f,
-                in.lift * 14f,
-                (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * 22f).mul(jamDrag);
+                (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * t.maxSpeed,
+                in.lift * Math.min(12f, t.maxSpeed * 0.5f),
+                (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * t.maxSpeed).mul(jamDrag);
         vel.lerp(want, 0.24f);
         q.rotationYXZ(-r, camPitch * Mth.DEG_TO_RAD, 0);
         throttle = in.lift > 0 ? 0.85f : in.lift < 0 ? 0.15f : 0.48f;
@@ -87,11 +87,12 @@ public final class Flight {
 
     /** thrust/weight, pitch-roll rate (deg/tick), yaw rate (deg/tick), cruise speed (blocks/tick) */
     private static float[] spec(DroneType t) {
+        float cruise = t.maxSpeed * 1.2f / 20f;
         return switch (t) {
-            case FPV_SCOUT -> new float[]{5.0f, 26f, 24f, 1.3f};
-            case FPV_7 -> new float[]{3.2f, 24f, 22f, 1.55f};
-            case VAMPIRE -> new float[]{1.8f, 18f, 16f, 0.8f};
-            default -> new float[]{2.4f, 22f, 20f, 1.45f};
+            case FPV_SCOUT -> new float[]{5.0f, 24f, 22f, cruise};
+            case FPV_7 -> new float[]{3.2f, 24f, 22f, cruise};
+            case VAMPIRE -> new float[]{1.8f, 18f, 16f, cruise};
+            default -> new float[]{2.4f, 22f, 20f, cruise};
         };
     }
 
@@ -273,6 +274,18 @@ public final class Flight {
         return hit.getType() == HitResult.Type.MISS ? max : from.y - hit.getLocation().y;
     }
 
+    /**
+     * Impact limits in m/s. A strike drone goes off on almost any touch, reusable ones survive
+     * light bumps. Coming down gently (a landing) is allowed for both.
+     */
+    private boolean crashes(DroneType t, Vec3 lost) {
+        double side = Math.sqrt(lost.x * lost.x + lost.z * lost.z) / DT;
+        double down = Math.max(0, -lost.y) / DT, up = Math.max(0, lost.y) / DT;
+        double limit = t.oneWay() ? 2.5 : 5.0;
+        double landing = t.quad ? (t.oneWay() ? 4.5 : 6.5) : flare || !t.oneWay() ? 6.0 : 1.5;
+        return side > limit || up > limit || down > landing;
+    }
+
     private void move(DroneEntity d) {
         if (launched || d.droneType().quad) age++;
         Vec3 want = new Vec3(vel.x * DT, vel.y * DT, vel.z * DT);
@@ -281,7 +294,7 @@ public final class Flight {
         d.move(MoverType.SELF, want);
         Vec3 lost = want.subtract(d.position().subtract(before));
         if (lost.lengthSqr() > 1e-8) {
-            if (age > 15 && lost.length() / DT > CRASH) crashed = true;
+            if (age > 15 && crashes(d.droneType(), lost)) crashed = true;
             if (Math.abs(lost.x) > 1e-4) vel.x = 0;
             if (Math.abs(lost.y) > 1e-4) vel.y = 0;
             if (Math.abs(lost.z) > 1e-4) vel.z = 0;

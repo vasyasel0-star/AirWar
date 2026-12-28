@@ -45,6 +45,9 @@ public class TabletScreen extends Screen {
 
     /** Waypoints, kept while the game runs. */
     private static final java.util.List<BlockPos> ROUTE = new java.util.ArrayList<>();
+    private static final int MAX_POINTS = 16;
+    private static boolean seeded;
+    private int selected = -1, dragPoint = -1;
     private final Net.Open data;
     public int centerX, centerZ;
     public BlockPos marker;
@@ -125,9 +128,14 @@ public class TabletScreen extends Screen {
         if (seenLevel != minecraft.level) {
             SEEN.clear();
             ROUTE.clear();
+            seeded = false;
             seenLevel = minecraft.level;
         }
         computeLayout();
+        if (!seeded && ROUTE.isEmpty() && data.target() != null) ROUTE.add(data.target());
+        seeded = true;
+        if (selected < 0 || selected >= ROUTE.size()) selected = ROUTE.size() - 1;
+        marker = selected < 0 ? null : ROUTE.get(selected);
         if (texture == null) {
             centerX = hasDrone ? (int) droneX : minecraft.player.getBlockX();
             centerZ = hasDrone ? (int) droneZ : minecraft.player.getBlockZ();
@@ -168,19 +176,16 @@ public class TabletScreen extends Screen {
         int lw = panelW - 12;
         int ly = mapY + 18;
         int half = lw / 2 - 1;
-        button(t("ПУСК НА МЕТКУ", "LAUNCH"), lx, ly, lw, () -> order(Orders.LAUNCH));
+        button(t("ПУСК", "LAUNCH"), lx, ly, lw, this::launch);
         button(t("УПРАВЛЯТЬ", "CONTROL"), lx, ly + 17, lw, () -> order(Orders.CONTROL));
-        button(t("+ ТОЧКА", "+ POINT"), lx, ly + 34, lw, () -> addPoint(marker));
-        button(t("ПО МАРШРУТУ", "FLY ROUTE"), lx, ly + 51, lw, () -> {
-            if (!ROUTE.isEmpty()) Net.toServer(new Net.Route(data.offhand(), java.util.List.copyOf(ROUTE)));
-        });
-        button(t("ПОСАДКА", "LAND"), lx, ly + 68, lw, () -> order(Orders.LAND));
-        button(t("ОТМЕНА ЦЕЛИ", "CANCEL"), lx, ly + 85, lw, () -> order(Orders.CANCEL));
-        button(t("СОХР.", "SAVE"), lx, ly + 102, half, () -> order(Orders.SAVE));
-        button(t("СБРОС", "CLEAR"), lx + half + 2, ly + 102, half, () -> {
-            marker = null;
+        button(t("ПОСАДКА", "LAND"), lx, ly + 34, lw, () -> order(Orders.LAND));
+        button(t("ОТМЕНА ЦЕЛИ", "CANCEL"), lx, ly + 51, lw, () -> order(Orders.CANCEL));
+        button(t("УДАЛИТЬ ТОЧКУ", "DELETE POINT"), lx, ly + 68, lw, () -> removePoint(selected));
+        button(t("ОЧИСТИТЬ ВСЁ", "CLEAR ALL"), lx, ly + 85, lw, () -> {
             ROUTE.clear();
+            select(-1);
         });
+        button(t("СОХРАНИТЬ", "SAVE"), lx, ly + 102, lw, () -> order(Orders.SAVE));
         button(t("КО МНЕ", "TO ME"), lx, ly + 119, half, () -> {
             centerX = minecraft.player.getBlockX();
             centerZ = minecraft.player.getBlockZ();
@@ -213,10 +218,9 @@ public class TabletScreen extends Screen {
             BlockPos hp = hist.get(i);
             String label = hp.getX() + ", " + hp.getZ();
             addRenderableWidget(FlatButton.flat(Component.literal(label), b -> {
-                marker = hp;
+                addPoint(hp);
                 centerX = hp.getX();
                 centerZ = hp.getZ();
-                if (coordBox != null) coordBox.setValue(hp.getX() + " " + hp.getZ());
                 redraw();
             }).bounds(rx, hy + i * 18, rw, 16).build());
         }
@@ -227,7 +231,41 @@ public class TabletScreen extends Screen {
     }
 
     private void addPoint(BlockPos p) {
-        if (p != null && ROUTE.size() < 16) ROUTE.add(p);
+        if (p != null && ROUTE.size() < MAX_POINTS) {
+            ROUTE.add(p);
+            select(ROUTE.size() - 1);
+        }
+    }
+
+    private void removePoint(int i) {
+        if (i < 0 || i >= ROUTE.size()) return;
+        ROUTE.remove(i);
+        select(Math.min(i, ROUTE.size() - 1));
+    }
+
+    private void select(int i) {
+        selected = i;
+        marker = i < 0 ? null : ROUTE.get(i);
+        if (coordBox != null) coordBox.setValue(marker == null ? "" : marker.getX() + " " + marker.getZ());
+    }
+
+    /** Index of the pin under the cursor, or -1. */
+    private int pointAt(double mx, double my) {
+        for (int i = ROUTE.size() - 1; i >= 0; i--) {
+            if (Math.abs(worldToScreenX(ROUTE.get(i).getX()) - mx) <= 6 && Math.abs(worldToScreenY(ROUTE.get(i).getZ()) - my) <= 6) return i;
+        }
+        return -1;
+    }
+
+    /** One point is a direct flight, several are flown in order; the last one is the target. */
+    private void launch() {
+        if (ROUTE.isEmpty()) return;
+        if (ROUTE.size() == 1) {
+            Net.toServer(new Net.Order(data.offhand(), Orders.LAUNCH, ROUTE.get(0)));
+        } else {
+            Net.toServer(new Net.Order(data.offhand(), Orders.SAVE, ROUTE.get(ROUTE.size() - 1)));
+            Net.toServer(new Net.Route(data.offhand(), java.util.List.copyOf(ROUTE)));
+        }
     }
 
     private void applyCoords() {
@@ -240,7 +278,7 @@ public class TabletScreen extends Screen {
             ClientLevel level = minecraft.level;
             int y = level != null && level.hasChunk(x >> 4, z >> 4)
                     ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 : Orders.GROUND;
-            marker = new BlockPos(x, y, z);
+            addPoint(new BlockPos(x, y, z));
             centerX = x;
             centerZ = z;
             redraw();
@@ -254,7 +292,7 @@ public class TabletScreen extends Screen {
     }
 
     private void order(int action) {
-        if (action == Orders.LAUNCH && marker == null) return;
+        if (action == Orders.SAVE && marker == null) return;
         Net.toServer(new Net.Order(data.offhand(), action, marker));
         if (action == Orders.CONTROL) onClose();
     }
@@ -349,29 +387,23 @@ public class TabletScreen extends Screen {
         ring(g, px, py, 36);
         ring(g, px, py, 72);
 
-        // Route line & target crosshair
+        // Route: solid line from the drone (or the player) through the numbered pins
         int sx0 = hasDrone ? worldToScreenX(droneX) : px;
         int sy0 = hasDrone ? worldToScreenY(droneZ) : py;
-        if (marker != null) {
-            int tx = worldToScreenX(marker.getX());
-            int ty = worldToScreenY(marker.getZ());
-            dashedLine(g, sx0, sy0, tx, ty, COL_WARN);
-            for (int i = -6; i <= 6; i++) {
-                g.fill(tx + i, ty + i, tx + i + 1, ty + i + 1, COL_ERR);
-                g.fill(tx + i, ty - i, tx + i + 1, ty - i + 1, COL_ERR);
-            }
-            g.fill(tx - 1, ty - 1, tx + 2, ty + 2, 0xFFFFFFFF);
-        }
-
-        // Numbered waypoints
         int lastX = sx0, lastY = sy0;
         for (int i = 0; i < ROUTE.size(); i++) {
             int wx = worldToScreenX(ROUTE.get(i).getX()), wy = worldToScreenY(ROUTE.get(i).getZ());
-            dashedLine(g, lastX, lastY, wx, wy, COL_OK);
-            g.fill(wx - 2, wy - 2, wx + 3, wy + 3, COL_ACCENT);
-            g.drawString(font, String.valueOf(i + 1), wx + 5, wy - 4, COL_TEXT);
+            line(g, lastX, lastY, wx, wy, i == 0 ? 0x99FFC845 : COL_ACCENT);
             lastX = wx;
             lastY = wy;
+        }
+        for (int i = 0; i < ROUTE.size(); i++) {
+            int wx = worldToScreenX(ROUTE.get(i).getX()), wy = worldToScreenY(ROUTE.get(i).getZ());
+            boolean last = i == ROUTE.size() - 1;
+            if (i == selected) g.renderOutline(wx - 7, wy - 7, 15, 15, 0xFFFFFFFF);
+            g.fill(wx - 5, wy - 5, wx + 6, wy + 6, 0xFF0A1118);
+            g.fill(wx - 4, wy - 4, wx + 5, wy + 5, last ? COL_ERR : COL_ACCENT);
+            g.drawString(font, String.valueOf(i + 1), wx + 9, wy - 4, COL_TEXT, true);
         }
 
         // Drone marker (green square)
@@ -402,7 +434,7 @@ public class TabletScreen extends Screen {
         // Bottom status strip
         String footer = cur != null
                 ? cur.getX() + " " + cur.getY() + " " + cur.getZ()
-                : (marker != null ? t("Метка: ", "Mark: ") + marker.getX() + ", " + marker.getZ() : t("ЛКМ — метка | ПКМ — точка маршрута | Колёсико — масштаб", "LMB: mark | RMB: waypoint | Wheel: zoom"));
+                : t("ЛКМ — поставить / тащить точку | ПКМ по точке — удалить | Колёсико — масштаб", "LMB: place / drag point | RMB on point: delete | Wheel: zoom");
         g.drawCenteredString(font, footer, width / 2, height - 13, cur != null ? COL_TEXT : COL_MUTED);
 
         super.render(g, mx, my, pt);
@@ -418,10 +450,9 @@ public class TabletScreen extends Screen {
         }
     }
 
-    private void dashedLine(GuiGraphics g, int x0, int y0, int x1, int y1, int col) {
-        int steps = Math.min(400, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
-        if (steps <= 0) return;
-        for (int i = 0; i < steps; i += 5) {
+    private void line(GuiGraphics g, int x0, int y0, int x1, int y1, int col) {
+        int steps = Math.min(600, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+        for (int i = 0; i <= steps && steps > 0; i++) {
             int x = x0 + (x1 - x0) * i / steps;
             int y = y0 + (y1 - y0) * i / steps;
             g.fill(x, y, x + 2, y + 2, col);
@@ -431,6 +462,14 @@ public class TabletScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         dragged = 0;
+        dragPoint = -1;
+        if (tab == 0 && button == 0 && toWorld((int) mx, (int) my) != null) {
+            dragPoint = pointAt(mx, my);
+            if (dragPoint >= 0) {
+                select(dragPoint);
+                return true;
+            }
+        }
         return super.mouseClicked(mx, my, button);
     }
 
@@ -438,6 +477,11 @@ public class TabletScreen extends Screen {
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (tab != 0 || toWorld((int) mx, (int) my) == null) return super.mouseDragged(mx, my, button, dx, dy);
         dragged += Math.abs(dx) + Math.abs(dy);
+        if (dragPoint >= 0 && dragPoint < ROUTE.size()) {
+            ROUTE.set(dragPoint, toWorld((int) mx, (int) my));
+            select(dragPoint);
+            return true;
+        }
         double scale = bpp() * (TEX_SIZE / (double) mapSize);
         restX -= dx * scale;
         restZ -= dy * scale;
@@ -452,10 +496,13 @@ public class TabletScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         BlockPos p = toWorld((int) mx, (int) my);
-        if (tab == 0 && p != null && dragged < 4 && button == 1) addPoint(p);
-        if (tab == 0 && p != null && dragged < 4 && button == 0) {
-            marker = p;
-            if (coordBox != null) coordBox.setValue(p.getX() + " " + p.getZ());
+        if (dragPoint >= 0) {
+            dragPoint = -1;
+            return true;
+        }
+        if (tab == 0 && p != null && dragged < 4) {
+            if (button == 0) addPoint(p);
+            if (button == 1) removePoint(pointAt(mx, my));
         }
         return super.mouseReleased(mx, my, button);
     }

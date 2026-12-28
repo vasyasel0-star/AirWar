@@ -229,7 +229,7 @@ public class DroneEntity extends Entity {
             land(server);
             return;
         }
-        double speed = (t.quad ? 16 : t.maxSpeed * 0.8) / 20.0;
+        double speed = t.maxSpeed * (t.quad ? 0.75 : 0.8) / 20.0;
         int tx = auto.getX(), tz = auto.getZ();
         double ty = auto.getY();
         if (ty == Orders.GROUND) {
@@ -290,7 +290,9 @@ public class DroneEntity extends Entity {
             setXRot((float) -Math.toDegrees(Math.atan2(v.y, v.horizontalDistance())));
         }
         setDeltaMovement(v);
+        Vec3 start = position();
         move(MoverType.SELF, v);
+        if (caughtByNet(start, position())) return;
         if (autoAge > 20 && (horizontalCollision || verticalCollision)) {
             detonate();
             return;
@@ -449,6 +451,10 @@ public class DroneEntity extends Entity {
         }
         if (pilot != null) {
             ServerPlayer p = pilotPlayer();
+            if (p != null && p.isAlive() && !Body.away(p)) {
+                release(p);
+                return;
+            }
             boolean holds = p != null && (p.getMainHandItem().is(AirWar.REMOTE.get()) || p.getOffhandItem().is(AirWar.REMOTE.get()));
             if (p == null || !p.isAlive() || p.level() != level() || !holds || level().getGameTime() - lastInput > 200) {
                 stopPilot();
@@ -470,7 +476,7 @@ public class DroneEntity extends Entity {
             setDeltaMovement(v);
             move(MoverType.SELF, v);
             if (horizontalCollision || verticalCollision) {
-                if (v.length() > 0.4) detonate();
+                if (v.length() > (droneType().oneWay() ? 0.15 : 0.3)) detonate();
                 else setDeltaMovement(Vec3.ZERO);
             }
         }
@@ -491,6 +497,7 @@ public class DroneEntity extends Entity {
         setXRot(s.pitch());
         setDeltaMovement(v);
         entityData.set(ROLL, s.roll());
+        if (caughtByNet(from, to)) return;
         if (launchPending && v.length() > 0.25) {
             launchPending = false;
             boolean quad = droneType().quad;
@@ -504,6 +511,22 @@ public class DroneEntity extends Entity {
                     && !e.getUUID().equals(pilot) && !(e instanceof OperatorEntity o && pilot.equals(o.owner()))).isEmpty();
         }
         if (hit) detonate();
+    }
+
+    private boolean caughtByNet(Vec3 from, Vec3 to) {
+        if (from.distanceToSqr(to) < 0.01) return false;
+        int steps = Mth.ceil(from.distanceTo(to) / 0.25);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 at = from.lerp(to, (double) i / steps);
+            BlockPos pos = BlockPos.containing(at);
+            if (level().getBlockState(pos).getBlock() instanceof com.stxmods.airwar.block.DroneNetBlock) {
+                setPos(at.x, at.y, at.z);
+                level().destroyBlock(pos, false);
+                detonate();
+                return true;
+            }
+        }
+        return false;
     }
 
     public void detonate() {

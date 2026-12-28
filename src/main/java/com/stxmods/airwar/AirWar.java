@@ -29,7 +29,6 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 
 @Mod(AirWar.ID)
 public class AirWar {
@@ -134,8 +133,20 @@ public class AirWar {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, name)));
     }
 
-    private static List<Item> drones(Predicate<DroneType> filter) {
-        return DRONES.entrySet().stream().filter(e -> filter.test(e.getKey())).map(e -> e.getValue().get()).toList();
+    /** Order of the drones in the creative tab; anything not listed follows in enum order. */
+    private static final String[] TAB_ORDER = {
+            "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire",
+            "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_3", "garpiya_a1", "gerbera",
+            "shahed_129", "s_70", "orion", "bayraktar_tb2", "tb_01", "bober",
+            "kub_bla", "molniya", "orlan_10", "orlan_30", "tu_141", "fp_5", "palianytsia", "geran_5"};
+
+    private static List<Item> ordered() {
+        java.util.Set<DroneType> types = new java.util.LinkedHashSet<>();
+        for (String id : TAB_ORDER) {
+            for (DroneType t : DroneType.values()) if (t.id.equals(id)) types.add(t);
+        }
+        types.addAll(java.util.Arrays.asList(DroneType.values()));
+        return types.stream().map(t -> DRONES.get(t).get()).toList();
     }
 
     private static void section(CreativeModeTab.Output out, String title, List<Item> items) {
@@ -159,13 +170,10 @@ public class AirWar {
                 .title(Component.translatable("itemGroup.airwar"))
                 .icon(() -> new ItemStack(DRONES.get(DroneType.SHAHED_136).get()))
                 .displayItems((params, out) -> {
+                    section(out, "airwar.section.drones", ordered());
                     section(out, "airwar.section.gear", List.of(
-                            REMOTE.get(), DESIGNATOR.get(), CHUIKA.get(), MANUAL.get(),
-                            LAUNCHER_ITEM.get(), HEAVY_ITEM.get(),
-                            RADAR_ITEM.get(), SIGNAL_JAMMER_ITEM.get(), DRONE_NET_ITEM.get()));
-                    section(out, "airwar.section.fpv", drones(t -> t.quad));
-                    section(out, "airwar.section.strike", drones(t -> !t.quad && t.warhead > 0));
-                    section(out, "airwar.section.recon", drones(t -> !t.quad && t.warhead == 0));
+                            REMOTE.get(), DESIGNATOR.get(), LAUNCHER_ITEM.get(), HEAVY_ITEM.get(),
+                            CHUIKA.get(), SIGNAL_JAMMER_ITEM.get(), RADAR_ITEM.get(), DRONE_NET_ITEM.get(), MANUAL.get()));
                 }).build());
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);

@@ -14,14 +14,23 @@ public class DroneItem extends Item {
         this.type = type;
     }
 
+    public DroneType type() { return type; }
+
+    public boolean heavy() {
+        return type == DroneType.FP_5 || type == DroneType.TU_141 || type == DroneType.PALIANYTSIA || type == DroneType.GERAN_5;
+    }
+
+    public boolean needsRail() {
+        return heavy() || type.id.startsWith("shahed") || type == DroneType.GERAN_3;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
         if (!level.isClientSide) {
             BlockPos clicked = ctx.getClickedPos();
             LauncherBlock rail = level.getBlockState(clicked).getBlock() instanceof LauncherBlock b ? b : null;
-            boolean heavy = type == DroneType.FP_5 || type == DroneType.TU_141 || type == DroneType.PALIANYTSIA || type == DroneType.GERAN_5;
-            boolean needsRail = heavy || type.id.startsWith("shahed") || type == DroneType.GERAN_3;
+            boolean heavy = heavy(), needsRail = needsRail();
             if (needsRail && (rail == null || heavy && !rail.heavy)) {
                 if (ctx.getPlayer() != null) {
                     ctx.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable(

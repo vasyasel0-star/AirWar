@@ -29,6 +29,8 @@ public final class Mesh {
     private int[] idx, rotorEnd;
     private int tris, body;
     private float propX, propY;
+    /** Rotors that spin around the nose axis (Strizh): rz then holds the height of each hub. */
+    private boolean axial;
 
     public static void clear() { CACHE.clear(); }
 
@@ -58,7 +60,9 @@ public final class Mesh {
                 m.propX = b.getFloat() / 16;
                 m.propY = b.getFloat() / 16;
             }
-            // these two files carry a wrong prop axis
+            m.axial = name.equals("strizh");
+            // these files carry a wrong prop axis; the values are the area centroids of the blades
+            if (name.equals("shahed_107")) { m.propX = 0; m.propY = 0.1f / 16; }
             if (name.equals("shahed_129")) { m.propX = 0; m.propY = -14.004f / 16; }
             if (name.equals("orion")) { m.propX = 0; m.propY = -4.748f / 16; }
             m.pos = new float[nv * 3];
@@ -92,7 +96,14 @@ public final class Mesh {
                 int v = idx[t * 3 + Math.min(k, 2)];
                 float x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
                 float nx = nrm[v * 3], ny = nrm[v * 3 + 1], nz = nrm[v * 3 + 2];
-                if (rotor >= 0) { // quad rotor: spins around the vertical axis
+                if (rotor >= 0 && axial) {
+                    float s = (rotor & 1) == 0 ? sin : -sin;
+                    float dx = x - rx[rotor], dy = y - rz[rotor], ox = nx;
+                    x = rx[rotor] + dx * cos - dy * s;
+                    y = rz[rotor] + dx * s + dy * cos;
+                    nx = ox * cos - ny * s;
+                    ny = ox * s + ny * cos;
+                } else if (rotor >= 0) { // quad rotor: spins around the vertical axis
                     float s = (rotor & 1) == 0 ? sin : -sin;
                     float dx = x - rx[rotor], dz = z - rz[rotor], ox = nx;
                     x = rx[rotor] + dx * cos - dz * s;

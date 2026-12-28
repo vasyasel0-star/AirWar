@@ -40,7 +40,7 @@ public class EngineSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (drone.isRemoved()) {
+        if (drone.isRemoved() || cam && !drone.localPilot) {
             stop();
             return;
         }
