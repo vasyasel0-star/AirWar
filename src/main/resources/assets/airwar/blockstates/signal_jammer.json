@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "airwar:block/signal_jammer" }
+  }
+}

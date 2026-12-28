@@ -7,6 +7,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 
+/**
+ * Engine sound instance for drones.
+ * Fixed in 0.5.0: external sound now also plays for autopilot/flying unpiloted drones.
+ */
 public class EngineSound extends AbstractTickableSoundInstance {
     private final DroneEntity drone;
     /** true: what the pilot hears through the camera, false: what is heard outside. */
@@ -44,7 +48,15 @@ public class EngineSound extends AbstractTickableSoundInstance {
         y = drone.getY();
         z = drone.getZ();
         double speed = Math.sqrt(drone.distanceToSqr(drone.xOld, drone.yOld, drone.zOld));
-        volume = drone.isPiloted() && drone.localPilot == cam ? 1.0f : 0.001f;
-        pitch = Mth.clamp(0.8f + (float) speed * 0.35f, 0.6f, 1.8f);
+        boolean active = drone.isPiloted() || speed > 0.04;
+        if (cam) {
+            // Internal FPV mic: only when locally piloting in 1st person
+            volume = (drone.localPilot && Settings.cameraMode == 0 && active) ? 0.9f : 0.001f;
+        } else {
+            // External sound: plays when flying (piloted by others, autopilot, or 3rd person view)
+            boolean hearExternal = active && (!drone.localPilot || Settings.cameraMode != 0);
+            volume = hearExternal ? Mth.clamp(0.45f + (float) speed * 0.45f, 0.35f, 1.4f) : 0.001f;
+        }
+        pitch = Mth.clamp(0.78f + (float) speed * 0.38f, 0.6f, 1.85f);
     }
 }

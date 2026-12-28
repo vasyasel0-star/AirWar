@@ -39,6 +39,7 @@ public final class ClientSetup {
             }
         };
         Net.launchHandler = Effects::launch;
+        com.stxmods.airwar.item.ManualItem.clientOpener = () -> Minecraft.getInstance().setScreen(new ManualScreen());
         DroneEntity.localPhysics = Pilot::physics;
         DroneEntity.soundStarter = d -> {
             Minecraft.getInstance().getSoundManager().queueTickingSound(new EngineSound(d, false));
@@ -57,6 +58,10 @@ public final class ClientSetup {
         e.register(Pilot.EXIT);
         e.register(Pilot.MODE);
         e.register(Pilot.BOOM);
+        e.register(Pilot.CAMERA);
+        e.register(Pilot.ASSIST);
+        e.register(Pilot.NVG);
+        e.register(Pilot.FREELOOK);
     }
 
     @SubscribeEvent

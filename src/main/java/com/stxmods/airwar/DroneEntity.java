@@ -348,6 +348,9 @@ public class DroneEntity extends Entity {
                 player.displayClientMessage(Component.translatable("msg.airwar.linked",
                         Component.translatable("item.airwar." + droneType().id)), true);
                 level().playSound(null, blockPosition(), AirWar.SND_LINK.get(), SoundSource.PLAYERS, 1f, 1f);
+            } else if (held.is(AirWar.REMOTE.get())) {
+                com.stxmods.airwar.client.RemoteLinkState.onLinked(
+                        Component.translatable("item.airwar." + droneType().id).getString());
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

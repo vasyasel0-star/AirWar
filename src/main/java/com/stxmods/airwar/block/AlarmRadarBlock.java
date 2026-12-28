@@ -1,0 +1,96 @@
+package com.stxmods.airwar.block;
+
+import com.stxmods.airwar.AirWar;
+import com.stxmods.airwar.DroneEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
+
+/**
+ * Air-raid warning radar block.
+ * Periodically scans a 256m radius for airborne drones, triggers the air-raid siren,
+ * and notifies nearby players with distance and heading.
+ */
+public class AlarmRadarBlock extends Block {
+    public static final double RANGE = 256.0;
+    private static final int CHECK_INTERVAL = 40;
+    private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+
+    public AlarmRadarBlock(BlockBehaviour.Properties props) {
+        super(props);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext ctx) {
+        return SHAPE;
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        if (!level.isClientSide) {
+            level.scheduleTick(pos, this, CHECK_INTERVAL);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        AABB box = new AABB(pos).inflate(RANGE);
+        List<DroneEntity> threats = level.getEntitiesOfClass(DroneEntity.class, box,
+                d -> d.isAlive() && (d.isPiloted() || d.isAuto() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
+        if (!threats.isEmpty()) {
+            DroneEntity nearest = threats.get(0);
+            double best = nearest.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            for (DroneEntity d : threats) {
+                double distSq = d.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                if (distSq < best) {
+                    best = distSq;
+                    nearest = d;
+                }
+            }
+            int dist = (int) Math.sqrt(best);
+            if (level.getGameTime() % 120L < CHECK_INTERVAL) {
+                level.playSound(null, pos, AirWar.SND_SIREN.get(), SoundSource.BLOCKS, 3.0f, 1.0f);
+            }
+            AABB warnBox = new AABB(pos).inflate(64.0);
+            for (ServerPlayer sp : level.getEntitiesOfClass(ServerPlayer.class, warnBox)) {
+                sp.displayClientMessage(Component.translatable("msg.airwar.radar.alert", threats.size(), dist), true);
+            }
+        }
+        level.scheduleTick(pos, this, CHECK_INTERVAL);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!level.isClientSide && level instanceof ServerLevel server) {
+            AABB box = new AABB(pos).inflate(RANGE);
+            List<DroneEntity> drones = server.getEntitiesOfClass(DroneEntity.class, box, DroneEntity::isAlive);
+            if (drones.isEmpty()) {
+                player.displayClientMessage(Component.translatable("msg.airwar.radar.clear"), true);
+            } else {
+                DroneEntity d = drones.get(0);
+                int dist = (int) Math.sqrt(d.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
+                player.displayClientMessage(Component.translatable("msg.airwar.radar.alert", drones.size(), dist), true);
+            }
+            server.scheduleTick(pos, this, CHECK_INTERVAL);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

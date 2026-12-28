@@ -89,6 +89,14 @@ public class TabletScreen extends Screen {
             button(x + 4, y + 10, "screen.airwar.plus", () -> change(0.1f, 0));
             button(x - 100, y + 50, "screen.airwar.minus", () -> change(0, -5));
             button(x + 4, y + 50, "screen.airwar.plus", () -> change(0, 5));
+            button(x - 100, y + 90, "screen.airwar.toggle", () -> {
+                Settings.acroAssist = !Settings.acroAssist;
+                Settings.save();
+            });
+            button(x - 100, y + 130, "screen.airwar.theme.next", () -> {
+                Settings.hudTheme = (Settings.hudTheme + 1) & 3;
+                Settings.save();
+            });
             return;
         }
         button(x, y, "screen.airwar.map.launch", () -> order(Orders.LAUNCH));
@@ -164,6 +172,8 @@ public class TabletScreen extends Screen {
             } else {
                 line(g, 0, Component.translatable("screen.airwar.sensitivity", Math.round(Settings.sensitivity * 100)));
                 g.drawString(font, Component.translatable("screen.airwar.tilt", Settings.cameraTilt), mapLeft(), mapTop() + 40, 0xFFD9E2C5);
+                g.drawString(font, Component.translatable(Settings.acroAssist ? "screen.airwar.assist.on" : "screen.airwar.assist.off"), mapLeft(), mapTop() + 80, 0xFFD9E2C5);
+                g.drawString(font, Component.translatable("screen.airwar.theme", Component.translatable(Settings.hudThemeKey())), mapLeft(), mapTop() + 120, Settings.hudColor());
             }
             super.render(g, mx, my, pt);
             return;
