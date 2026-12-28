@@ -70,6 +70,9 @@ public class TabletScreen extends Screen {
         this.droneZ = data.droneZ();
     }
 
+    public int mapLeft() { return mapX; }
+    public int mapTop() { return mapY; }
+
     private int bpp() { return ZOOMS[Mth.clamp(zoomIdx, 0, ZOOMS.length - 1)]; }
     private String t(String r, String e) { return ru ? r : e; }
 
