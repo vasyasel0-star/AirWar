@@ -78,8 +78,8 @@ public final class Flight {
         float thrustRatio = Math.max(1.4f, t.thrust);
         throttle = Mth.clamp(throttle + in.forward * 0.04f, 0f, 1f);
 
-        stickRoll = Mth.clamp(stickRoll * 0.75f + in.mouseX * 0.005f, -1f, 1f);
-        stickPitch = Mth.clamp(stickPitch * 0.75f - in.mouseY * 0.005f, -1f, 1f);
+        stickRoll = Mth.clamp(stickRoll * 0.68f + in.mouseX * 0.0048f, -1f, 1f);
+        stickPitch = Mth.clamp(stickPitch * 0.68f - in.mouseY * 0.0048f, -1f, 1f);
         float roll = Mth.clamp(stickRoll + in.side, -1f, 1f);
         float pitch = stickPitch;
 
@@ -100,7 +100,7 @@ public final class Flight {
                         .rotateZ(rate(roll) * h)
                         .normalize();
             }
-            motor += (throttle - motor) * Math.min(1f, h / 0.042f);
+            motor += (throttle - motor) * Math.min(1f, h / 0.038f);
             Vector3f a = q.transform(new Vector3f(0, motor * thrustRatio * G * jamDrag, 0));
             a.y -= G;
             // Direct Space/Shift vertical assist so descending never stalls or lags
@@ -109,7 +109,8 @@ public final class Flight {
             }
             Vector3f local = q.transformInverse(new Vector3f(vel));
             float s = local.length();
-            local.mul(-0.020f * s - 0.14f, -0.045f * s - 0.25f, -0.020f * s - 0.14f);
+            // Crisp aerodynamic grip so the quad carves turns cleanly instead of sliding like on ice
+            local.mul(-0.052f * s - 0.58f, -0.080f * s - 0.72f, -0.052f * s - 0.58f);
             a.add(q.transform(local));
             vel.add(a.mul(h));
         }

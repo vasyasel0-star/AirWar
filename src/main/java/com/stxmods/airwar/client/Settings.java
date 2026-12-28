@@ -17,6 +17,7 @@ public final class Settings {
     public static float thirdPersonDist = 5.5f;
     /** 0 = Tactical Green, 1 = Amber, 2 = White, 3 = Cyan */
     public static int hudTheme = 0;
+    public static boolean showHints = true;
 
     public static int hudColor() {
         return switch (hudTheme & 3) {
@@ -52,6 +53,7 @@ public final class Settings {
             cameraMode = Math.max(0, Math.min(2, parseInt(p.getProperty("cameraMode"), 0)));
             thirdPersonDist = clamp(parseFloat(p.getProperty("thirdPersonDist"), 5.5f), 2f, 24f);
             hudTheme = Math.max(0, Math.min(3, parseInt(p.getProperty("hudTheme"), 0)));
+            showHints = Boolean.parseBoolean(p.getProperty("showHints", "true"));
         } catch (IOException ignored) {
             // first start: defaults
         }
@@ -68,6 +70,7 @@ public final class Settings {
         p.setProperty("cameraMode", Integer.toString(cameraMode));
         p.setProperty("thirdPersonDist", Float.toString(thirdPersonDist));
         p.setProperty("hudTheme", Integer.toString(hudTheme));
+        p.setProperty("showHints", Boolean.toString(showHints));
         try (OutputStream out = Files.newOutputStream(f.toPath())) {
             p.store(out, "AirWar Standalone Client Settings");
         } catch (IOException e) {

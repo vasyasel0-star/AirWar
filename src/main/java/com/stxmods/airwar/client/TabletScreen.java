@@ -154,6 +154,9 @@ public class TabletScreen extends Screen {
             addRenderableWidget(FlatButton.flat(Component.literal(t("ЦВЕТ", "COLOR")), b -> {
                 Settings.hudTheme = (Settings.hudTheme + 1) & 3; Settings.save();
             }).bounds(sx + 130, sy + 84, 78, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal(t("ПОДСКАЗКИ", "HINTS")), b -> {
+                Settings.showHints = !Settings.showHints; Settings.save();
+            }).bounds(sx + 130, sy + 112, 78, 18).build());
             return;
         }
 
@@ -275,14 +278,15 @@ public class TabletScreen extends Screen {
         g.fill(0, 0, width, height, COL_BG);
         if (tab == 1) {
             int sx = width / 2 - 124;
-            int sy = height / 2 - 74;
-            g.fill(sx, sy, sx + 248, sy + 148, COL_PANEL);
-            g.renderOutline(sx, sy, 248, 148, COL_BORDER);
+            int sy = height / 2 - 82;
+            g.fill(sx, sy, sx + 248, sy + 172, COL_PANEL);
+            g.renderOutline(sx, sy, 248, 172, COL_BORDER);
             g.fill(sx, sy, sx + 248, sy + 2, COL_ACCENT);
-            g.drawString(font, t("Чувств. акро:", "Acro sens:") + " " + Math.round(Settings.sensitivity * 100) + "%", sx + 14, sy + 21, COL_TEXT);
-            g.drawString(font, t("Наклон FPV:", "FPV tilt:") + " " + Settings.cameraTilt + "°", sx + 14, sy + 49, COL_TEXT);
-            g.drawString(font, t("Angle Assist:", "Angle Assist:") + " " + (Settings.acroAssist ? t("ВКЛ", "ON") : t("ВЫКЛ", "OFF")), sx + 14, sy + 77, COL_TEXT);
-            g.drawString(font, t("Цвет HUD:", "HUD color:") + " " + Component.translatable(Settings.hudThemeKey()).getString(), sx + 14, sy + 105, Settings.hudColor());
+            g.drawString(font, t("Чувств. акро:", "Acro sens:") + " " + Math.round(Settings.sensitivity * 100) + "%", sx + 14, sy + 29, COL_TEXT);
+            g.drawString(font, t("Наклон FPV:", "FPV tilt:") + " " + Settings.cameraTilt + "°", sx + 14, sy + 57, COL_TEXT);
+            g.drawString(font, t("Angle Assist:", "Angle Assist:") + " " + (Settings.acroAssist ? t("ВКЛ", "ON") : t("ВЫКЛ", "OFF")), sx + 14, sy + 85, COL_TEXT);
+            g.drawString(font, t("Цвет HUD:", "HUD color:") + " " + Component.translatable(Settings.hudThemeKey()).getString(), sx + 14, sy + 113, Settings.hudColor());
+            g.drawString(font, t("Подсказки:", "Hints:") + " " + (Settings.showHints ? t("ВКЛ", "ON") : t("ВЫКЛ", "OFF")), sx + 14, sy + 141, COL_TEXT);
             super.render(g, mx, my, pt);
             return;
         }
