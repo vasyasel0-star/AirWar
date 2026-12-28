@@ -10,14 +10,15 @@ import org.joml.Vector3f;
 
 /**
  * Flight model. Body axes: forward +Z, up +Y, right -X. Units: metres and seconds.
- * Restored crisp, responsive old-style Acro feel (no wobble/propwash lag), with
- * optional Angle Assist (H key).
+ * Fixed S / Shift descent freeze:
+ * - Arcade: fast crisp speeds (22 m/s horizontal, 14 m/s vertical)
+ * - Acro: snappy old-style Betaflight rates; Shift adds clean direct vertical descent without fighting W
+ * - Plane: smooth S braking and Shift nose-down dive
  */
 public final class Flight {
-    private static final float G = 9.81f, DT = 0.05f, CRASH = 7.5f;
+    private static final float G = 9.81f, DT = 0.05f, CRASH = 8.0f;
     private static final int SUB = 5;
 
-    /** Sticks, -1..1. Positive: climb/forward, pitch nose down, roll right, yaw right. */
     public record Input(float forward, float side, float lift, float yaw, float mouseX, float mouseY) {}
 
     public final Quaternionf q = new Quaternionf();
@@ -53,30 +54,30 @@ public final class Flight {
         d.roll = (float) Math.toDegrees(e.z);
     }
 
-    /** Creative-like: hangs in the air, goes where you push. */
+    /** Arcade quad: snappy horizontal speed (22 m/s), crisp vertical climb/descend (14 m/s). */
     private void arcade(DroneEntity d, Input in) {
         float yaw = d.getYRot() + in.mouseX * 0.15f + in.yaw * 4f;
         float camPitch = Mth.clamp(d.getXRot() + in.mouseY * 0.15f, -89, 89);
         float r = yaw * Mth.DEG_TO_RAD;
         Vector3f want = new Vector3f(
-                -Mth.sin(r) * in.forward - Mth.cos(r) * in.side,
-                in.lift,
-                Mth.cos(r) * in.forward - Mth.sin(r) * in.side).mul(16f * jamDrag);
-        vel.lerp(want, 0.20f);
+                (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * 22f,
+                in.lift * 14f,
+                (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * 22f).mul(jamDrag);
+        vel.lerp(want, 0.24f);
         q.rotationYXZ(-r, camPitch * Mth.DEG_TO_RAD, 0);
-        throttle = in.lift > 0 ? 0.8f : in.lift < 0 ? 0.25f : 0.45f;
+        throttle = in.lift > 0 ? 0.85f : in.lift < 0 ? 0.15f : 0.48f;
     }
 
-    /** Crisp Betaflight-like rate curve: smooth center, snappy full deflection. */
+    /** Crisp Betaflight-like rate curve. */
     private static float rate(float s) {
         return (float) Math.toRadians((115 * s + 215 * s * s * s) * Settings.sensitivity);
     }
 
-    /** Snappy, clean old-style acro: zero propwash wobble, instant response. */
+    /** Clean, responsive old-style Acro. S lowers throttle smoothly; Shift directly descends without fighting W. */
     private void acro(DroneEntity d, DroneType t, Input in) {
-        float thrustRatio = Math.max(1.2f, t.thrust);
-        throttle = Mth.clamp(throttle + in.forward * 0.035f + in.lift * 0.02f, 0f, 1f);
-        // Smooth spring-loaded mouse stick
+        float thrustRatio = Math.max(1.4f, t.thrust);
+        throttle = Mth.clamp(throttle + in.forward * 0.04f, 0f, 1f);
+
         stickRoll = Mth.clamp(stickRoll * 0.75f + in.mouseX * 0.005f, -1f, 1f);
         stickPitch = Mth.clamp(stickPitch * 0.75f - in.mouseY * 0.005f, -1f, 1f);
         float roll = Mth.clamp(stickRoll + in.side, -1f, 1f);
@@ -86,13 +87,11 @@ public final class Flight {
             Vector3f e = q.getEulerAnglesYXZ(new Vector3f());
             float targetPitch = -pitch * (float) Math.toRadians(48);
             float targetRoll = roll * (float) Math.toRadians(48);
-            float aP = Mth.clamp((e.x - targetPitch) * 4.5f, -1f, 1f);
-            float aR = Mth.clamp((targetRoll - e.z) * 4.5f, -1f, 1f);
-            if (Math.abs(pitch) < 0.06f) pitch = aP;
-            if (Math.abs(roll) < 0.06f) roll = aR;
+            if (Math.abs(pitch) < 0.06f) pitch = Mth.clamp((e.x - targetPitch) * 4.5f, -1f, 1f);
+            if (Math.abs(roll) < 0.06f) roll = Mth.clamp((targetRoll - e.z) * 4.5f, -1f, 1f);
         }
 
-        boolean resting = d.onGround() && throttle < 0.08f;
+        boolean resting = d.onGround() && throttle < 0.08f && in.lift <= 0f;
         float h = DT / SUB;
         for (int i = 0; i < SUB; i++) {
             if (!resting) {
@@ -101,12 +100,16 @@ public final class Flight {
                         .rotateZ(rate(roll) * h)
                         .normalize();
             }
-            motor += (throttle - motor) * Math.min(1f, h / 0.045f);
+            motor += (throttle - motor) * Math.min(1f, h / 0.042f);
             Vector3f a = q.transform(new Vector3f(0, motor * thrustRatio * G * jamDrag, 0));
             a.y -= G;
+            // Direct Space/Shift vertical assist so descending never stalls or lags
+            if (in.lift != 0f) {
+                a.y += in.lift * 12f;
+            }
             Vector3f local = q.transformInverse(new Vector3f(vel));
             float s = local.length();
-            local.mul(-0.022f * s - 0.15f, -0.055f * s - 0.30f, -0.022f * s - 0.15f);
+            local.mul(-0.020f * s - 0.14f, -0.045f * s - 0.25f, -0.020f * s - 0.14f);
             a.add(q.transform(local));
             vel.add(a.mul(h));
         }
@@ -117,7 +120,7 @@ public final class Flight {
         }
     }
 
-    /** Fixed wing: always pulls forward, W/S change speed, A/D turn, Space/Shift climb/descend. */
+    /** Fixed wing: W/S adjust speed, A/D bank & turn, Space/Shift climb/descend cleanly. */
     private void plane(DroneEntity d, DroneType t, Input in) {
         if (!launched) {
             vel.zero();
@@ -127,12 +130,12 @@ public final class Flight {
             d.setXRot(-18);
             d.setPos(d.getX(), d.getY() + 1.2, d.getZ());
         }
-        speed = Mth.clamp(speed + in.forward * 8f * DT, t.minSpeed, t.maxSpeed);
+        speed = Mth.clamp(speed + in.forward * 10f * DT, t.minSpeed * 0.85f, t.maxSpeed);
         float turn = Mth.clamp(in.side + in.mouseX * 0.02f, -1, 1);
-        float climb = Mth.clamp(in.lift + in.mouseY * 0.04f, -1, 1);
+        float climb = Mth.clamp(-in.lift + in.mouseY * 0.04f, -1, 1);
         float yaw = d.getYRot() + turn * t.turnRate * DT;
-        float pitch = Mth.clamp(d.getXRot() - climb * t.turnRate * DT, -65, 72);
-        float roll = Mth.lerp(0.15f, d.roll, turn * 35f);
+        float pitch = Mth.clamp(d.getXRot() + climb * t.turnRate * DT, -70, 75);
+        float roll = Mth.lerp(0.16f, d.roll, turn * 38f);
         q.rotationYXZ(-yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD);
         q.transform(vel.set(0, 0, speed));
         throttle = Mth.clamp(speed / t.maxSpeed, 0f, 1f);

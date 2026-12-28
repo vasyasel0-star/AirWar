@@ -2,26 +2,44 @@ package com.stxmods.airwar.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.stxmods.airwar.AirWar;
+import com.stxmods.airwar.DroneType;
 import com.stxmods.airwar.Net;
 import com.stxmods.airwar.Orders;
 import com.stxmods.airwar.client.ui.FlatButton;
-import com.stxmods.airwar.client.ui.TabletMap;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-/** Map tablet: put a mark, send the drone there, or take the sticks. */
+/**
+ * Full-size tactical remote map & pre-flight tablet styled after the user's RemoteMapScreen.
+ * Responsive 200..380px map, 256x256 terrain cache, zoom 1..32, range rings, drone/player markers,
+ * dashed route line, coordinate input, clickable recent target history, and settings tab.
+ */
 public class TabletScreen extends Screen {
-    private static final int SIZE = 192;
-    /** Terrain seen so far, so that it stays on the map after the chunk unloads. */
+    private static final int TEX_SIZE = 256;
+    private static final int[] ZOOMS = {1, 2, 4, 8, 16, 32};
+
+    private static final int COL_BG = 0xEA101216;
+    private static final int COL_PANEL = 0xF016191E;
+    private static final int COL_BORDER = 0xFF2F5478;
+    private static final int COL_ACCENT = 0xFF5AA9FF;
+    private static final int COL_OK = 0xFF38E58C;
+    private static final int COL_WARN = 0xFFFFC845;
+    private static final int COL_ERR = 0xFFFF5555;
+    private static final int COL_MUTED = 0xFF8B93A0;
+    private static final int COL_TEXT = 0xFFE6EAF0;
+
     private static final Map<Long, Integer> SEEN = new HashMap<>();
     private static ClientLevel seenLevel;
 
@@ -30,11 +48,18 @@ public class TabletScreen extends Screen {
     public BlockPos marker;
     public boolean hasDrone;
     public double droneX, droneZ;
-    private int scale = 2, age;
+
+    private int zoomIdx = 1;
+    private int mapSize = 256;
+    private int mapX, mapY, leftX, rightX, panelW = 128;
+    private int tab = 0; // 0 = map, 1 = settings
+    private int age;
     private double dragged, restX, restZ;
-    private int tab;
+    private boolean ru;
+
     private DynamicTexture texture;
     private ResourceLocation textureId;
+    private EditBox coordBox;
 
     public TabletScreen(Net.Open data) {
         super(Component.translatable("screen.airwar.map.title"));
@@ -45,78 +70,160 @@ public class TabletScreen extends Screen {
         this.droneZ = data.droneZ();
     }
 
-    public int mapLeft() { return (width - SIZE) / 2 - 50; }
-    public int mapTop() { return Math.max(56, (height - SIZE) / 2 - 8); }
+    private int bpp() { return ZOOMS[Mth.clamp(zoomIdx, 0, ZOOMS.length - 1)]; }
+    private String t(String r, String e) { return ru ? r : e; }
+
+    private void computeLayout() {
+        int topHud = 28;
+        int bottomBar = 20;
+        panelW = Mth.clamp((width - 260) / 2, 112, 148);
+        int availW = width - panelW * 2 - 32;
+        int availH = height - topHud - bottomBar - 8;
+        mapSize = Mth.clamp(Math.min(availW, availH), 192, 380);
+        int totalW = panelW * 2 + mapSize + 16;
+        leftX = Math.max(8, (width - totalW) / 2);
+        mapX = leftX + panelW + 8;
+        rightX = mapX + mapSize + 8;
+        mapY = topHud + Math.max(0, (availH - mapSize) / 2);
+    }
 
     public BlockPos toWorld(int mx, int my) {
-        int px = mx - mapLeft(), py = my - mapTop();
-        if (px < 0 || py < 0 || px >= SIZE || py >= SIZE) return null;
-        int x = centerX + (px - SIZE / 2) * scale, z = centerZ + (py - SIZE / 2) * scale;
+        int px = mx - mapX, py = my - mapY;
+        if (px < 0 || py < 0 || px >= mapSize || py >= mapSize) return null;
+        int tx = (int) Math.round((px / (double) mapSize) * TEX_SIZE);
+        int ty = (int) Math.round((py / (double) mapSize) * TEX_SIZE);
+        int x = centerX + (tx - TEX_SIZE / 2) * bpp();
+        int z = centerZ + (ty - TEX_SIZE / 2) * bpp();
         ClientLevel level = minecraft.level;
-        int y = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 : Orders.GROUND;
+        int y = level != null && level.hasChunk(x >> 4, z >> 4)
+                ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 : Orders.GROUND;
         return new BlockPos(x, y, z);
+    }
+
+    private int worldToScreenX(double wx) {
+        double tx = TEX_SIZE / 2.0 + (wx - centerX) / (double) bpp();
+        return mapX + (int) Math.round(tx * mapSize / (double) TEX_SIZE);
+    }
+
+    private int worldToScreenY(double wz) {
+        double ty = TEX_SIZE / 2.0 + (wz - centerZ) / (double) bpp();
+        return mapY + (int) Math.round(ty * mapSize / (double) TEX_SIZE);
     }
 
     @Override
     protected void init() {
+        try {
+            ru = minecraft != null && minecraft.getLanguageManager().getSelected().startsWith("ru");
+        } catch (Throwable ignored) {
+            ru = true;
+        }
         if (seenLevel != minecraft.level) {
             SEEN.clear();
             seenLevel = minecraft.level;
         }
+        computeLayout();
         if (texture == null) {
-            centerX = minecraft.player.getBlockX();
-            centerZ = minecraft.player.getBlockZ();
-            texture = new DynamicTexture(SIZE, SIZE, false);
-            textureId = minecraft.getTextureManager().register("airwar_map", texture);
+            centerX = hasDrone ? (int) droneX : minecraft.player.getBlockX();
+            centerZ = hasDrone ? (int) droneZ : minecraft.player.getBlockZ();
+            texture = new DynamicTexture(TEX_SIZE, TEX_SIZE, false);
+            textureId = minecraft.getTextureManager().register("airwar_tactical_map", texture);
             redraw();
         }
-        String[] tabs = {"screen.airwar.tab.map", "screen.airwar.tab.drone", "screen.airwar.tab.settings"};
-        for (int i = 0; i < tabs.length; i++) {
-            int n = i;
-            button(mapLeft() + i * 102, 4, tabs[i], () -> {
-                tab = n;
-                rebuildWidgets();
-            });
-        }
-        int x = mapLeft() + SIZE + 14, y = mapTop();
+
+        // Top tab switcher
+        addRenderableWidget(FlatButton.flat(Component.literal(t("КАРТА", "MAP")), b -> {
+            tab = 0; rebuildWidgets();
+        }).bounds(width / 2 - 88, 5, 84, 18).build());
+        addRenderableWidget(FlatButton.flat(Component.literal(t("НАСТРОЙКИ", "SETTINGS")), b -> {
+            tab = 1; rebuildWidgets();
+        }).bounds(width / 2 + 4, 5, 84, 18).build());
+
         if (tab == 1) {
-            button(mapLeft(), y + 90, "screen.airwar.map.control", () -> order(Orders.CONTROL));
-            button(mapLeft() + 104, y + 90, "screen.airwar.map.cancel", () -> order(Orders.CANCEL));
+            int sx = width / 2 - 110;
+            int sy = height / 2 - 58;
+            addRenderableWidget(FlatButton.flat(Component.literal("−"), b -> change(-0.1f, 0)).bounds(sx + 130, sy, 36, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal("+"), b -> change(0.1f, 0)).bounds(sx + 172, sy, 36, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal("−"), b -> change(0, -5)).bounds(sx + 130, sy + 28, 36, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal("+"), b -> change(0, 5)).bounds(sx + 172, sy + 28, 36, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal(t("ПЕРЕКЛ.", "TOGGLE")), b -> {
+                Settings.acroAssist = !Settings.acroAssist; Settings.save();
+            }).bounds(sx + 130, sy + 56, 78, 18).build());
+            addRenderableWidget(FlatButton.flat(Component.literal(t("ЦВЕТ", "COLOR")), b -> {
+                Settings.hudTheme = (Settings.hudTheme + 1) & 3; Settings.save();
+            }).bounds(sx + 130, sy + 84, 78, 18).build());
             return;
         }
-        if (tab == 2) {
-            button(x - 100, y + 10, "screen.airwar.minus", () -> change(-0.1f, 0));
-            button(x + 4, y + 10, "screen.airwar.plus", () -> change(0.1f, 0));
-            button(x - 100, y + 50, "screen.airwar.minus", () -> change(0, -5));
-            button(x + 4, y + 50, "screen.airwar.plus", () -> change(0, 5));
-            button(x - 100, y + 90, "screen.airwar.toggle", () -> {
-                Settings.acroAssist = !Settings.acroAssist;
-                Settings.save();
-            });
-            button(x - 100, y + 130, "screen.airwar.theme.next", () -> {
-                Settings.hudTheme = (Settings.hudTheme + 1) & 3;
-                Settings.save();
-            });
-            return;
-        }
-        button(x, y, "screen.airwar.map.launch", () -> order(Orders.LAUNCH));
-        button(x, y + 24, "screen.airwar.map.control", () -> order(Orders.CONTROL));
-        button(x, y + 48, "screen.airwar.map.cancel", () -> order(Orders.CANCEL));
-        button(x, y + 72, "screen.airwar.map.save", () -> order(Orders.SAVE));
-        button(x, y + 96, "screen.airwar.map.center", () -> {
+
+        // Left panel controls
+        int lx = leftX + 6;
+        int lw = panelW - 12;
+        int ly = mapY + 20;
+        addRenderableWidget(FlatButton.flat(Component.literal(t("ПУСК НА МЕТКУ", "LAUNCH")), b -> order(Orders.LAUNCH)).bounds(lx, ly, lw, 18).build());
+        addRenderableWidget(FlatButton.flat(Component.literal(t("УПРАВЛЯТЬ", "CONTROL")), b -> order(Orders.CONTROL)).bounds(lx, ly + 21, lw, 18).build());
+        addRenderableWidget(FlatButton.flat(Component.literal(t("ОТМЕНА ЦЕЛИ", "CANCEL")), b -> order(Orders.CANCEL)).bounds(lx, ly + 42, lw, 18).build());
+        addRenderableWidget(FlatButton.flat(Component.literal(t("СОХРАНИТЬ", "SAVE")), b -> order(Orders.SAVE)).bounds(lx, ly + 63, lw, 18).build());
+        addRenderableWidget(FlatButton.flat(Component.literal(t("КО МНЕ", "TO ME")), b -> {
             centerX = minecraft.player.getBlockX();
             centerZ = minecraft.player.getBlockZ();
             redraw();
-        });
+        }).bounds(lx, ly + 84, lw, 18).build());
+        if (hasDrone) {
+            addRenderableWidget(FlatButton.flat(Component.literal(t("К ДРОНУ", "TO DRONE")), b -> {
+                centerX = (int) droneX;
+                centerZ = (int) droneZ;
+                redraw();
+            }).bounds(lx, ly + 105, lw, 18).build());
+        }
+        addRenderableWidget(FlatButton.flat(Component.literal(t("СБРОС МЕТКИ", "CLEAR MARK")), b -> marker = null).bounds(lx, ly + 126, lw, 18).build());
+
+        // Coordinate input (X Z)
+        coordBox = new EditBox(font, lx, ly + 158, lw, 16, Component.literal("X Z"));
+        coordBox.setMaxLength(32);
+        if (marker != null) coordBox.setValue(marker.getX() + " " + marker.getZ());
+        addRenderableWidget(coordBox);
+        addRenderableWidget(FlatButton.flat(Component.literal(t("ПЕРЕЙТИ", "SET")), b -> applyCoords()).bounds(lx, ly + 177, lw, 16).build());
+
+        // Right panel: zoom + clickable recent targets
+        int rx = rightX + 6;
+        int rw = panelW - 12;
+        addRenderableWidget(FlatButton.flat(Component.literal("+"), b -> { zoomIdx = Math.max(0, zoomIdx - 1); redraw(); }).bounds(rx, mapY + 66, rw / 2 - 2, 16).build());
+        addRenderableWidget(FlatButton.flat(Component.literal("−"), b -> { zoomIdx = Math.min(ZOOMS.length - 1, zoomIdx + 1); redraw(); }).bounds(rx + rw / 2 + 2, mapY + 66, rw / 2 - 2, 16).build());
+
+        List<BlockPos> hist = data.history();
+        int hy = mapY + 104;
+        for (int i = 0; i < Math.min(5, hist.size()); i++) {
+            BlockPos hp = hist.get(i);
+            String label = hp.getX() + ", " + hp.getZ();
+            addRenderableWidget(FlatButton.flat(Component.literal(label), b -> {
+                marker = hp;
+                centerX = hp.getX();
+                centerZ = hp.getZ();
+                if (coordBox != null) coordBox.setValue(hp.getX() + " " + hp.getZ());
+                redraw();
+            }).bounds(rx, hy + i * 18, rw, 16).build());
+        }
     }
 
-    private void button(int x, int y, String key, Runnable run) {
-        addRenderableWidget(FlatButton.flat(Component.translatable(key), b -> run.run()).bounds(x, y, 100, 20).build());
+    private void applyCoords() {
+        if (coordBox == null) return;
+        String[] parts = coordBox.getValue().trim().replace(",", " ").split("\\s+");
+        if (parts.length < 2) return;
+        try {
+            int x = Integer.parseInt(parts[0]);
+            int z = Integer.parseInt(parts[1]);
+            ClientLevel level = minecraft.level;
+            int y = level != null && level.hasChunk(x >> 4, z >> 4)
+                    ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 : Orders.GROUND;
+            marker = new BlockPos(x, y, z);
+            centerX = x;
+            centerZ = z;
+            redraw();
+        } catch (NumberFormatException ignored) {}
     }
 
-    private void change(float sensitivity, int tilt) {
-        Settings.sensitivity = Math.max(0.3f, Math.min(2f, Settings.sensitivity + sensitivity));
-        Settings.cameraTilt = Math.max(0, Math.min(45, Settings.cameraTilt + tilt));
+    private void change(float sens, int tilt) {
+        Settings.sensitivity = Mth.clamp(Settings.sensitivity + sens, 0.3f, 2.5f);
+        Settings.cameraTilt = Mth.clamp(Settings.cameraTilt + tilt, 0, 45);
         Settings.save();
     }
 
@@ -128,23 +235,28 @@ public class TabletScreen extends Screen {
 
     private void redraw() {
         ClientLevel level = minecraft.level;
+        if (level == null || texture == null) return;
         NativeImage image = texture.getPixels();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int px = 0; px < SIZE; px++) {
+        int step = bpp();
+        for (int px = 0; px < TEX_SIZE; px++) {
             int previous = 0;
-            for (int py = 0; py < SIZE; py++) {
-                int x = centerX + (px - SIZE / 2) * scale, z = centerZ + (py - SIZE / 2) * scale;
+            for (int py = 0; py < TEX_SIZE; py++) {
+                int x = centerX + (px - TEX_SIZE / 2) * step;
+                int z = centerZ + (py - TEX_SIZE / 2) * step;
                 long key = BlockPos.asLong(x, 0, z);
                 if (level.hasChunk(x >> 4, z >> 4)) {
                     int h = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
                     pos.set(x, h, z);
                     int rgb = level.getBlockState(pos).getMapColor(level, pos).col;
-                    int shade = h > previous ? 255 : h < previous ? 180 : 220;
+                    int shade = h > previous ? 255 : h < previous ? 185 : 225;
                     previous = h;
-                    int r = (rgb >> 16 & 255) * shade / 255, g = (rgb >> 8 & 255) * shade / 255, b = (rgb & 255) * shade / 255;
-                    SEEN.put(key, 0xFF000000 | b << 16 | g << 8 | r); // the image wants ABGR
+                    int r = (rgb >> 16 & 255) * shade / 255;
+                    int gr = (rgb >> 8 & 255) * shade / 255;
+                    int b = (rgb & 255) * shade / 255;
+                    SEEN.put(key, 0xFF000000 | b << 16 | gr << 8 | r);
                 }
-                image.setPixelRGBA(px, py, SEEN.getOrDefault(key, 0xFF14181A));
+                image.setPixelRGBA(px, py, SEEN.getOrDefault(key, 0xFF10151C));
             }
         }
         texture.upload();
@@ -152,40 +264,130 @@ public class TabletScreen extends Screen {
 
     @Override
     public void tick() {
-        if (++age % 20 == 0) redraw();
+        if (tab == 0 && ++age % 25 == 0) redraw();
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        renderBackground(g);
-        if (tab != 0) {
-            g.fill(mapLeft() - 10, mapTop() - 16, mapLeft() + SIZE + 124, mapTop() + SIZE + 8, 0xF0181D20);
-            if (tab == 1) {
-                com.stxmods.airwar.DroneType t = com.stxmods.airwar.DroneType.byIndex(data.type());
-                if (data.linked()) {
-                    line(g, 0, Component.translatable("item.airwar." + t.id));
-                    line(g, 1, Component.translatable(t.quad ? "airwar.section.fpv" : t.warhead > 0 ? "airwar.section.strike" : "airwar.section.recon"));
-                    line(g, 2, Component.literal("X " + (int) droneX + "  Z " + (int) droneZ));
-                } else {
-                    line(g, 0, Component.translatable("msg.airwar.not_linked"));
-                }
-            } else {
-                line(g, 0, Component.translatable("screen.airwar.sensitivity", Math.round(Settings.sensitivity * 100)));
-                g.drawString(font, Component.translatable("screen.airwar.tilt", Settings.cameraTilt), mapLeft(), mapTop() + 40, 0xFFD9E2C5);
-                g.drawString(font, Component.translatable(Settings.acroAssist ? "screen.airwar.assist.on" : "screen.airwar.assist.off"), mapLeft(), mapTop() + 80, 0xFFD9E2C5);
-                g.drawString(font, Component.translatable("screen.airwar.theme", Component.translatable(Settings.hudThemeKey())), mapLeft(), mapTop() + 120, Settings.hudColor());
-            }
+        g.fill(0, 0, width, height, COL_BG);
+        if (tab == 1) {
+            int sx = width / 2 - 124;
+            int sy = height / 2 - 74;
+            g.fill(sx, sy, sx + 248, sy + 148, COL_PANEL);
+            g.renderOutline(sx, sy, 248, 148, COL_BORDER);
+            g.fill(sx, sy, sx + 248, sy + 2, COL_ACCENT);
+            g.drawString(font, t("Чувств. акро:", "Acro sens:") + " " + Math.round(Settings.sensitivity * 100) + "%", sx + 14, sy + 21, COL_TEXT);
+            g.drawString(font, t("Наклон FPV:", "FPV tilt:") + " " + Settings.cameraTilt + "°", sx + 14, sy + 49, COL_TEXT);
+            g.drawString(font, t("Angle Assist:", "Angle Assist:") + " " + (Settings.acroAssist ? t("ВКЛ", "ON") : t("ВЫКЛ", "OFF")), sx + 14, sy + 77, COL_TEXT);
+            g.drawString(font, t("Цвет HUD:", "HUD color:") + " " + Component.translatable(Settings.hudThemeKey()).getString(), sx + 14, sy + 105, Settings.hudColor());
             super.render(g, mx, my, pt);
             return;
         }
-        TabletMap.draw(g, font, this, textureId, scale, mx, my);
-        String name = data.linked() ? "item.airwar." + com.stxmods.airwar.DroneType.byIndex(data.type()).id : "msg.airwar.not_linked";
-        g.drawString(font, Component.translatable(name), mapLeft() + SIZE + 14, mapTop() - 12, 0xFF39FF88);
+
+        // Left & Right panels
+        g.fill(leftX, mapY, leftX + panelW, mapY + mapSize, COL_PANEL);
+        g.renderOutline(leftX, mapY, panelW, mapSize, COL_BORDER);
+        g.fill(leftX, mapY, leftX + panelW, mapY + 2, COL_ACCENT);
+        g.drawString(font, t("УПРАВЛЕНИЕ", "ACTIONS"), leftX + 6, mapY + 6, COL_ACCENT);
+        g.drawString(font, t("КООРД. (X Z)", "COORDS (X Z)"), leftX + 6, mapY + 168, COL_MUTED);
+
+        g.fill(rightX, mapY, rightX + panelW, mapY + mapSize, COL_PANEL);
+        g.renderOutline(rightX, mapY, panelW, mapSize, COL_BORDER);
+        g.fill(rightX, mapY, rightX + panelW, mapY + 2, hasDrone ? COL_OK : COL_ERR);
+        String dName = hasDrone ? Component.translatable("item.airwar." + DroneType.byIndex(data.type()).id).getString() : t("НЕТ СВЯЗИ", "NO LINK");
+        g.drawString(font, dName, rightX + 6, mapY + 6, hasDrone ? COL_OK : COL_ERR);
+        if (hasDrone) {
+            g.drawString(font, "X " + (int) droneX + "  Z " + (int) droneZ, rightX + 6, mapY + 20, COL_TEXT);
+            int dist = (int) Math.hypot(droneX - minecraft.player.getX(), droneZ - minecraft.player.getZ());
+            g.drawString(font, t("Дист.: ", "Dist: ") + dist + "m", rightX + 6, mapY + 32, COL_MUTED);
+        }
+        g.drawString(font, t("МАСШТАБ 1:", "ZOOM 1:") + bpp(), rightX + 6, mapY + 54, COL_WARN);
+        g.drawString(font, t("ЦЕЛИ:", "TARGETS:"), rightX + 6, mapY + 91, COL_ACCENT);
+
+        // Full-size tactical map frame
+        g.fill(mapX - 2, mapY - 2, mapX + mapSize + 2, mapY + mapSize + 2, COL_BORDER);
+        if (textureId != null) {
+            g.blit(textureId, mapX, mapY, 0, 0, mapSize, mapSize, mapSize, mapSize);
+        }
+
+        // Map grid ticks & cardinal labels
+        g.drawCenteredString(font, "N", mapX + mapSize / 2, mapY + 4, COL_WARN);
+        g.drawCenteredString(font, "S", mapX + mapSize / 2, mapY + mapSize - 11, COL_MUTED);
+        g.drawString(font, "W", mapX + 4, mapY + mapSize / 2 - 4, COL_MUTED);
+        g.drawString(font, "E", mapX + mapSize - 9, mapY + mapSize / 2 - 4, COL_MUTED);
+
+        g.enableScissor(mapX, mapY, mapX + mapSize, mapY + mapSize);
+        int px = worldToScreenX(minecraft.player.getX());
+        int py = worldToScreenY(minecraft.player.getZ());
+        ring(g, px, py, 36);
+        ring(g, px, py, 72);
+
+        // Route line & target crosshair
+        int sx0 = hasDrone ? worldToScreenX(droneX) : px;
+        int sy0 = hasDrone ? worldToScreenY(droneZ) : py;
+        if (marker != null) {
+            int tx = worldToScreenX(marker.getX());
+            int ty = worldToScreenY(marker.getZ());
+            dashedLine(g, sx0, sy0, tx, ty, COL_WARN);
+            for (int i = -6; i <= 6; i++) {
+                g.fill(tx + i, ty + i, tx + i + 1, ty + i + 1, COL_ERR);
+                g.fill(tx + i, ty - i, tx + i + 1, ty - i + 1, COL_ERR);
+            }
+            g.fill(tx - 1, ty - 1, tx + 2, ty + 2, 0xFFFFFFFF);
+        }
+
+        // Drone marker (green square)
+        if (hasDrone) {
+            g.fill(sx0 - 3, sy0 - 3, sx0 + 4, sy0 + 4, COL_OK);
+            g.fill(sx0 - 1, sy0 - 1, sx0 + 2, sy0 + 2, 0xFF000000);
+        }
+
+        // Player arrow (cyan)
+        double yaw = Math.toRadians(minecraft.player.getYRot());
+        double fx = -Math.sin(yaw), fy = Math.cos(yaw);
+        for (int back = 0; back <= 7; back++) {
+            for (int side = -back / 2; side <= back / 2; side++) {
+                int along = 4 - back;
+                g.fill(px + (int) Math.round(fx * along - fy * side), py + (int) Math.round(fy * along + fx * side),
+                        px + (int) Math.round(fx * along - fy * side) + 1, py + (int) Math.round(fy * along + fx * side) + 1, 0xFF5CE1FF);
+            }
+        }
+
+        // Cursor crosshair
+        BlockPos cur = toWorld(mx, my);
+        if (cur != null) {
+            g.fill(mapX, my, mapX + mapSize, my + 1, 0x44FFFFFF);
+            g.fill(mx, mapY, mx + 1, mapY + mapSize, 0x44FFFFFF);
+        }
+        g.disableScissor();
+
+        // Bottom status strip
+        String footer = cur != null
+                ? cur.getX() + " " + cur.getY() + " " + cur.getZ()
+                : (marker != null ? t("Метка: ", "Mark: ") + marker.getX() + ", " + marker.getZ() : t("Клик — метка | Перетаскивание — сдвиг | Колёсико — масштаб", "Click: mark | Drag: pan | Wheel: zoom"));
+        g.drawCenteredString(font, footer, width / 2, height - 13, cur != null ? COL_TEXT : COL_MUTED);
+
         super.render(g, mx, my, pt);
     }
 
-    private void line(GuiGraphics g, int n, Component text) {
-        g.drawString(font, text, mapLeft(), mapTop() + n * 14, 0xFFD9E2C5);
+    private void ring(GuiGraphics g, int cx, int cy, int r) {
+        int steps = r * 4;
+        for (int i = 0; i < steps; i++) {
+            double a = Math.PI * 2 * i / steps;
+            int x = cx + (int) Math.round(Math.cos(a) * r);
+            int y = cy + (int) Math.round(Math.sin(a) * r);
+            g.fill(x, y, x + 1, y + 1, 0x555AA9FF);
+        }
+    }
+
+    private void dashedLine(GuiGraphics g, int x0, int y0, int x1, int y1, int col) {
+        int steps = Math.min(400, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+        if (steps <= 0) return;
+        for (int i = 0; i < steps; i += 5) {
+            int x = x0 + (x1 - x0) * i / steps;
+            int y = y0 + (y1 - y0) * i / steps;
+            g.fill(x, y, x + 2, y + 2, col);
+        }
     }
 
     @Override
@@ -198,6 +400,7 @@ public class TabletScreen extends Screen {
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (tab != 0 || toWorld((int) mx, (int) my) == null) return super.mouseDragged(mx, my, button, dx, dy);
         dragged += Math.abs(dx) + Math.abs(dy);
+        double scale = bpp() * (TEX_SIZE / (double) mapSize);
         restX -= dx * scale;
         restZ -= dy * scale;
         centerX += (int) restX;
@@ -211,15 +414,21 @@ public class TabletScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         BlockPos p = toWorld((int) mx, (int) my);
-        if (tab == 0 && p != null && dragged < 3 && button == 0) marker = p;
+        if (tab == 0 && p != null && dragged < 4 && button == 0) {
+            marker = p;
+            if (coordBox != null) coordBox.setValue(p.getX() + " " + p.getZ());
+        }
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        scale = Math.max(1, Math.min(16, delta > 0 ? scale / 2 : scale * 2));
-        redraw();
-        return true;
+        if (tab == 0) {
+            zoomIdx = Mth.clamp(zoomIdx + (delta > 0 ? -1 : 1), 0, ZOOMS.length - 1);
+            redraw();
+            return true;
+        }
+        return super.mouseScrolled(mx, my, delta);
     }
 
     @Override
