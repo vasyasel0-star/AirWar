@@ -45,7 +45,32 @@ public final class Net {
     public record State(int id, double x, double y, double z, float yaw, float pitch, float roll,
                         float vx, float vy, float vz, boolean crashed) {}
 
+    /** Client -> server: several waypoints. */
+    public record Route(boolean offhand, java.util.List<net.minecraft.core.BlockPos> points) {}
+    /** Client -> server: fire / drop (land = false) or land, while piloting. */
+    public record Trigger(int id, boolean land, float x, float y, float z) {}
+
     static void register() {
+        CH.registerMessage(8, Route.class,
+                (m, b) -> { b.writeBoolean(m.offhand); b.writeCollection(m.points, FriendlyByteBuf::writeBlockPos); },
+                b -> new Route(b.readBoolean(), b.readList(FriendlyByteBuf::readBlockPos)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> Orders.route(ctx.get().getSender(), m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(9, Trigger.class,
+                (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.land); b.writeFloat(m.x); b.writeFloat(m.y); b.writeFloat(m.z); },
+                b -> new Trigger(b.readVarInt(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readFloat()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer p = ctx.get().getSender();
+                        DroneEntity d = owned(p, m.id);
+                        if (d == null) return;
+                        if (m.land) d.startLanding(p);
+                        else d.fire(p, new net.minecraft.world.phys.Vec3(m.x, m.y, m.z));
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(0, Pilot.class,
                 (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.on); },
                 b -> new Pilot(b.readVarInt(), b.readBoolean()),

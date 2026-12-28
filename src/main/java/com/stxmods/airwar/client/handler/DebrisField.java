@@ -1,37 +1,7 @@
 /*
  * AirWar
  * Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.math.Axis
- *  javax.annotation.Nullable
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.multiplayer.ClientLevel
- *  net.minecraft.client.renderer.LevelRenderer
- *  net.minecraft.client.renderer.MultiBufferSource$BufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.BlockPos$MutableBlockPos
- *  net.minecraft.core.Direction$Axis
- *  net.minecraft.core.Position
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.Mth
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.level.BlockAndTintGetter
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.phys.Vec3
- *  net.minecraftforge.client.event.RenderLevelStageEvent
- *  net.minecraftforge.client.event.RenderLevelStageEvent$Stage
+ * All rights reserved.
  */
 package com.stxmods.airwar.client.handler;
 

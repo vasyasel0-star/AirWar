@@ -41,13 +41,16 @@ public class AirWar {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, ID);
 
+    private static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+
     // Launchers
     public static final RegistryObject<Block> LAUNCHER = BLOCKS.register("shahed_launcher", () -> new LauncherBlock(false, rail()));
     public static final RegistryObject<Block> HEAVY_LAUNCHER = BLOCKS.register("heavy_launcher", () -> new LauncherBlock(true, rail()));
     public static final RegistryObject<Item> LAUNCHER_ITEM = ITEMS.register("shahed_launcher", () -> new BlockItem(LAUNCHER.get(), new Item.Properties()));
     public static final RegistryObject<Item> HEAVY_ITEM = ITEMS.register("heavy_launcher", () -> new BlockItem(HEAVY_LAUNCHER.get(), new Item.Properties()));
 
-    // AirWar Standalone Tactical Blocks (ported cleanly from user's own files)
+    // AirWar Tactical Blocks
     public static final RegistryObject<Block> SIGNAL_JAMMER = BLOCKS.register("signal_jammer",
             () -> new JammerBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion().sound(SoundType.METAL)));
     public static final RegistryObject<Item> SIGNAL_JAMMER_ITEM = ITEMS.register("signal_jammer",
@@ -62,6 +65,13 @@ public class AirWar {
             () -> new DroneNetBlock(BlockBehaviour.Properties.of().strength(0.6f).noOcclusion().noCollission().sound(SoundType.WOOL)));
     public static final RegistryObject<Item> DRONE_NET_ITEM = ITEMS.register("drone_net_roof",
             () -> new BlockItem(DRONE_NET.get(), new Item.Properties()));
+
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<com.stxmods.airwar.block.JammerBlockEntity>> JAMMER_BE =
+            BLOCK_ENTITIES.register("signal_jammer", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(com.stxmods.airwar.block.JammerBlockEntity::new, SIGNAL_JAMMER.get()).build(null));
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<com.stxmods.airwar.block.RadarBlockEntity>> RADAR_BE =
+            BLOCK_ENTITIES.register("radar", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(com.stxmods.airwar.block.RadarBlockEntity::new, RADAR.get()).build(null));
 
     /** Filler of the creative tab section rows. */
     public static final RegistryObject<Item> SECTION = ITEMS.register("section", () -> new Item(new Item.Properties()));
@@ -94,7 +104,12 @@ public class AirWar {
             () -> EntityType.Builder.<OperatorEntity>of(OperatorEntity::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f).clientTrackingRange(10).build("operator"));
 
+    public static final RegistryObject<EntityType<GrenadeEntity>> GRENADE = ENTITIES.register("grenade",
+            () -> EntityType.Builder.<GrenadeEntity>of(GrenadeEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(2).build("grenade"));
+
     // Sounds
+    public static final RegistryObject<SoundEvent> SND_SHOT = sound("hornet_shot1");
     public static final RegistryObject<SoundEvent> SND_FPV = sound("fpv_engine");
     public static final RegistryObject<SoundEvent> SND_PISTON = sound("rc_piston_engine");
     public static final RegistryObject<SoundEvent> SND_JET = sound("rc_jet_engine");
@@ -142,7 +157,7 @@ public class AirWar {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.airwar"))
-                .icon(() -> new ItemStack(REMOTE.get()))
+                .icon(() -> new ItemStack(DRONES.get(DroneType.SHAHED_136).get()))
                 .displayItems((params, out) -> {
                     section(out, "airwar.section.gear", List.of(
                             REMOTE.get(), DESIGNATOR.get(), CHUIKA.get(), MANUAL.get(),
@@ -153,6 +168,7 @@ public class AirWar {
                     section(out, "airwar.section.recon", drones(t -> !t.quad && t.warhead == 0));
                 }).build());
         BLOCKS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         ITEMS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(OPERATOR.get(), OperatorEntity.attributes().build()));
         ENTITIES.register(bus);

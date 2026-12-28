@@ -1,7 +1,7 @@
 /*
  * AirWar
  * Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
+ * All rights reserved.
  */
 package com.stxmods.airwar.client.handler;
 

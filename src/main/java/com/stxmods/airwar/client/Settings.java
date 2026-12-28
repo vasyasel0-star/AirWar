@@ -51,7 +51,7 @@ public final class Settings {
             cameraTilt = Math.max(0, Math.min(45, parseInt(p.getProperty("cameraTilt"), 20)));
             acroAssist = Boolean.parseBoolean(p.getProperty("acroAssist", "false"));
             cameraMode = Math.max(0, Math.min(2, parseInt(p.getProperty("cameraMode"), 0)));
-            thirdPersonDist = clamp(parseFloat(p.getProperty("thirdPersonDist"), 5.5f), 2f, 24f);
+            thirdPersonDist = clamp(parseFloat(p.getProperty("thirdPersonDist"), 5.5f), 3f, 40f);
             hudTheme = Math.max(0, Math.min(3, parseInt(p.getProperty("hudTheme"), 0)));
             showHints = Boolean.parseBoolean(p.getProperty("showHints", "true"));
         } catch (IOException ignored) {
@@ -72,7 +72,7 @@ public final class Settings {
         p.setProperty("hudTheme", Integer.toString(hudTheme));
         p.setProperty("showHints", Boolean.toString(showHints));
         try (OutputStream out = Files.newOutputStream(f.toPath())) {
-            p.store(out, "AirWar Standalone Client Settings");
+            p.store(out, "AirWar Client Settings");
         } catch (IOException e) {
             System.err.println("[AirWar] cannot save settings: " + e);
         }

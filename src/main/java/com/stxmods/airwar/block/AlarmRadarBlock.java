@@ -28,13 +28,18 @@ import java.util.List;
  * Periodically scans a 256m radius for airborne drones, triggers the air-raid siren,
  * and notifies nearby players with distance and heading.
  */
-public class AlarmRadarBlock extends Block {
+public class AlarmRadarBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final double RANGE = 256.0;
     private static final int CHECK_INTERVAL = 40;
     private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
 
     public AlarmRadarBlock(BlockBehaviour.Properties props) {
         super(props);
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new RadarBlockEntity(pos, state);
     }
 
     @Override

@@ -63,6 +63,13 @@ public enum DroneType {
         this.minSpeed = min; this.maxSpeed = max; this.turnRate = turn; this.warhead = warhead; this.engine = engine;
     }
 
+    /** Drops grenades and comes back. */
+    public boolean dropper() { return this == FPV_SCOUT || this == VAMPIRE; }
+    public boolean shooter() { return this == QUEEN_HORNET; }
+    /** Flies into the target. */
+    public boolean oneWay() { return warhead > 0 && !dropper() && !shooter(); }
+    public int maxAmmo() { return dropper() ? 4 : shooter() ? 60 : 0; }
+
     public static DroneType byIndex(int i) {
         return values()[Math.floorMod(i, values().length)];
     }

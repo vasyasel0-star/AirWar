@@ -19,7 +19,7 @@ import java.util.List;
 
 /** Server side of the tablet and the target designator. */
 public final class Orders {
-    public static final int SAVE = 0, LAUNCH = 1, CONTROL = 2, CANCEL = 3;
+    public static final int SAVE = 0, LAUNCH = 1, CONTROL = 2, CANCEL = 3, NEXT = 4, LAND = 5;
     /** Target height that means "whatever the ground is there". */
     public static final int GROUND = -1000;
 
@@ -37,6 +37,84 @@ public final class Orders {
 
     private static final TicketType<ChunkPos> TICKET = TicketType.create("airwar_find", Comparator.comparingLong(ChunkPos::toLong), 200);
 
+    private static final String LIST = "Drones";
+    private static final int MAX_LINKED = 8;
+
+    /** Adds the drone to the remote's list and selects it. */
+    static void link(ItemStack stack, DroneEntity d) {
+        CompoundTag tag = stack.getOrCreateTag();
+        ListTag list = tag.getList(LIST, Tag.TAG_COMPOUND);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (list.getCompound(i).getUUID("Id").equals(d.getUUID())) list.remove(i);
+        }
+        while (list.size() >= MAX_LINKED) list.remove(0);
+        CompoundTag entry = new CompoundTag();
+        entry.putUUID("Id", d.getUUID());
+        entry.putString("Kind", d.droneType().id);
+        entry.putLong("Last", d.blockPosition().asLong());
+        list.add(entry);
+        tag.put(LIST, list);
+        tag.putUUID(RemoteItem.KEY, d.getUUID());
+        tag.putLong("Last", d.blockPosition().asLong());
+    }
+
+    /** Removes a destroyed or picked up drone from the player's remotes. */
+    static void forget(ServerPlayer p, DroneEntity d) {
+        for (ItemStack s : p.getInventory().items) unlink(s, d);
+        for (ItemStack s : p.getInventory().offhand) unlink(s, d);
+    }
+
+    private static void unlink(ItemStack s, DroneEntity d) {
+        CompoundTag tag = s.getTag();
+        if (tag == null) return;
+        ListTag list = tag.getList(LIST, Tag.TAG_COMPOUND);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (list.getCompound(i).getUUID("Id").equals(d.getUUID())) list.remove(i);
+        }
+        if (tag.hasUUID(RemoteItem.KEY) && tag.getUUID(RemoteItem.KEY).equals(d.getUUID())) {
+            tag.remove(RemoteItem.KEY);
+            tag.remove("Last");
+        }
+    }
+
+    private static void next(ServerPlayer p, ItemStack stack) {
+        CompoundTag tag = stack.getOrCreateTag();
+        ListTag list = tag.getList(LIST, Tag.TAG_COMPOUND);
+        if (list.isEmpty()) {
+            p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
+            return;
+        }
+        int index = -1;
+        for (int i = 0; i < list.size(); i++) {
+            if (tag.hasUUID(RemoteItem.KEY) && list.getCompound(i).getUUID("Id").equals(tag.getUUID(RemoteItem.KEY))) index = i;
+        }
+        index = (index + 1) % list.size();
+        CompoundTag entry = list.getCompound(index);
+        tag.putUUID(RemoteItem.KEY, entry.getUUID("Id"));
+        tag.putLong("Last", entry.getLong("Last"));
+        DroneEntity d = linked(p, stack);
+        BlockPos at = d != null ? d.blockPosition() : BlockPos.of(entry.getLong("Last"));
+        int dist = (int) Math.sqrt(p.blockPosition().distSqr(at));
+        p.displayClientMessage(Component.translatable(d != null ? "msg.airwar.selected" : "msg.airwar.selected_far",
+                index + 1, list.size(), Component.translatable("item.airwar." + entry.getString("Kind")),
+                dist, at.getX(), at.getY(), at.getZ()), true);
+    }
+
+    /** Right click with an empty remote: take the nearest free drone within 32 blocks. */
+    static DroneEntity linkNearest(ServerPlayer p, ItemStack stack) {
+        DroneEntity best = null;
+        for (DroneEntity d : p.serverLevel().getEntitiesOfClass(DroneEntity.class, p.getBoundingBox().inflate(32),
+                e -> e.isAlive() && !e.isPiloted())) {
+            if (best == null || d.distanceToSqr(p) < best.distanceToSqr(p)) best = d;
+        }
+        if (best != null) {
+            link(stack, best);
+            p.displayClientMessage(Component.translatable("msg.airwar.linked",
+                    Component.translatable("item.airwar." + best.droneType().id)), true);
+        }
+        return best;
+    }
+
     /** Writes the drone's position into the remotes linked to it. */
     static void remember(ServerPlayer p, DroneEntity d) {
         for (ItemStack s : p.getInventory().items) mark(s, d);
@@ -47,6 +125,12 @@ public final class Orders {
         CompoundTag tag = s.getTag();
         if (tag != null && tag.hasUUID(RemoteItem.KEY) && tag.getUUID(RemoteItem.KEY).equals(d.getUUID())) {
             tag.putLong("Last", d.blockPosition().asLong());
+        }
+        if (tag != null) {
+            for (Tag t : tag.getList(LIST, Tag.TAG_COMPOUND)) {
+                CompoundTag entry = (CompoundTag) t;
+                if (entry.getUUID("Id").equals(d.getUUID())) entry.putLong("Last", d.blockPosition().asLong());
+            }
         }
     }
 
@@ -73,10 +157,25 @@ public final class Orders {
                 d == null ? 0 : d.droneType().ordinal(), d == null ? 0 : d.getX(), d == null ? 0 : d.getZ(), target, history));
     }
 
+    static void route(ServerPlayer p, Net.Route m) {
+        if (p == null || m.points().isEmpty() || m.points().size() > 16) return;
+        ItemStack stack = p.getItemInHand(m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        if (!stack.is(AirWar.REMOTE.get())) return;
+        for (BlockPos pos : m.points()) if (!p.level().getWorldBorder().isWithinBounds(pos)) return;
+        DroneEntity d = linked(p, stack);
+        if (d == null) p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
+        else if (d.isManual() && !d.isPilot(p)) p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
+        else d.startRoute(p, m.points());
+    }
+
     static void handle(ServerPlayer p, Net.Order m) {
         if (p == null) return;
         ItemStack stack = p.getItemInHand(m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         if (!stack.is(AirWar.REMOTE.get()) && !stack.is(AirWar.DESIGNATOR.get())) return;
+        if (m.action() == NEXT) {
+            if (stack.is(AirWar.REMOTE.get())) next(p, stack);
+            return;
+        }
         BlockPos pos = m.pos();
         if (pos != null && !p.level().getWorldBorder().isWithinBounds(pos)) return;
         if (pos != null && (m.action() == SAVE || m.action() == LAUNCH)) saveTarget(stack, pos);
@@ -89,7 +188,9 @@ public final class Orders {
         if (d.isPiloted() && !d.isPilot(p) && d.isManual()) {
             p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
         } else if (m.action() == LAUNCH && pos != null) {
-            d.startAuto(p, pos);
+            d.startRoute(p, List.of(pos));
+        } else if (m.action() == LAND) {
+            d.startLanding(p);
         } else if (m.action() == CANCEL) {
             d.cancelAuto();
         } else if (m.action() == CONTROL && stack.is(AirWar.REMOTE.get())) {

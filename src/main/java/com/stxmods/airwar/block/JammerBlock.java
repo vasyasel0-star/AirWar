@@ -22,13 +22,18 @@ import java.util.concurrent.ConcurrentHashMap;
  * Tracks placed jammers per-level in memory and computes interference (0..1)
  * for nearby drones and pilots.
  */
-public class JammerBlock extends Block {
+public class JammerBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final double RADIUS = 48.0;
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
     private static final Map<Level, Set<BlockPos>> ACTIVE = Collections.synchronizedMap(new WeakHashMap<>());
 
     public JammerBlock(BlockBehaviour.Properties props) {
         super(props);
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new JammerBlockEntity(pos, state);
     }
 
     @Override

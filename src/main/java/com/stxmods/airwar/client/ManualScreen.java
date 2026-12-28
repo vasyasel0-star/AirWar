@@ -83,14 +83,14 @@ public final class ManualScreen extends Screen {
         all.add(new Block(4, "", null));
         all.add(new Block(5, t("С ЧЕГО НАЧАТЬ", "GETTING STARTED"), null));
         all.add(new Block(2, t(
-                "1. Поставь дрон правым кликом по блоку (для тяжёлых и Шахедов — на пусковую).\n2. Кликни пультом по дрону — на экране пульта загорится СВЯЗЬ ОК.\n3. ПКМ пультом — полёт. Shift + ПКМ — тактический планшет с картой.",
-                "1. Place a drone with right-click (planes launch from a launcher rail).\n2. Right-click the drone with the remote — its screen shows LINK OK.\n3. Right-click remote to fly. Shift + right-click opens the tactical map tablet."), null));
+                "1. Поставь дрон правым кликом по блоку (для тяжёлых и Шахедов — на пусковую).\n2. ПКМ пустым пультом привяжет ближайший дрон, или кликни пультом по нужному. На экране пульта загорится СВЯЗЬ ОК.\n3. ПКМ пультом — полёт. Shift + ПКМ — тактический планшет с картой.",
+                "1. Place a drone with right-click (planes launch from a launcher rail).\n2. Right-click with an empty remote to link the nearest drone, or click a drone. Shift + wheel switches drones. The screen shows LINK OK.\n3. Right-click remote to fly. Shift + right-click opens the tactical map tablet."), null));
         all.add(new Block(4, "", null));
 
         all.add(new Block(0, t("УПРАВЛЕНИЕ", "CONTROLS"), null));
         all.add(new Block(1, t("Твои текущие клавиши (меняются в настройках)", "Your current keybinds (rebind in Controls)"), null));
         all.add(new Block(2, t(
-                "W / S — газ (акро) / вперёд-назад (аркада) / скорость (самолёт)\n"
+                "W / S — вперёд / тормоз (акро), вперёд-назад (аркада), скорость (самолёт)\n"
                         + "A / D — рыскание / стрейф / поворот\n"
                         + "Пробел / Shift — вверх / вниз\n"
                         + "Мышь — крен и тангаж / обзор в режиме Alt\n"
@@ -101,7 +101,7 @@ public final class ManualScreen extends Screen {
                         + "Режим Аркада / Акро: " + k(Pilot.MODE) + "\n"
                         + "Стабилизатор Angle: " + k(Pilot.ASSIST) + "\n"
                         + "Подрыв: " + k(Pilot.BOOM) + "   |   Выход: " + k(Pilot.EXIT) + " / ESC",
-                "W / S — throttle (acro) / forward-back (arcade) / speed (plane)\n"
+                "W / S — push / brake (acro), forward-back (arcade), speed (plane)\n"
                         + "A / D — yaw / strafe / turn\n"
                         + "Space / Shift — up / down\n"
                         + "Mouse — roll & pitch / gimbal look in Alt mode\n"

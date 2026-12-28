@@ -1,18 +1,7 @@
 /*
  * AirWar
  * Copyright (C) 2026 stx-mods
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.model.geom.ModelPart
- *  net.minecraft.client.model.geom.PartPose
- *  net.minecraft.client.model.geom.builders.CubeListBuilder
- *  net.minecraft.client.model.geom.builders.LayerDefinition
- *  net.minecraft.client.model.geom.builders.MeshDefinition
- *  net.minecraft.client.model.geom.builders.PartDefinition
+ * All rights reserved.
  */
 package com.stxmods.airwar.client.model;
 

@@ -23,6 +23,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         e.registerLayerDefinition(DEBRIS, DebrisModel::createLayer);
+        e.registerLayerDefinition(RadarAntennaRenderer.LAYER, RadarAntennaRenderer::createLayer);
     }
 
     @SubscribeEvent
@@ -51,6 +52,8 @@ public final class ClientSetup {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(AirWar.DRONE.get(), DroneRenderer::new);
         e.registerEntityRenderer(AirWar.OPERATOR.get(), OperatorRenderer::new);
+        e.registerEntityRenderer(AirWar.GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerBlockEntityRenderer(AirWar.RADAR_BE.get(), RadarAntennaRenderer::new);
     }
 
     @SubscribeEvent
@@ -62,6 +65,7 @@ public final class ClientSetup {
         e.register(Pilot.ASSIST);
         e.register(Pilot.NVG);
         e.register(Pilot.FREELOOK);
+        e.register(Pilot.LAND);
     }
 
     @SubscribeEvent

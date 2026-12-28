@@ -1,21 +1,102 @@
 {
- "fpv_engine": { "sounds": ["airwar:fpv_engine"] },
- "rc_piston_engine": { "sounds": ["airwar:rc_piston_engine"] },
- "rc_jet_engine": { "sounds": ["airwar:rc_jet_engine"] },
- "explosion_near": { "sounds": ["airwar:explosion_near"] },
- "remote_link": { "sounds": ["airwar:remote_link"] },
- "shahed_engine": { "sounds": ["airwar:shahed_engine"] },
- "fpv_cam": { "sounds": ["airwar:fpv_cam"] },
- "rc_piston_cam": { "sounds": ["airwar:rc_piston_cam"] },
- "rc_jet_cam": { "sounds": ["airwar:rc_jet_cam"] },
- "shahed_cam": { "sounds": ["airwar:shahed_cam"] },
- "explosion_distant": { "sounds": ["airwar:explosion_distant"] },
- "debris_fall": { "sounds": ["airwar:debris_fall"] },
- "launch_catapult": { "sounds": ["airwar:launch_catapult"] },
- "launch_rotor": { "sounds": ["airwar:launch_rotor"] },
- "remote_error": { "sounds": ["airwar:remote_error"] },
- "remote_beep": { "sounds": ["airwar:remote_beep"] },
- "airraid_loop": { "sounds": ["airwar:airraid_loop"] },
- "map_mark": { "sounds": ["airwar:map_mark"] },
- "touchdown_soft": { "sounds": ["airwar:touchdown_soft"] }
+ "fpv_engine": {
+  "sounds": [
+   "airwar:fpv_engine"
+  ]
+ },
+ "rc_piston_engine": {
+  "sounds": [
+   "airwar:rc_piston_engine"
+  ]
+ },
+ "rc_jet_engine": {
+  "sounds": [
+   "airwar:rc_jet_engine"
+  ]
+ },
+ "explosion_near": {
+  "sounds": [
+   "airwar:explosion_near"
+  ]
+ },
+ "remote_link": {
+  "sounds": [
+   "airwar:remote_link"
+  ]
+ },
+ "shahed_engine": {
+  "sounds": [
+   "airwar:shahed_engine"
+  ]
+ },
+ "fpv_cam": {
+  "sounds": [
+   "airwar:fpv_cam"
+  ]
+ },
+ "rc_piston_cam": {
+  "sounds": [
+   "airwar:rc_piston_cam"
+  ]
+ },
+ "rc_jet_cam": {
+  "sounds": [
+   "airwar:rc_jet_cam"
+  ]
+ },
+ "shahed_cam": {
+  "sounds": [
+   "airwar:shahed_cam"
+  ]
+ },
+ "explosion_distant": {
+  "sounds": [
+   "airwar:explosion_distant"
+  ]
+ },
+ "debris_fall": {
+  "sounds": [
+   "airwar:debris_fall"
+  ]
+ },
+ "launch_catapult": {
+  "sounds": [
+   "airwar:launch_catapult"
+  ]
+ },
+ "launch_rotor": {
+  "sounds": [
+   "airwar:launch_rotor"
+  ]
+ },
+ "remote_error": {
+  "sounds": [
+   "airwar:remote_error"
+  ]
+ },
+ "remote_beep": {
+  "sounds": [
+   "airwar:remote_beep"
+  ]
+ },
+ "airraid_loop": {
+  "sounds": [
+   "airwar:airraid_loop"
+  ]
+ },
+ "map_mark": {
+  "sounds": [
+   "airwar:map_mark"
+  ]
+ },
+ "touchdown_soft": {
+  "sounds": [
+   "airwar:touchdown_soft"
+  ]
+ },
+ "hornet_shot1": {
+  "sounds": [
+   "airwar:hornet_shot1"
+  ]
+ }
 }

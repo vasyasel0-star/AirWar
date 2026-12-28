@@ -1,12 +1,12 @@
 modLoader="javafml"
 loaderVersion="[47,)"
-license="GPL-3.0-or-later"
+license="All Rights Reserved"
 [[mods]]
 modId="airwar"
-version="0.5.1"
+version="0.7.0"
 displayName="AirWar"
 authors="stx-mods"
-description="Standalone FPV and fixed-wing drones with Chuika, Radar, EW Jammer, and Anti-Drone Net."
+description="FPV and fixed-wing drones with Chuika, Radar, EW Jammer, and Anti-Drone Net."
 [[dependencies.airwar]]
 modId="forge"
 mandatory=true
