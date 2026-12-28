@@ -13,6 +13,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -50,8 +51,10 @@ public final class Pilot {
     private static float bodyYaw, bodyPitch;
     private static CameraType oldCamera;
     private static boolean acroPreferred;
-    /** 0 = OFF, 1 = NVG (green), 2 = THERMAL (white-hot contrast overlay) */
+    /** 0 = OFF, 1 = NVG (green), 2 = THERMAL (real post-shader + glowing entities) */
     private static int opticsMode;
+    private static final ResourceLocation THERMAL_SHADER = new ResourceLocation(AirWar.ID, "shaders/post/thermal.json");
+    private static boolean thermalLoaded;
     private static boolean freeLook;
     private static float lookYaw, lookPitch;
     private static float fpvZoom = 1.0f;
@@ -59,6 +62,25 @@ public final class Pilot {
     private static int pendingId, pendingTicks;
     private static Vec3 home;
     private static final Random RNG = new Random();
+
+    public static boolean isThermalOn() {
+        return drone != null && opticsMode == 2;
+    }
+
+    private static void syncThermalShader(Minecraft mc) {
+        boolean want = drone != null && opticsMode == 2;
+        if (want == thermalLoaded) return;
+        thermalLoaded = want;
+        try {
+            if (want) {
+                mc.gameRenderer.loadEffect(THERMAL_SHADER);
+            } else {
+                mc.gameRenderer.shutdownEffect();
+            }
+        } catch (Throwable ignored) {
+            thermalLoaded = false;
+        }
+    }
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.airwar." + name, InputConstants.Type.KEYSYM, code, "itemGroup.airwar");
@@ -143,6 +165,7 @@ public final class Pilot {
         jamLevel = 0f;
         freeLook = false;
         opticsMode = 0;
+        syncThermalShader(mc);
     }
 
     private static void leave(boolean detonate) {
@@ -185,17 +208,11 @@ public final class Pilot {
             my += (RNG.nextFloat() - 0.5f) * jamLevel * 6f;
         }
 
-        // In free-look (gimbal) mode, mouse turns the camera only; drone flies by keyboard!
-        float flightMx = mx;
-        float flightMy = my;
-        if (freeLook) {
-            float sens = 0.15f / Math.max(1.0f, fpvZoom * 0.65f);
-            lookYaw += mx * sens;
-            lookPitch = Mth.clamp(lookPitch + my * sens, -85f, 89f);
-            flightMx = 0f;
-            flightMy = 0f;
-        } else {
-            // Keep gimbal synced gently when exiting free-look
+        // In free-look (gimbal) mode, mouse is sampled per-frame in onRenderTick for buttery smooth rotation!
+        // Here we pass zero mouse delta so the drone flies cleanly by keyboard (W/S, A/D, Space/Shift).
+        float flightMx = freeLook ? 0f : mx;
+        float flightMy = freeLook ? 0f : my;
+        if (!freeLook) {
             lookYaw = d.getYRot();
             lookPitch = d.getXRot();
         }
@@ -309,6 +326,7 @@ public final class Pilot {
         }
         while (NVG.consumeClick()) {
             opticsMode = (opticsMode + 1) % 3;
+            syncThermalShader(mc);
         }
         while (FREELOOK.consumeClick()) {
             freeLook = !freeLook;
@@ -333,9 +351,24 @@ public final class Pilot {
 
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent e) {
-        if (e.phase != TickEvent.Phase.START || drone == null || Settings.cameraMode == 0) return;
+        if (e.phase != TickEvent.Phase.START || drone == null) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
+        if (mc.level == null || mc.player == null) return;
+
+        // Per-frame smooth mouse sampling for free-look gimbal (NO 20 TPS stutter!)
+        if (freeLook) {
+            float dYaw = mc.player.getYRot() - bodyYaw;
+            float dPitch = mc.player.getXRot();
+            mc.player.setYRot(bodyYaw);
+            mc.player.yRotO = bodyYaw;
+            mc.player.setXRot(0f);
+            mc.player.xRotO = 0f;
+            float zoomScale = 1.0f / Math.max(1.0f, fpvZoom * 0.7f);
+            lookYaw += dYaw * zoomScale;
+            lookPitch = Mth.clamp(lookPitch + dPitch * zoomScale, -85f, 89f);
+        }
+
+        if (Settings.cameraMode == 0) return;
         if (cameraAnchor == null || cameraAnchor.level() != mc.level) {
             cameraAnchor = new CameraAnchor(mc.level);
         }
@@ -465,22 +498,15 @@ public final class Pilot {
         int col = Settings.hudColor();
         int dimCol = (col & 0x00FFFFFF) | 0x66000000;
 
-        // Tactical optics overlays (NVG / Thermal-style monochrome contrast)
+        // Tactical optics overlay for NVG (Thermal uses the real post-processing shader + ThermalLayer!)
         if (opticsMode == 1) {
             g.fill(0, 0, w, h, 0x3A16FF5A);
             for (int y = 0; y < h; y += 3) {
                 g.fill(0, y, w, y + 1, 0x16000000);
             }
-        } else if (opticsMode == 2) {
-            g.fill(0, 0, w, h, 0x55DCE4EA);
-            for (int y = 0; y < h; y += 2) {
-                g.fill(0, y, w, y + 1, 0x14000000);
-            }
-            // Thermal vignette border
-            g.fill(0, 0, w, 14, 0x44000000);
-            g.fill(0, h - 14, w, h, 0x44000000);
-            g.fill(0, 14, 14, h - 14, 0x44000000);
-            g.fill(w - 14, 14, w, h - 14, 0x44000000);
+        } else if (opticsMode == 2 && !thermalLoaded) {
+            // Fallback monochrome tint only if shader failed to load (e.g. incompatible shaderpack)
+            g.fill(0, 0, w, h, 0x48DCE4EA);
         }
 
         // Subtle EW Jammer static interference on screen

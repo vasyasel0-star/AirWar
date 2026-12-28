@@ -65,6 +65,25 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void addLayers(EntityRenderersEvent.AddLayers e) {
+        for (String skin : e.getSkins()) {
+            net.minecraft.client.renderer.entity.player.PlayerRenderer pr = e.getSkin(skin);
+            if (pr != null) addThermal(pr);
+        }
+        for (net.minecraft.world.entity.EntityType<?> type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
+            net.minecraft.client.renderer.entity.EntityRenderer<?> r = e.getRenderer((net.minecraft.world.entity.EntityType) type);
+            if (r instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> lr) {
+                addThermal(lr);
+            }
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void addThermal(net.minecraft.client.renderer.entity.LivingEntityRenderer renderer) {
+        renderer.addLayer(new ThermalLayer(renderer));
+    }
+
+    @SubscribeEvent
     public static void reload(RegisterClientReloadListenersEvent e) {
         e.registerReloadListener((ResourceManagerReloadListener) rm -> Mesh.clear());
     }
