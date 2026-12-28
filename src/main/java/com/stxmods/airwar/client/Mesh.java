@@ -1,0 +1,115 @@
+package com.stxmods.airwar.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.stxmods.airwar.AirWar;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * .mesh loader. Header: magic, vertices, triangles, body triangles, then
+ * AMS2: 4 rotor sizes, 4 x, 4 z; AMS3/AMSH: two floats (prop axis).
+ */
+public final class Mesh {
+    private static final int AMSH = 0x48534D41, AMS2 = 0x32534D41, AMS3 = 0x33534D41;
+    private static final Map<String, Mesh> CACHE = new HashMap<>();
+
+    private float[] pos, nrm, uv, rx, rz;
+    private int[] idx, rotorEnd;
+    private int tris, body;
+    private float propX, propY;
+
+    public static void clear() { CACHE.clear(); }
+
+    public static Mesh get(String name) {
+        return CACHE.computeIfAbsent(name, Mesh::load);
+    }
+
+    private static Mesh load(String name) {
+        Mesh m = new Mesh();
+        ResourceLocation file = new ResourceLocation(AirWar.ID, "meshes/" + name + ".mesh");
+        try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(file).orElseThrow().open()) {
+            ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+            int magic = b.getInt();
+            if (magic != AMSH && magic != AMS2 && magic != AMS3) throw new IllegalStateException("bad magic");
+            int nv = b.getInt();
+            m.tris = b.getInt();
+            m.body = b.getInt();
+            if (magic == AMS2) {
+                m.rotorEnd = new int[4];
+                int end = m.body;
+                for (int i = 0; i < 4; i++) m.rotorEnd[i] = end += b.getInt();
+                m.rx = new float[4];
+                m.rz = new float[4];
+                for (int i = 0; i < 4; i++) m.rx[i] = b.getFloat() / 16;
+                for (int i = 0; i < 4; i++) m.rz[i] = b.getFloat() / 16;
+            } else {
+                m.propX = b.getFloat() / 16;
+                m.propY = b.getFloat() / 16;
+            }
+            // these two files carry a wrong prop axis
+            if (name.equals("shahed_129")) { m.propX = 0; m.propY = -14.004f / 16; }
+            if (name.equals("orion")) { m.propX = 0; m.propY = -4.748f / 16; }
+            m.pos = new float[nv * 3];
+            for (int i = 0; i < m.pos.length; i++) m.pos[i] = b.getFloat() / 16;
+            m.nrm = new float[nv * 3];
+            for (int i = 0; i < m.nrm.length; i++) m.nrm[i] = b.get() / 127f;
+            m.uv = new float[nv * 2];
+            for (int i = 0; i < m.uv.length; i++) m.uv[i] = b.getFloat();
+            m.idx = new int[m.tris * 3];
+            for (int i = 0; i < m.idx.length; i++) m.idx[i] = b.getShort() & 0xFFFF;
+        } catch (Exception ex) {
+            System.err.println("[AirWar] cannot load mesh " + file + ": " + ex);
+            m.tris = 0;
+        }
+        return m;
+    }
+
+    public void render(PoseStack ps, VertexConsumer vc, int light, float spin) {
+        Matrix4f m4 = ps.last().pose();
+        Matrix3f m3 = ps.last().normal();
+        Vector4f p = new Vector4f();
+        Vector3f n = new Vector3f();
+        float cos = (float) Math.cos(spin), sin = (float) Math.sin(spin);
+        for (int t = 0; t < tris; t++) {
+            int rotor = -1;
+            if (t >= body && rotorEnd != null) {
+                rotor = 0;
+                while (rotor < 3 && t >= rotorEnd[rotor]) rotor++;
+            }
+            for (int k = 0; k < 4; k++) { // the buffer wants quads: repeat the last corner
+                int v = idx[t * 3 + Math.min(k, 2)];
+                float x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+                float nx = nrm[v * 3], ny = nrm[v * 3 + 1], nz = nrm[v * 3 + 2];
+                if (rotor >= 0) { // quad rotor: spins around the vertical axis
+                    float s = (rotor & 1) == 0 ? sin : -sin;
+                    float dx = x - rx[rotor], dz = z - rz[rotor], ox = nx;
+                    x = rx[rotor] + dx * cos - dz * s;
+                    z = rz[rotor] + dx * s + dz * cos;
+                    nx = ox * cos - nz * s;
+                    nz = ox * s + nz * cos;
+                } else if (t >= body) { // plane prop: spins around the nose axis
+                    float dx = x - propX, dy = y - propY, ox = nx;
+                    x = propX + dx * cos - dy * sin;
+                    y = propY + dx * sin + dy * cos;
+                    nx = ox * cos - ny * sin;
+                    ny = ox * sin + ny * cos;
+                }
+                p.set(x, y, z, 1).mul(m4);
+                n.set(nx, ny, nz).mul(m3);
+                vc.vertex(p.x, p.y, p.z, 1, 1, 1, 1, uv[v * 2], uv[v * 2 + 1], OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
+            }
+        }
+    }
+}

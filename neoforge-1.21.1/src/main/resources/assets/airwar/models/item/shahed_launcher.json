@@ -1,1 +1,0 @@
-{"loader":"neoforge:separate_transforms","base":{"parent":"airwar:item/shahed_launcher_3d"},"perspectives":{"gui":{"parent":"airwar:item/shahed_launcher_flat"},"fixed":{"parent":"airwar:item/shahed_launcher_flat"}}}

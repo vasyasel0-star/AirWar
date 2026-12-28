@@ -1,0 +1,39 @@
+package com.stxmods.airwar.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.stxmods.airwar.AirWar;
+import com.stxmods.airwar.DroneEntity;
+import com.stxmods.airwar.DroneType;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+public class DroneRenderer extends EntityRenderer<DroneEntity> {
+    public DroneRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx);
+    }
+
+    @Override
+    public void render(DroneEntity d, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+        DroneType t = d.droneType();
+        ps.pushPose();
+        ps.translate(0, 0.125, 0);
+        ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, d.yRotO, d.getYRot())));
+        ps.mulPose(Axis.XP.rotationDegrees(-Mth.rotLerp(pt, d.xRotO, d.getXRot())));
+        ps.mulPose(Axis.ZP.rotationDegrees(-Mth.rotLerp(pt, d.rollO, d.roll)));
+        ps.scale(-t.scale, -t.scale, t.scale);
+        float spin = d.isPiloted() ? (d.tickCount + pt) * 2.3f : 0;
+        Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, spin);
+        ps.popPose();
+        super.render(d, yaw, pt, ps, buf, light);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(DroneEntity d) {
+        return new ResourceLocation(AirWar.ID, "textures/entity/drone/" + d.droneType().id + ".png");
+    }
+}

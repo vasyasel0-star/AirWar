@@ -1,25 +1,25 @@
-# AirWar
+# AirWar (Forge 1.20.1) — 0.3.0
 
-Take the war to the sky. AirWar adds a full set of drones for Minecraft.
+## Сборка
+Нужен JDK 17 и Gradle 8.8: `gradle build`, готовый jar в `build/libs/`.
+Без Gradle: скачай Forge 1.20.1 MDK, замени в нём src, build.gradle, settings.gradle, gradle.properties и запусти `gradlew build`.
+Или залей папку в GitHub: Actions соберёт jar сам.
 
-- `forge-1.20.1/` - Forge 1.20.1 (Java 17)
-- `neoforge-1.21.1/` - NeoForge 1.21.1 (Java 21)
+## Как играть
+1. Вкладка AirWar в креативе. Правый клик дроном по блоку — поставить.
+2. Пультом по дрону — привязать. Правый клик пультом — управление.
+3. Забрать дрон: Shift + правый клик пустой рукой.
 
-## Features
-- 40 drones with new models and textures, drops/cargo system for selected drones
-- FPV flight modes, mouse acro, free look, gamepad support, key bindings
-- "Chuika" detector and jammer (EW), AirLock
-- Optional compatibility with **TACZ** and **Superb Warfare**
-- Radar, air-raid alarm, anti-drone nets, assembly bench, launcher, world generation
+| | Аркада | Акро | Самолётный |
+|-|-|-|-|
+| W / S | вперёд / назад | газ + / − | скорость + / − (W — старт) |
+| A / D | вбок | рыскание | поворот |
+| Пробел / Shift | вверх / вниз | — | вверх / вниз |
+| Мышь | поворот и камера | крен и тангаж | поворот и тангаж |
 
-## License and credits
-AirWar is licensed under **GPL-3.0-or-later** (see [LICENSE](LICENSE)).
+B — выйти, R — аркада/акро, G — подрыв.
 
-It is a heavily modified fork of **Project AirSystem** by **RBXLU** (GPL-3.0-or-later).
-Original copyright notices are kept; changes and new code are Copyright (C) 2026 stx-mods.
-See [NOTICE.md](NOTICE.md) for the full list of systems, models, drones and sounds made by stx-mods versus the original, and which files are original, modified, or new on which files are original, modified, or new.
-
-The Mojang EULA applies on top of the license: the mod may not be sold.
-
-Source code: this repository. Jars are built by GitHub Actions (Actions -> latest run -> Artifacts).
-File names: `AirWar-<version>-forge-1.20.1.jar` and `AirWar-<version>-neoforge-1.21.1.jar` (current version: 2.0.0).
+## Планшет и целеуказатель (0.3.0)
+- Пульт по самолётному дрону (или Shift + пульт для любого) открывает планшет: клик по карте — метка, «Пуск на метку» — автопилот, «Управлять» — ручной режим.
+- Коптер пультом без Shift берётся в управление сразу.
+- Целеуказатель: привязать кликом по дрону, навести на блок, правый клик — координаты и пуск.

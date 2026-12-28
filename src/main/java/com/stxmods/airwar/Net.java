@@ -1,0 +1,145 @@
+package com.stxmods.airwar;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.Optional;
+import java.util.function.Consumer;
+
+public final class Net {
+    private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(AirWar.ID, "main"), () -> "1", "1"::equals, "1"::equals);
+
+    /** Set by the client. */
+    public static Consumer<Pilot> pilotHandler = p -> {};
+
+    public static Consumer<Open> openHandler = m -> {};
+    public static Consumer<Status> statusHandler = m -> {};
+
+    /** Server -> client: show the tablet or the designator screen. */
+    public record Open(boolean designator, boolean offhand, boolean linked, int type, double droneX, double droneZ,
+                       net.minecraft.core.BlockPos target, java.util.List<net.minecraft.core.BlockPos> history) {}
+    /** Client -> server: an order from one of those screens. */
+    public record Order(boolean offhand, int action, net.minecraft.core.BlockPos pos) {}
+    /** Server -> client: where the drone on autopilot is. */
+    public record Status(boolean active, double x, double z) {}
+
+    public static Consumer<Boom> boomHandler = m -> {};
+    public static Consumer<Launch> launchHandler = m -> {};
+
+    /** Server -> client: a drone blew up or broke apart. */
+    public record Boom(double x, double y, double z, float power, int kind, float vx, float vy, float vz, boolean airburst) {}
+    /** Server -> client: a plane left the catapult. */
+    public record Launch(int id, double x, double y, double z, float yaw) {}
+
+    /** Server -> client: take or release control. */
+    public record Pilot(int id, boolean on) {}
+    /** Client -> server: leave the remote. */
+    public record Leave(int id, boolean detonate) {}
+    /** Client -> server: drone state, every tick. */
+    public record State(int id, double x, double y, double z, float yaw, float pitch, float roll,
+                        float vx, float vy, float vz, boolean crashed) {}
+
+    static void register() {
+        CH.registerMessage(0, Pilot.class,
+                (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.on); },
+                b -> new Pilot(b.readVarInt(), b.readBoolean()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> pilotHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(1, Leave.class,
+                (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.detonate); },
+                b -> new Leave(b.readVarInt(), b.readBoolean()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        DroneEntity d = owned(ctx.get().getSender(), m.id);
+                        if (d == null) return;
+                        if (m.detonate) d.detonate(); else d.stopPilot();
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(3, Boom.class,
+                (m, b) -> {
+                    b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.power); b.writeVarInt(m.kind);
+                    b.writeFloat(m.vx); b.writeFloat(m.vy); b.writeFloat(m.vz); b.writeBoolean(m.airburst);
+                },
+                b -> new Boom(b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(),
+                        b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> boomHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(4, Launch.class,
+                (m, b) -> { b.writeVarInt(m.id); b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z); b.writeFloat(m.yaw); },
+                b -> new Launch(b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> launchHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(5, Open.class,
+                (m, b) -> {
+                    b.writeBoolean(m.designator); b.writeBoolean(m.offhand); b.writeBoolean(m.linked); b.writeVarInt(m.type);
+                    b.writeDouble(m.droneX); b.writeDouble(m.droneZ);
+                    b.writeNullable(m.target, FriendlyByteBuf::writeBlockPos);
+                    b.writeCollection(m.history, FriendlyByteBuf::writeBlockPos);
+                },
+                b -> new Open(b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readDouble(), b.readDouble(),
+                        b.readNullable(FriendlyByteBuf::readBlockPos), b.readList(FriendlyByteBuf::readBlockPos)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> openHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(6, Order.class,
+                (m, b) -> { b.writeBoolean(m.offhand); b.writeVarInt(m.action); b.writeNullable(m.pos, FriendlyByteBuf::writeBlockPos); },
+                b -> new Order(b.readBoolean(), b.readVarInt(), b.readNullable(FriendlyByteBuf::readBlockPos)),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> Orders.handle(ctx.get().getSender(), m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(7, Status.class,
+                (m, b) -> { b.writeBoolean(m.active); b.writeDouble(m.x); b.writeDouble(m.z); },
+                b -> new Status(b.readBoolean(), b.readDouble(), b.readDouble()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> statusHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(2, State.class, Net::write, Net::read,
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        DroneEntity d = owned(ctx.get().getSender(), m.id);
+                        if (d != null) d.applyPilotState(m);
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    private static DroneEntity owned(ServerPlayer p, int id) {
+        return p != null && p.level().getEntity(id) instanceof DroneEntity d && d.isPilot(p) ? d : null;
+    }
+
+    private static void write(State m, FriendlyByteBuf b) {
+        b.writeVarInt(m.id);
+        b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z);
+        b.writeFloat(m.yaw); b.writeFloat(m.pitch); b.writeFloat(m.roll);
+        b.writeFloat(m.vx); b.writeFloat(m.vy); b.writeFloat(m.vz);
+        b.writeBoolean(m.crashed);
+    }
+
+    private static State read(FriendlyByteBuf b) {
+        return new State(b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(),
+                b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean());
+    }
+
+    public static void toNear(net.minecraft.server.level.ServerLevel level, double x, double y, double z, Object msg) {
+        CH.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(x, y, z, 1500, level.dimension())), msg);
+    }
+
+    public static void toServer(Object msg) { CH.sendToServer(msg); }
+    public static void toPlayer(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }
+}
