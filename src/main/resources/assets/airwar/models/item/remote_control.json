@@ -3,24 +3,24 @@
   "gui_light": "front",
   "display": {
     "thirdperson_righthand": {
-      "rotation": [65, 0, 0],
-      "translation": [-0.8, 2.2, 1.2],
-      "scale": [0.52, 0.52, 0.52]
+      "rotation": [0, 90, 0],
+      "translation": [0, 3, 2],
+      "scale": [0.6, 0.6, 0.6]
     },
     "thirdperson_lefthand": {
-      "rotation": [65, 0, 0],
-      "translation": [0.8, 2.2, 1.2],
-      "scale": [0.52, 0.52, 0.52]
+      "rotation": [0, 90, 0],
+      "translation": [0, 3, 2],
+      "scale": [0.6, 0.6, 0.6]
     },
     "firstperson_righthand": {
-      "rotation": [-18, 176, 0],
-      "translation": [-4.6, 2.0, -2.5],
-      "scale": [0.56, 0.56, 0.56]
+      "rotation": [-24, -10, 0],
+      "translation": [-6.5, 2.2, 0.0],
+      "scale": [0.58, 0.58, 0.58]
     },
     "firstperson_lefthand": {
-      "rotation": [-18, -176, 0],
-      "translation": [4.6, 2.0, -2.5],
-      "scale": [0.56, 0.56, 0.56]
+      "rotation": [-24, 10, 0],
+      "translation": [-6.5, 2.2, 0.0],
+      "scale": [0.58, 0.58, 0.58]
     },
     "gui": {
       "rotation": [18, 160, 0],

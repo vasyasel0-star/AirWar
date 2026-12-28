@@ -10,10 +10,11 @@ import org.joml.Vector3f;
 
 /**
  * Flight model. Body axes: forward +Z, up +Y, right -X. Units: metres and seconds.
- * Fixed S / Shift descent freeze:
- * - Arcade: fast crisp speeds (22 m/s horizontal, 14 m/s vertical)
- * - Acro: snappy old-style Betaflight rates; Shift adds clean direct vertical descent without fighting W
- * - Plane: smooth S braking and Shift nose-down dive
+ * Fixed in 0.5.1:
+ * - Eliminated numerical drag oscillation that caused screen lag/stutter on S / Shift
+ * - S lowers throttle cleanly so the drone descends smoothly under gravity
+ * - Shift directly descends vertically without stalling or fighting throttle
+ * - Balanced, grippy damping so Acro carves cleanly without feeling slippery
  */
 public final class Flight {
     private static final float G = 9.81f, DT = 0.05f, CRASH = 8.0f;
@@ -73,7 +74,12 @@ public final class Flight {
         return (float) Math.toRadians((115 * s + 215 * s * s * s) * Settings.sensitivity);
     }
 
-    /** Clean, responsive old-style Acro. S lowers throttle smoothly; Shift directly descends without fighting W. */
+    /**
+     * Stable, grippy Acro physics:
+     * - W/S adjusts throttle cleanly (S descends smoothly down to zero thrust)
+     * - Shift forces smooth vertical descent even while moving forward
+     * - Exponentially stable damping (never overshoots or stutters!)
+     */
     private void acro(DroneEntity d, DroneType t, Input in) {
         float thrustRatio = Math.max(1.4f, t.thrust);
         throttle = Mth.clamp(throttle + in.forward * 0.04f, 0f, 1f);
@@ -103,17 +109,24 @@ public final class Flight {
             motor += (throttle - motor) * Math.min(1f, h / 0.038f);
             Vector3f a = q.transform(new Vector3f(0, motor * thrustRatio * G * jamDrag, 0));
             a.y -= G;
-            // Direct Space/Shift vertical assist so descending never stalls or lags
-            if (in.lift != 0f) {
-                a.y += in.lift * 12f;
+            if (in.lift < 0f) {
+                // Smooth direct descent on Shift
+                vel.y = Mth.lerp(0.18f, vel.y, -11.5f);
+            } else if (in.lift > 0f) {
+                // Smooth direct climb assist on Space
+                a.y += 10.5f;
             }
-            Vector3f local = q.transformInverse(new Vector3f(vel));
-            float s = local.length();
-            // Crisp aerodynamic grip so the quad carves turns cleanly instead of sliding like on ice
-            local.mul(-0.052f * s - 0.58f, -0.080f * s - 0.72f, -0.052f * s - 0.58f);
-            a.add(q.transform(local));
             vel.add(a.mul(h));
+            // Always-stable exponential damping (strong grip laterally, smooth free fall vertically)
+            vel.x *= (float) Math.exp(-0.55f * h);
+            vel.z *= (float) Math.exp(-0.55f * h);
+            vel.y *= (float) Math.exp(-0.22f * h);
         }
+
+        // Clamp max speed to keep movement & client chunks completely smooth
+        float spd = vel.length();
+        if (spd > 32f) vel.mul(32f / spd);
+
         if (resting) {
             vel.x *= 0.5f;
             vel.z *= 0.5f;
