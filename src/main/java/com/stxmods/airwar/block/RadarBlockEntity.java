@@ -12,6 +12,6 @@ public class RadarBlockEntity extends BlockEntity {
 
     @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).inflate(1, 2, 1);
+        return new net.minecraft.world.phys.AABB(worldPosition).inflate(2, 4, 2);
     }
 }

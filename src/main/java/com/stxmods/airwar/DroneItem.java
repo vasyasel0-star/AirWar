@@ -41,6 +41,12 @@ public class DroneItem extends Item {
             BlockPos pos = clicked.relative(ctx.getClickedFace());
             DroneEntity drone = new DroneEntity(AirWar.DRONE.get(), level);
             drone.setDroneType(type);
+            if (ctx.getItemInHand().hasTag() && ctx.getItemInHand().getTag().contains("Fuel")) {
+                drone.setFuel(ctx.getItemInHand().getTag().getFloat("Fuel"));
+            }
+            if (ctx.getItemInHand().hasTag() && ctx.getItemInHand().getTag().contains("Ammo")) {
+                drone.setAmmo(ctx.getItemInHand().getTag().getInt("Ammo"));
+            }
             float yaw = ctx.getPlayer() == null ? 0 : ctx.getPlayer().getYRot();
             drone.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5, yaw, 0);
             if (rail != null && !type.quad) {

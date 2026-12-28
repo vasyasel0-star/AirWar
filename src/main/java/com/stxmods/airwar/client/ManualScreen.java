@@ -83,8 +83,8 @@ public final class ManualScreen extends Screen {
         all.add(new Block(4, "", null));
         all.add(new Block(5, t("С ЧЕГО НАЧАТЬ", "GETTING STARTED"), null));
         all.add(new Block(2, t(
-                "1. Поставь дрон правым кликом по блоку (для тяжёлых и Шахедов — на пусковую).\n2. ПКМ пустым пультом привяжет ближайший дрон, или кликни пультом по нужному. На экране пульта загорится СВЯЗЬ ОК.\n3. ПКМ пультом — полёт. Shift + ПКМ — тактический планшет с картой.",
-                "1. Place a drone with right-click (planes launch from a launcher rail).\n2. Right-click with an empty remote to link the nearest drone, or click a drone. Shift + wheel switches drones. The screen shows LINK OK.\n3. Right-click remote to fly. Shift + right-click opens the tactical map tablet."), null));
+                "1. Поставь дрон правым кликом по блоку (для тяжёлых и Шахедов — на пусковую).\n2. ПКМ пустым пультом привяжет ближайший дрон, или кликни пультом по нужному. На экране пульта загорится СВЯЗЬ ОК.\n3. ПКМ пультом — список дронов. Выбери дрон: автопилот, ручной старт, домой, посадка.",
+                "1. Place a drone with right-click (planes launch from a launcher rail).\n2. Right-click with an empty remote to link the nearest drone, or click a drone. Shift + wheel switches drones. The screen shows LINK OK.\n3. Right-click the remote for the drone list. Pick a drone: autopilot, manual start, home or landing."), null));
         all.add(new Block(4, "", null));
 
         all.add(new Block(0, t("УПРАВЛЕНИЕ", "CONTROLS"), null));
@@ -127,7 +127,7 @@ public final class ManualScreen extends Screen {
         all.add(new Block(3, "", new String[]{"chuika"}));
         all.add(new Block(2, t(
                 "Носи в инвентаре: предупреждает звуком и сообщением, когда дрон в воздухе подлетает ближе 200 блоков. Правый клик запускает активный скан с типом, дистанцией и стороной света.",
-                "Keep it in your inventory: warns with a chime when an airborne drone enters 200 blocks. Right-click performs an active scan showing type, distance, and bearing."), null));
+                "Keep it in your inventory: warns with a chime when an airborne drone enters 200 blocks. Right-click lists drones in range and lets you watch a camera. TAB switches, Esc leaves."), null));
         all.add(new Block(4, "", null));
 
         all.add(new Block(0, t("РЭБ, РАДАР И СЕТЬ", "JAMMER, RADAR & NET"), null));

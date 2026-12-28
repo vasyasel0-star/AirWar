@@ -28,9 +28,13 @@ public final class Tooltips {
             DroneType t = drone.type();
             String role = t.dropper() ? "dropper" : t.shooter() ? "gun" : t.warhead > 0 ? "strike" : "recon";
             lines.add(at++, line("tooltip.airwar.role." + role, ChatFormatting.GRAY));
-            lines.add(at++, line("tooltip.airwar.speed", ChatFormatting.DARK_GRAY, Math.round(t.maxSpeed * 3.6f)));
+            lines.add(at++, line("tooltip.airwar.speed", ChatFormatting.DARK_GRAY, Math.round(t.maxSpeed * 0.85f)));
+            if (t.warhead == 0) lines.add(at++, line("tooltip.airwar.no_warhead", ChatFormatting.AQUA));
             if (t.oneWay()) lines.add(at++, line("tooltip.airwar.warhead", ChatFormatting.RED, String.format("%.1f", t.warhead)));
             if (t.maxAmmo() > 0) lines.add(at++, line("tooltip.airwar.ammo", ChatFormatting.GOLD, t.maxAmmo()));
+            var tag = e.getItemStack().getTag();
+            int fuel = tag != null && tag.contains("Fuel") ? Math.round(tag.getFloat("Fuel") * 100) : 100;
+            lines.add(at++, line("tooltip.airwar.fuel", ChatFormatting.GRAY, fuel));
             if (drone.heavy()) lines.add(at++, line("msg.airwar.need_heavy", ChatFormatting.YELLOW));
             else if (drone.needsRail()) lines.add(at++, line("msg.airwar.need_launcher", ChatFormatting.YELLOW));
             lines.add(at, line("tooltip.airwar.drone_hint", ChatFormatting.DARK_GRAY));

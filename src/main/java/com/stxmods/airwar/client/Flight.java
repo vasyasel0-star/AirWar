@@ -37,13 +37,17 @@ public final class Flight {
         Vec3 m = d.getDeltaMovement().scale(20);
         vel.set((float) m.x, (float) m.y, (float) m.z);
         assist = Settings.acroAssist;
-        if (!d.droneType().quad && m.horizontalDistance() > 6) {
+        if (!d.droneType().quad && !d.grounded() && m.length() > 6) {
             launched = true;
             speed = (float) m.length();
         }
     }
 
     public Vector3f velocity() { return vel; }
+
+    /** Visual lean of the arcade camera in degrees. */
+    private float bank, nod, nodO;
+    public float nod(float partial) { return acro ? 0 : Mth.lerp(partial, nodO, nod); }
 
     public void tick(DroneEntity d, Input in) {
         DroneType t = d.droneType();
@@ -60,6 +64,12 @@ public final class Flight {
         d.setYRot((float) -Math.toDegrees(e.y));
         d.setXRot((float) Math.toDegrees(e.x));
         d.roll = (float) Math.toDegrees(e.z);
+        nodO = nod;
+        if (t.quad && !acro) {
+            bank += (in.side * 6f - bank) * 0.18f;
+            nod += (in.forward * 3.5f - nod) * 0.18f;
+            d.roll = bank;
+        }
     }
 
     /** Arcade quad: horizontal speed by type, climb and descent at half of it. */
@@ -71,28 +81,31 @@ public final class Flight {
                 (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * t.maxSpeed,
                 in.lift * Math.min(12f, t.maxSpeed * 0.5f),
                 (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * t.maxSpeed).mul(jamDrag);
-        vel.lerp(want, 0.24f);
+        float dx = (want.x - vel.x) * 0.1f, dz = (want.z - vel.z) * 0.1f;
+        float step = (float) Math.sqrt(dx * dx + dz * dz);
+        float limit = t.maxSpeed * (in.forward != 0 || in.side != 0 ? 0.6f : 0.45f) * DT;
+        if (step > limit) {
+            dx *= limit / step;
+            dz *= limit / step;
+        }
+        vel.add(dx, Mth.clamp((want.y - vel.y) * 0.18f, -16f * DT, 16f * DT), dz);
         q.rotationYXZ(-r, camPitch * Mth.DEG_TO_RAD, 0);
         throttle = in.lift > 0 ? 0.85f : in.lift < 0 ? 0.15f : 0.48f;
     }
 
-    /*
-     * Acro model by stx-mods. Velocity is kept in blocks per tick inside it.
-     */
-    private static final double TICK_G = 0.024525;
-    private float thrustLag, yawFrac, wRamp;
-    private double climb, mouseSpeedX, mouseSpeedY;
-    private boolean forwardHeld;
-    private int yawDir;
+    /* Acro: the sticks set rotation, thrust acts along the drone's own up axis, the rest is gravity and drag. */
+    private static final float ACRO_G = 12f;
+    private double pendingRoll, pendingPitch, yawRate, wRamp;
+    private float thrustLag;
+    private float yawDir;
 
-    /** thrust/weight, pitch-roll rate (deg/tick), yaw rate (deg/tick), cruise speed (blocks/tick) */
+    /** thrust/weight, pitch-roll rate (deg/tick), yaw rate (deg/tick) */
     private static float[] spec(DroneType t) {
-        float cruise = t.maxSpeed * 1.2f / 20f;
         return switch (t) {
-            case FPV_SCOUT -> new float[]{5.0f, 24f, 22f, cruise};
-            case FPV_7 -> new float[]{3.2f, 24f, 22f, cruise};
-            case VAMPIRE -> new float[]{1.8f, 18f, 16f, cruise};
-            default -> new float[]{2.4f, 22f, 20f, cruise};
+            case FPV_SCOUT -> new float[]{5.0f, 24f, 11f};
+            case FPV_7 -> new float[]{3.4f, 24f, 11f};
+            case VAMPIRE -> new float[]{1.9f, 14f, 7f};
+            default -> new float[]{2.8f, 21f, 10f};
         };
     }
 
@@ -100,133 +113,74 @@ public final class Flight {
     public void look(DroneType t, float dx, float dy, float dt) {
         if (dt <= 0 || crashed) return;
         float[] s = spec(t);
-        double max = s[1] * 20 * 1.5;
-        double boost = forwardHeld ? 1.135 : 1.0;
-        double k = 1 - Math.exp(-Math.max(dt, 0.004) / 0.05);
         double sens = Settings.sensitivity;
-        mouseSpeedX += (Math.abs(dx * sens) / Math.max(dt, 0.004) - mouseSpeedX) * k;
-        mouseSpeedY += (Math.abs(dy * sens) / Math.max(dt, 0.004) - mouseSpeedY) * k;
-        double roll = expo(dx * sens, mouseSpeedX, max);
-        double pitch = expo(-dy * sens, mouseSpeedY, max);
-        double limit = max * boost * dt;
-        roll = Math.max(-limit, Math.min(limit, roll));
-        pitch = Math.max(-limit, Math.min(limit, pitch));
+        pendingRoll += dx * sens * 0.8;
+        pendingPitch -= dy * sens * 0.8;
+        // the frame catches up with the stick after a moment: rotational inertia
+        double k = 1 - Math.exp(-dt / 0.08), limit = s[1] * 20 * dt;
+        double roll = Mth.clamp(pendingRoll * k, -limit, limit);
+        double pitch = Mth.clamp(pendingPitch * k, -limit, limit);
+        pendingRoll = Mth.clamp(pendingRoll - roll, -90, 90);
+        pendingPitch = Mth.clamp(pendingPitch - pitch, -90, 90);
 
-        double yawTarget = yawDir;
-        if (forwardHeld) yawTarget += Math.max(-1, Math.min(1, roll / limit));
-        yawTarget = Math.max(-1, Math.min(1, yawTarget)) * 0.4 * boost;
-        yawFrac += (float) ((yawTarget - yawFrac) * (1 - Math.exp(-dt / 0.14)));
-        double yaw = yawFrac * s[2] * 20 * dt;
+        float bankNow = (float) Math.sin(q.getEulerAnglesYXZ(new Vector3f()).z);
+        double wantYaw = (yawDir + bankNow * 0.35) * s[2] * 20;
+        yawRate += (wantYaw - yawRate) * (1 - Math.exp(-dt / 0.15));
 
-        q.rotateY((float) Math.toRadians(-yaw))
+        q.rotateY((float) Math.toRadians(-yawRate * dt))
                 .rotateX((float) Math.toRadians(pitch))
                 .rotateZ((float) Math.toRadians(roll))
                 .normalize();
 
         if (assist && Math.abs(dx) + Math.abs(dy) < 0.05f) {
             Vector3f e = q.getEulerAnglesYXZ(new Vector3f());
-            float level = (float) Math.min(1, dt * 4);
+            float level = (float) Math.min(1, dt * 2.5);
             q.rotationYXZ(e.y, e.x * (1 - level), e.z * (1 - level));
         }
     }
 
-    private static double expo(double d, double speed, double max) {
-        double n = Math.min(2.0, speed / max);
-        return d * (0.55 + 0.45 * n * n);
-    }
-
-    /** Space/Shift = climb/descend, W = push forward, S = brake, no key = hold altitude. */
+    /** Space/Shift = more/less throttle, W = gas, S = air brake, no keys = close to hover. */
     private void acro(DroneEntity d, DroneType t, Input in) {
-        float[] s = spec(t);
-        float twr = s[0];
-        boolean up = in.lift > 0, down = in.lift < 0;
-        forwardHeld = in.forward > 0;
-        yawDir = (int) Math.signum(in.yaw);
+        float twr = spec(t)[0];
+        yawDir = Math.max(-1, Math.min(1, in.yaw));
+        Vector3f up = q.transform(new Vector3f(0, 1, 0));
+        float hover = 1f / twr;
+        float want = up.y > 0.1f ? hover / Math.max(up.y, 0.6f) : 0.08f;
+        if (in.lift > 0) want += hover * 0.9f;
+        else if (in.lift < 0) want -= hover * 0.8f;
+        else if (up.y > 0.5f) want -= vel.y * 1.1f / (twr * ACRO_G);
+        if (in.forward > 0) want += hover * 0.25f;
+        want = Mth.clamp(want, 0, 1);
+        thrustLag += (want - thrustLag) * 0.35f;
+        throttle = thrustLag;
 
-        double vx = vel.x * DT, vy = vel.y * DT, vz = vel.z * DT;
-        double ground = up ? spaceScale(d) : 0;
-        thrustLag += (throttle - thrustLag) * (up ? 0.6f : 0.3f);
-        double thrust = thrustLag * twr * TICK_G;
-        if (up && t != DroneType.VAMPIRE) thrust *= 1.5 + 1.4 * ground;
-        thrust *= jamDrag;
+        float thrust = thrustLag * twr * ACRO_G * jamDrag;
+        float vmax = t.maxSpeed * 1.2f;
+        float drag = 0.25f + Math.max(0.006f, (18f - 0.25f * vmax) / (vmax * vmax)) * vel.length();
+        float ax = up.x * thrust - vel.x * drag;
+        float ay = up.y * thrust - ACRO_G - vel.y * drag;
+        float az = up.z * thrust - vel.z * drag;
 
-        Vector3f axis = q.transform(new Vector3f(0, 1, 0));
-        double vmax = s[3] * 1.3;
-        double drag = twr * TICK_G / (vmax * vmax) * Math.sqrt(vx * vx + vy * vy + vz * vz);
-        double lift = up ? thrust * 0.5 * (1 - Math.max(0, Math.min(1, axis.y))) * ground : 0;
-        double nx = vx + axis.x * thrust - vx * drag;
-        double ny = vy + axis.y * thrust + lift - TICK_G - vy * drag;
-        double nz = vz + axis.z * thrust - vz * drag;
-
-        if (forwardHeld) {
-            Vector3f push = q.transform(new Vector3f(0, 0.342f, 0.9397f));
-            wRamp = Math.min(1f, wRamp + 0.05f);
-            double p = twr * TICK_G * 0.4 * wRamp;
-            nx += push.x * p;
-            ny += push.y * p;
-            nz += push.z * p;
+        wRamp = in.forward > 0 ? Math.min(1, wRamp + 0.05) : 0;
+        if (wRamp > 0) {
             Vector3f nose = q.transform(new Vector3f(0, 0, 1));
-            double speedNow = Math.sqrt(nx * nx + ny * ny + nz * nz);
-            if (speedNow > 0.02) {
-                double tx = nose.x, ty = nose.y, tz = nose.z;
-                double angle = Math.asin(Math.max(-1, Math.min(1, ty)));
-                double flat = Math.sqrt(tx * tx + tz * tz);
-                if (angle < 0 && flat > 0.001) {
-                    double a2 = Math.min(0, angle + Math.toRadians(up ? 35 : 10));
-                    tx = tx / flat * Math.cos(a2);
-                    tz = tz / flat * Math.cos(a2);
-                    ty = Math.sin(a2);
-                }
-                double k = 0.0667 * 0.5;
-                double mx = nx / speedNow * (1 - k) + tx * k;
-                double my = ny / speedNow * (1 - k) + ty * k;
-                double mz = nz / speedNow * (1 - k) + tz * k;
-                double len = Math.sqrt(mx * mx + my * my + mz * mz);
-                nx = mx / len * speedNow;
-                ny = my / len * speedNow;
-                nz = mz / len * speedNow;
+            float flat = (float) Math.sqrt(nose.x * nose.x + nose.z * nose.z);
+            if (flat > 0.1f) {
+                ax += nose.x / flat * 5f * (float) wRamp;
+                az += nose.z / flat * 5f * (float) wRamp;
             }
-        } else {
-            wRamp = 0;
         }
+        vel.add(ax * DT, ay * DT, az * DT);
         if (in.forward < 0) {
-            nx *= 0.8;
-            nz *= 0.8;
+            vel.x *= 0.93f;
+            vel.z *= 0.93f;
         }
-
-        double want = up ? 1 : down ? -1 : 0;
-        double target = want * (want > 0 ? 0.8 - 0.2 * ground : 0.22);
-        climb += (target - climb) * (up ? 0.6 : 0.25);
-        Vector3f nowUp = q.transform(new Vector3f(0, 1, 0));
-        if (nowUp.y < 0.3f) {
-            if (up && nowUp.y > 0) {
-                throttle = 1f;
-                thrustLag = Math.max(thrustLag, 0.6f);
-            }
-        } else {
-            double boost = up ? 1.5 + 1.4 * ground : 1.0;
-            double gain = (up ? 0.45 : 0.2) / TICK_G;
-            float next = (float) Math.max(0, Math.min(1, (1.0 / nowUp.y + (climb - ny) * gain) / (twr * boost)));
-            throttle = next;
-            thrustLag = next;
-        }
-
-        if (d.onGround() && !up && !forwardHeld) {
+        if (d.onGround() && in.lift <= 0 && in.forward <= 0) {
             throttle = thrustLag = 0;
-            nx *= 0.5;
-            nz *= 0.5;
-            if (ny < 0) ny = 0;
+            vel.x *= 0.5f;
+            vel.z *= 0.5f;
+            if (vel.y < 0) vel.y = 0;
         }
-        vel.set((float) (nx / DT), (float) (ny / DT), (float) (nz / DT));
-    }
-
-    /** 1 within 3 blocks of the ground, 0 above. */
-    private static double spaceScale(DroneEntity d) {
-        Vec3 from = d.position();
-        var hit = d.level().clip(new ClipContext(from, from.add(0, -14, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, d));
-        double height = hit.getType() == HitResult.Type.MISS ? 14 : from.y - hit.getLocation().y;
-        return 1 - Math.max(0, Math.min(1, (height - 3) / 0.4));
     }
 
     /** Fixed wing: W/S adjust speed, A/D bank & turn, Space/Shift climb/descend cleanly. */

@@ -19,7 +19,7 @@ import java.util.List;
 
 /** Server side of the tablet and the target designator. */
 public final class Orders {
-    public static final int SAVE = 0, LAUNCH = 1, CONTROL = 2, CANCEL = 3, NEXT = 4, LAND = 5;
+    public static final int SAVE = 0, LAUNCH = 1, CONTROL = 2, CANCEL = 3, NEXT = 4, LAND = 5, SELECT = 6, HOME = 7, HOME_SELECTED = 8;
     /** Target height that means "whatever the ground is there". */
     public static final int GROUND = -1000;
 
@@ -154,18 +154,47 @@ public final class Orders {
         for (Tag t : tag.getList("History", Tag.TAG_LONG)) history.add(BlockPos.of(((LongTag) t).getAsLong()));
         BlockPos target = aimed != null ? aimed : tag.contains("Target") ? BlockPos.of(tag.getLong("Target")) : null;
         Net.toPlayer(p, new Net.Open(designator, hand == InteractionHand.OFF_HAND, d != null,
-                d == null ? 0 : d.droneType().ordinal(), d == null ? 0 : d.getX(), d == null ? 0 : d.getZ(), target, history));
+                d == null ? 0 : d.droneType().ordinal(), d == null ? 0 : d.getX(), d == null ? 0 : d.getZ(), target, history,
+                Mission.load(tag.getCompound("Mission")), d == null ? null : d.home() == null ? d.blockPosition() : d.home(),
+                d == null ? 0 : d.fuel()));
     }
 
-    static void route(ServerPlayer p, Net.Route m) {
-        if (p == null || m.points().isEmpty() || m.points().size() > 16) return;
+    static void picker(ServerPlayer p, InteractionHand hand) {
+        ItemStack stack = p.getItemInHand(hand);
+        List<Net.Entry> out = new ArrayList<>();
+        for (Tag t : stack.getOrCreateTag().getList(LIST, Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) t;
+            BlockPos at = BlockPos.of(entry.getLong("Last"));
+            int state = 2;
+            if (p.serverLevel().getEntity(entry.getUUID("Id")) instanceof DroneEntity d && d.isAlive()) {
+                at = d.blockPosition();
+                state = d.grounded() ? 0 : 1;
+            }
+            out.add(new Net.Entry(entry.getString("Kind"), state, (int) Math.sqrt(p.blockPosition().distSqr(at))));
+        }
+        Net.toPlayer(p, new Net.Picker(hand == InteractionHand.OFF_HAND, out));
+    }
+
+    private static boolean select(ItemStack stack, int index) {
+        CompoundTag tag = stack.getOrCreateTag();
+        ListTag list = tag.getList(LIST, Tag.TAG_COMPOUND);
+        if (index < 0 || index >= list.size()) return false;
+        tag.putUUID(RemoteItem.KEY, list.getCompound(index).getUUID("Id"));
+        tag.putLong("Last", list.getCompound(index).getLong("Last"));
+        return true;
+    }
+
+    static void mission(ServerPlayer p, Net.Plan m) {
+        if (p == null) return;
         ItemStack stack = p.getItemInHand(m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         if (!stack.is(AirWar.REMOTE.get())) return;
-        for (BlockPos pos : m.points()) if (!p.level().getWorldBorder().isWithinBounds(pos)) return;
+        for (BlockPos pos : m.mission().points()) if (!p.level().getWorldBorder().isWithinBounds(pos)) return;
+        stack.getOrCreateTag().put("Mission", m.mission().save());
+        if (!m.start()) return;
         DroneEntity d = linked(p, stack);
         if (d == null) p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
         else if (d.isManual() && !d.isPilot(p)) p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
-        else d.startRoute(p, m.points());
+        else d.startMission(p, m.mission());
     }
 
     static void handle(ServerPlayer p, Net.Order m) {
@@ -177,6 +206,16 @@ public final class Orders {
             return;
         }
         BlockPos pos = m.pos();
+        if ((m.action() == SELECT || m.action() == HOME) && stack.is(AirWar.REMOTE.get())) {
+            if (pos == null || !select(stack, pos.getX())) return;
+            InteractionHand hand = m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            DroneEntity d = linked(p, stack);
+            if (d == null) p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
+            else if (m.action() == SELECT) open(p, hand, false, null);
+            else if (d.isManual() && !d.isPilot(p)) p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
+            else d.returnHome(p);
+            return;
+        }
         if (pos != null && !p.level().getWorldBorder().isWithinBounds(pos)) return;
         if (pos != null && (m.action() == SAVE || m.action() == LAUNCH)) saveTarget(stack, pos);
         if (m.action() == SAVE) return;
@@ -188,11 +227,13 @@ public final class Orders {
         if (d.isPiloted() && !d.isPilot(p) && d.isManual()) {
             p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
         } else if (m.action() == LAUNCH && pos != null) {
-            d.startRoute(p, List.of(pos));
+            d.startMission(p, Mission.defaults(List.of(pos)));
+        } else if (m.action() == HOME_SELECTED) {
+            d.returnHome(p);
         } else if (m.action() == LAND) {
             d.startLanding(p);
         } else if (m.action() == CANCEL) {
-            d.cancelAuto();
+            d.cancelAuto(p);
         } else if (m.action() == CONTROL && stack.is(AirWar.REMOTE.get())) {
             d.startPilot(p);
         }

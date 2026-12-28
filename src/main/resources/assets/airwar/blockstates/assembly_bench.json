@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"airwar:block/assembly_bench"},"facing=east":{"model":"airwar:block/assembly_bench","y":90},"facing=south":{"model":"airwar:block/assembly_bench","y":180},"facing=west":{"model":"airwar:block/assembly_bench","y":270}}}

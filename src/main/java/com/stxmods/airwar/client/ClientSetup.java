@@ -29,12 +29,17 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
         Settings.load();
+        net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(
+                net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         Net.pilotHandler = Pilot::onPacket;
         Net.boomHandler = Effects::boom;
+        Net.pickerHandler = m -> Minecraft.getInstance().setScreen(new PickScreen(m));
+        com.stxmods.airwar.item.ChuikaItem.clientOpener = () -> Minecraft.getInstance().setScreen(new ChuikaScreen());
+        com.stxmods.airwar.block.BenchBlock.clientOpener = pos -> Minecraft.getInstance().setScreen(new BenchScreen(pos));
         Net.openHandler = m -> Minecraft.getInstance().setScreen(m.designator() ? new DesignatorScreen(m) : new TabletScreen(m));
         Net.statusHandler = m -> {
             if (Minecraft.getInstance().screen instanceof TabletScreen tablet) {
-                tablet.hasDrone = m.active();
                 tablet.droneX = m.x();
                 tablet.droneZ = m.z();
             }

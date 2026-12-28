@@ -19,6 +19,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
 
     @Override
     public void render(DroneEntity d, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+        if (Watch.isWatching(d)) return;
         DroneType t = d.droneType();
         ps.pushPose();
         ps.translate(0, 0.125, 0);

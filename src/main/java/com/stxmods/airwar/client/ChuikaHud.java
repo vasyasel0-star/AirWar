@@ -20,7 +20,7 @@ public final class ChuikaHud {
     @SubscribeEvent
     public static void onHud(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.options.hideGui || Pilot.isPiloting()) return;
+        if (mc.player == null || mc.level == null || mc.options.hideGui || Pilot.isPiloting() || Watch.active()) return;
         if (!mc.player.getMainHandItem().is(AirWar.CHUIKA.get()) && !mc.player.getOffhandItem().is(AirWar.CHUIKA.get())) return;
 
         GuiGraphics g = e.getGuiGraphics();

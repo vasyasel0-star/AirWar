@@ -9,7 +9,6 @@ import com.stxmods.airwar.client.ui.SignalLost;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -66,7 +65,12 @@ public final class Pilot {
     private static final Random RNG = new Random();
 
     public static boolean isThermalOn() {
-        return drone != null && opticsMode == 2;
+        return drone != null && opticsMode == 2 || Watch.thermal();
+    }
+
+    /** Camera in use: quads are always first person. */
+    static int view() {
+        return drone != null && drone.droneType().quad ? 0 : Settings.cameraMode;
     }
 
     private static KeyMapping key(String name, int code) {
@@ -127,7 +131,7 @@ public final class Pilot {
 
     private static void updateCameraEntity(Minecraft mc) {
         if (drone == null) return;
-        if (Settings.cameraMode == 0) {
+        if (view() == 0) {
             mc.setCameraEntity(drone);
         } else {
             if (cameraAnchor == null || cameraAnchor.level() != mc.level) {
@@ -167,16 +171,11 @@ public final class Pilot {
         stop();
     }
 
-    private static float axis(KeyMapping plus, KeyMapping minus) {
-        return (plus.isDown() ? 1 : 0) - (minus.isDown() ? 1 : 0);
-    }
-
     /** Called from the drone's client tick. */
     static void physics(DroneEntity d) {
         if (d != drone) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        Options o = mc.options;
         float mx = p.getYRot() - bodyYaw;
         float my = p.getXRot();
         if (flight.acro && d.droneType().quad && !freeLook) {
@@ -210,11 +209,29 @@ public final class Pilot {
             lookPitch = d.getXRot();
         }
 
-        float fwd = axis(o.keyUp, o.keyDown);
-        float right = axis(o.keyRight, o.keyLeft);
-        float lift = axis(o.keyJump, o.keyShift);
+        float fwd = Controls.keyAxis(Controls.FORWARD, Controls.BACK);
+        float right = Controls.keyAxis(Controls.RIGHT, Controls.LEFT);
+        float lift = Controls.keyAxis(Controls.UP, Controls.DOWN);
         boolean acro = flight.acro && d.droneType().quad;
-        flight.tick(d, new Flight.Input(fwd, acro ? 0 : right, lift, acro ? right : 0, flightMx, flightMy));
+        // gamepad on top of the keyboard
+        float roll = Controls.stick(Controls.ROLL), pitch = Controls.stick(Controls.PITCH);
+        float yawStick = Controls.stick(Controls.YAW), power = Controls.stick(Controls.THROTTLE);
+        if (!d.droneType().quad) {
+            fwd += power;
+            right += roll + yawStick;
+            flightMy += pitch * 25f * Controls.padSens;
+        } else if (acro) {
+            right += yawStick;
+            lift += power;
+        } else {
+            fwd += pitch;
+            right += roll;
+            lift += power;
+            flightMx += yawStick * 40f * Controls.padSens;
+        }
+        right = Mth.clamp(right, -1, 1);
+        flight.tick(d, new Flight.Input(Mth.clamp(fwd, -1, 1), acro ? 0 : right, Mth.clamp(lift, -1, 1),
+                acro ? right : 0, flightMx, flightMy));
 
         Vector3f v = flight.velocity();
         Net.toServer(new Net.State(d.getId(), d.getX(), d.getY(), d.getZ(), d.getYRot(), d.getXRot(), d.roll,
@@ -240,7 +257,7 @@ public final class Pilot {
         }
         e.setCanceled(true);
         double delta = e.getScrollDelta();
-        if (Settings.cameraMode == 0) {
+        if (view() == 0) {
             // first person: optical zoom only
             fpvZoom = Mth.clamp(fpvZoom + (float) delta * 0.45f, 1.0f, 6.0f);
         } else {
@@ -263,7 +280,7 @@ public final class Pilot {
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
         if (drone == null) return;
-        if (Settings.cameraMode == 0 && fpvZoom > 1.01f) {
+        if (view() == 0 && fpvZoom > 1.01f) {
             e.setFOV(e.getFOV() / fpvZoom);
         }
     }
@@ -309,11 +326,12 @@ public final class Pilot {
         mc.player.setPos(drone.getX(), drone.getY(), drone.getZ());
         mc.player.setDeltaMovement(0, 0, 0);
 
-        if (EXIT.consumeClick()) {
+        Controls.poll();
+        if (EXIT.consumeClick() || Controls.pressed(Controls.EXIT)) {
             leave(false);
             return;
         }
-        if (BOOM.consumeClick()) {
+        if (BOOM.consumeClick() || Controls.pressed(Controls.BOOM)) {
             leave(true);
             return;
         }
@@ -323,11 +341,15 @@ public final class Pilot {
             Net.toServer(new Net.Trigger(id, true, 0, 0, 0));
             return;
         }
-        if (drone.droneType().shooter() && mc.screen == null && mc.options.keyAttack.isDown()) fire(mc);
+        if (mc.screen == null && (drone.droneType().shooter() && (mc.options.keyAttack.isDown() || Controls.held(Controls.FIRE))
+                || drone.droneType().dropper() && Controls.pressed(Controls.FIRE))) fire(mc);
+        if (Controls.pressed(Controls.CAMERA)) cycleCamera(mc);
         while (CAMERA.consumeClick()) {
             cycleCamera(mc);
         }
-        while (MODE.consumeClick()) {
+        boolean padMode = Controls.pressed(Controls.MODE);
+        while (MODE.consumeClick() || padMode) {
+            padMode = false;
             if (drone.droneType().quad) {
                 acroPreferred = !flight.acro;
                 flight.acro = acroPreferred;
@@ -344,6 +366,7 @@ public final class Pilot {
             opticsMode = opticsMode == 1 ? 0 : 1;
         }
         while (FREELOOK.consumeClick()) {
+            if (drone.droneType().quad) continue;
             freeLook = !freeLook;
             if (freeLook) {
                 lookYaw = drone.getYRot();
@@ -356,6 +379,7 @@ public final class Pilot {
     private static void takeVanillaKeys(Minecraft mc) {
         while (mc.options.keyTogglePerspective.consumeClick()) {
             // F5: first person <-> behind the drone
+            if (drone.droneType().quad) continue;
             Settings.cameraMode = Settings.cameraMode == 0 ? 1 : 0;
             Settings.save();
             updateCameraEntity(mc);
@@ -379,6 +403,7 @@ public final class Pilot {
     }
 
     private static void cycleCamera(Minecraft mc) {
+        if (drone.droneType().quad) return;
         Settings.cameraMode = (Settings.cameraMode + 1) % 3;
         Settings.save();
         updateCameraEntity(mc);
@@ -417,10 +442,12 @@ public final class Pilot {
                 dx += (RNG.nextFloat() - 0.5f) * jamLevel * 0.6f;
                 dy += (RNG.nextFloat() - 0.5f) * jamLevel * 0.45f;
             }
+            dx += Controls.stick(Controls.ROLL) * 500f * Controls.padSens * dt;
+            dy -= Controls.stick(Controls.PITCH) * 500f * Controls.padSens * dt;
             flight.look(drone.droneType(), dx, dy, dt);
         }
 
-        if (Settings.cameraMode == 0) return;
+        if (view() == 0) return;
         if (cameraAnchor == null || cameraAnchor.level() != mc.level) {
             cameraAnchor = new CameraAnchor(mc.level);
         }
@@ -432,7 +459,7 @@ public final class Pilot {
 
         float yaw = freeLook ? lookYaw : Mth.rotLerp(pt, drone.yRotO, drone.getYRot());
         float pitch = freeLook ? lookPitch : Mth.rotLerp(pt, drone.xRotO, drone.getXRot());
-        if (Settings.cameraMode == 2 && !freeLook) {
+        if (view() == 2 && !freeLook) {
             yaw += 180f;
             pitch = -pitch * 0.5f + 12f;
         } else if (!freeLook) {
@@ -474,7 +501,7 @@ public final class Pilot {
     }
 
     private static void fire(Minecraft mc) {
-        Vector3f aim = Settings.cameraMode == 0 ? new Vector3f(mc.gameRenderer.getMainCamera().getLookVector())
+        Vector3f aim = view() == 0 ? new Vector3f(mc.gameRenderer.getMainCamera().getLookVector())
                 : flight.q.transform(new Vector3f(0, 0, 1));
         Net.toServer(new Net.Trigger(drone.getId(), false, aim.x, aim.y, aim.z));
     }
@@ -499,7 +526,7 @@ public final class Pilot {
             e.setRoll(0f);
             return;
         }
-        if (Settings.cameraMode == 0) {
+        if (view() == 0) {
             Quaternionf now = rotation(drone.getYRot(), drone.getXRot(), drone.roll);
             Quaternionf old = rotation(drone.yRotO, drone.xRotO, drone.rollO);
             Quaternionf q = old.slerp(now, pt);
@@ -509,9 +536,9 @@ public final class Pilot {
             }
             Vector3f a = q.getEulerAnglesYXZ(new Vector3f());
             e.setYaw((float) -Math.toDegrees(a.y));
-            e.setPitch((float) Math.toDegrees(a.x));
+            e.setPitch((float) Math.toDegrees(a.x) + flight.nod(pt));
             e.setRoll((float) Math.toDegrees(a.z));
-        } else if (Settings.cameraMode == 1) {
+        } else if (view() == 1) {
             // Smooth 3rd person chase angles
             float yaw = Mth.rotLerp(pt, drone.yRotO, drone.getYRot());
             float pitch = chasePitch(Mth.rotLerp(pt, drone.xRotO, drone.getXRot()));
@@ -579,6 +606,12 @@ public final class Pilot {
             }
         }
 
+        if (Settings.showHints) {
+            Hints.draw(g, h - 62,
+                    Component.translatable("hud.airwar.hint.thermal", Component.translatable(opticsMode == 2 ? "options.on" : "options.off")),
+                    Component.translatable(drone.droneType().quad ? "hud.airwar.hint.quad" : "hud.airwar.hint.plane"));
+        }
+
         // airframe specific display
         DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));
 
@@ -591,7 +624,7 @@ public final class Pilot {
     }
 
     /** Lightweight client-only camera entity so 3rd person zoom works cleanly without Mixins or SRG reflection. */
-    private static final class CameraAnchor extends Entity {
+    static final class CameraAnchor extends Entity {
         CameraAnchor(Level level) {
             super(AirWar.OPERATOR.get(), level);
             this.noPhysics = true;

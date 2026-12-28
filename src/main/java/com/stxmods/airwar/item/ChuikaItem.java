@@ -37,7 +37,7 @@ public class ChuikaItem extends Item {
 
         AABB box = new AABB(sp.blockPosition()).inflate(RANGE);
         List<DroneEntity> nearby = level.getEntitiesOfClass(DroneEntity.class, box,
-                d -> d.isAlive() && (d.isPiloted() || d.isAuto() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
+                d -> d.isAlive() && (d.isPiloted() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
 
         Set<UUID> prev = SEEN.computeIfAbsent(sp.getUUID(), k -> new HashSet<>());
         Set<UUID> now = new HashSet<>();
@@ -64,44 +64,12 @@ public class ChuikaItem extends Item {
         }
     }
 
+    /** Set by the client. */
+    public static Runnable clientOpener = () -> {};
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            AABB box = new AABB(sp.blockPosition()).inflate(RANGE);
-            List<DroneEntity> nearby = level.getEntitiesOfClass(DroneEntity.class, box, DroneEntity::isAlive);
-            if (nearby.isEmpty()) {
-                sp.displayClientMessage(Component.translatable("item.airwar.chuika.clear"), true);
-                level.playSound(null, sp.blockPosition(), AirWar.SND_BEEP.get(), SoundSource.PLAYERS, 0.7f, 0.9f);
-            } else {
-                DroneEntity closest = nearby.get(0);
-                double best = closest.distanceToSqr(sp);
-                for (DroneEntity d : nearby) {
-                    double ds = d.distanceToSqr(sp);
-                    if (ds < best) {
-                        best = ds;
-                        closest = d;
-                    }
-                }
-                int dist = (int) Math.sqrt(best);
-                double dx = closest.getX() - sp.getX();
-                double dz = closest.getZ() - sp.getZ();
-                String dir = compass(dx, dz);
-                sp.displayClientMessage(Component.translatable("item.airwar.chuika.scan",
-                        nearby.size(),
-                        Component.translatable("item.airwar." + closest.droneType().id),
-                        dist,
-                        dir), true);
-                level.playSound(null, sp.blockPosition(), AirWar.SND_BEEP.get(), SoundSource.PLAYERS, 0.9f, 1.5f);
-            }
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
-    }
-
-    private static String compass(double dx, double dz) {
-        double angle = Math.toDegrees(Math.atan2(-dx, dz));
-        if (angle < 0) angle += 360.0;
-        String[] dirs = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-        return dirs[(int) Math.round(angle / 45.0) % 8];
+        if (level.isClientSide) clientOpener.run();
+        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
 }

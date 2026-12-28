@@ -25,13 +25,8 @@ public class RemoteItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer sp) {
-            DroneEntity d = Orders.linked(sp, stack);
-            boolean empty = stack.getTag() == null || !stack.getTag().hasUUID(KEY);
-            if (empty && !sp.isShiftKeyDown() && Orders.linkNearest(sp, stack) != null) {
-                return InteractionResultHolder.sidedSuccess(stack, false);
-            }
-            if (d != null && d.droneType().quad && !d.isAuto() && !sp.isShiftKeyDown()) d.startPilot(sp);
-            else Orders.open(sp, hand, false, null);
+            if (stack.getTag() == null || !stack.getTag().hasUUID(KEY)) Orders.linkNearest(sp, stack);
+            Orders.picker(sp, hand);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

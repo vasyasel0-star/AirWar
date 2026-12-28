@@ -65,6 +65,17 @@ public class AirWar {
     public static final RegistryObject<Item> DRONE_NET_ITEM = ITEMS.register("drone_net_roof",
             () -> new BlockItem(DRONE_NET.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> DRONE_NET_WALL = BLOCKS.register("drone_net",
+            () -> new com.stxmods.airwar.block.VerticalNetBlock(BlockBehaviour.Properties.of().strength(0.6f).noOcclusion().sound(SoundType.WOOL)));
+    public static final RegistryObject<Item> DRONE_NET_WALL_ITEM = ITEMS.register("drone_net",
+            () -> new BlockItem(DRONE_NET_WALL.get(), new Item.Properties()));
+    public static final RegistryObject<Block> BENCH = BLOCKS.register("assembly_bench",
+            () -> new com.stxmods.airwar.block.BenchBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion().sound(SoundType.WOOD)));
+    public static final RegistryObject<Item> BENCH_ITEM = ITEMS.register("assembly_bench",
+            () -> new BlockItem(BENCH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FUEL = ITEMS.register("drone_fuel",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<com.stxmods.airwar.block.JammerBlockEntity>> JAMMER_BE =
             BLOCK_ENTITIES.register("signal_jammer", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
                     .of(com.stxmods.airwar.block.JammerBlockEntity::new, SIGNAL_JAMMER.get()).build(null));
@@ -108,6 +119,12 @@ public class AirWar {
                     .sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(2).build("grenade"));
 
     // Sounds
+    public static final RegistryObject<SoundEvent> SND_SHARP = sound("fpv_sharp_engine");
+    public static final RegistryObject<SoundEvent> SND_SHARP_CAM = sound("fpv_sharp_cam");
+    public static final RegistryObject<SoundEvent> SND_LAND_ROTOR = sound("land_rotor");
+    public static final RegistryObject<SoundEvent> SND_LAND_RUNWAY = sound("land_runway");
+    public static final RegistryObject<SoundEvent> SND_RATO = sound("launch_rato");
+    public static final RegistryObject<SoundEvent> SND_ENGINE_FAIL = sound("engine_failure");
     public static final RegistryObject<SoundEvent> SND_SHOT = sound("hornet_shot1");
     public static final RegistryObject<SoundEvent> SND_FPV = sound("fpv_engine");
     public static final RegistryObject<SoundEvent> SND_PISTON = sound("rc_piston_engine");
@@ -173,7 +190,8 @@ public class AirWar {
                     section(out, "airwar.section.drones", ordered());
                     section(out, "airwar.section.gear", List.of(
                             REMOTE.get(), DESIGNATOR.get(), LAUNCHER_ITEM.get(), HEAVY_ITEM.get(),
-                            CHUIKA.get(), SIGNAL_JAMMER_ITEM.get(), RADAR_ITEM.get(), DRONE_NET_ITEM.get(), MANUAL.get()));
+                            BENCH_ITEM.get(), FUEL.get(),
+                            CHUIKA.get(), SIGNAL_JAMMER_ITEM.get(), RADAR_ITEM.get(), DRONE_NET_WALL_ITEM.get(), DRONE_NET_ITEM.get(), MANUAL.get()));
                 }).build());
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);

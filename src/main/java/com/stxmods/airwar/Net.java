@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public final class Net {
     private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(AirWar.ID, "main"), () -> "1", "1"::equals, "1"::equals);
+            new ResourceLocation(AirWar.ID, "main"), () -> "2", "2"::equals, "2"::equals);
 
     /** Set by the client. */
     public static Consumer<Pilot> pilotHandler = p -> {};
@@ -23,7 +23,12 @@ public final class Net {
 
     /** Server -> client: show the tablet or the designator screen. */
     public record Open(boolean designator, boolean offhand, boolean linked, int type, double droneX, double droneZ,
-                       net.minecraft.core.BlockPos target, java.util.List<net.minecraft.core.BlockPos> history) {}
+                       net.minecraft.core.BlockPos target, java.util.List<net.minecraft.core.BlockPos> history,
+                       Mission mission, net.minecraft.core.BlockPos home, float fuel) {}
+    public record Entry(String kind, int state, int distance) {}
+    public record Picker(boolean offhand, java.util.List<Entry> drones) {}
+    public static Consumer<Picker> pickerHandler = m -> {};
+    public record Craft(net.minecraft.core.BlockPos bench, int index) {}
     /** Client -> server: an order from one of those screens. */
     public record Order(boolean offhand, int action, net.minecraft.core.BlockPos pos) {}
     /** Server -> client: where the drone on autopilot is. */
@@ -46,16 +51,33 @@ public final class Net {
                         float vx, float vy, float vz, boolean crashed) {}
 
     /** Client -> server: several waypoints. */
-    public record Route(boolean offhand, java.util.List<net.minecraft.core.BlockPos> points) {}
+    public record Plan(boolean offhand, Mission mission, boolean start) {}
     /** Client -> server: fire / drop (land = false) or land, while piloting. */
     public record Trigger(int id, boolean land, float x, float y, float z) {}
 
     static void register() {
-        CH.registerMessage(8, Route.class,
-                (m, b) -> { b.writeBoolean(m.offhand); b.writeCollection(m.points, FriendlyByteBuf::writeBlockPos); },
-                b -> new Route(b.readBoolean(), b.readList(FriendlyByteBuf::readBlockPos)),
+        CH.registerMessage(8, Plan.class,
+                (m, b) -> { b.writeBoolean(m.offhand); m.mission.write(b); b.writeBoolean(m.start); },
+                b -> new Plan(b.readBoolean(), Mission.read(b), b.readBoolean()),
                 (m, ctx) -> {
-                    ctx.get().enqueueWork(() -> Orders.route(ctx.get().getSender(), m));
+                    ctx.get().enqueueWork(() -> Orders.mission(ctx.get().getSender(), m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(10, Picker.class,
+                (m, b) -> {
+                    b.writeBoolean(m.offhand);
+                    b.writeCollection(m.drones, (buf, e) -> { buf.writeUtf(e.kind()); buf.writeVarInt(e.state()); buf.writeVarInt(e.distance()); });
+                },
+                b -> new Picker(b.readBoolean(), b.readList(buf -> new Entry(buf.readUtf(), buf.readVarInt(), buf.readVarInt()))),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> pickerHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(11, Craft.class,
+                (m, b) -> { b.writeBlockPos(m.bench); b.writeVarInt(m.index); },
+                b -> new Craft(b.readBlockPos(), b.readVarInt()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> com.stxmods.airwar.block.BenchRecipes.craft(ctx.get().getSender(), m.bench, m.index));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(9, Trigger.class,
@@ -113,9 +135,13 @@ public final class Net {
                     b.writeDouble(m.droneX); b.writeDouble(m.droneZ);
                     b.writeNullable(m.target, FriendlyByteBuf::writeBlockPos);
                     b.writeCollection(m.history, FriendlyByteBuf::writeBlockPos);
+                    m.mission.write(b);
+                    b.writeNullable(m.home, FriendlyByteBuf::writeBlockPos);
+                    b.writeFloat(m.fuel);
                 },
                 b -> new Open(b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readDouble(), b.readDouble(),
-                        b.readNullable(FriendlyByteBuf::readBlockPos), b.readList(FriendlyByteBuf::readBlockPos)),
+                        b.readNullable(FriendlyByteBuf::readBlockPos), b.readList(FriendlyByteBuf::readBlockPos),
+                        Mission.read(b), b.readNullable(FriendlyByteBuf::readBlockPos), b.readFloat()),
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> openHandler.accept(m));
                     ctx.get().setPacketHandled(true);

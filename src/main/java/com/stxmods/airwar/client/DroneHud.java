@@ -68,6 +68,8 @@ final class DroneHud {
         aim = hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
     }
 
+    private static String fuel() { return t("ТОПЛИВО ", "FUEL ") + Math.round(s.drone.fuel() * 100) + "%"; }
+
     private static int speedKmh() { return Math.round(s.flight.velocity().length() * 3.6f); }
     private static int altitude() { return (int) Math.floor(s.drone.getY()); }
 
@@ -199,7 +201,7 @@ final class DroneHud {
     }
 
     private static void horizon() {
-        if (Settings.cameraMode != 0) return;
+        if (Pilot.view() != 0) return;
         int y = Mth.clamp((int) (-mc.gameRenderer.getMainCamera().getXRot() * h / 90f), -h / 3, h / 3);
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
@@ -226,7 +228,7 @@ final class DroneHud {
         right(t("СВЯЗЬ ", "LINK ") + link, w - 14, 30, link < 40 ? RED : WHITE);
 
         horizon();
-        diamondSight();
+        if (Pilot.view() == 0) diamondSight();
 
         int side = Math.min(150, cx - 46);
         ladder(cx - side, 1, speedKmh());
@@ -238,6 +240,7 @@ final class DroneHud {
 
         left(String.format("%.1fV", cell * 6), 14, h - 22, cell < 3.6f ? RED : WHITE);
         right(time(), w - 14, h - 22, WHITE);
+        left(fuel(), 14, h - 34, s.drone.fuel() < 0.15f ? RED : WHITE);
         center(mode() + (s.optics != 0 ? " · " + optics() : ""), cx, h - 22, WHITE);
         if (type.maxAmmo() > 0) {
             String name = type.dropper() ? t("СБРОС ", "BOMB ") : t("БК ", "AMMO ");
@@ -246,7 +249,7 @@ final class DroneHud {
     }
 
     private static void camera() {
-        bracketSight();
+        if (Pilot.view() == 0) bracketSight();
 
         String[] lines = {
                 t("РЕЖИМ ", "MODE ") + mode(),
@@ -256,7 +259,8 @@ final class DroneHud {
                 t("КУРС ", "HDG  ") + String.format("%03d", bearing(s.drone.getYRot())),
                 t("СВЯЗЬ ", "LINK ") + link(),
                 optics() + String.format("  %.1fx", s.zoom),
-                time()};
+                time(),
+                fuel()};
         int width = 0;
         for (String line : lines) width = Math.max(width, mc.font.width(line));
         g.fill(10, 10, 16 + width, 14 + lines.length * 11, 0x60000000);

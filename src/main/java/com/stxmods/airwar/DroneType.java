@@ -20,7 +20,7 @@ public enum DroneType {
     GERAN_5("geran_5", "geran_5", 2.3158f, 29, 55, 32, 8f, Engine.JET),
     GERBERA("gerbera", 14, 26, 50, 2f, Engine.PISTON),
     GARPIYA_A1("garpiya_a1", 16, 30, 42, 6f, Engine.PISTON),
-    PALIANYTSIA("palianytsia", 32, 62, 40, 5f, Engine.JET),
+    PALIANYTSIA("palianytsia", "palianytsia", 2f, 32, 62, 40, 5f, Engine.JET),
     MOLNIYA("molniya", 16, 30, 60, 3.5f, Engine.FPV),
     KUB_BLA("kub_bla", 16, 31, 60, 3.5f, Engine.FPV),
     LIUTYI("liutyi", 17, 32, 40, 7f, Engine.PISTON),
