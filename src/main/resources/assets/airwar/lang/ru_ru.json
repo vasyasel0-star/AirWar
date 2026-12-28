@@ -64,5 +64,21 @@
  "screen.airwar.designator.recent": "Недавние цели",
  "screen.airwar.designator.edit": "Координаты",
  "screen.airwar.designator.empty": "Пусто",
- "screen.airwar.remote.bad_coords": "Неверные координаты"
+ "screen.airwar.remote.bad_coords": "Неверные координаты",
+ "airwar.section.gear": "Оборудование",
+ "airwar.section.fpv": "FPV и коптеры",
+ "airwar.section.strike": "Ударные БПЛА",
+ "airwar.section.recon": "Разведчики",
+ "block.airwar.shahed_launcher": "Пусковая установка",
+ "block.airwar.heavy_launcher": "Тяжёлая пусковая",
+ "entity.airwar.operator": "Оператор",
+ "msg.airwar.need_launcher": "Нужна пусковая установка",
+ "msg.airwar.need_heavy": "Нужна тяжёлая пусковая",
+ "screen.airwar.tab.map": "Карта",
+ "screen.airwar.tab.drone": "Дрон",
+ "screen.airwar.tab.settings": "Настройки",
+ "screen.airwar.minus": "−",
+ "screen.airwar.plus": "+",
+ "screen.airwar.sensitivity": "Чувствительность акро: %s%%",
+ "screen.airwar.tilt": "Наклон камеры: %s°"
 }

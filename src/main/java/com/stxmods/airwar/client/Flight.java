@@ -64,15 +64,15 @@ public final class Flight {
 
     /** Betaflight-like rate curve: soft in the centre, about 670 deg/s at full stick. */
     private static float rate(float s) {
-        return (float) Math.toRadians(200 * s + 470 * s * s * s);
+        return (float) Math.toRadians((110 * s + 210 * s * s * s) * Settings.sensitivity);
     }
 
     /** Real quad: sticks set rotation speed, thrust goes only along the drone's "up". */
     private void acro(DroneEntity d, DroneType t, Input in) {
         throttle = Mth.clamp(throttle + in.forward * 0.035f, 0, 1);
         // the mouse works as a spring-loaded right stick
-        stickRoll = Mth.clamp(stickRoll * 0.6f + in.mouseX * 0.012f, -1, 1);
-        stickPitch = Mth.clamp(stickPitch * 0.6f - in.mouseY * 0.012f, -1, 1);
+        stickRoll = Mth.clamp(stickRoll * 0.75f + in.mouseX * 0.005f, -1, 1);
+        stickPitch = Mth.clamp(stickPitch * 0.75f - in.mouseY * 0.005f, -1, 1);
         float roll = Mth.clamp(stickRoll + in.side, -1, 1);
         boolean resting = d.onGround() && throttle < 0.08f;
         float h = DT / SUB;
@@ -121,6 +121,8 @@ public final class Flight {
         if (launched || d.droneType().quad) age++;
         Vec3 want = new Vec3(vel.x * DT, vel.y * DT, vel.z * DT);
         Vec3 before = d.position();
+        // never fly into a part of the world that has not arrived yet
+        if (!d.level().hasChunk((int) Math.floor(before.x + want.x) >> 4, (int) Math.floor(before.z + want.z) >> 4)) return;
         d.move(MoverType.SELF, want);
         Vec3 lost = want.subtract(d.position().subtract(before));
         if (lost.lengthSqr() > 1e-8) {

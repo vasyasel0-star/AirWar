@@ -60,7 +60,7 @@ public final class Net {
                     ctx.get().enqueueWork(() -> {
                         DroneEntity d = owned(ctx.get().getSender(), m.id);
                         if (d == null) return;
-                        if (m.detonate) d.detonate(); else d.stopPilot();
+                        if (m.detonate) d.detonate(); else d.release(ctx.get().getSender());
                     });
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));

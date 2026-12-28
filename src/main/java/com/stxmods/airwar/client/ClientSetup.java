@@ -27,6 +27,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
+        Settings.load();
         Net.pilotHandler = Pilot::onPacket;
         Net.boomHandler = Effects::boom;
         Net.openHandler = m -> Minecraft.getInstance().setScreen(m.designator() ? new DesignatorScreen(m) : new TabletScreen(m));
@@ -48,6 +49,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(AirWar.DRONE.get(), DroneRenderer::new);
+        e.registerEntityRenderer(AirWar.OPERATOR.get(), OperatorRenderer::new);
     }
 
     @SubscribeEvent

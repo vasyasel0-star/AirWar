@@ -32,6 +32,7 @@ public class TabletScreen extends Screen {
     public double droneX, droneZ;
     private int scale = 2, age;
     private double dragged, restX, restZ;
+    private int tab;
     private DynamicTexture texture;
     private ResourceLocation textureId;
 
@@ -45,7 +46,7 @@ public class TabletScreen extends Screen {
     }
 
     public int mapLeft() { return (width - SIZE) / 2 - 50; }
-    public int mapTop() { return Math.max(32, (height - SIZE) / 2 - 8); }
+    public int mapTop() { return Math.max(56, (height - SIZE) / 2 - 8); }
 
     public BlockPos toWorld(int mx, int my) {
         int px = mx - mapLeft(), py = my - mapTop();
@@ -69,7 +70,27 @@ public class TabletScreen extends Screen {
             textureId = minecraft.getTextureManager().register("airwar_map", texture);
             redraw();
         }
+        String[] tabs = {"screen.airwar.tab.map", "screen.airwar.tab.drone", "screen.airwar.tab.settings"};
+        for (int i = 0; i < tabs.length; i++) {
+            int n = i;
+            button(mapLeft() + i * 102, 4, tabs[i], () -> {
+                tab = n;
+                rebuildWidgets();
+            });
+        }
         int x = mapLeft() + SIZE + 14, y = mapTop();
+        if (tab == 1) {
+            button(mapLeft(), y + 90, "screen.airwar.map.control", () -> order(Orders.CONTROL));
+            button(mapLeft() + 104, y + 90, "screen.airwar.map.cancel", () -> order(Orders.CANCEL));
+            return;
+        }
+        if (tab == 2) {
+            button(x - 100, y + 10, "screen.airwar.minus", () -> change(-0.1f, 0));
+            button(x + 4, y + 10, "screen.airwar.plus", () -> change(0.1f, 0));
+            button(x - 100, y + 50, "screen.airwar.minus", () -> change(0, -5));
+            button(x + 4, y + 50, "screen.airwar.plus", () -> change(0, 5));
+            return;
+        }
         button(x, y, "screen.airwar.map.launch", () -> order(Orders.LAUNCH));
         button(x, y + 24, "screen.airwar.map.control", () -> order(Orders.CONTROL));
         button(x, y + 48, "screen.airwar.map.cancel", () -> order(Orders.CANCEL));
@@ -83,6 +104,12 @@ public class TabletScreen extends Screen {
 
     private void button(int x, int y, String key, Runnable run) {
         addRenderableWidget(FlatButton.flat(Component.translatable(key), b -> run.run()).bounds(x, y, 100, 20).build());
+    }
+
+    private void change(float sensitivity, int tilt) {
+        Settings.sensitivity = Math.max(0.3f, Math.min(2f, Settings.sensitivity + sensitivity));
+        Settings.cameraTilt = Math.max(0, Math.min(45, Settings.cameraTilt + tilt));
+        Settings.save();
     }
 
     private void order(int action) {
@@ -123,10 +150,32 @@ public class TabletScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
+        if (tab != 0) {
+            g.fill(mapLeft() - 10, mapTop() - 16, mapLeft() + SIZE + 124, mapTop() + SIZE + 8, 0xF0181D20);
+            if (tab == 1) {
+                com.stxmods.airwar.DroneType t = com.stxmods.airwar.DroneType.byIndex(data.type());
+                if (data.linked()) {
+                    line(g, 0, Component.translatable("item.airwar." + t.id));
+                    line(g, 1, Component.translatable(t.quad ? "airwar.section.fpv" : t.warhead > 0 ? "airwar.section.strike" : "airwar.section.recon"));
+                    line(g, 2, Component.literal("X " + (int) droneX + "  Z " + (int) droneZ));
+                } else {
+                    line(g, 0, Component.translatable("msg.airwar.not_linked"));
+                }
+            } else {
+                line(g, 0, Component.translatable("screen.airwar.sensitivity", Math.round(Settings.sensitivity * 100)));
+                g.drawString(font, Component.translatable("screen.airwar.tilt", Settings.cameraTilt), mapLeft(), mapTop() + 40, 0xFFD9E2C5);
+            }
+            super.render(g, mx, my, pt);
+            return;
+        }
         TabletMap.draw(g, font, this, textureId, scale, mx, my);
         String name = data.linked() ? "item.airwar." + com.stxmods.airwar.DroneType.byIndex(data.type()).id : "msg.airwar.not_linked";
         g.drawString(font, Component.translatable(name), mapLeft() + SIZE + 14, mapTop() - 12, 0xFF39FF88);
         super.render(g, mx, my, pt);
+    }
+
+    private void line(GuiGraphics g, int n, Component text) {
+        g.drawString(font, text, mapLeft(), mapTop() + n * 14, 0xFFD9E2C5);
     }
 
     @Override
@@ -137,7 +186,7 @@ public class TabletScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (toWorld((int) mx, (int) my) == null) return super.mouseDragged(mx, my, button, dx, dy);
+        if (tab != 0 || toWorld((int) mx, (int) my) == null) return super.mouseDragged(mx, my, button, dx, dy);
         dragged += Math.abs(dx) + Math.abs(dy);
         restX -= dx * scale;
         restZ -= dy * scale;
@@ -152,7 +201,7 @@ public class TabletScreen extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         BlockPos p = toWorld((int) mx, (int) my);
-        if (p != null && dragged < 3 && button == 0) marker = p;
+        if (tab == 0 && p != null && dragged < 3 && button == 0) marker = p;
         return super.mouseReleased(mx, my, button);
     }
 

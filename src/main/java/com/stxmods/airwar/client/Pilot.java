@@ -32,6 +32,8 @@ public final class Pilot {
     private static float bodyYaw, bodyPitch;
     private static CameraType oldCamera;
     private static boolean acroPreferred;
+    private static int pendingId, pendingTicks;
+    private static net.minecraft.world.phys.Vec3 home;
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.airwar." + name, InputConstants.Type.KEYSYM, code, "itemGroup.airwar");
@@ -40,14 +42,20 @@ public final class Pilot {
     static void onPacket(Net.Pilot msg) {
         Minecraft mc = Minecraft.getInstance();
         if (!msg.on()) {
+            if (pendingId == msg.id()) pendingTicks = 0;
             if (drone != null && drone.getId() == msg.id()) stop();
             return;
         }
-        if (mc.level == null || mc.player == null || !(mc.level.getEntity(msg.id()) instanceof DroneEntity d)) {
-            Net.toServer(new Net.Leave(msg.id(), false));
-            return;
-        }
         stop();
+        // a far drone shows up on the client a moment after the order
+        pendingId = msg.id();
+        pendingTicks = 100;
+        home = mc.player.position();
+    }
+
+    private static void take(DroneEntity d) {
+        Minecraft mc = Minecraft.getInstance();
+        pendingTicks = 0;
         drone = d;
         flight = new Flight(d);
         flight.acro = acroPreferred && d.droneType().quad;
@@ -73,6 +81,7 @@ public final class Pilot {
             mc.player.setXRot(bodyPitch);
         }
         mc.options.setCameraType(oldCamera);
+        if (mc.player != null && home != null) mc.player.setPos(home.x, home.y, home.z);
         drone = null;
         flight = null;
     }
@@ -115,14 +124,32 @@ public final class Pilot {
         if (flight.crashed) stop();
     }
 
-    private static double range() {
-        return Math.max(2, Minecraft.getInstance().options.getEffectiveRenderDistance() - 1) * 16.0;
+    @SubscribeEvent
+    public static void onEsc(ScreenEvent.Opening e) {
+        if (drone != null && e.getNewScreen() instanceof net.minecraft.client.gui.screens.PauseScreen
+                && Minecraft.getInstance().isWindowActive()) {
+            e.setCanceled(true);
+            leave(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBody(RenderPlayerEvent.Pre e) {
+        // the invisible pilot travelling with the drone must not be drawn
+        if (e.getEntity().isInvisible() && e.getEntity().getMainHandItem().is(AirWar.REMOTE.get())) e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || drone == null) return;
+        if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (drone == null) {
+            if (pendingTicks > 0 && mc.level != null && mc.player != null) {
+                if (mc.level.getEntity(pendingId) instanceof DroneEntity d) take(d);
+                else if (--pendingTicks == 0) Net.toServer(new Net.Leave(pendingId, false));
+            }
+            return;
+        }
         if (mc.player == null || mc.level == null) {
             stop();
             return;
@@ -131,12 +158,8 @@ public final class Pilot {
             stop();
             return;
         }
-        double dx = drone.getX() - mc.player.getX(), dz = drone.getZ() - mc.player.getZ();
-        if (dx * dx + dz * dz > range() * range()) {
-            mc.player.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
-            leave(false);
-            return;
-        }
+        mc.player.setPos(drone.getX(), drone.getY(), drone.getZ());
+        mc.player.setDeltaMovement(0, 0, 0);
         if (EXIT.consumeClick()) {
             leave(false);
             return;
@@ -180,7 +203,7 @@ public final class Pilot {
         Quaternionf old = rotation(drone.yRotO, drone.xRotO, drone.rollO);
         Quaternionf q = old.slerp(now, pt);
         // FPV camera is tilted up so you can see while flying forward
-        if (flight.acro && drone.droneType().quad) q.rotateX((float) Math.toRadians(-25));
+        if (flight.acro && drone.droneType().quad) q.rotateX((float) Math.toRadians(-Settings.cameraTilt));
         Vector3f a = q.getEulerAnglesYXZ(new Vector3f());
         e.setYaw((float) -Math.toDegrees(a.y));
         e.setPitch((float) Math.toDegrees(a.x));
@@ -210,14 +233,15 @@ public final class Pilot {
         Minecraft mc = Minecraft.getInstance();
         GuiGraphics g = e.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight();
-        double dist = Math.hypot(drone.getX() - mc.player.getX(), drone.getZ() - mc.player.getZ());
+        double dist = Math.hypot(drone.getX() - home.x, drone.getZ() - home.z);
         String mode = !drone.droneType().quad ? "PLANE" : flight.acro ? "ACRO" : "ARCADE";
         g.drawCenteredString(mc.font, "+", w / 2, h / 2 - 4, 0xFFFFFF);
         g.drawString(mc.font, mode, 8, 8, 0xFFFFFF);
         g.drawString(mc.font, "SPD " + (int) (flight.velocity().length() * 3.6f) + " km/h", 8, h - 40, 0xFFFFFF);
         g.drawString(mc.font, "THR " + (int) (flight.throttle * 100) + "%", 8, h - 28, 0xFFFFFF);
         g.drawString(mc.font, "ALT " + (int) drone.getY(), 8, h - 16, 0xFFFFFF);
-        String sig = "RC " + Math.max(0, 100 - (int) (dist / range() * 100)) + "%  " + (int) dist + " m";
+        String sig = (int) dist + " m";
+        g.drawString(mc.font, "ESC / B", w - mc.font.width("ESC / B") - 8, 8, 0xAAAAAA);
         g.drawString(mc.font, sig, w - mc.font.width(sig) - 8, h - 16, 0xFFFFFF);
         if (!drone.droneType().quad && !flight.launched) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.launch"), w / 2, h / 2 + 20, 0xFFFF55);

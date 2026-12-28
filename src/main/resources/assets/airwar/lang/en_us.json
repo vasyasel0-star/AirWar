@@ -64,5 +64,21 @@
  "screen.airwar.designator.recent": "Recent targets",
  "screen.airwar.designator.edit": "Coordinates",
  "screen.airwar.designator.empty": "Empty",
- "screen.airwar.remote.bad_coords": "Bad coordinates"
+ "screen.airwar.remote.bad_coords": "Bad coordinates",
+ "airwar.section.gear": "Equipment",
+ "airwar.section.fpv": "FPV and quads",
+ "airwar.section.strike": "Strike UAVs",
+ "airwar.section.recon": "Recon",
+ "block.airwar.shahed_launcher": "Launcher",
+ "block.airwar.heavy_launcher": "Heavy Launcher",
+ "entity.airwar.operator": "Operator",
+ "msg.airwar.need_launcher": "Needs a launcher",
+ "msg.airwar.need_heavy": "Needs the heavy launcher",
+ "screen.airwar.tab.map": "Map",
+ "screen.airwar.tab.drone": "Drone",
+ "screen.airwar.tab.settings": "Settings",
+ "screen.airwar.minus": "−",
+ "screen.airwar.plus": "+",
+ "screen.airwar.sensitivity": "Acro sensitivity: %s%%",
+ "screen.airwar.tilt": "Camera tilt: %s°"
 }

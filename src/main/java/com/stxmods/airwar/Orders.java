@@ -10,7 +10,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Server side of the tablet and the target designator. */
@@ -22,7 +26,28 @@ public final class Orders {
     public static DroneEntity linked(ServerPlayer p, ItemStack stack) {
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.hasUUID(RemoteItem.KEY)) return null;
-        return p.serverLevel().getEntity(tag.getUUID(RemoteItem.KEY)) instanceof DroneEntity d && d.isAlive() ? d : null;
+        if (p.serverLevel().getEntity(tag.getUUID(RemoteItem.KEY)) instanceof DroneEntity d && d.isAlive()) return d;
+        if (tag.contains("Last")) {
+            // the drone is far away: load its chunk, the next click will find it
+            ChunkPos chunk = new ChunkPos(BlockPos.of(tag.getLong("Last")));
+            p.serverLevel().getChunkSource().addRegionTicket(TICKET, chunk, 2, chunk);
+        }
+        return null;
+    }
+
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("airwar_find", Comparator.comparingLong(ChunkPos::toLong), 200);
+
+    /** Writes the drone's position into the remotes linked to it. */
+    static void remember(ServerPlayer p, DroneEntity d) {
+        for (ItemStack s : p.getInventory().items) mark(s, d);
+        for (ItemStack s : p.getInventory().offhand) mark(s, d);
+    }
+
+    private static void mark(ItemStack s, DroneEntity d) {
+        CompoundTag tag = s.getTag();
+        if (tag != null && tag.hasUUID(RemoteItem.KEY) && tag.getUUID(RemoteItem.KEY).equals(d.getUUID())) {
+            tag.putLong("Last", d.blockPosition().asLong());
+        }
     }
 
     public static void saveTarget(ItemStack stack, BlockPos pos) {
@@ -68,10 +93,7 @@ public final class Orders {
         } else if (m.action() == CANCEL) {
             d.cancelAuto();
         } else if (m.action() == CONTROL && stack.is(AirWar.REMOTE.get())) {
-            double reach = p.server.getPlayerList().getViewDistance() * 16.0;
-            double dx = d.getX() - p.getX(), dz = d.getZ() - p.getZ();
-            if (dx * dx + dz * dz > reach * reach) p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
-            else d.startPilot(p);
+            d.startPilot(p);
         }
     }
 }

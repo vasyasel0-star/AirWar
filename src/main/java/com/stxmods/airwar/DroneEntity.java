@@ -45,6 +45,10 @@ public class DroneEntity extends Entity {
     /** Keeps the chunks around a drone on autopilot loaded; expires by itself. */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("airwar_drone", Comparator.comparingLong(ChunkPos::toLong), 60);
 
+    /** Sitting on a launcher: stays there until started. */
+    public boolean mounted;
+    /** Autopilot only holds here (circle or hover), never dives. */
+    private boolean hold;
     private BlockPos auto;
     private UUID owner;
     private int autoAge;
@@ -129,6 +133,8 @@ public class DroneEntity extends Entity {
 
     public void startAuto(ServerPlayer p, BlockPos target) {
         stopPilot();
+        hold = false;
+        mounted = false;
         auto = target;
         owner = p.getUUID();
         autoAge = 0;
@@ -150,7 +156,24 @@ public class DroneEntity extends Entity {
 
     /** Stop flying to the target and circle (or hover) here. */
     public void cancelAuto() {
-        if (auto != null) auto = blockPosition();
+        if (auto == null) return;
+        auto = blockPosition();
+        hold = true;
+        cruise = getY();
+    }
+
+    /** The pilot left on purpose: a drone in the air stays up. */
+    public void release(ServerPlayer p) {
+        boolean flying = !onGround() && level().noCollision(this, getBoundingBox().move(0, -1, 0));
+        stopPilot();
+        if (flying) {
+            owner = p.getUUID();
+            auto = blockPosition();
+            hold = true;
+            cruise = getY();
+            autoAge = 40;
+            entityData.set(PILOTED, true);
+        }
     }
 
     private void report(boolean active) {
@@ -171,7 +194,7 @@ public class DroneEntity extends Entity {
             ty = 64;
         }
         double dx = tx + 0.5 - getX(), dz = tz + 0.5 - getZ(), flat = Math.sqrt(dx * dx + dz * dz);
-        boolean strike = t.warhead > 0 && auto.getY() != Orders.GROUND;
+        boolean strike = !hold && t.warhead > 0 && auto.getY() != Orders.GROUND;
         Vec3 v;
         if (strike && flat <= Math.max(10, getY() - ty)) {
             v = new Vec3(dx, ty + 0.5 - getY(), dz).normalize().scale(speed * 1.2);
@@ -219,6 +242,8 @@ public class DroneEntity extends Entity {
         }
         auto = null;
         pilot = p.getUUID();
+        mounted = false;
+        Body.enter(p);
         pilotSince = lastInput = level().getGameTime();
         entityData.set(PILOTED, true);
         launchPending = getDeltaMovement().horizontalDistanceSqr() < 0.04;
@@ -227,7 +252,11 @@ public class DroneEntity extends Entity {
 
     public void stopPilot() {
         ServerPlayer p = pilotPlayer();
-        if (p != null) Net.toPlayer(p, new Net.Pilot(getId(), false));
+        if (p != null) {
+            Net.toPlayer(p, new Net.Pilot(getId(), false));
+            Orders.remember(p, this);
+            Body.exit(p);
+        }
         pilot = null;
         entityData.set(PILOTED, false);
     }
@@ -236,8 +265,10 @@ public class DroneEntity extends Entity {
         if (pilot != null) {
             ServerPlayer p = pilotPlayer();
             boolean holds = p != null && (p.getMainHandItem().is(AirWar.REMOTE.get()) || p.getOffhandItem().is(AirWar.REMOTE.get()));
-            if (p == null || !p.isAlive() || p.level() != level() || !holds || level().getGameTime() - lastInput > 60) {
+            if (p == null || !p.isAlive() || p.level() != level() || !holds || level().getGameTime() - lastInput > 200) {
                 stopPilot();
+            } else {
+                Body.follow(p, this);
             }
             return;
         }
@@ -245,6 +276,7 @@ public class DroneEntity extends Entity {
             autopilot((ServerLevel) level());
             return;
         }
+        if (mounted) return;
         // nobody at the sticks: a plane glides down, a quad falls
         Vec3 v = getDeltaMovement();
         if (!onGround() || v.lengthSqr() > 1e-4) {
@@ -283,7 +315,8 @@ public class DroneEntity extends Entity {
         boolean hit = s.crashed();
         if (!hit && v.length() > 0.35 && level().getGameTime() - pilotSince > 20) {
             AABB path = getBoundingBox().expandTowards(from.subtract(to)).inflate(0.2);
-            hit = !level().getEntitiesOfClass(LivingEntity.class, path, e -> e.isAlive() && !e.isSpectator()).isEmpty();
+            hit = !level().getEntitiesOfClass(LivingEntity.class, path, e -> e.isAlive() && !e.isSpectator()
+                    && !e.getUUID().equals(pilot) && !(e instanceof OperatorEntity o && pilot.equals(o.owner()))).isEmpty();
         }
         if (hit) detonate();
     }
@@ -311,6 +344,7 @@ public class DroneEntity extends Entity {
         if (held.is(AirWar.REMOTE.get()) || held.is(AirWar.DESIGNATOR.get())) {
             if (!level().isClientSide) {
                 held.getOrCreateTag().putUUID(RemoteItem.KEY, getUUID());
+                held.getOrCreateTag().putLong("Last", blockPosition().asLong());
                 player.displayClientMessage(Component.translatable("msg.airwar.linked",
                         Component.translatable("item.airwar." + droneType().id)), true);
                 level().playSound(null, blockPosition(), AirWar.SND_LINK.get(), SoundSource.PLAYERS, 1f, 1f);
@@ -343,6 +377,7 @@ public class DroneEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        mounted = tag.getBoolean("Mounted");
         for (DroneType t : DroneType.values()) {
             if (t.id.equals(tag.getString("Kind"))) setDroneType(t);
         }
@@ -351,6 +386,7 @@ public class DroneEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putString("Kind", droneType().id);
+        tag.putBoolean("Mounted", mounted);
     }
 
     @Override

@@ -18,11 +18,27 @@ public class DroneItem extends Item {
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
         if (!level.isClientSide) {
-            BlockPos pos = ctx.getClickedPos().relative(ctx.getClickedFace());
+            BlockPos clicked = ctx.getClickedPos();
+            LauncherBlock rail = level.getBlockState(clicked).getBlock() instanceof LauncherBlock b ? b : null;
+            boolean heavy = type == DroneType.FP_5 || type == DroneType.TU_141 || type == DroneType.PALIANYTSIA || type == DroneType.GERAN_5;
+            boolean needsRail = heavy || type.id.startsWith("shahed") || type == DroneType.GERAN_3;
+            if (needsRail && (rail == null || heavy && !rail.heavy)) {
+                if (ctx.getPlayer() != null) {
+                    ctx.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            heavy ? "msg.airwar.need_heavy" : "msg.airwar.need_launcher"), true);
+                }
+                return InteractionResult.FAIL;
+            }
+            BlockPos pos = clicked.relative(ctx.getClickedFace());
             DroneEntity drone = new DroneEntity(AirWar.DRONE.get(), level);
             drone.setDroneType(type);
             float yaw = ctx.getPlayer() == null ? 0 : ctx.getPlayer().getYRot();
             drone.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5, yaw, 0);
+            if (rail != null && !type.quad) {
+                float facing = level.getBlockState(clicked).getValue(LauncherBlock.FACING).toYRot();
+                drone.moveTo(clicked.getX() + 0.5, clicked.getY() + 1.35, clicked.getZ() + 0.5, facing, rail.heavy ? -14 : -22.5f);
+                drone.mounted = true;
+            }
             level.addFreshEntity(drone);
             ctx.getItemInHand().shrink(1);
         }
