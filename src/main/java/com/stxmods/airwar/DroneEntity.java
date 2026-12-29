@@ -45,6 +45,15 @@ public class DroneEntity extends Entity {
     private boolean failsafeHome = true;
     private long lastShot;
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> CHUTE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    /** Client: the local player is looking through this drone. */
+    public boolean localView;
+    public boolean chute() { return entityData.get(CHUTE); }
+    void setChute(boolean v) { entityData.set(CHUTE, v); }
+    public boolean auto() { return auto != null; }
+
     /** Set by the client: physics of the drone flown by the local player. */
     public static Consumer<DroneEntity> localPhysics = d -> {};
     public static Consumer<DroneEntity> soundStarter = d -> {};
@@ -58,9 +67,11 @@ public class DroneEntity extends Entity {
     public boolean mounted;
     private UUID owner;
     private int autoAge;
+    /** Cargo drone's hold. */
+    private final java.util.List<ItemStack> hold = new java.util.ArrayList<>();
     private UUID pilot;
     private long lastInput, pilotSince;
-    private boolean soundStarted, launchPending;
+    private boolean launchPending;
     private int lerpSteps;
     private double lx, ly, lz, lyaw, lpitch;
 
@@ -75,12 +86,13 @@ public class DroneEntity extends Entity {
         entityData.define(PILOTED, false);
         entityData.define(AMMO, 0);
         entityData.define(FUEL, 1f);
+        entityData.define(CHUTE, false);
     }
 
     public DroneType droneType() { return DroneType.byIndex(entityData.get(TYPE)); }
     public void setDroneType(DroneType t) {
         entityData.set(TYPE, t.ordinal());
-        entityData.set(AMMO, t.maxAmmo());
+        entityData.set(AMMO, t.cargo() ? 0 : t.maxAmmo());
     }
     public int ammo() { return entityData.get(AMMO); }
     public void setAmmo(int n) { entityData.set(AMMO, Mth.clamp(n, 0, droneType().maxAmmo())); }
@@ -107,10 +119,7 @@ public class DroneEntity extends Entity {
     }
 
     private void clientTick() {
-        if (!soundStarted) {
-            soundStarted = true;
-            soundStarter.accept(this);
-        }
+        soundStarter.accept(this);
         if (localPilot) {
             lerpSteps = 0;
             localPhysics.accept(this);
@@ -163,6 +172,7 @@ public class DroneEntity extends Entity {
         auto = next;
         coast = null;
         mounted = false;
+        setChute(false);
         owner = p.getUUID();
         autoAge = 0;
         entityData.set(PILOTED, true);
@@ -172,24 +182,37 @@ public class DroneEntity extends Entity {
         return new Autopilot(this, Mission.defaults(java.util.List.of()), home == null ? blockPosition() : home);
     }
 
+    /** A fixed wing without wheels can only leave the ground from a launcher. */
+    private boolean canTakeOff(ServerPlayer p) {
+        if (!droneType().needsRail() || mounted || !grounded()) return true;
+        p.displayClientMessage(Component.translatable("msg.airwar.need_launcher"), true);
+        return false;
+    }
+
+    private void launchSound() {
+        DroneType t = droneType();
+        level().playSound(null, blockPosition(), (t.quad ? AirWar.SND_ROTOR : t.wheeled() ? AirWar.SND_RUNWAY
+                : t.engine == DroneType.Engine.JET ? AirWar.SND_RATO : AirWar.SND_CATAPULT).get(), SoundSource.NEUTRAL, 4f, 1f);
+    }
+
     public void startMission(ServerPlayer p, Mission mission) {
-        if (mission.points().isEmpty() || !hasFuel(p)) return;
+        if (mission.points().isEmpty() || !hasFuel(p) || !canTakeOff(p)) return;
         stopPilot();
         boolean fromGround = grounded();
         if (home == null || fromGround && auto == null) home = blockPosition();
         failsafeHome = mission.homeOnLost();
-        if (fromGround && getDeltaMovement().lengthSqr() < 0.04) {
-            boolean quad = droneType().quad;
-            level().playSound(null, blockPosition(), (quad ? AirWar.SND_ROTOR : droneType().engine == DroneType.Engine.JET ? AirWar.SND_RATO : AirWar.SND_CATAPULT).get(), SoundSource.NEUTRAL, 4f, 1f);
-            if (!quad) {
-                BlockPos first = mission.points().get(0);
-                if (!mounted) setYRot((float) Math.toDegrees(Math.atan2(-(first.getX() - getX()), first.getZ() - getZ())));
+        boolean standing = fromGround && getDeltaMovement().lengthSqr() < 0.04;
+        if (standing) {
+            launchSound();
+            if (droneType().needsRail()) {
                 Net.toNear((ServerLevel) level(), getX(), getY(), getZ(), new Net.Launch(getId(), getX(), getY(), getZ(), getYRot()));
                 setXRot(-18);
                 setPos(getX(), getY() + 1.2, getZ());
             }
         }
-        engage(p, new Autopilot(this, mission, home));
+        Autopilot a = new Autopilot(this, mission, home);
+        if (standing && droneType().wheeled()) a.roll();
+        engage(p, a);
     }
 
     public void returnHome(ServerPlayer p) {
@@ -201,11 +224,16 @@ public class DroneEntity extends Entity {
     }
 
     public void startLanding(ServerPlayer p) {
-        stopPilot();
+        if (droneType().landing() == DroneType.Landing.NONE) {
+            p.displayClientMessage(Component.translatable("msg.airwar.no_landing"), true);
+            return;
+        }
         if (grounded()) return;
+        launchPending = false;
         Autopilot a = idle();
         a.landHere();
         engage(p, a);
+        if (pilot != null) Net.toPlayer(p, new Net.Pilot(getId(), true, true)); // keep watching
     }
 
     public void cancelAuto(ServerPlayer p) {
@@ -214,6 +242,11 @@ public class DroneEntity extends Entity {
 
     /** The pilot left on purpose. A dive goes on as it was, otherwise the drone holds position. */
     public void release(ServerPlayer p) {
+        if (auto != null) { // was only watching: the task goes on
+            stopPilot();
+            entityData.set(PILOTED, true);
+            return;
+        }
         Vec3 v = getDeltaMovement();
         boolean flying = !grounded();
         boolean diving = flying && v.y < -0.2 && -v.y > v.horizontalDistance() * 0.35;
@@ -246,6 +279,8 @@ public class DroneEntity extends Entity {
         setXRot(0);
         entityData.set(ROLL, 0f);
         setOnGround(true);
+        setChute(false);
+        stopPilot();
         report(false);
         auto = null;
         coast = null;
@@ -271,6 +306,7 @@ public class DroneEntity extends Entity {
             stopPilot();
             auto = null;
             coast = null;
+            setChute(false);
             report(false);
         }
     }
@@ -285,10 +321,22 @@ public class DroneEntity extends Entity {
     void drop(ServerLevel server, Vec3 v) { drop(server, v, owner); }
 
     private void drop(ServerLevel server, Vec3 v, UUID by) {
-        if (ammo() <= 0 || level().getGameTime() - lastShot < 20) return;
+        if (ammo() <= 0 || level().getGameTime() - lastShot < 8) return;
         lastShot = level().getGameTime();
         entityData.set(AMMO, ammo() - 1);
+        ServerPlayer who = by == null ? null : server.getServer().getPlayerList().getPlayer(by);
+        if (droneType().cargo()) {
+            if (!hold.isEmpty()) {
+                net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(
+                        server, getX(), getY() - 0.4, getZ(), hold.remove(hold.size() - 1));
+                item.setDeltaMovement(v.x, -0.05, v.z);
+                server.addFreshEntity(item);
+            }
+            if (who != null) who.displayClientMessage(Component.translatable("msg.airwar.dropped", ammo()), true);
+            return;
+        }
         GrenadeEntity g = new GrenadeEntity(AirWar.GRENADE.get(), server);
+        g.power = droneType().bomb();
         g.setPos(getX(), getY() - 0.3, getZ());
         g.setDeltaMovement(v.x, -0.1, v.z);
         ServerPlayer p = by == null ? null : server.getServer().getPlayerList().getPlayer(by);
@@ -297,35 +345,82 @@ public class DroneEntity extends Entity {
         if (p != null) p.displayClientMessage(Component.translatable("msg.airwar.dropped", ammo()), true);
     }
 
+    /** Drops so that the load lands on the target: throwables lose 1 % speed and gain 0.03 fall per tick. */
+    void dropOn(ServerLevel server, Vec3 target) {
+        double vx = 0, vy = -0.1, fallen = 0, reach = 0, decay = 1;
+        for (int i = 0; i < 400 && getY() - 0.3 - fallen > target.y; i++) {
+            fallen -= vy;
+            vy = (vy - 0.03) * 0.99;
+            reach += decay;
+            decay *= 0.99;
+        }
+        if (reach > 0) vx = 1 / reach;
+        drop(server, new Vec3((target.x - getX()) * vx, 0, (target.z - getZ()) * vx), owner);
+    }
+
+    /** Rounds fired since the trigger was pressed. */
+    private int burst;
+
+    /** Where the drone was in the last few ticks: the shooter sees targets a little in the past. */
+    private final Vec3[] trail = new Vec3[8];
+
+    /** How big the drone is for bullets. */
+    private double targetRadius() {
+        DroneType t = droneType();
+        if (t.quad) return t == DroneType.BABA_YAGA ? 1.3 : 0.7;
+        return t.wheeled() || t == DroneType.TU_141 ? 1.8 : 1.2;
+    }
+
+    /** Squared distance from the muzzle to the hit, or infinity on a miss. */
+    private double hitBy(Vec3 from, Vec3 to) {
+        double best = Double.MAX_VALUE, r = targetRadius();
+        for (int i = -1; i < trail.length; i++) {
+            Vec3 at = i < 0 ? position() : trail[i];
+            if (at == null) continue;
+            var hit = new AABB(at, at).inflate(r, Math.max(0.5, r * 0.5), r).clip(from, to);
+            if (hit.isPresent()) best = Math.min(best, from.distanceToSqr(hit.get()));
+        }
+        return best;
+    }
+
     private void shoot(ServerLevel server, ServerPlayer p, Vec3 dir) {
-        if (ammo() <= 0 || level().getGameTime() - lastShot < 3) return;
+        // 600 rounds a minute, like a Kalashnikov
+        if (ammo() <= 0 || level().getGameTime() - lastShot < 2) return;
+        // the first round of a press is the single shot, the following ones continue the burst
+        boolean opening = level().getGameTime() - lastShot > 4;
+        burst = opening ? 1 : burst + 1;
         lastShot = level().getGameTime();
         entityData.set(AMMO, ammo() - 1);
-        Vec3 from = position().add(0, 0.15, 0), to = from.add(dir.scale(64));
+        dir = dir.add(random.nextGaussian() * 0.006, random.nextGaussian() * 0.006, random.nextGaussian() * 0.006).normalize();
+        Vec3 from = position().add(0, 0.15, 0), to = from.add(dir.scale(128));
         var block = server.clip(new net.minecraft.world.level.ClipContext(from, to,
                 net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
         if (block.getType() != net.minecraft.world.phys.HitResult.Type.MISS) to = block.getLocation();
         net.minecraft.world.entity.Entity best = null;
         double bestDist = from.distanceToSqr(to);
-        for (net.minecraft.world.entity.Entity e : server.getEntities(this, new AABB(from, to).inflate(1),
+        for (net.minecraft.world.entity.Entity e : server.getEntities(this, new AABB(from, to).inflate(12),
                 e -> e.isAlive() && !e.isSpectator() && (e instanceof LivingEntity || e instanceof DroneEntity)
                         && !e.getUUID().equals(p.getUUID()) && !(e instanceof OperatorEntity o && p.getUUID().equals(o.owner())))) {
-            var at = e.getBoundingBox().inflate(0.3).clip(from, to);
-            if (at.isPresent() && from.distanceToSqr(at.get()) < bestDist) {
-                bestDist = from.distanceToSqr(at.get());
+            // a pilot flying another drone is invisible and travels with it: hit the drone instead
+            if (e instanceof ServerPlayer other && Body.away(other)) continue;
+            double dist = e instanceof DroneEntity d ? d.hitBy(from, to)
+                    : e.getBoundingBox().inflate(0.3).clip(from, to).map(from::distanceToSqr).orElse(Double.MAX_VALUE);
+            if (dist < bestDist) {
+                bestDist = dist;
                 best = e;
             }
         }
-        double length = Math.sqrt(bestDist);
-        for (double s = 1; s < length; s += 2) {
-            Vec3 at = from.add(dir.scale(s));
-            server.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        }
+        Vec3 end = from.add(dir.scale(Math.sqrt(bestDist)));
+        Net.toNear(server, getX(), getY(), getZ(), new Net.Tracer(from.x, from.y - 0.25, from.z, end.x, end.y, end.z));
         if (best != null) {
             best.invulnerableTime = 0;
             best.hurt(damageSources().generic(), 4f);
+            server.sendParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 8, 0.1, 0.1, 0.1, 0.2);
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.6f, 1.2f);
+        } else if (block.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+            server.sendParticles(ParticleTypes.SMOKE, end.x, end.y, end.z, 2, 0.05, 0.05, 0.05, 0.01);
         }
-        server.playSound(null, blockPosition(), AirWar.SND_SHOT.get(), SoundSource.PLAYERS, 2f, 1f);
+        server.playSound(null, blockPosition(), (opening ? AirWar.SND_SHOT_SINGLE : AirWar.SND_SHOT).get(), SoundSource.PLAYERS, 5f, 1f);
     }
 
     public void startPilot(ServerPlayer p) {
@@ -337,26 +432,38 @@ public class DroneEntity extends Entity {
             p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
             return;
         }
-        if (!hasFuel(p)) return;
-        if (grounded()) home = blockPosition();
-        auto = null;
-        coast = null;
-        coast = null;
+        if (!hasFuel(p) || !canTakeOff(p)) return;
+        if (Body.away(p)) Body.exit(p); // still attached to another drone
+        boolean watch = auto != null; // the autopilot keeps flying while the player looks
+        if (!watch) {
+            if (grounded()) home = blockPosition();
+            coast = null;
+            launchPending = getDeltaMovement().horizontalDistanceSqr() < 0.04;
+        }
         pilot = p.getUUID();
-        mounted = false;
-        Body.enter(p);
+        owner = p.getUUID();
+        Body.enter(p, this);
         pilotSince = lastInput = level().getGameTime();
         entityData.set(PILOTED, true);
-        launchPending = getDeltaMovement().horizontalDistanceSqr() < 0.04;
-        Net.toPlayer(p, new Net.Pilot(getId(), true));
+        Net.toPlayer(p, new Net.Pilot(getId(), true, watch));
+    }
+
+    /** The watching player grabs the sticks. */
+    public void takeOver(ServerPlayer p) {
+        if (auto == null) return;
+        auto = null;
+        setChute(false);
+        launchPending = false;
+        pilotSince = lastInput = level().getGameTime();
+        Net.toPlayer(p, new Net.Pilot(getId(), true, false));
     }
 
     public void stopPilot() {
         ServerPlayer p = pilotPlayer();
         if (p != null) {
-            Net.toPlayer(p, new Net.Pilot(getId(), false));
+            Net.toPlayer(p, new Net.Pilot(getId(), false, false));
             Orders.remember(p, this);
-            Body.exit(p);
+            Body.exit(p, this);
         }
         pilot = null;
         coast = null;
@@ -364,6 +471,11 @@ public class DroneEntity extends Entity {
     }
 
     private void serverTick() {
+        trail[(int) (level().getGameTime() % trail.length)] = position();
+        if (burst > 1 && level().getGameTime() - lastShot == 3) { // the echo after the last round
+            level().playSound(null, blockPosition(), AirWar.SND_SHOT_TAIL.get(), SoundSource.PLAYERS, 5f, 1f);
+            burst = 0;
+        }
         float jam = com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position());
         ServerLevel server = (ServerLevel) level();
         if (pilot != null && jam > 0.75f) {
@@ -375,18 +487,20 @@ public class DroneEntity extends Entity {
         }
         if (pilot != null) {
             ServerPlayer p = pilotPlayer();
-            if (p != null && p.isAlive() && !Body.away(p)) {
+            if (p != null && p.isAlive() && !Body.controls(p, this)) {
                 release(p);
                 return;
             }
             boolean holds = p != null && (p.getMainHandItem().is(AirWar.REMOTE.get()) || p.getOffhandItem().is(AirWar.REMOTE.get()));
             if (p == null || !p.isAlive() || p.level() != level() || !holds || level().getGameTime() - lastInput > 200) {
                 stopPilot();
+                if (auto != null) entityData.set(PILOTED, true); // the task goes on
             } else {
                 Body.follow(p, this);
-                if (!grounded()) burn(1f);
+                if (auto == null && !grounded()) burn(1f);
             }
-            return;
+            if (auto == null) return;
+            lastInput = level().getGameTime();
         }
         if (auto != null) {
             autoAge++;
@@ -436,6 +550,7 @@ public class DroneEntity extends Entity {
 
     /** State sent by the pilot's client. */
     public void applyPilotState(Net.State s) {
+        if (auto != null) return;
         lastInput = level().getGameTime();
         Vec3 from = position();
         Vec3 to = new Vec3(s.x(), s.y(), s.z());
@@ -453,9 +568,9 @@ public class DroneEntity extends Entity {
         if (caughtByNet(from, to)) return;
         if (launchPending && v.length() > 0.25) {
             launchPending = false;
-            boolean quad = droneType().quad;
-            level().playSound(null, blockPosition(), (quad ? AirWar.SND_ROTOR : droneType().engine == DroneType.Engine.JET ? AirWar.SND_RATO : AirWar.SND_CATAPULT).get(), SoundSource.NEUTRAL, 4f, 1f);
-            if (!quad) Net.toNear((ServerLevel) level(), from.x, from.y, from.z, new Net.Launch(getId(), from.x, from.y, from.z, s.yaw()));
+            mounted = false;
+            launchSound();
+            if (droneType().needsRail()) Net.toNear((ServerLevel) level(), from.x, from.y, from.z, new Net.Launch(getId(), from.x, from.y, from.z, s.yaw()));
         }
         boolean hit = s.crashed();
         if (!hit && v.length() > 0.35 && level().getGameTime() - pilotSince > 20) {
@@ -492,6 +607,8 @@ public class DroneEntity extends Entity {
         stopPilot();
         if (holder != null) Orders.forget(holder, this);
         if (isAuto()) report(false);
+        for (ItemStack s : hold) spawnAtLocation(s);
+        hold.clear();
         discard();
         if (t.warhead > 0) {
             server.explode(this, getX(), getY(), getZ(), t.warhead, Level.ExplosionInteraction.TNT);
@@ -525,6 +642,31 @@ public class DroneEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        // gunpowder rearms: one for a bomb, or for fifty rounds
+        if (held.is(net.minecraft.world.item.Items.GUNPOWDER) && !droneType().cargo() && droneType().maxAmmo() > 0
+                && !isPiloted() && grounded()) {
+            if (!level().isClientSide) {
+                if (ammo() < droneType().maxAmmo()) {
+                    setAmmo(ammo() + (droneType().shooter() ? 50 : 1));
+                    if (!player.isCreative()) held.shrink(1);
+                }
+                player.displayClientMessage(Component.translatable("msg.airwar.rearmed", ammo(), droneType().maxAmmo()), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (droneType().cargo() && !held.isEmpty() && !isPiloted() && grounded()) {
+            if (!level().isClientSide) {
+                if (hold.size() < droneType().maxAmmo()) {
+                    hold.add(held.copy());
+                    held.setCount(0);
+                    entityData.set(AMMO, hold.size());
+                    player.displayClientMessage(Component.translatable("msg.airwar.loaded", hold.size(), droneType().maxAmmo()), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("msg.airwar.hold_full"), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (player.isShiftKeyDown() && held.isEmpty() && !isPiloted()) {
             if (!level().isClientSide) pickUp(player);
             return InteractionResult.sidedSuccess(level().isClientSide);
@@ -535,8 +677,10 @@ public class DroneEntity extends Entity {
     private void pickUp(Player player) {
         ItemStack stack = new ItemStack(AirWar.DRONES.get(droneType()).get());
         if (fuel() < 0.995f) stack.getOrCreateTag().putFloat("Fuel", fuel());
-        if (ammo() < droneType().maxAmmo()) stack.getOrCreateTag().putInt("Ammo", ammo());
+        if (!droneType().cargo() && ammo() < droneType().maxAmmo()) stack.getOrCreateTag().putInt("Ammo", ammo());
         if (!player.getInventory().add(stack)) player.drop(stack, false);
+        for (ItemStack s : hold) if (!player.getInventory().add(s)) player.drop(s, false);
+        hold.clear();
         if (player instanceof ServerPlayer sp) Orders.forget(sp, this);
         discard();
     }
@@ -566,6 +710,10 @@ public class DroneEntity extends Entity {
         }
         if (tag.contains("Fuel")) setFuel(tag.getFloat("Fuel"));
         if (tag.contains("Ammo")) entityData.set(AMMO, tag.getInt("Ammo"));
+        net.minecraft.nbt.ListTag stored = tag.getList("Hold", 10);
+        hold.clear();
+        for (int i = 0; i < stored.size(); i++) hold.add(ItemStack.of(stored.getCompound(i)));
+        if (droneType().cargo()) entityData.set(AMMO, hold.size());
         if (tag.contains("Home")) home = BlockPos.of(tag.getLong("Home"));
     }
 
@@ -575,6 +723,9 @@ public class DroneEntity extends Entity {
         tag.putBoolean("Mounted", mounted);
         tag.putInt("Ammo", ammo());
         tag.putFloat("Fuel", fuel());
+        net.minecraft.nbt.ListTag stored = new net.minecraft.nbt.ListTag();
+        for (ItemStack s : hold) stored.add(s.save(new CompoundTag()));
+        tag.put("Hold", stored);
         if (home != null) tag.putLong("Home", home.asLong());
     }
 

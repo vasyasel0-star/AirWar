@@ -107,7 +107,7 @@ final class DroneHud {
     private static String mode() {
         DroneType type = s.drone.droneType();
         String m = !type.quad ? (s.flight.launched ? t("РУЧНОЙ", "MANUAL") : t("СТАРТ", "READY"))
-                : !s.flight.acro ? t("СТАБ", "STAB") : s.flight.assist ? "ANGLE" : "ACRO";
+                : !s.flight.acro ? t("АРКАДА", "ARCADE") : "ACRO";
         return s.freeLook ? m + " · " + t("ПОДВЕС", "GIMBAL") : m;
     }
 
@@ -132,30 +132,15 @@ final class DroneHud {
         g.fill(x0, y0, x1, y1, WHITE);
     }
 
-    private static void diamond(int r, int t) {
-        for (int i = 0; i <= r; i++) {
-            int j = r - i;
-            for (int sx = -1; sx <= 1; sx += 2) {
-                for (int sy = -1; sy <= 1; sy += 2) {
-                    g.fill(sx * i - 1, sy * j - 1, sx * i - 1 + t, sy * j - 1 + t, WHITE);
-                }
-            }
-        }
-    }
+    private static final net.minecraft.resources.ResourceLocation SIGHT =
+            new net.minecraft.resources.ResourceLocation("airwar", "textures/gui/fpv_sight.png");
 
-    /** FPV sight: two nested diamonds, side marks and short ticks above and below, all well apart. */
+    /** FPV sight: a small smooth picture, sized with the screen height. */
     private static void diamondSight() {
         float u = pixels();
-        int t = Math.max(1, Math.round(1.5f * u));
-        diamond(Math.round(15 * u), t);
-        diamond(Math.round(6 * u), t);
-        int near = Math.round(34 * u), far = Math.round(50 * u), half = Math.round(5 * u);
-        for (int side = -1; side <= 1; side += 2) {
-            bar(Math.min(side * near, side * far), 0, Math.max(side * near, side * far), t);
-            bar(side * far, -half, side * far + t, half);
-            bar(0, Math.min(side * Math.round(26 * u), side * Math.round(34 * u)), t,
-                    Math.max(side * Math.round(26 * u), side * Math.round(34 * u)));
-        }
+        int size = Math.round(84 * u);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.blit(SIGHT, -size / 2, -size / 2, 0f, 0f, size, size, size, size);
         g.pose().popPose();
     }
 
@@ -215,8 +200,6 @@ final class DroneHud {
 
     private static void fpv() {
         DroneType type = s.drone.droneType();
-        long sec = (System.currentTimeMillis() - s.startMs) / 1000;
-        float cell = Math.max(3.3f, 4.2f - sec * (4f + s.flight.throttle * 16f) / 2600f - s.flight.throttle * 0.18f);
         int link = link();
 
         // coordinates on both sides of the compass, like longitude and latitude on a real OSD
@@ -238,17 +221,18 @@ final class DroneHud {
         left("< " + altitude(), cx + side + 3, cy - 4, WHITE);
         left(t("м", "m"), cx + side + 3, cy + 8, WHITE);
 
-        left(String.format("%.1fV", cell * 6), 14, h - 22, cell < 3.6f ? RED : WHITE);
+        left(t("ГАЗ ", "THR ") + Math.round(s.flight.throttle * 100) + "%", 14, h - 22, WHITE);
         right(time(), w - 14, h - 22, WHITE);
         left(fuel(), 14, h - 34, s.drone.fuel() < 0.15f ? RED : WHITE);
         center(mode() + (s.optics != 0 ? " · " + optics() : ""), cx, h - 22, WHITE);
         if (type.maxAmmo() > 0) {
-            String name = type.dropper() ? t("СБРОС ", "BOMB ") : t("БК ", "AMMO ");
+            String name = type.cargo() ? t("ГРУЗ ", "CARGO ") : type.dropper() ? t("СБРОС ", "BOMB ") : t("БК ", "AMMO ");
             center(name + s.drone.ammo() + "/" + type.maxAmmo(), cx, h - 34, s.drone.ammo() > 0 ? WHITE : RED);
         }
     }
 
     private static void camera() {
+        DroneType type = s.drone.droneType();
         if (Pilot.view() == 0) bracketSight();
 
         String[] lines = {
@@ -260,7 +244,10 @@ final class DroneHud {
                 t("СВЯЗЬ ", "LINK ") + link(),
                 optics() + String.format("  %.1fx", s.zoom),
                 time(),
-                fuel()};
+                fuel(),
+                t("ГАЗ  ", "THR  ") + Math.round(s.flight.throttle * 100) + "%",
+                type.maxAmmo() > 0 ? t("СБРОС ", "BOMB ") + s.drone.ammo() + "/" + type.maxAmmo()
+                        + "  [" + Pilot.DROP.getTranslatedKeyMessage().getString() + "]" : ""};
         int width = 0;
         for (String line : lines) width = Math.max(width, mc.font.width(line));
         g.fill(10, 10, 16 + width, 14 + lines.length * 11, 0x60000000);
@@ -272,6 +259,6 @@ final class DroneHud {
             right("X " + (int) Math.floor(aim.x) + "  Z " + (int) Math.floor(aim.z), w - 13, 24, WHITE);
             right(t("ДАЛЬН ", "RNG ") + (int) aim.distanceTo(camera.getPosition()), w - 13, 35, WHITE);
         }
-        if (s.drone.droneType().warhead > 0 && s.flight.launched) center(t("БЧ ВЗВЕДЕНА", "ARMED"), cx, h - 22, AMBER);
+        if (type.oneWay() && s.flight.launched) center(t("БЧ ВЗВЕДЕНА", "ARMED"), cx, h - 22, AMBER);
     }
 }

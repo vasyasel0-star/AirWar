@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="airwar"
-version="0.11.0"
+version="0.12.3"
 displayName="AirWar"
 authors="stx-mods"
 description="FPV and fixed-wing drones with Chuika, Radar, EW Jammer, and Anti-Drone Net."

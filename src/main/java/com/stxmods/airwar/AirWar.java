@@ -63,12 +63,12 @@ public class AirWar {
     public static final RegistryObject<Block> DRONE_NET = BLOCKS.register("drone_net_roof",
             () -> new DroneNetBlock(BlockBehaviour.Properties.of().strength(0.6f).noOcclusion().noCollission().sound(SoundType.WOOL)));
     public static final RegistryObject<Item> DRONE_NET_ITEM = ITEMS.register("drone_net_roof",
-            () -> new BlockItem(DRONE_NET.get(), new Item.Properties()));
+            () -> new com.stxmods.airwar.item.NetItem(DRONE_NET.get(), new Item.Properties(), false));
 
     public static final RegistryObject<Block> DRONE_NET_WALL = BLOCKS.register("drone_net",
             () -> new com.stxmods.airwar.block.VerticalNetBlock(BlockBehaviour.Properties.of().strength(0.6f).noOcclusion().sound(SoundType.WOOL)));
     public static final RegistryObject<Item> DRONE_NET_WALL_ITEM = ITEMS.register("drone_net",
-            () -> new BlockItem(DRONE_NET_WALL.get(), new Item.Properties()));
+            () -> new com.stxmods.airwar.item.NetItem(DRONE_NET_WALL.get(), new Item.Properties(), true));
     public static final RegistryObject<Block> BENCH = BLOCKS.register("assembly_bench",
             () -> new com.stxmods.airwar.block.BenchBlock(BlockBehaviour.Properties.of().strength(2.5f).noOcclusion().sound(SoundType.WOOD)));
     public static final RegistryObject<Item> BENCH_ITEM = ITEMS.register("assembly_bench",
@@ -125,6 +125,10 @@ public class AirWar {
     public static final RegistryObject<SoundEvent> SND_LAND_RUNWAY = sound("land_runway");
     public static final RegistryObject<SoundEvent> SND_RATO = sound("launch_rato");
     public static final RegistryObject<SoundEvent> SND_ENGINE_FAIL = sound("engine_failure");
+    public static final RegistryObject<SoundEvent> SND_RUNWAY = sound("launch_runway");
+    public static final RegistryObject<SoundEvent> SND_CHUTE = sound("land_parachute");
+    public static final RegistryObject<SoundEvent> SND_SHOT_SINGLE = sound("hornet_single");
+    public static final RegistryObject<SoundEvent> SND_SHOT_TAIL = sound("hornet_tail");
     public static final RegistryObject<SoundEvent> SND_SHOT = sound("hornet_shot1");
     public static final RegistryObject<SoundEvent> SND_FPV = sound("fpv_engine");
     public static final RegistryObject<SoundEvent> SND_PISTON = sound("rc_piston_engine");
@@ -152,7 +156,7 @@ public class AirWar {
 
     /** Order of the drones in the creative tab; anything not listed follows in enum order. */
     private static final String[] TAB_ORDER = {
-            "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire",
+            "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "baba_yaga", "cargo_drone",
             "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_3", "garpiya_a1", "gerbera",
             "shahed_129", "s_70", "orion", "bayraktar_tb2", "tb_01", "bober",
             "kub_bla", "molniya", "orlan_10", "orlan_30", "tu_141", "fp_5", "palianytsia", "geran_5"};

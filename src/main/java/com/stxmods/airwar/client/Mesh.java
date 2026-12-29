@@ -22,7 +22,7 @@ import java.util.Map;
  * AMS2: 4 rotor sizes, 4 x, 4 z; AMS3/AMSH: two floats (prop axis).
  */
 public final class Mesh {
-    private static final int AMSH = 0x48534D41, AMS2 = 0x32534D41, AMS3 = 0x33534D41;
+    private static final int AMSH = 0x48534D41, AMS2 = 0x32534D41, AMS3 = 0x33534D41, AMSN = 0x4E534D41;
     private static final Map<String, Mesh> CACHE = new HashMap<>();
 
     private float[] pos, nrm, uv, rx, rz;
@@ -44,18 +44,19 @@ public final class Mesh {
         try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(file).orElseThrow().open()) {
             ByteBuffer b = ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
             int magic = b.getInt();
-            if (magic != AMSH && magic != AMS2 && magic != AMS3) throw new IllegalStateException("bad magic");
+            if (magic != AMSH && magic != AMS2 && magic != AMS3 && magic != AMSN) throw new IllegalStateException("bad magic");
             int nv = b.getInt();
             m.tris = b.getInt();
             m.body = b.getInt();
-            if (magic == AMS2) {
-                m.rotorEnd = new int[4];
+            if (magic == AMS2 || magic == AMSN) {
+                int rotors = magic == AMSN ? b.getInt() : 4;
+                m.rotorEnd = new int[rotors];
                 int end = m.body;
-                for (int i = 0; i < 4; i++) m.rotorEnd[i] = end += b.getInt();
-                m.rx = new float[4];
-                m.rz = new float[4];
-                for (int i = 0; i < 4; i++) m.rx[i] = b.getFloat() / 16;
-                for (int i = 0; i < 4; i++) m.rz[i] = b.getFloat() / 16;
+                for (int i = 0; i < rotors; i++) m.rotorEnd[i] = end += b.getInt();
+                m.rx = new float[rotors];
+                m.rz = new float[rotors];
+                for (int i = 0; i < rotors; i++) m.rx[i] = b.getFloat() / 16;
+                for (int i = 0; i < rotors; i++) m.rz[i] = b.getFloat() / 16;
             } else {
                 m.propX = b.getFloat() / 16;
                 m.propY = b.getFloat() / 16;
@@ -90,7 +91,7 @@ public final class Mesh {
             int rotor = -1;
             if (t >= body && rotorEnd != null) {
                 rotor = 0;
-                while (rotor < 3 && t >= rotorEnd[rotor]) rotor++;
+                while (rotor < rotorEnd.length - 1 && t >= rotorEnd[rotor]) rotor++;
             }
             for (int k = 0; k < 4; k++) { // the buffer wants quads: repeat the last corner
                 int v = idx[t * 3 + Math.min(k, 2)];

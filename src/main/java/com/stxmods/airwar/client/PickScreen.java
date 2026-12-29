@@ -16,7 +16,7 @@ final class PickScreen extends PanelScreen {
 
     @Override
     protected void init() {
-        layout(data.drones().size() + 2);
+        layout(data.drones().size() + 1);
         int y = top + 34;
         for (int i = 0; i < data.drones().size(); i++) {
             Net.Entry e = data.drones().get(i);
@@ -28,13 +28,15 @@ final class PickScreen extends PanelScreen {
             button(Component.translatable("screen.airwar.pick.home"), left + 208, y, 58, () -> {
                 order(Orders.HOME, index);
                 onClose();
-            }).active = e.state() == 1;
+            }).active = e.state() == 1 && !oneWay(e.kind());
             y += ROW;
         }
-        button(Component.translatable("screen.airwar.tab.settings"), left + 14, y, W - 28,
-                () -> minecraft.setScreen(new SettingsScreen(this)));
-        y += ROW;
         button(Component.translatable("screen.airwar.pick.close"), left + 14, y, W - 28, this::onClose);
+    }
+
+    private static boolean oneWay(String kind) {
+        for (var t : com.stxmods.airwar.DroneType.values()) if (t.id.equals(kind)) return t.oneWay();
+        return false;
     }
 
     private void order(int action, int index) {

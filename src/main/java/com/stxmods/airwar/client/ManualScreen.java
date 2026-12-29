@@ -99,7 +99,6 @@ public final class ManualScreen extends Screen {
                         + "Свободный обзор (подвес): " + k(Pilot.FREELOOK) + "\n"
                         + "Оптика (ПНВ / Тепловизор): " + k(Pilot.NVG) + "\n"
                         + "Режим Аркада / Акро: " + k(Pilot.MODE) + "\n"
-                        + "Стабилизатор Angle: " + k(Pilot.ASSIST) + "\n"
                         + "Подрыв: " + k(Pilot.BOOM) + "   |   Выход: " + k(Pilot.EXIT) + " / ESC",
                 "W / S — push / brake (acro), forward-back (arcade), speed (plane)\n"
                         + "A / D — yaw / strafe / turn\n"
@@ -110,7 +109,6 @@ public final class ManualScreen extends Screen {
                         + "Free-look gimbal: " + k(Pilot.FREELOOK) + "\n"
                         + "Optics (NVG / Thermal): " + k(Pilot.NVG) + "\n"
                         + "Arcade / Acro mode: " + k(Pilot.MODE) + "\n"
-                        + "Angle stabilizer: " + k(Pilot.ASSIST) + "\n"
                         + "Detonate: " + k(Pilot.BOOM) + "   |   Exit: " + k(Pilot.EXIT) + " / ESC"), null));
         all.add(new Block(4, "", null));
         all.add(new Block(5, t("РЕЖИМЫ ПОЛЁТА", "FLIGHT MODES"), null));
@@ -118,8 +116,8 @@ public final class ManualScreen extends Screen {
                 "ARCADE — дрон сам держит высоту и выравнивается. Лучший выбор для новичка.",
                 "ARCADE — the drone holds altitude and levels itself. Best for beginners."), null));
         all.add(new Block(2, t(
-                "ACRO — ручной режим: крены, петли, резкие развороты. Клавиша " + k(Pilot.ASSIST) + " включает мягкое выравнивание Angle Assist.",
-                "ACRO — manual mode: rolls, loops, sharp turns. Press " + k(Pilot.ASSIST) + " to toggle gentle Angle Assist."), null));
+                "ACRO — ручной режим: крены, петли, резкие развороты. Дрон сам не выравнивается.",
+                "ACRO — manual mode: rolls, loops, sharp turns. The drone does not level itself."), null));
         all.add(new Block(4, "", null));
 
         all.add(new Block(0, t("ЧУЙКА", "CHUIKA"), null));

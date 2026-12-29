@@ -39,7 +39,7 @@ public final class Pilot {
     public static final KeyMapping MODE = key("mode", GLFW.GLFW_KEY_R);
     public static final KeyMapping BOOM = key("detonate", GLFW.GLFW_KEY_G);
     public static final KeyMapping CAMERA = key("camera", GLFW.GLFW_KEY_V);
-    public static final KeyMapping ASSIST = key("assist", GLFW.GLFW_KEY_H);
+    public static final KeyMapping DROP = key("drop", GLFW.GLFW_KEY_C);
     public static final KeyMapping NVG = key("nvg", GLFW.GLFW_KEY_N);
     public static final KeyMapping THERMAL = key("thermal", GLFW.GLFW_KEY_T);
     public static final KeyMapping FREELOOK = key("freelook", GLFW.GLFW_KEY_LEFT_ALT);
@@ -58,6 +58,8 @@ public final class Pilot {
     private static float lookYaw, lookPitch;
     private static float fpvZoom = 1.0f;
     private static float jamLevel = 0f;
+    /** Looking through a drone that the autopilot is flying. */
+    private static boolean watching, pendingWatch, takeOverSent;
     private static long lastLookNs;
     private static int pendingId, pendingTicks;
     private static Vec3 home;
@@ -77,6 +79,8 @@ public final class Pilot {
         return new KeyMapping("key.airwar." + name, InputConstants.Type.KEYSYM, code, "itemGroup.airwar");
     }
 
+    static float throttle() { return flight == null ? 0 : flight.throttle; }
+
     public static boolean isPiloting() {
         return drone != null;
     }
@@ -86,17 +90,33 @@ public final class Pilot {
         if (!msg.on()) {
             if (pendingId == msg.id()) pendingTicks = 0;
             if (drone != null && drone.getId() == msg.id()) {
-                RemoteLinkState.onSignalLost();
-                SignalLost.show();
+                if (!watching) {
+                    RemoteLinkState.onSignalLost();
+                    SignalLost.show();
+                }
                 stop();
             }
             return;
         }
+        if (drone != null && drone.getId() == msg.id()) {
+            setWatching(msg.watch());
+            return;
+        }
         stop();
         SignalLost.cancel();
+        pendingWatch = msg.watch();
         pendingId = msg.id();
         pendingTicks = 100;
         home = mc.player != null ? mc.player.position() : Vec3.ZERO;
+    }
+
+    private static void setWatching(boolean watch) {
+        if (watching == watch) return;
+        watching = watch;
+        takeOverSent = false;
+        drone.localPilot = !watch;
+        flight.acro = !watch && acroPreferred && drone.droneType().quad;
+        if (!watch) flight.resume(drone);
     }
 
     private static void take(DroneEntity d) {
@@ -105,10 +125,11 @@ public final class Pilot {
         drone = d;
         flightStart = System.currentTimeMillis();
         flight = new Flight(d);
-        flight.acro = acroPreferred && d.droneType().quad;
-        flight.assist = Settings.acroAssist;
-        d.localPilot = true;
-        mc.getSoundManager().queueTickingSound(new EngineSound(d, true));
+        watching = pendingWatch;
+        takeOverSent = false;
+        flight.acro = !watching && acroPreferred && d.droneType().quad;
+        d.localPilot = !watching;
+        d.localView = true;
         fpvZoom = 1.0f;
         jamLevel = 0f;
         lastLookNs = 0L;
@@ -146,6 +167,8 @@ public final class Pilot {
         if (drone == null) return;
         Minecraft mc = Minecraft.getInstance();
         drone.localPilot = false;
+        drone.localView = false;
+        watching = false;
         if (mc.player != null) {
             mc.setCameraEntity(mc.player);
             mc.player.setYRot(bodyYaw);
@@ -178,8 +201,8 @@ public final class Pilot {
         LocalPlayer p = mc.player;
         float mx = p.getYRot() - bodyYaw;
         float my = p.getXRot();
-        if (flight.acro && d.droneType().quad && !freeLook) {
-            mx = my = 0; // in acro the mouse is consumed every frame in onRenderTick
+        if (flight.acro && d.droneType().quad || freeLook) {
+            mx = my = 0; // consumed every frame in onRenderTick; resetting it here made free look stutter
         } else {
             p.setYRot(bodyYaw);
             p.yRotO = bodyYaw;
@@ -296,7 +319,8 @@ public final class Pilot {
 
     @SubscribeEvent
     public static void onBody(RenderPlayerEvent.Pre e) {
-        if (e.getEntity().isInvisible() && e.getEntity().getMainHandItem().is(AirWar.REMOTE.get())) {
+        if (e.getEntity().isInvisible() && (e.getEntity().getMainHandItem().is(AirWar.REMOTE.get())
+                || e.getEntity().getOffhandItem().is(AirWar.REMOTE.get()))) {
             e.setCanceled(true);
         }
     }
@@ -319,6 +343,7 @@ public final class Pilot {
             if (drone != null && drone.isRemoved()) {
                 RemoteLinkState.onSignalLost();
                 SignalLost.show();
+                Net.toServer(new Net.Leave(drone.getId(), false));
             }
             stop();
             return;
@@ -335,12 +360,20 @@ public final class Pilot {
             leave(true);
             return;
         }
-        while (LAND.consumeClick()) {
-            int id = drone.getId();
-            stop();
-            Net.toServer(new Net.Trigger(id, true, 0, 0, 0));
-            return;
+        if (watching) {
+            flight.observe(drone);
+            boolean sticks = Controls.keyAxis(Controls.FORWARD, Controls.BACK) != 0
+                    || Controls.keyAxis(Controls.RIGHT, Controls.LEFT) != 0
+                    || Controls.keyAxis(Controls.UP, Controls.DOWN) != 0
+                    || Math.abs(Controls.stick(Controls.ROLL)) + Math.abs(Controls.stick(Controls.PITCH))
+                    + Math.abs(Controls.stick(Controls.THROTTLE)) > 0.5f;
+            if (sticks && !takeOverSent) {
+                takeOverSent = true;
+                Net.toServer(new Net.TakeOver(drone.getId()));
+            }
         }
+        while (LAND.consumeClick()) Net.toServer(new Net.Trigger(drone.getId(), true, 0, 0, 0));
+        while (DROP.consumeClick()) if (drone.droneType().dropper()) fire(mc);
         if (mc.screen == null && (drone.droneType().shooter() && (mc.options.keyAttack.isDown() || Controls.held(Controls.FIRE))
                 || drone.droneType().dropper() && Controls.pressed(Controls.FIRE))) fire(mc);
         if (Controls.pressed(Controls.CAMERA)) cycleCamera(mc);
@@ -350,17 +383,12 @@ public final class Pilot {
         boolean padMode = Controls.pressed(Controls.MODE);
         while (MODE.consumeClick() || padMode) {
             padMode = false;
-            if (drone.droneType().quad) {
+            if (drone.droneType().quad && !watching) {
                 acroPreferred = !flight.acro;
                 flight.acro = acroPreferred;
                 float thrust = Math.max(1.2f, drone.droneType().thrust);
                 flight.throttle = acroPreferred ? Mth.clamp(1f / thrust, 0.2f, 0.65f) : 0f;
             }
-        }
-        while (ASSIST.consumeClick()) {
-            flight.assist = !flight.assist;
-            Settings.acroAssist = flight.assist;
-            Settings.save();
         }
         while (NVG.consumeClick()) {
             opticsMode = opticsMode == 1 ? 0 : 1;
@@ -431,6 +459,12 @@ public final class Pilot {
         long now = System.nanoTime();
         float dt = lastLookNs == 0L ? 0f : Math.min(0.05f, (now - lastLookNs) / 1.0e9f);
         lastLookNs = now;
+        if (watching && !freeLook && mc.screen == null) { // the mouse does nothing until the player takes over
+            mc.player.setYRot(bodyYaw);
+            mc.player.yRotO = bodyYaw;
+            mc.player.setXRot(0f);
+            mc.player.xRotO = 0f;
+        }
         if (!freeLook && flight.acro && drone.droneType().quad && mc.screen == null) {
             float dx = mc.player.getYRot() - bodyYaw;
             float dy = mc.player.getXRot();
@@ -612,13 +646,17 @@ public final class Pilot {
                     Component.translatable(drone.droneType().quad ? "hud.airwar.hint.quad" : "hud.airwar.hint.plane"));
         }
 
+        if (watching) {
+            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.watching"), w / 2, 56, 0xFFFFD166);
+        }
+
         // airframe specific display
         DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));
 
         if (jamLevel > 0.25f && System.currentTimeMillis() / 220L % 2 == 0) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 44, 0xFFFF4444);
         }
-        if (!drone.droneType().quad && !flight.launched && Settings.showHints) {
+        if (!watching && !drone.droneType().quad && !flight.launched && Settings.showHints) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.launch"), w / 2, h / 2 + 52, 0xFFFFD166);
         }
     }

@@ -23,8 +23,8 @@ final class SettingsScreen extends PanelScreen {
     }
 
     private static KeyMapping[] mappings() {
-        return new KeyMapping[]{Pilot.EXIT, Pilot.MODE, Pilot.BOOM, Pilot.CAMERA, Pilot.ASSIST, Pilot.NVG,
-                Pilot.THERMAL, Pilot.FREELOOK, Pilot.LAND};
+        return new KeyMapping[]{Pilot.EXIT, Pilot.MODE, Pilot.BOOM, Pilot.CAMERA, Pilot.NVG,
+                Pilot.THERMAL, Pilot.FREELOOK, Pilot.LAND, Pilot.DROP};
     }
 
     private static Component tr(String key, Object... args) { return Component.translatable("screen.airwar.set." + key, args); }
@@ -49,9 +49,7 @@ final class SettingsScreen extends PanelScreen {
                         change(() -> Settings.sensitivity = Settings.sensitivity >= 2.4f ? 0.3f : Mth.clamp(Settings.sensitivity + 0.1f, 0.3f, 2.5f)));
                 button(Component.translatable("screen.airwar.tilt", Settings.cameraTilt), x, y + ROW, w, () ->
                         change(() -> Settings.cameraTilt = (Settings.cameraTilt + 5) % 50));
-                button(Component.translatable(Settings.acroAssist ? "screen.airwar.assist.on" : "screen.airwar.assist.off"), x, y + 2 * ROW, w,
-                        () -> change(() -> Settings.acroAssist = !Settings.acroAssist));
-                button(Component.translatable("screen.airwar.hints", onOff(Settings.showHints)), x, y + 3 * ROW, w,
+                button(Component.translatable("screen.airwar.hints", onOff(Settings.showHints)), x, y + 2 * ROW, w,
                         () -> change(() -> Settings.showHints = !Settings.showHints));
             }
             case 1 -> {

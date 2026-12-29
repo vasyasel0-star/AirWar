@@ -10,6 +10,8 @@ import net.minecraft.world.phys.HitResult;
 
 /** Grenade dropped by a drone, explodes on impact. */
 public class GrenadeEntity extends ThrowableItemProjectile {
+    public float power = 2.5f;
+
     public GrenadeEntity(EntityType<? extends GrenadeEntity> type, Level level) {
         super(type, level);
     }
@@ -26,7 +28,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (!level().isClientSide) {
-            level().explode(this, getX(), getY(), getZ(), 2.5f, Level.ExplosionInteraction.TNT);
+            level().explode(this, getX(), getY(), getZ(), power, Level.ExplosionInteraction.TNT);
             discard();
         }
     }

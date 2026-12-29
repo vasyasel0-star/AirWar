@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Server side flight of one drone without a pilot: route, strike, drops, return and landing. */
 final class Autopilot {
-    enum Phase { TAKEOFF, ROUTE, HOLD, DIVE, RETURN, LAND }
+    enum Phase { ROLL, TAKEOFF, ROUTE, HOLD, DIVE, RETURN, LAND }
 
     private final DroneEntity d;
     final Mission mission;
@@ -20,6 +20,7 @@ final class Autopilot {
     private double lastDist = Double.MAX_VALUE;
     private Vec3 holdAt;
     private boolean goingAround, landStraight;
+    private double rolling;
 
     Autopilot(DroneEntity d, Mission mission, BlockPos home) {
         this.d = d;
@@ -28,6 +29,11 @@ final class Autopilot {
         this.baseY = home.getY();
         this.phase = d.droneType().quad ? Phase.TAKEOFF : Phase.ROUTE;
         if (mission.points().isEmpty()) hold();
+    }
+
+    /** Wheeled take-off: a short run along the ground first. */
+    void roll() {
+        if (phase == Phase.ROUTE) phase = Phase.ROLL;
     }
 
     void goHome() {
@@ -52,6 +58,7 @@ final class Autopilot {
     void tick(ServerLevel level) {
         age++;
         switch (phase) {
+            case ROLL -> takeOffRun(level);
             case TAKEOFF -> takeoff(level);
             case ROUTE -> route(level);
             case HOLD -> orbit(level);
@@ -70,6 +77,24 @@ final class Autopilot {
         apply(level, new Vec3(0, Mth.clamp((top - d.getY()) * 0.1, 0.15, 0.6), 0), 0);
     }
 
+    private void takeOffRun(ServerLevel level) {
+        double lift = d.droneType().minSpeed / 20.0;
+        rolling = Math.min(lift, rolling + lift / 20); // about a second, half a dozen blocks
+        float yaw = d.getYRot();
+        boolean off = rolling >= lift;
+        Vec3 v = new Vec3(-Math.sin(yaw * Mth.DEG_TO_RAD) * rolling, off ? 0.45 : -0.05,
+                Math.cos(yaw * Mth.DEG_TO_RAD) * rolling);
+        d.setXRot(off ? -12 : 0);
+        d.setDeltaMovement(v);
+        d.move(MoverType.SELF, v);
+        if (d.horizontalCollision) {
+            d.touchDown(level); // no room for the run
+        } else if (off) {
+            phase = Phase.ROUTE;
+            age = 0;
+        }
+    }
+
     private Vec3 point(ServerLevel level, BlockPos p) {
         int y = p.getY();
         if (y == Orders.GROUND && level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
@@ -85,7 +110,7 @@ final class Autopilot {
         boolean last = leg == mission.points().size() - 1;
         double height = baseY + mission.altitude();
 
-        if (last && t.oneWay() && mission.end() == Mission.ONCE && at.y != Orders.GROUND) {
+        if (last && t.oneWay() && at.y != Orders.GROUND) {
             double start = Math.max(12, (d.getY() - at.y) * 1.3);
             double off = Math.abs(Mth.wrapDegrees(bearing(dx, dz) - d.getYRot()));
             if (goingAround) {
@@ -99,14 +124,11 @@ final class Autopilot {
                 return;
             }
         } else if (reached(flat, at)) {
-            if (mission.drop() && t.dropper()) d.drop(level, Vec3.ZERO);
+            // droppers release on every point; everything that does not dive comes home after the last one
+            if (t.dropper() && at.y != Orders.GROUND) d.dropOn(level, at);
             lastDist = Double.MAX_VALUE;
             if (!last) leg++;
-            else if (mission.end() == Mission.LOOP) leg = 0;
-            else if (mission.end() == Mission.HOLD) {
-                phase = Phase.HOLD;
-                holdAt = new Vec3(at.x, height, at.z);
-            } else goHome();
+            else goHome();
             return;
         }
         if (t.quad) hover(level, at.x, height, at.z);
@@ -114,9 +136,9 @@ final class Autopilot {
     }
 
     private boolean reached(double flat, Vec3 at) {
-        if (d.droneType().quad) return flat < (mission.drop() ? 1.2 : 3);
+        if (d.droneType().quad) return flat < (d.droneType().dropper() ? 1.2 : 3);
         double reach = Math.max(8, speed() * 3);
-        if (leg + 1 < mission.points().size()) {
+        if (!d.droneType().dropper() && leg + 1 < mission.points().size()) {
             BlockPos next = mission.points().get(leg + 1);
             double turn = Math.abs(Mth.wrapDegrees(bearing(next.getX() + 0.5 - at.x, next.getZ() + 0.5 - at.z)
                     - bearing(at.x - d.getX(), at.z - d.getZ())));
@@ -155,6 +177,11 @@ final class Autopilot {
         double dx = x - d.getX(), dz = z - d.getZ(), flat = Math.sqrt(dx * dx + dz * dz);
         double height = baseY + mission.homeAlt();
         if (flat < (d.droneType().quad ? 1.5 : mission.radius() + 6)) {
+            if (d.droneType().landing() == DroneType.Landing.NONE) {
+                phase = Phase.HOLD;
+                holdAt = new Vec3(x, height, z);
+                return;
+            }
             phase = Phase.LAND;
             return;
         }
@@ -177,6 +204,20 @@ final class Autopilot {
             double down = Math.min(h, Mth.clamp(h * 0.08, 0.1, 0.6));
             apply(level, new Vec3(Mth.clamp((x - d.getX()) * 0.1, -0.3, 0.3), -down,
                     Mth.clamp((z - d.getZ()) * 0.1, -0.3, 0.3)), 0);
+            return;
+        }
+        if (d.droneType().landing() == DroneType.Landing.PARACHUTE) {
+            if (!d.chute()) {
+                d.setChute(true);
+                level.playSound(null, d.blockPosition(), AirWar.SND_CHUTE.get(), net.minecraft.sounds.SoundSource.NEUTRAL, 4f, 1f);
+            }
+            Vec3 drift = d.getDeltaMovement();
+            Vec3 v = new Vec3(drift.x * 0.93, -Math.min(h, 0.2), drift.z * 0.93);
+            d.setXRot(d.getXRot() * 0.85f);
+            d.setAutoRoll(0);
+            d.setDeltaMovement(v);
+            d.move(MoverType.SELF, v);
+            if (d.horizontalCollision) d.setDeltaMovement(0, v.y, 0);
             return;
         }
         double forward = Mth.clamp(h * 0.05 + 0.2, 0.2, speed() * 0.6);

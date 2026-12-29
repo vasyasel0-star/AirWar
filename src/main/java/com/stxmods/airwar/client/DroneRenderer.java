@@ -30,7 +30,17 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         float spin = d.isPiloted() ? (d.tickCount + pt) * 1.75f : 0;
         Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, spin);
         ps.popPose();
+        if (d.chute()) {
+            float radius = t == DroneType.TU_141 ? 2.8f : 1.4f;
+            Parachute.render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(Parachute.TEXTURE)), light, radius);
+        }
         super.render(d, yaw, pt, ps, buf, light);
+    }
+
+    /** The canopy is far above the drone's box, so do not cull it with the box. */
+    @Override
+    public boolean shouldRender(DroneEntity d, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return d.chute() || super.shouldRender(d, frustum, x, y, z);
     }
 
     @Override

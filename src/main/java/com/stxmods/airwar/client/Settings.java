@@ -10,7 +10,6 @@ import java.util.Properties;
 public final class Settings {
     public static float sensitivity = 1f;
     public static int cameraTilt = 20;
-    public static boolean acroAssist = false;
     /** 0 = FPV, 1 = 3rd person chase, 2 = 3rd person front/orbit */
     public static int cameraMode = 0;
     /** 3rd person camera distance in metres (2..24). */
@@ -49,7 +48,6 @@ public final class Settings {
             p.load(in);
             sensitivity = clamp(parseFloat(p.getProperty("sensitivity"), 1f), 0.3f, 2.5f);
             cameraTilt = Math.max(0, Math.min(45, parseInt(p.getProperty("cameraTilt"), 20)));
-            acroAssist = Boolean.parseBoolean(p.getProperty("acroAssist", "false"));
             cameraMode = Math.max(0, Math.min(2, parseInt(p.getProperty("cameraMode"), 0)));
             thirdPersonDist = clamp(parseFloat(p.getProperty("thirdPersonDist"), 5.5f), 3f, 40f);
             hudTheme = Math.max(0, Math.min(3, parseInt(p.getProperty("hudTheme"), 0)));
@@ -66,7 +64,6 @@ public final class Settings {
         Properties p = new Properties();
         p.setProperty("sensitivity", Float.toString(sensitivity));
         p.setProperty("cameraTilt", Integer.toString(cameraTilt));
-        p.setProperty("acroAssist", Boolean.toString(acroAssist));
         p.setProperty("cameraMode", Integer.toString(cameraMode));
         p.setProperty("thirdPersonDist", Float.toString(thirdPersonDist));
         p.setProperty("hudTheme", Integer.toString(hudTheme));

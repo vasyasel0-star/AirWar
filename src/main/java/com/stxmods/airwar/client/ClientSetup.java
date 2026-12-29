@@ -45,10 +45,21 @@ public final class ClientSetup {
             }
         };
         Net.launchHandler = Effects::launch;
+        Net.tracerHandler = Tracers::add;
         com.stxmods.airwar.item.ManualItem.clientOpener = () -> Minecraft.getInstance().setScreen(new ManualScreen());
         DroneEntity.localPhysics = Pilot::physics;
+        java.util.Map<DroneEntity, EngineSound[]> engines = new java.util.WeakHashMap<>();
         DroneEntity.soundStarter = d -> {
-            Minecraft.getInstance().getSoundManager().queueTickingSound(new EngineSound(d, false));
+            var sounds = Minecraft.getInstance().getSoundManager();
+            EngineSound[] e = engines.computeIfAbsent(d, k -> new EngineSound[2]);
+            if (d.tickCount % 10 != 0 || !EngineSound.running(d)) return;
+            // restart whenever the game dropped the loop (channel limit, resource reload, volume change)
+            if (e[0] == null || e[0].isStopped() || !sounds.isActive(e[0])) {
+                sounds.play(e[0] = new EngineSound(d, false));
+            }
+            if (d.localView && (e[1] == null || e[1].isStopped() || !sounds.isActive(e[1]))) {
+                sounds.play(e[1] = new EngineSound(d, true));
+            }
         };
     }
 
@@ -66,7 +77,7 @@ public final class ClientSetup {
         e.register(Pilot.MODE);
         e.register(Pilot.BOOM);
         e.register(Pilot.CAMERA);
-        e.register(Pilot.ASSIST);
+        e.register(Pilot.DROP);
         e.register(Pilot.NVG);
         e.register(Pilot.FREELOOK);
         e.register(Pilot.THERMAL);

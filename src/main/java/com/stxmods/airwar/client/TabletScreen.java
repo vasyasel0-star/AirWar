@@ -35,8 +35,8 @@ public class TabletScreen extends Screen {
 
     private final Net.Open data;
     private final List<BlockPos> route = new ArrayList<>();
-    private int altitude, speed, radius, homeAlt, end;
-    private boolean homeOnLost, drop;
+    private int altitude, speed, radius, homeAlt;
+    private boolean homeOnLost;
 
     public int centerX, centerZ;
     public boolean hasDrone;
@@ -63,12 +63,12 @@ public class TabletScreen extends Screen {
         speed = m.speed();
         radius = m.radius();
         homeAlt = m.homeAlt();
-        end = m.end();
         homeOnLost = m.homeOnLost();
-        drop = m.drop();
     }
 
     private Mission mission() {
+        boolean drop = hasDrone && type().dropper();
+        int end = hasDrone && type().oneWay() ? Mission.ONCE : Mission.HOME;
         return new Mission(route, altitude, speed, radius, homeAlt, homeOnLost, drop, end);
     }
 
@@ -115,34 +115,21 @@ public class TabletScreen extends Screen {
 
         int right = rightX + panelW;
         button(t("Сохранить", "Save"), right - 62, 7, 58, 18, () -> send(false));
-        button(t("Настройки", "Settings"), right - 126, 7, 60, 18, () -> minecraft.setScreen(new SettingsScreen(this)));
 
         int x = leftX + 6, w = panelW - 12, half = w / 2 - 2, y = mapY + 15;
         button(t("Старт автопилота", "Start autopilot"), x, y, w, 16, () -> send(true)).active = hasDrone && !route.isEmpty();
-        button(t("Старт вручную", "Fly manually"), x, y + 18, w, 16, () -> {
+        button(t("Камера / управление", "Camera / control"), x, y + 18, w, 16, () -> {
             order(Orders.CONTROL);
             onClose();
         }).active = hasDrone;
-        boolean dropper = hasDrone && type().dropper();
-        button(drop && dropper ? t("Сброс по маршруту", "Drop on route") : t("Цель по маршруту", "Target on route"), x, y + 48, w, 16, () -> {
-            drop = !drop;
-            rebuildWidgets();
-        }).active = dropper;
-        String[] ends = {t("Конец: один раз", "End: once"), t("Конец: по кругу", "End: loop"),
-                t("Конец: кружить", "End: hold"), t("Конец: домой", "End: home")};
-        button(ends[end], x, y + 66, w, 16, () -> {
-            end = (end + 1) % 4;
-            rebuildWidgets();
-        });
         button(t("Удалить", "Delete"), x, y + 96, half, 16, () -> remove(selected));
         button(t("Очистить", "Clear"), x + half + 4, y + 96, half, 16, () -> {
             route.clear();
             selected = -1;
             rebuildWidgets();
         });
-        button(t("Домой", "Home"), x, y + 126, half, 16, () -> order(Orders.HOME_SELECTED)).active = hasDrone;
-        button(t("Посадка", "Land"), x + half + 4, y + 126, half, 16, () -> order(Orders.LAND)).active = hasDrone;
-        button(t("Кружить здесь", "Hold here"), x, y + 144, w, 16, () -> order(Orders.CANCEL)).active = hasDrone;
+        button(t("Домой", "Home"), x, y + 126, half, 16, () -> order(Orders.HOME_SELECTED)).active = hasDrone && !type().oneWay();
+        button(t("Посадка", "Land"), x + half + 4, y + 126, half, 16, () -> order(Orders.LAND)).active = hasDrone && !type().oneWay();
 
         int rx = rightX + 6;
         stepper(rx, mapY + 24, w, () -> altitude = Mth.clamp(altitude - 10, 10, 200), () -> altitude = Mth.clamp(altitude + 10, 10, 200));
@@ -261,7 +248,7 @@ public class TabletScreen extends Screen {
             x = p.getX();
             z = p.getZ();
         }
-        boolean strike = hasDrone && type().oneWay() && end == Mission.ONCE;
+        boolean strike = hasDrone && type().oneWay();
         return strike ? sum : sum + Math.hypot(home.getX() - x, home.getZ() - z);
     }
 
@@ -298,6 +285,13 @@ public class TabletScreen extends Screen {
         frame(g, rightX, mapY, panelW, ph);
         section(g, t("Запуск", "Launch"), mapY + 4);
         section(g, t("Задание", "Task"), mapY + 52);
+        // what happens on the route is fixed by the drone type
+        String[] task = !hasDrone ? new String[]{"-", ""}
+                : type().dropper() ? new String[]{t("Сброс в точках", "Drop at points"), t("потом домой", "then home")}
+                : type().oneWay() ? new String[]{t("Пикирование", "Dive"), t("в последнюю точку", "on the last point")}
+                : new String[]{t("Облёт точек", "Fly the points"), t("потом домой", "then home")};
+        g.drawString(font, task[0], leftX + 6, mapY + 66, OK);
+        g.drawString(font, task[1], leftX + 6, mapY + 77, MUTED);
         section(g, t("Маршрут", "Route"), mapY + 100);
         section(g, t("Полёт", "Flight"), mapY + 130);
 

@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public final class Net {
     private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(AirWar.ID, "main"), () -> "2", "2"::equals, "2"::equals);
+            new ResourceLocation(AirWar.ID, "main"), () -> "4", "4"::equals, "4"::equals);
 
     /** Set by the client. */
     public static Consumer<Pilot> pilotHandler = p -> {};
@@ -36,6 +36,9 @@ public final class Net {
 
     public static Consumer<Boom> boomHandler = m -> {};
     public static Consumer<Launch> launchHandler = m -> {};
+    /** Server -> client: one bullet flew from a to b. */
+    public record Tracer(double ax, double ay, double az, double bx, double by, double bz) {}
+    public static Consumer<Tracer> tracerHandler = m -> {};
 
     /** Server -> client: a drone blew up or broke apart. */
     public record Boom(double x, double y, double z, float power, int kind, float vx, float vy, float vz, boolean airburst) {}
@@ -43,9 +46,11 @@ public final class Net {
     public record Launch(int id, double x, double y, double z, float yaw) {}
 
     /** Server -> client: take or release control. */
-    public record Pilot(int id, boolean on) {}
+    public record Pilot(int id, boolean on, boolean watch) {}
     /** Client -> server: leave the remote. */
     public record Leave(int id, boolean detonate) {}
+    /** Client -> server: stop watching the autopilot and fly. */
+    public record TakeOver(int id) {}
     /** Client -> server: drone state, every tick. */
     public record State(int id, double x, double y, double z, float yaw, float pitch, float roll,
                         float vx, float vy, float vz, boolean crashed) {}
@@ -56,6 +61,24 @@ public final class Net {
     public record Trigger(int id, boolean land, float x, float y, float z) {}
 
     static void register() {
+        CH.registerMessage(12, TakeOver.class,
+                (m, b) -> b.writeVarInt(m.id),
+                b -> new TakeOver(b.readVarInt()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer p = ctx.get().getSender();
+                        DroneEntity d = owned(p, m.id);
+                        if (d != null) d.takeOver(p);
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(13, Tracer.class,
+                (m, b) -> { b.writeDouble(m.ax); b.writeDouble(m.ay); b.writeDouble(m.az); b.writeDouble(m.bx); b.writeDouble(m.by); b.writeDouble(m.bz); },
+                b -> new Tracer(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> tracerHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(8, Plan.class,
                 (m, b) -> { b.writeBoolean(m.offhand); m.mission.write(b); b.writeBoolean(m.start); },
                 b -> new Plan(b.readBoolean(), Mission.read(b), b.readBoolean()),
@@ -94,8 +117,8 @@ public final class Net {
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(0, Pilot.class,
-                (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.on); },
-                b -> new Pilot(b.readVarInt(), b.readBoolean()),
+                (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.on); b.writeBoolean(m.watch); },
+                b -> new Pilot(b.readVarInt(), b.readBoolean(), b.readBoolean()),
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> pilotHandler.accept(m));
                     ctx.get().setPacketHandled(true);
@@ -106,8 +129,12 @@ public final class Net {
                 (m, ctx) -> {
                     ctx.get().enqueueWork(() -> {
                         DroneEntity d = owned(ctx.get().getSender(), m.id);
-                        if (d == null) return;
-                        if (m.detonate) d.detonate(); else d.release(ctx.get().getSender());
+                        ServerPlayer p = ctx.get().getSender();
+                        if (d == null) {
+                            if (p != null) Body.exit(p);
+                            return;
+                        }
+                        if (m.detonate) d.detonate(); else d.release(p);
                     });
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_SERVER));

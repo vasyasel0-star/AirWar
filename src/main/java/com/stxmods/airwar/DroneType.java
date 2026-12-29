@@ -9,6 +9,8 @@ public enum DroneType {
     QUEEN_HORNET("queen_hornet", 2.8f, 22f, 3f, Engine.FPV),
     STRIZH("strizh", 3.2f, 34f, 3.5f, Engine.FPV),
     VAMPIRE("vampire", 2.0f, 13f, 5f, Engine.FPV),
+    BABA_YAGA("baba_yaga", 1.9f, 14f, 6f, Engine.FPV),
+    CARGO("cargo_drone", 1.8f, 12f, 0f, Engine.FPV),
 
     // planes: id, mesh, scale, min speed, max speed, turn deg/s, warhead, engine
     SHAHED_101("shahed_101", "shahed_107", 1f, 13, 25, 50, 4f, Engine.PISTON),
@@ -63,12 +65,47 @@ public enum DroneType {
         this.minSpeed = min; this.maxSpeed = max; this.turnRate = turn; this.warhead = warhead; this.engine = engine;
     }
 
-    /** Drops grenades and comes back. */
-    public boolean dropper() { return this == FPV_SCOUT || this == VAMPIRE; }
+    public enum Landing { VERTICAL, RUNWAY, PARACHUTE, NONE }
+
+    /** Carries something it can release, and comes back. */
+    public boolean dropper() {
+        return this == VAMPIRE || this == BABA_YAGA || this == CARGO || this == S_70 || this == ORION
+                || this == LIUTYI || this == BAYRAKTAR_TB2;
+    }
+    /** Carries items put in by the player instead of bombs. */
+    public boolean cargo() { return this == CARGO; }
     public boolean shooter() { return this == QUEEN_HORNET; }
     /** Flies into the target. */
     public boolean oneWay() { return warhead > 0 && !dropper() && !shooter(); }
-    public int maxAmmo() { return dropper() ? 4 : shooter() ? 60 : 0; }
+    /** Takes off and lands on its own wheels. */
+    public boolean wheeled() {
+        return this == BAYRAKTAR_TB2 || this == BOBER || this == LIUTYI || this == ORION || this == S_70
+                || this == SHAHED_129 || this == TB_01;
+    }
+    /** Starts from a launcher only. */
+    public boolean needsRail() { return !quad && !wheeled(); }
+    public Landing landing() {
+        if (oneWay()) return Landing.NONE;
+        if (quad) return Landing.VERTICAL;
+        return wheeled() ? Landing.RUNWAY : Landing.PARACHUTE;
+    }
+    public int maxAmmo() {
+        return switch (this) {
+            case VAMPIRE, CARGO, ORION, BAYRAKTAR_TB2 -> 4;
+            case BABA_YAGA -> 6;
+            case S_70, LIUTYI -> 2;
+            case QUEEN_HORNET -> 300;
+            default -> 0;
+        };
+    }
+    /** Explosion power of one dropped bomb. */
+    public float bomb() {
+        return switch (this) {
+            case VAMPIRE -> 2.5f;
+            case BABA_YAGA -> 3.5f;
+            default -> 4.5f;
+        };
+    }
 
     public static DroneType byIndex(int i) {
         return values()[Math.floorMod(i, values().length)];

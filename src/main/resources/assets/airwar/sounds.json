@@ -110,7 +110,10 @@
     "sounds": [
       "airwar:hornet_shot1",
       "airwar:hornet_shot2",
-      "airwar:hornet_shot3"
+      "airwar:hornet_shot3",
+      "airwar:hornet_shot4",
+      "airwar:hornet_shot5",
+      "airwar:hornet_shot6"
     ]
   },
   "fpv_sharp_engine": {
@@ -144,6 +147,16 @@
   "engine_failure": {
     "sounds": [
       "airwar:engine_failure"
+    ]
+  },
+  "hornet_single": {
+    "sounds": [
+      "airwar:hornet_single"
+    ]
+  },
+  "hornet_tail": {
+    "sounds": [
+      "airwar:hornet_tail"
     ]
   }
 }

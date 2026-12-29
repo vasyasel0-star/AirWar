@@ -31,7 +31,11 @@ public final class Body {
         return away(p) && p.getPersistentData().getCompound(KEY).getUUID("clone").equals(body.getUUID());
     }
 
-    static void enter(ServerPlayer p) {
+    static boolean controls(ServerPlayer p, DroneEntity d) {
+        return away(p) && p.getPersistentData().getCompound(KEY).getUUID("drone").equals(d.getUUID());
+    }
+
+    static void enter(ServerPlayer p, DroneEntity drone) {
         if (away(p)) return;
         p.stopRiding();
         OperatorEntity body = new OperatorEntity(AirWar.OPERATOR.get(), p.level());
@@ -48,6 +52,8 @@ public final class Body {
         tag.putBoolean("invisible", p.isInvisible());
         tag.putBoolean("invulnerable", p.isInvulnerable());
         tag.putUUID("clone", body.getUUID());
+        tag.putUUID("drone", drone.getUUID());
+        tag.putLong("seen", p.level().getGameTime());
         p.getPersistentData().put(KEY, tag);
         p.level().addFreshEntity(body);
         p.setInvisible(true);
@@ -62,8 +68,21 @@ public final class Body {
         p.absMoveTo(drone.getX(), drone.getY(), drone.getZ());
         p.serverLevel().getChunkSource().move(p);
         CompoundTag tag = p.getPersistentData().getCompound(KEY);
+        tag.putLong("seen", p.level().getGameTime());
         ChunkPos home = new ChunkPos((int) Math.floor(tag.getDouble("x")) >> 4, (int) Math.floor(tag.getDouble("z")) >> 4);
         p.serverLevel().getChunkSource().addRegionTicket(TICKET, home, 2, home);
+    }
+
+    static void exit(ServerPlayer p, DroneEntity d) {
+        if (controls(p, d)) exit(p);
+    }
+
+    /** The drone stopped reporting (unloaded, removed, another mod): bring the player back. */
+    @SubscribeEvent
+    public static void watchdog(net.minecraftforge.event.TickEvent.PlayerTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || !away(p)) return;
+        long silent = p.level().getGameTime() - p.getPersistentData().getCompound(KEY).getLong("seen");
+        if (silent > 40 || silent < -40) exit(p);
     }
 
     static void exit(ServerPlayer p) {

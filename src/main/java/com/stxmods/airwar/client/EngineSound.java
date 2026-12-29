@@ -13,13 +13,15 @@ import net.minecraft.util.Mth;
 public class EngineSound extends AbstractTickableSoundInstance {
     private final DroneEntity drone;
     private final boolean cam;
+    private int quiet;
 
     public EngineSound(DroneEntity drone, boolean cam) {
         super(event(drone.droneType(), cam), SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.drone = drone;
         this.cam = cam;
         this.looping = true;
-        this.volume = 0.001f;
+        // the audible distance is fixed from the volume at start, so start the outside loop loud
+        this.volume = cam ? 0.001f : 1f;
         if (cam) {
             this.relative = true;
             this.attenuation = SoundInstance.Attenuation.NONE;
@@ -56,9 +58,15 @@ public class EngineSound extends AbstractTickableSoundInstance {
             case "liutyi", "tb_01" -> 0.95f;
             case "orlan_10", "granat_4" -> 1.08f;
             case "bober", "gerbera" -> 1.12f;
+            case "baba_yaga" -> 0.75f;
+            case "cargo_drone" -> 0.82f;
             case "palianytsia", "geran_5" -> 1.15f;
             default -> 1f;
         };
+    }
+
+    static boolean running(DroneEntity d) {
+        return d.isPiloted() || d.distanceToSqr(d.xOld, d.yOld, d.zOld) > 0.0016;
     }
 
     @Override
@@ -66,21 +74,28 @@ public class EngineSound extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (drone.isRemoved() || cam && !drone.localPilot) {
+        if (drone.isRemoved() || cam && !drone.localView) {
             stop();
             return;
         }
         double speed = Math.sqrt(drone.distanceToSqr(drone.xOld, drone.yOld, drone.zOld));
-        boolean active = drone.isPiloted() || speed > 0.04;
-        boolean inside = drone.localPilot && Pilot.view() == 0;
+        boolean active = running(drone);
+        boolean inside = drone.localView && Pilot.view() == 0;
         if (cam) {
             volume = inside && active ? 0.8f : 0.001f;
         } else {
+            quiet = active ? 0 : quiet + 1;
+            if (quiet > 40) {
+                stop();
+                return;
+            }
             x = drone.getX();
             y = drone.getY();
             z = drone.getZ();
             volume = active && !inside ? Mth.clamp(0.7f + (float) speed * 0.3f, 0.7f, 1f) : 0.001f;
         }
-        pitch = Mth.clamp((0.85f + (float) speed * 0.25f) * tone(drone.droneType()), 0.6f, 1.9f);
+        float rpm = cam && !drone.droneType().wheeled() && drone.droneType().quad
+                ? 0.75f + Pilot.throttle() * 0.6f : 0.85f + (float) speed * 0.25f;
+        pitch = Mth.clamp(rpm * tone(drone.droneType()), 0.6f, 1.9f);
     }
 }

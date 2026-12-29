@@ -27,7 +27,7 @@ public final class Flight {
     public final Quaternionf q = new Quaternionf();
     private final Vector3f vel = new Vector3f();
     public float throttle, speed;
-    public boolean acro, assist, launched, crashed;
+    public boolean acro, launched, crashed;
     public float jamDrag = 1f;
     private int age;
     private boolean flare;
@@ -36,7 +36,6 @@ public final class Flight {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         Vec3 m = d.getDeltaMovement().scale(20);
         vel.set((float) m.x, (float) m.y, (float) m.z);
-        assist = Settings.acroAssist;
         if (!d.droneType().quad && !d.grounded() && m.length() > 6) {
             launched = true;
             speed = (float) m.length();
@@ -81,16 +80,42 @@ public final class Flight {
                 (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * t.maxSpeed,
                 in.lift * Math.min(12f, t.maxSpeed * 0.5f),
                 (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * t.maxSpeed).mul(jamDrag);
-        float dx = (want.x - vel.x) * 0.1f, dz = (want.z - vel.z) * 0.1f;
+        // light and crisp when slow, inertia only builds up at speed
+        float now = (float) Math.sqrt(vel.x * vel.x + vel.z * vel.z);
+        float fast = Mth.clamp((now / t.maxSpeed - 0.3f) / 0.6f, 0f, 1f);
+        float gain = Mth.lerp(fast, 0.5f, 0.1f);
+        float dx = (want.x - vel.x) * gain, dz = (want.z - vel.z) * gain;
         float step = (float) Math.sqrt(dx * dx + dz * dz);
-        float limit = t.maxSpeed * (in.forward != 0 || in.side != 0 ? 0.6f : 0.45f) * DT;
+        float limit = t.maxSpeed * Mth.lerp(fast, 2.5f, in.forward != 0 || in.side != 0 ? 0.6f : 0.45f) * DT;
         if (step > limit) {
             dx *= limit / step;
             dz *= limit / step;
         }
         vel.add(dx, Mth.clamp((want.y - vel.y) * 0.18f, -16f * DT, 16f * DT), dz);
         q.rotationYXZ(-r, camPitch * Mth.DEG_TO_RAD, 0);
-        throttle = in.lift > 0 ? 0.85f : in.lift < 0 ? 0.15f : 0.48f;
+        throttle += (load(t, in.lift) - throttle) * 0.25f;
+    }
+
+    /** How hard the rotors work in arcade mode. */
+    private float load(DroneType t, float lift) {
+        float flat = (float) Math.sqrt(vel.x * vel.x + vel.z * vel.z);
+        return Mth.clamp(0.42f + lift * 0.4f + flat / t.maxSpeed * 0.4f, 0f, 1f);
+    }
+
+    /** While the autopilot flies: read speed and throttle from the drone's motion. */
+    void observe(DroneEntity d) {
+        DroneType t = d.droneType();
+        vel.set((float) (d.getX() - d.xo) * 20, (float) (d.getY() - d.yo) * 20, (float) (d.getZ() - d.zo) * 20);
+        speed = vel.length();
+        launched = speed > 1;
+        throttle = t.quad ? (speed > 0.2f || !d.onGround() ? load(t, Mth.clamp(vel.y / 4, -1, 1)) : 0)
+                : Mth.clamp(speed / t.maxSpeed, 0, 1);
+    }
+
+    /** The player takes the sticks from the autopilot. */
+    void resume(DroneEntity d) {
+        q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
+        if (launched) age = 16;
     }
 
     /* Acro: the sticks set rotation, thrust acts along the drone's own up axis, the rest is gravity and drag. */
@@ -131,12 +156,6 @@ public final class Flight {
                 .rotateX((float) Math.toRadians(pitch))
                 .rotateZ((float) Math.toRadians(roll))
                 .normalize();
-
-        if (assist && Math.abs(dx) + Math.abs(dy) < 0.05f) {
-            Vector3f e = q.getEulerAnglesYXZ(new Vector3f());
-            float level = (float) Math.min(1, dt * 2.5);
-            q.rotationYXZ(e.y, e.x * (1 - level), e.z * (1 - level));
-        }
     }
 
     /** Space/Shift = more/less throttle, W = gas, S = air brake, no keys = close to hover. */
@@ -185,9 +204,23 @@ public final class Flight {
 
     /** Fixed wing: W/S adjust speed, A/D bank & turn, Space/Shift climb/descend cleanly. */
     private void plane(DroneEntity d, DroneType t, Input in) {
-        if (!launched) {
+        if (!launched && t.wheeled()) { // short run on the wheels, then lift off
+            speed = Math.max(0, speed + (in.forward > 0 ? t.minSpeed * DT : -10f * DT));
+            float heading = d.getYRot() + Mth.clamp(in.side + in.mouseX * 0.02f, -1, 1) * t.turnRate * 0.5f * DT
+                    * Math.min(1, speed / 6);
+            q.rotationYXZ(-heading * Mth.DEG_TO_RAD, 0, 0);
+            vel.set(-Mth.sin(heading * Mth.DEG_TO_RAD) * speed, -1f, Mth.cos(heading * Mth.DEG_TO_RAD) * speed);
+            throttle = Mth.clamp(in.forward, 0, 1);
+            if (speed >= t.minSpeed) {
+                launched = true;
+                d.setXRot(-12);
+                d.setPos(d.getX(), d.getY() + 0.4, d.getZ());
+            }
+            return;
+        }
+        if (!launched) { // off the launcher; once down it needs a launcher again
             vel.zero();
-            if (in.forward <= 0) return;
+            if (in.forward <= 0 || age > 0) return;
             launched = true;
             speed = t.minSpeed;
             d.setXRot(-18);

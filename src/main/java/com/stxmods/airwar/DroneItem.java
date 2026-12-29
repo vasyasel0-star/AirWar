@@ -20,9 +20,7 @@ public class DroneItem extends Item {
         return type == DroneType.FP_5 || type == DroneType.TU_141 || type == DroneType.PALIANYTSIA || type == DroneType.GERAN_5;
     }
 
-    public boolean needsRail() {
-        return heavy() || type.id.startsWith("shahed") || type == DroneType.GERAN_3;
-    }
+    public boolean needsRail() { return type.needsRail(); }
 
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
@@ -49,7 +47,7 @@ public class DroneItem extends Item {
             }
             float yaw = ctx.getPlayer() == null ? 0 : ctx.getPlayer().getYRot();
             drone.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5, yaw, 0);
-            if (rail != null && !type.quad) {
+            if (rail != null && type.needsRail()) {
                 float facing = level.getBlockState(clicked).getValue(LauncherBlock.FACING).toYRot();
                 drone.moveTo(clicked.getX() + 0.5, clicked.getY() + 1.35, clicked.getZ() + 0.5, facing, rail.heavy ? -14 : -22.5f);
                 drone.mounted = true;
