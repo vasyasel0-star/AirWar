@@ -60,7 +60,8 @@ public class AlarmRadarBlock extends Block implements net.minecraft.world.level.
         AABB box = new AABB(pos).inflate(RANGE);
         List<DroneEntity> threats = level.getEntitiesOfClass(DroneEntity.class, box,
                 d -> d.isAlive() && (d.isPiloted() || d.isAuto() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
-        if (!threats.isEmpty()) {
+        boolean alarm = !(level.getBlockEntity(pos) instanceof RadarBlockEntity radar) || radar.alarm();
+        if (alarm && !threats.isEmpty()) {
             DroneEntity nearest = threats.get(0);
             double best = nearest.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
             for (DroneEntity d : threats) {
@@ -84,18 +85,22 @@ public class AlarmRadarBlock extends Block implements net.minecraft.world.level.
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide && level instanceof ServerLevel server) {
-            AABB box = new AABB(pos).inflate(RANGE);
-            List<DroneEntity> drones = server.getEntitiesOfClass(DroneEntity.class, box, DroneEntity::isAlive);
-            if (drones.isEmpty()) {
-                player.displayClientMessage(Component.translatable("msg.airwar.radar.clear"), true);
-            } else {
-                DroneEntity d = drones.get(0);
-                int dist = (int) Math.sqrt(d.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
-                player.displayClientMessage(Component.translatable("msg.airwar.radar.alert", drones.size(), dist), true);
-            }
+        if (!level.isClientSide && level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
+            sendScreen(server, pos, sp);
             server.scheduleTick(pos, this, CHECK_INTERVAL);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** What the radar sees, for its screen: offsets north and east of the station. */
+    public static void sendScreen(ServerLevel level, BlockPos pos, ServerPlayer p) {
+        if (!(level.getBlockEntity(pos) instanceof RadarBlockEntity radar)) return;
+        List<com.stxmods.airwar.Net.Contact> contacts = level.getEntitiesOfClass(DroneEntity.class,
+                        new AABB(pos).inflate(RANGE), d -> d.isAlive() && (d.isPiloted() || d.isAuto() || !d.onGround()))
+                .stream().limit(32)
+                .map(d -> new com.stxmods.airwar.Net.Contact(d.droneType().id, (int) (d.getX() - pos.getX()),
+                        (int) (d.getY() - pos.getY()), (int) (d.getZ() - pos.getZ())))
+                .toList();
+        com.stxmods.airwar.Net.toPlayer(p, new com.stxmods.airwar.Net.RadarData(pos, radar.alarm(), contacts));
     }
 }

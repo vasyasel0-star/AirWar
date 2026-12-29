@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public final class Net {
     private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(AirWar.ID, "main"), () -> "4", "4"::equals, "4"::equals);
+            new ResourceLocation(AirWar.ID, "main"), () -> "5", "5"::equals, "5"::equals);
 
     /** Set by the client. */
     public static Consumer<Pilot> pilotHandler = p -> {};
@@ -39,6 +39,12 @@ public final class Net {
     /** Server -> client: one bullet flew from a to b. */
     public record Tracer(double ax, double ay, double az, double bx, double by, double bz) {}
     public static Consumer<Tracer> tracerHandler = m -> {};
+    public record Contact(String kind, int x, int y, int z) {}
+    /** Server -> client: contents of a radar screen. */
+    public record RadarData(net.minecraft.core.BlockPos pos, boolean alarm, java.util.List<Contact> contacts) {}
+    /** Client -> server: refresh the radar screen, or switch its alarm. */
+    public record RadarAsk(net.minecraft.core.BlockPos pos, boolean toggle) {}
+    public static Consumer<RadarData> radarHandler = m -> {};
 
     /** Server -> client: a drone blew up or broke apart. */
     public record Boom(double x, double y, double z, float power, int kind, float vx, float vy, float vz, boolean airburst) {}
@@ -53,7 +59,7 @@ public final class Net {
     public record TakeOver(int id) {}
     /** Client -> server: drone state, every tick. */
     public record State(int id, double x, double y, double z, float yaw, float pitch, float roll,
-                        float vx, float vy, float vz, boolean crashed) {}
+                        float vx, float vy, float vz, boolean crashed, float throttle) {}
 
     /** Client -> server: several waypoints. */
     public record Plan(boolean offhand, Mission mission, boolean start) {}
@@ -79,6 +85,37 @@ public final class Net {
                     ctx.get().enqueueWork(() -> tracerHandler.accept(m));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(14, RadarData.class,
+                (m, b) -> {
+                    b.writeBlockPos(m.pos);
+                    b.writeBoolean(m.alarm);
+                    b.writeVarInt(m.contacts.size());
+                    for (Contact c : m.contacts) { b.writeUtf(c.kind); b.writeInt(c.x); b.writeInt(c.y); b.writeInt(c.z); }
+                },
+                b -> {
+                    net.minecraft.core.BlockPos pos = b.readBlockPos();
+                    boolean alarm = b.readBoolean();
+                    java.util.List<Contact> list = new java.util.ArrayList<>();
+                    for (int i = Math.min(32, b.readVarInt()); i > 0; i--) list.add(new Contact(b.readUtf(), b.readInt(), b.readInt(), b.readInt()));
+                    return new RadarData(pos, alarm, list);
+                },
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> radarHandler.accept(m));
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(15, RadarAsk.class,
+                (m, b) -> { b.writeBlockPos(m.pos); b.writeBoolean(m.toggle); },
+                b -> new RadarAsk(b.readBlockPos(), b.readBoolean()),
+                (m, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer p = ctx.get().getSender();
+                        if (p == null || !p.level().hasChunkAt(m.pos) || p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(m.pos)) > 100
+                                || !(p.level().getBlockEntity(m.pos) instanceof com.stxmods.airwar.block.RadarBlockEntity radar)) return;
+                        if (m.toggle && p.mayBuild()) radar.toggleAlarm();
+                        com.stxmods.airwar.block.AlarmRadarBlock.sendScreen(p.serverLevel(), m.pos, p);
+                    });
+                    ctx.get().setPacketHandled(true);
+                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(8, Plan.class,
                 (m, b) -> { b.writeBoolean(m.offhand); m.mission.write(b); b.writeBoolean(m.start); },
                 b -> new Plan(b.readBoolean(), Mission.read(b), b.readBoolean()),
@@ -206,12 +243,12 @@ public final class Net {
         b.writeDouble(m.x); b.writeDouble(m.y); b.writeDouble(m.z);
         b.writeFloat(m.yaw); b.writeFloat(m.pitch); b.writeFloat(m.roll);
         b.writeFloat(m.vx); b.writeFloat(m.vy); b.writeFloat(m.vz);
-        b.writeBoolean(m.crashed);
+        b.writeBoolean(m.crashed);b.writeFloat(m.throttle);
     }
 
     private static State read(FriendlyByteBuf b) {
         return new State(b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(),
-                b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean());
+                b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readBoolean(), b.readFloat());
     }
 
     public static void toNear(net.minecraft.server.level.ServerLevel level, double x, double y, double z, Object msg) {

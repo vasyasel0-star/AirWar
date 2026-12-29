@@ -28,6 +28,10 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (!level().isClientSide) {
+            if (power >= 4 && level() instanceof net.minecraft.server.level.ServerLevel server) { // flash, fireball and smoke
+                Net.toNear(server, getX(), getY(), getZ(), new Net.Boom(getX(), getY(), getZ(), power, -1, 0, 0, 0, false));
+                server.playSound(null, getX(), getY(), getZ(), AirWar.SND_BOOM.get(), net.minecraft.sounds.SoundSource.BLOCKS, 8f, 1f);
+            }
             level().explode(this, getX(), getY(), getZ(), power, Level.ExplosionInteraction.TNT);
             discard();
         }

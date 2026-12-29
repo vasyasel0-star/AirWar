@@ -27,7 +27,9 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         ps.mulPose(Axis.XP.rotationDegrees(-Mth.rotLerp(pt, d.xRotO, d.getXRot())));
         ps.mulPose(Axis.ZP.rotationDegrees(-Mth.rotLerp(pt, d.rollO, d.roll)));
         ps.scale(-t.scale, -t.scale, t.scale);
-        float spin = d.isPiloted() ? (d.tickCount + pt) * 1.75f : 0;
+        float power = d.droneType().quad ? 1f : d.throttle();
+        boolean turning = d.isPiloted() && !(d.droneType().wheeled() && power < 0.01f);
+        float spin = turning ? (d.tickCount + pt) * 1.75f : 0;
         Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, spin);
         ps.popPose();
         if (d.chute()) {

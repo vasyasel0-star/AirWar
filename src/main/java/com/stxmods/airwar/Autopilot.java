@@ -57,6 +57,7 @@ final class Autopilot {
 
     void tick(ServerLevel level) {
         age++;
+        d.setThrottle(phase == Phase.LAND ? 0.2f : 0.8f);
         switch (phase) {
             case ROLL -> takeOffRun(level);
             case TAKEOFF -> takeoff(level);

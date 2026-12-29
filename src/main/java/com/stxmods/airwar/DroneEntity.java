@@ -45,6 +45,19 @@ public class DroneEntity extends Entity {
     private boolean failsafeHome = true;
     private long lastShot;
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Float> THROTTLE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
+    /** A plane left alone keeps flying the way the pilot set it. */
+    private boolean cruising;
+    private float cruiseTurn, cruiseSpeed;
+    public float throttle() { return entityData.get(THROTTLE); }
+    void setThrottle(float v) { entityData.set(THROTTLE, Mth.clamp(v, 0f, 1f)); }
+    public boolean ownedBy(java.util.UUID id) { return id.equals(owner); }
+
+    @Override
+    public float maxUpStep() { return droneType().wheeled() ? 1.1f : super.maxUpStep(); }
+
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> CHUTE =
             net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
                     net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
@@ -56,7 +69,6 @@ public class DroneEntity extends Entity {
 
     /** Set by the client: physics of the drone flown by the local player. */
     public static Consumer<DroneEntity> localPhysics = d -> {};
-    public static Consumer<DroneEntity> soundStarter = d -> {};
     public boolean localPilot;
     public float roll, rollO;
 
@@ -87,6 +99,7 @@ public class DroneEntity extends Entity {
         entityData.define(AMMO, 0);
         entityData.define(FUEL, 1f);
         entityData.define(CHUTE, false);
+        entityData.define(THROTTLE, 0f);
     }
 
     public DroneType droneType() { return DroneType.byIndex(entityData.get(TYPE)); }
@@ -119,7 +132,6 @@ public class DroneEntity extends Entity {
     }
 
     private void clientTick() {
-        soundStarter.accept(this);
         if (localPilot) {
             lerpSteps = 0;
             localPhysics.accept(this);
@@ -170,6 +182,8 @@ public class DroneEntity extends Entity {
 
     private void engage(ServerPlayer p, Autopilot next) {
         auto = next;
+        cruising = false;
+        setThrottle(0.8f);
         coast = null;
         mounted = false;
         setChute(false);
@@ -251,7 +265,14 @@ public class DroneEntity extends Entity {
         boolean flying = !grounded();
         boolean diving = flying && v.y < -0.2 && -v.y > v.horizontalDistance() * 0.35;
         stopPilot();
-        if (diving) {
+        if (!droneType().quad && flying && !mounted) {
+            // no task: the plane keeps the turn, climb and throttle it was left with
+            cruising = true;
+            cruiseSpeed = (float) v.length() * 20;
+            owner = p.getUUID();
+            autoAge = 0;
+            entityData.set(PILOTED, true);
+        } else if (diving) {
             coast = v;
             owner = p.getUUID();
             autoAge = 0;
@@ -280,6 +301,8 @@ public class DroneEntity extends Entity {
         entityData.set(ROLL, 0f);
         setOnGround(true);
         setChute(false);
+        cruising = false;
+        setThrottle(0);
         stopPilot();
         report(false);
         auto = null;
@@ -306,6 +329,8 @@ public class DroneEntity extends Entity {
             stopPilot();
             auto = null;
             coast = null;
+            cruising = false;
+            setThrottle(0);
             setChute(false);
             report(false);
         }
@@ -438,6 +463,7 @@ public class DroneEntity extends Entity {
         if (!watch) {
             if (grounded()) home = blockPosition();
             coast = null;
+            cruising = false;
             launchPending = getDeltaMovement().horizontalDistanceSqr() < 0.04;
         }
         pilot = p.getUUID();
@@ -468,6 +494,40 @@ public class DroneEntity extends Entity {
         pilot = null;
         coast = null;
         entityData.set(PILOTED, false);
+    }
+
+    /** Same flight law as at the sticks, with the controls frozen. */
+    private void cruise(ServerLevel server) {
+        DroneType t = droneType();
+        autoAge++;
+        cruiseSpeed += Mth.clamp(throttle() * t.maxSpeed - cruiseSpeed, -0.2f, 0.5f);
+        cruiseSpeed = Mth.clamp(cruiseSpeed + Mth.sin(getXRot() * Mth.DEG_TO_RAD) * 0.7f, 0f, t.maxSpeed * 1.15f);
+        float wing = Mth.clamp(cruiseSpeed / (t.minSpeed * 0.85f), 0f, 1f);
+        float pitch = Mth.clamp(getXRot() + (1 - wing) * 2.75f, -70, 75);
+        if (getY() > level().getMaxBuildHeight() + 200) pitch = Math.max(pitch, 0);
+        setYRot(getYRot() + cruiseTurn * wing);
+        setXRot(pitch);
+        Vec3 v = Vec3.directionFromRotation(pitch, getYRot()).scale(cruiseSpeed / 20)
+                .add(0, -(1 - wing * wing) * 0.7, 0);
+        Vec3 from = position();
+        setDeltaMovement(v);
+        move(MoverType.SELF, v);
+        if (caughtByNet(from, position())) return;
+        if (horizontalCollision || verticalCollision) {
+            if (!horizontalCollision && !t.oneWay() && v.y > -0.3 && pitch < 15) touchDown(server);
+            else detonate();
+            return;
+        }
+        burn(Math.max(0.1f, throttle()));
+        if (!cruising) return; // out of fuel
+        keepLoaded(server, v);
+        if (autoAge % 10 == 0) report(true);
+        if (autoAge % 100 == 0) rememberForOwner(server);
+    }
+
+    private void rememberForOwner(ServerLevel server) {
+        ServerPlayer p = owner == null ? null : server.getServer().getPlayerList().getPlayer(owner);
+        if (p != null) Orders.remember(p, this);
     }
 
     private void serverTick() {
@@ -518,6 +578,10 @@ public class DroneEntity extends Entity {
             if (autoAge % 10 == 0 && auto != null) report(true);
             return;
         }
+        if (cruising) {
+            cruise(server);
+            return;
+        }
         if (coast != null) {
             autoAge++;
             Vec3 from = position();
@@ -554,12 +618,14 @@ public class DroneEntity extends Entity {
         lastInput = level().getGameTime();
         Vec3 from = position();
         Vec3 to = new Vec3(s.x(), s.y(), s.z());
-        if (!Double.isFinite(to.lengthSqr()) || from.distanceToSqr(to) > 100) {
+        if (!Double.isFinite(to.lengthSqr()) || from.distanceToSqr(to) > 1600) {
             stopPilot();
             return;
         }
         Vec3 v = new Vec3(s.vx(), s.vy(), s.vz());
         setPos(to.x, to.y, to.z);
+        cruiseTurn = Mth.lerp(0.4f, cruiseTurn, Mth.wrapDegrees(s.yaw() - getYRot()));
+        if (Float.isFinite(s.throttle())) setThrottle(s.throttle());
         setYRot(s.yaw());
         setXRot(s.pitch());
         setDeltaMovement(v);

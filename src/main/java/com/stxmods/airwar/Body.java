@@ -25,6 +25,8 @@ public final class Body {
     private static final String KEY = "airwar_body";
     private static final TicketType<ChunkPos> TICKET = TicketType.create("airwar_body", Comparator.comparingLong(ChunkPos::toLong), 60);
 
+    private static final java.util.Map<java.util.UUID, OperatorEntity> BODIES = new java.util.HashMap<>();
+
     static boolean away(ServerPlayer p) { return p.getPersistentData().contains(KEY); }
 
     static boolean isBodyOf(ServerPlayer p, OperatorEntity body) {
@@ -56,6 +58,7 @@ public final class Body {
         tag.putLong("seen", p.level().getGameTime());
         p.getPersistentData().put(KEY, tag);
         p.level().addFreshEntity(body);
+        BODIES.put(p.getUUID(), body);
         p.setInvisible(true);
         p.setInvulnerable(true);
         p.setNoGravity(true);
@@ -91,6 +94,8 @@ public final class Body {
         ServerLevel level = p.server.getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(tag.getString("dim"))));
         if (level == null) level = p.serverLevel();
         if (level.getEntity(tag.getUUID("clone")) instanceof OperatorEntity body) body.discard();
+        OperatorEntity held = BODIES.remove(p.getUUID());
+        if (held != null) held.discard();
         restore(p, tag);
         p.teleportTo(level, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), tag.getFloat("pitch"));
         p.serverLevel().getChunkSource().move(p);

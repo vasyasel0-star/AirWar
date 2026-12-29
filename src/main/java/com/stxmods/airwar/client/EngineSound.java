@@ -94,8 +94,10 @@ public class EngineSound extends AbstractTickableSoundInstance {
             z = drone.getZ();
             volume = active && !inside ? Mth.clamp(0.7f + (float) speed * 0.3f, 0.7f, 1f) : 0.001f;
         }
-        float rpm = cam && !drone.droneType().wheeled() && drone.droneType().quad
-                ? 0.75f + Pilot.throttle() * 0.6f : 0.85f + (float) speed * 0.25f;
+        float power = drone.localView ? Pilot.throttle() : drone.throttle();
+        if (drone.droneType().wheeled() && power < 0.01f) volume = 0.001f; // engine shut down
+        float rpm = drone.droneType().quad ? (cam ? 0.75f + power * 0.6f : 0.85f + (float) speed * 0.25f)
+                : 0.65f + power * 0.5f;
         pitch = Mth.clamp(rpm * tone(drone.droneType()), 0.6f, 1.9f);
     }
 }

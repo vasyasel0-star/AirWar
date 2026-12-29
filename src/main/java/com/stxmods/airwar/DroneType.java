@@ -91,9 +91,11 @@ public enum DroneType {
     }
     public int maxAmmo() {
         return switch (this) {
-            case VAMPIRE, CARGO, ORION, BAYRAKTAR_TB2 -> 4;
+            case VAMPIRE, CARGO, ORION -> 4;
+            case BAYRAKTAR_TB2 -> 6;
             case BABA_YAGA -> 6;
-            case S_70, LIUTYI -> 2;
+            case S_70 -> 8;
+            case LIUTYI -> 6;
             case QUEEN_HORNET -> 300;
             default -> 0;
         };
@@ -103,7 +105,8 @@ public enum DroneType {
         return switch (this) {
             case VAMPIRE -> 2.5f;
             case BABA_YAGA -> 3.5f;
-            default -> 4.5f;
+            case S_70 -> 8f;
+            default -> 7f;
         };
     }
 

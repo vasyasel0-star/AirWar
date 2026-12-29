@@ -77,27 +77,7 @@ public class JammerBlock extends Block implements net.minecraft.world.level.bloc
 
     /** Returns 0.0 (no jamming) to 1.0 (full jamming) at the given world position. */
     public static float interferenceAt(Level level, Vec3 pos) {
-        if (level == null || pos == null) return 0f;
-        Set<BlockPos> set;
-        synchronized (ACTIVE) {
-            set = ACTIVE.get(level);
-        }
-        if (set == null || set.isEmpty()) return 0f;
-        float maxJam = 0f;
-        for (BlockPos jp : set) {
-            if (!level.hasChunk(jp.getX() >> 4, jp.getZ() >> 4)) continue;
-            if (!(level.getBlockState(jp).getBlock() instanceof JammerBlock)) {
-                set.remove(jp);
-                continue;
-            }
-            double dist = pos.distanceTo(Vec3.atCenterOf(jp));
-            if (dist < RADIUS) {
-                float strength = (float) (1.0 - dist / RADIUS);
-                strength = Math.min(1f, strength * 1.15f);
-                if (strength > maxJam) maxJam = strength;
-            }
-        }
-        return maxJam;
+        return 0f; // link loss is switched off: a drone can always be flown, however far and wherever it is
     }
 
     /** Called client-side from a nearby scan when flying a drone (covers chunk loads on client). */

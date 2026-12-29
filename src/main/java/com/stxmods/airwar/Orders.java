@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /** Server side of the tablet and the target designator. */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = AirWar.ID)
 public final class Orders {
     public static final int SAVE = 0, LAUNCH = 1, CONTROL = 2, CANCEL = 3, NEXT = 4, LAND = 5, SELECT = 6, HOME = 7, HOME_SELECTED = 8;
     /** Target height that means "whatever the ground is there". */
@@ -197,6 +198,24 @@ public final class Orders {
         else d.startMission(p, m.mission());
     }
 
+    private record Waiting(Net.Order order, long until) {}
+    private static final java.util.Map<java.util.UUID, Waiting> WAITING = new java.util.HashMap<>();
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void retry(net.minecraftforge.event.TickEvent.PlayerTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        Waiting w = WAITING.get(p.getUUID());
+        if (w == null || p.tickCount % 5 != 0) return;
+        ItemStack stack = p.getItemInHand(w.order().offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        if (p.level().getGameTime() > w.until()) {
+            WAITING.remove(p.getUUID());
+            p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
+        } else if (stack.is(AirWar.REMOTE.get()) && linked(p, stack) != null) {
+            WAITING.remove(p.getUUID());
+            handle(p, w.order());
+        }
+    }
+
     static void handle(ServerPlayer p, Net.Order m) {
         if (p == null) return;
         ItemStack stack = p.getItemInHand(m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
@@ -210,8 +229,10 @@ public final class Orders {
             if (pos == null || !select(stack, pos.getX())) return;
             InteractionHand hand = m.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             DroneEntity d = linked(p, stack);
-            if (d == null) p.displayClientMessage(Component.translatable("msg.airwar.no_signal"), true);
-            else if (m.action() == SELECT) open(p, hand, false, null);
+            if (d == null) {
+                WAITING.put(p.getUUID(), new Waiting(m, p.level().getGameTime() + 100));
+                p.displayClientMessage(Component.translatable("msg.airwar.searching"), true);
+            } else if (m.action() == SELECT) open(p, hand, false, null);
             else if (d.isManual() && !d.isPilot(p)) p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
             else d.returnHome(p);
             return;

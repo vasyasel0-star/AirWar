@@ -46,7 +46,7 @@ public class ChuikaItem extends Item {
         double bestDistSq = Double.MAX_VALUE;
         for (DroneEntity d : nearby) {
             now.add(d.getUUID());
-            if (!prev.contains(d.getUUID())) isNew = true;
+            if (!prev.contains(d.getUUID()) && !d.ownedBy(sp.getUUID())) isNew = true;
             double ds = d.distanceToSqr(sp);
             if (ds < bestDistSq) {
                 bestDistSq = ds;

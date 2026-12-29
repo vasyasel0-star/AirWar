@@ -36,9 +36,12 @@ public final class Flight {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         Vec3 m = d.getDeltaMovement().scale(20);
         vel.set((float) m.x, (float) m.y, (float) m.z);
-        if (!d.droneType().quad && !d.grounded() && m.length() > 6) {
-            launched = true;
-            speed = (float) m.length();
+        if (!d.droneType().quad) {
+            throttle = d.throttle();
+            if (!d.grounded() && m.length() > 1) {
+                launched = true;
+                speed = (float) m.length();
+            }
         }
     }
 
@@ -107,15 +110,17 @@ public final class Flight {
         DroneType t = d.droneType();
         vel.set((float) (d.getX() - d.xo) * 20, (float) (d.getY() - d.yo) * 20, (float) (d.getZ() - d.zo) * 20);
         speed = vel.length();
+        stalling = false;
         launched = speed > 1;
         throttle = t.quad ? (speed > 0.2f || !d.onGround() ? load(t, Mth.clamp(vel.y / 4, -1, 1)) : 0)
-                : Mth.clamp(speed / t.maxSpeed, 0, 1);
+                : d.throttle();
     }
 
     /** The player takes the sticks from the autopilot. */
     void resume(DroneEntity d) {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         if (launched) age = 16;
+        if (!d.droneType().quad) throttle = d.throttle();
     }
 
     /* Acro: the sticks set rotation, thrust acts along the drone's own up axis, the rest is gravity and drag. */
@@ -203,14 +208,20 @@ public final class Flight {
     }
 
     /** Fixed wing: W/S adjust speed, A/D bank & turn, Space/Shift climb/descend cleanly. */
+    /** Too slow for the wings: the nose drops and the plane sinks. */
+    public boolean stalling;
+
     private void plane(DroneEntity d, DroneType t, Input in) {
+        // the throttle is a lever: it stays where it was left; only wheeled planes can shut the engine down
+        float lever = Mth.clamp(throttle + in.forward * 0.6f * DT, t.wheeled() ? 0f : 0.2f, 1f);
+        stalling = false;
         if (!launched && t.wheeled()) { // short run on the wheels, then lift off
-            speed = Math.max(0, speed + (in.forward > 0 ? t.minSpeed * DT : -10f * DT));
-            float heading = d.getYRot() + Mth.clamp(in.side + in.mouseX * 0.02f, -1, 1) * t.turnRate * 0.5f * DT
-                    * Math.min(1, speed / 6);
+            throttle = Mth.clamp(throttle + in.forward * 0.6f * DT, 0f, 1f);
+            float brake = in.forward < 0 ? 16f : 4f;
+            speed = Math.max(0, speed + Mth.clamp(throttle * t.maxSpeed - speed, -brake * DT, t.minSpeed * DT));
+            float heading = d.getYRot() + in.side * t.turnRate * 1.5f * DT * Math.min(1, speed / 3);
             q.rotationYXZ(-heading * Mth.DEG_TO_RAD, 0, 0);
             vel.set(-Mth.sin(heading * Mth.DEG_TO_RAD) * speed, -1f, Mth.cos(heading * Mth.DEG_TO_RAD) * speed);
-            throttle = Mth.clamp(in.forward, 0, 1);
             if (speed >= t.minSpeed) {
                 launched = true;
                 d.setXRot(-12);
@@ -220,22 +231,25 @@ public final class Flight {
         }
         if (!launched) { // off the launcher; once down it needs a launcher again
             vel.zero();
+            throttle = 0;
             if (in.forward <= 0 || age > 0) return;
             launched = true;
             speed = t.minSpeed;
+            throttle = 0.8f;
             d.setXRot(-18);
             d.setPos(d.getX(), d.getY() + 1.2, d.getZ());
+            lever = throttle;
         }
-        // minimum throttle close to the ground: the plane flares and lands
-        if (in.forward > 0) flare = false;
-        else if (speed <= t.minSpeed * 0.86f && d.getXRot() > -5 && height(d, 10) < 8) flare = true;
+        throttle = lever;
+        // throttle back close to the ground: the plane flares and lands
+        if (in.forward > 0 || throttle >= 0.25f) flare = false;
+        else if (speed <= t.minSpeed * 1.2f && d.getXRot() > -5 && d.getXRot() < 25 && height(d, 8) < 6) flare = true;
         if (flare) {
             boolean down = d.onGround();
             speed = down ? Math.max(0, speed - 8f * DT) : Math.max(t.minSpeed * 0.4f, speed - 3f * DT);
-            float yawNow = d.getYRot() + Mth.clamp(in.side + in.mouseX * 0.02f, -1, 1) * t.turnRate * 0.5f * DT;
+            float yawNow = d.getYRot() + in.side * t.turnRate * (down ? 1.5f : 0.8f) * DT * Math.min(1, speed / 3);
             q.rotationYXZ(-yawNow * Mth.DEG_TO_RAD, (down ? 0 : -5) * Mth.DEG_TO_RAD, 0);
             vel.set(-Mth.sin(yawNow * Mth.DEG_TO_RAD) * speed, down ? -1f : -1.8f, Mth.cos(yawNow * Mth.DEG_TO_RAD) * speed);
-            throttle = 0;
             if (down && speed <= 0.5f) {
                 launched = flare = false;
                 speed = 0;
@@ -243,15 +257,20 @@ public final class Flight {
             }
             return;
         }
-        speed = Mth.clamp(speed + in.forward * 10f * DT, t.minSpeed * 0.85f, t.maxSpeed);
-        float turn = Mth.clamp(in.side + in.mouseX * 0.02f, -1, 1);
+        // drag and engine pull the speed towards the lever, climbing costs speed, diving gives it back
+        speed += Mth.clamp(throttle * t.maxSpeed - speed, -4f * DT, 10f * DT);
+        speed = Mth.clamp(speed + Mth.sin(d.getXRot() * Mth.DEG_TO_RAD) * 14f * DT, 0f, t.maxSpeed * 1.15f);
+        float wing = Mth.clamp(speed / (t.minSpeed * 0.85f), 0f, 1f);
+        stalling = wing < 1f;
+        float grip = Math.max(0.25f, wing);
+        float turn = Mth.clamp(in.side, -1, 1);
         float climb = Mth.clamp(-in.lift + in.mouseY * 0.04f, -1, 1);
-        float yaw = d.getYRot() + turn * t.turnRate * DT;
-        float pitch = Mth.clamp(d.getXRot() + climb * t.turnRate * DT, -70, 75);
+        float yaw = d.getYRot() + turn * t.turnRate * 1.4f * grip * DT;
+        float pitch = Mth.clamp(d.getXRot() + climb * t.turnRate * 1.2f * grip * DT + (1 - wing) * 55f * DT, -70, 75);
         float roll = Mth.lerp(0.16f, d.roll, turn * 38f);
         q.rotationYXZ(-yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD);
         q.transform(vel.set(0, 0, speed));
-        throttle = Mth.clamp(speed / t.maxSpeed, 0f, 1f);
+        vel.y -= (1 - wing * wing) * 14f;
     }
 
     private static double height(DroneEntity d, double max) {
@@ -279,7 +298,10 @@ public final class Flight {
         Vec3 before = d.position();
         if (!d.level().hasChunk((int) Math.floor(before.x + want.x) >> 4, (int) Math.floor(before.z + want.z) >> 4)) return;
         d.move(MoverType.SELF, want);
-        Vec3 lost = want.subtract(d.position().subtract(before));
+        Vec3 got = d.position().subtract(before);
+        Vec3 lost = want.subtract(got);
+        // rolling up onto a slab or snow is a step, not a hit
+        if (want.y <= 0 && got.y > want.y + 0.05 && d.droneType().wheeled()) lost = new Vec3(lost.x, 0, lost.z);
         if (lost.lengthSqr() > 1e-8) {
             if (age > 15 && crashes(d.droneType(), lost)) crashed = true;
             if (Math.abs(lost.x) > 1e-4) vel.x = 0;

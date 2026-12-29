@@ -23,7 +23,7 @@ final class SettingsScreen extends PanelScreen {
     }
 
     private static KeyMapping[] mappings() {
-        return new KeyMapping[]{Pilot.EXIT, Pilot.MODE, Pilot.BOOM, Pilot.CAMERA, Pilot.NVG,
+        return new KeyMapping[]{Pilot.EXIT, Pilot.MODE, Pilot.BOOM, Pilot.NVG,
                 Pilot.THERMAL, Pilot.FREELOOK, Pilot.LAND, Pilot.DROP};
     }
 

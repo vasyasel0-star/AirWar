@@ -38,7 +38,6 @@ public final class Pilot {
     public static final KeyMapping EXIT = key("exit", GLFW.GLFW_KEY_B);
     public static final KeyMapping MODE = key("mode", GLFW.GLFW_KEY_R);
     public static final KeyMapping BOOM = key("detonate", GLFW.GLFW_KEY_G);
-    public static final KeyMapping CAMERA = key("camera", GLFW.GLFW_KEY_V);
     public static final KeyMapping DROP = key("drop", GLFW.GLFW_KEY_C);
     public static final KeyMapping NVG = key("nvg", GLFW.GLFW_KEY_N);
     public static final KeyMapping THERMAL = key("thermal", GLFW.GLFW_KEY_T);
@@ -211,6 +210,7 @@ public final class Pilot {
         }
         mx /= 0.15f;
         my /= 0.15f;
+        if (!d.droneType().quad) mx = my = 0; // planes and missiles fly by keyboard only
 
         // Calculate EW jammer interference
         float rawJam = JammerBlock.scanClientInterference(d);
@@ -258,7 +258,7 @@ public final class Pilot {
 
         Vector3f v = flight.velocity();
         Net.toServer(new Net.State(d.getId(), d.getX(), d.getY(), d.getZ(), d.getYRot(), d.getXRot(), d.roll,
-                v.x / 20, v.y / 20, v.z / 20, flight.crashed));
+                v.x / 20, v.y / 20, v.z / 20, flight.crashed, flight.throttle));
         if (flight.crashed) {
             RemoteLinkState.onSignalLost();
             SignalLost.show();
@@ -314,6 +314,16 @@ public final class Pilot {
                 && Minecraft.getInstance().isWindowActive()) {
             e.setCanceled(true);
             leave(false);
+        }
+    }
+
+    /** Back in the body, the player must not see the stand-in that is still being removed. */
+    @SubscribeEvent
+    public static void onOwnDouble(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.getEntity() instanceof com.stxmods.airwar.OperatorEntity body && mc.player != null && drone == null
+                && !Watch.active() && mc.player.getUUID().equals(body.owner())) {
+            e.setCanceled(true);
         }
     }
 
@@ -377,9 +387,6 @@ public final class Pilot {
         if (mc.screen == null && (drone.droneType().shooter() && (mc.options.keyAttack.isDown() || Controls.held(Controls.FIRE))
                 || drone.droneType().dropper() && Controls.pressed(Controls.FIRE))) fire(mc);
         if (Controls.pressed(Controls.CAMERA)) cycleCamera(mc);
-        while (CAMERA.consumeClick()) {
-            cycleCamera(mc);
-        }
         boolean padMode = Controls.pressed(Controls.MODE);
         while (MODE.consumeClick() || padMode) {
             padMode = false;
@@ -407,10 +414,7 @@ public final class Pilot {
     private static void takeVanillaKeys(Minecraft mc) {
         while (mc.options.keyTogglePerspective.consumeClick()) {
             // F5: first person <-> behind the drone
-            if (drone.droneType().quad) continue;
-            Settings.cameraMode = Settings.cameraMode == 0 ? 1 : 0;
-            Settings.save();
-            updateCameraEntity(mc);
+            cycleCamera(mc);
         }
         for (KeyMapping slotKey : mc.options.keyHotbarSlots) {
             while (slotKey.consumeClick()) {}
@@ -646,6 +650,9 @@ public final class Pilot {
                     Component.translatable(drone.droneType().quad ? "hud.airwar.hint.quad" : "hud.airwar.hint.plane"));
         }
 
+        if (flight.stalling && System.currentTimeMillis() / 250 % 2 == 0) {
+            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.stall"), w / 2, h / 2 + 34, 0xFFFF4433);
+        }
         if (watching) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.watching"), w / 2, 56, 0xFFFFD166);
         }
@@ -657,7 +664,7 @@ public final class Pilot {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 44, 0xFFFF4444);
         }
         if (!watching && !drone.droneType().quad && !flight.launched && Settings.showHints) {
-            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.launch"), w / 2, h / 2 + 52, 0xFFFFD166);
+            g.drawCenteredString(mc.font, Component.translatable(drone.droneType().wheeled() ? "hud.airwar.launch_wheels" : "hud.airwar.launch"), w / 2, h / 2 + 52, 0xFFFFD166);
         }
     }
 
