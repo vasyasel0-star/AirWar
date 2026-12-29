@@ -51,14 +51,14 @@ public final class ClientSetup {
         java.util.Map<DroneEntity, EngineSound[]> engines = new java.util.WeakHashMap<>();
         DroneEntity.soundStarter = d -> {
             var sounds = Minecraft.getInstance().getSoundManager();
-            EngineSound[] e = engines.computeIfAbsent(d, k -> new EngineSound[2]);
+            EngineSound[] loops = engines.computeIfAbsent(d, k -> new EngineSound[2]);
             if (d.tickCount % 10 != 0 || !EngineSound.running(d)) return;
             // restart whenever the game dropped the loop (channel limit, resource reload, volume change)
-            if (e[0] == null || e[0].isStopped() || !sounds.isActive(e[0])) {
-                sounds.play(e[0] = new EngineSound(d, false));
+            if (loops[0] == null || loops[0].isStopped() || !sounds.isActive(loops[0])) {
+                sounds.play(loops[0] = new EngineSound(d, false));
             }
-            if (d.localView && (e[1] == null || e[1].isStopped() || !sounds.isActive(e[1]))) {
-                sounds.play(e[1] = new EngineSound(d, true));
+            if (d.localView && (loops[1] == null || loops[1].isStopped() || !sounds.isActive(loops[1]))) {
+                sounds.play(loops[1] = new EngineSound(d, true));
             }
         };
     }
