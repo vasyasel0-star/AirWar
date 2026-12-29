@@ -50,10 +50,33 @@ public class DroneEntity extends Entity {
                     net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
     /** A plane left alone keeps flying the way the pilot set it. */
     private boolean cruising;
-    private float cruiseTurn, cruiseSpeed;
+    private float cruiseSpeed;
+    /** Rotation per tick in the plane's own frame, so that loops and turns both carry on. */
+    private final org.joml.Quaternionf cruiseStep = new org.joml.Quaternionf();
+
+    private static org.joml.Quaternionf attitude(float yaw, float pitch, float roll) {
+        return new org.joml.Quaternionf().rotationYXZ(-yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD);
+    }
     public float throttle() { return entityData.get(THROTTLE); }
     void setThrottle(float v) { entityData.set(THROTTLE, Mth.clamp(v, 0f, 1f)); }
     public boolean ownedBy(java.util.UUID id) { return id.equals(owner); }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        if (entityData != null) {
+            DroneType t = droneType();
+            if (t.quad && t != DroneType.BABA_YAGA && t != DroneType.CARGO && t != DroneType.QUEEN_HORNET) {
+                return net.minecraft.world.entity.EntityDimensions.fixed(0.45f, 0.28f);
+            }
+        }
+        return super.getDimensions(pose);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (TYPE.equals(key)) refreshDimensions();
+    }
 
     @Override
     public float maxUpStep() { return droneType().wheeled() ? 1.1f : super.maxUpStep(); }
@@ -105,6 +128,7 @@ public class DroneEntity extends Entity {
     public DroneType droneType() { return DroneType.byIndex(entityData.get(TYPE)); }
     public void setDroneType(DroneType t) {
         entityData.set(TYPE, t.ordinal());
+        refreshDimensions();
         entityData.set(AMMO, t.cargo() ? 0 : t.maxAmmo());
     }
     public int ammo() { return entityData.get(AMMO); }
@@ -199,7 +223,6 @@ public class DroneEntity extends Entity {
     /** A fixed wing without wheels can only leave the ground from a launcher. */
     private boolean canTakeOff(ServerPlayer p) {
         if (!droneType().needsRail() || mounted || !grounded()) return true;
-        p.displayClientMessage(Component.translatable("msg.airwar.need_launcher"), true);
         return false;
     }
 
@@ -501,12 +524,16 @@ public class DroneEntity extends Entity {
         DroneType t = droneType();
         autoAge++;
         cruiseSpeed += Mth.clamp(throttle() * t.maxSpeed - cruiseSpeed, -0.2f, 0.5f);
-        cruiseSpeed = Mth.clamp(cruiseSpeed + Mth.sin(getXRot() * Mth.DEG_TO_RAD) * 0.7f, 0f, t.maxSpeed * 1.15f);
+        cruiseSpeed = Mth.clamp(cruiseSpeed + Mth.sin(getXRot() * Mth.DEG_TO_RAD) * 0.4f, 0f, t.maxSpeed * 1.15f);
         float wing = Mth.clamp(cruiseSpeed / (t.minSpeed * 0.85f), 0f, 1f);
-        float pitch = Mth.clamp(getXRot() + (1 - wing) * 2.75f, -70, 75);
+        org.joml.Quaternionf q = attitude(getYRot(), getXRot(), entityData.get(ROLL)).mul(cruiseStep);
+        org.joml.Vector3f e = q.getEulerAnglesYXZ(new org.joml.Vector3f());
+        float pitch = e.x * Mth.RAD_TO_DEG;
+        if (wing < 1) pitch = Math.min(75, pitch + (1 - wing) * 2.75f);
         if (getY() > level().getMaxBuildHeight() + 200) pitch = Math.max(pitch, 0);
-        setYRot(getYRot() + cruiseTurn * wing);
+        setYRot(-e.y * Mth.RAD_TO_DEG);
         setXRot(pitch);
+        entityData.set(ROLL, e.z * Mth.RAD_TO_DEG);
         Vec3 v = Vec3.directionFromRotation(pitch, getYRot()).scale(cruiseSpeed / 20)
                 .add(0, -(1 - wing * wing) * 0.7, 0);
         Vec3 from = position();
@@ -624,7 +651,11 @@ public class DroneEntity extends Entity {
         }
         Vec3 v = new Vec3(s.vx(), s.vy(), s.vz());
         setPos(to.x, to.y, to.z);
-        cruiseTurn = Mth.lerp(0.4f, cruiseTurn, Mth.wrapDegrees(s.yaw() - getYRot()));
+        if (!droneType().quad) {
+            org.joml.Quaternionf step = attitude(getYRot(), getXRot(), entityData.get(ROLL)).conjugate()
+                    .mul(attitude(s.yaw(), s.pitch(), s.roll()));
+            cruiseStep.slerp(step, 0.4f);
+        }
         if (Float.isFinite(s.throttle())) setThrottle(s.throttle());
         setYRot(s.yaw());
         setXRot(s.pitch());

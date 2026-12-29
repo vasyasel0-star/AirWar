@@ -166,7 +166,7 @@
   "screen.airwar.pick.none": "Нет дронов: нажмите пультом по дрону",
   "screen.airwar.chuika.title": "ЧУЙКА — ВЫБОР ДРОНА",
   "screen.airwar.chuika.range": "Дроны в полёте в радиусе %s блоков",
-  "hud.airwar.watch": "ЧУЙКА  %s  %s м  СИГНАЛ %s%%",
+  "hud.airwar.watch": "ЧУЙКА  %s  %s м",
   "hud.airwar.hint.watch": "[TAB] выбор дрона  [Esc] отключиться",
   "hud.airwar.hint.thermal": "[T] ТЕПЛОВИЗОР: %s",
   "hud.airwar.hint.quad": "[R] аркада/акро  [C] сброс  [K] посадка  [Esc] отключиться",
@@ -235,5 +235,6 @@
   "screen.airwar.radar.north": "С",
   "msg.airwar.searching": "Дрон далеко, подключаюсь...",
   "hud.airwar.stall": "СВАЛИВАНИЕ: газ или нос вниз",
-  "hud.airwar.launch_wheels": "W: газ и разбег по земле"
+  "hud.airwar.launch_wheels": "W: газ и разбег по земле",
+  "msg.airwar.body_hurt": "Твоё тело бьют! Здоровье: %s"
 }

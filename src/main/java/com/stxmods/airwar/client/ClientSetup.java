@@ -55,7 +55,7 @@ public final class ClientSetup {
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(AirWar.DRONE.get(), DroneRenderer::new);
         e.registerEntityRenderer(AirWar.OPERATOR.get(), OperatorRenderer::new);
-        e.registerEntityRenderer(AirWar.GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerEntityRenderer(AirWar.GRENADE.get(), GrenadeRenderer::new);
         e.registerBlockEntityRenderer(AirWar.RADAR_BE.get(), RadarAntennaRenderer::new);
     }
 

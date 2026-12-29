@@ -30,10 +30,6 @@ public class DroneItem extends Item {
             LauncherBlock rail = level.getBlockState(clicked).getBlock() instanceof LauncherBlock b ? b : null;
             boolean heavy = heavy(), needsRail = needsRail();
             if (needsRail && (rail == null || heavy && !rail.heavy)) {
-                if (ctx.getPlayer() != null) {
-                    ctx.getPlayer().displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            heavy ? "msg.airwar.need_heavy" : "msg.airwar.need_launcher"), true);
-                }
                 return InteractionResult.FAIL;
             }
             BlockPos pos = clicked.relative(ctx.getClickedFace());

@@ -40,7 +40,13 @@ public class OperatorEntity extends LivingEntity {
         entityData.set(OWNER, Optional.of(p.getUUID()));
         setCustomName(p.getName());
         setCustomNameVisible(true);
-        for (EquipmentSlot slot : EquipmentSlot.values()) setItemSlot(slot, p.getItemBySlot(slot).copy());
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack worn = p.getItemBySlot(slot);
+            // a copied totem would save the stand-in without using up the real one
+            if (!worn.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) setItemSlot(slot, worn.copy());
+        }
+        getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(p.getMaxHealth());
+        setHealth(p.getHealth());
     }
 
     private final ItemStack[] equipment = new ItemStack[6];
@@ -73,7 +79,10 @@ public class OperatorEntity extends LivingEntity {
         ServerPlayer p = owner() == null ? null : level().getServer().getPlayerList().getPlayer(owner());
         if (p == null || !Body.isBodyOf(p, this)) {
             discard();
-        } else if (tickCount % 20 == 0) {
+            return;
+        }
+        if (getHealth() != p.getHealth() && !isDeadOrDying()) setHealth(p.getHealth()); // hunger regen and potions
+        if (tickCount % 20 == 0) {
             // monsters must see the operator here, not the invisible player up in the drone
             for (Monster m : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(16))) {
                 if (m.getTarget() == null && m.hasLineOfSight(this)) m.setTarget(this);
@@ -81,12 +90,29 @@ public class OperatorEntity extends LivingEntity {
         }
     }
 
+    /** The stand-in takes the hits with the player's armour; the player's health follows. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || isRemoved() || owner() == null) return false;
         ServerPlayer p = level().getServer().getPlayerList().getPlayer(owner());
-        if (p == null || !Body.isBodyOf(p, this) || p.isCreative()) return false;
-        Body.exit(p); // back into the body first, so that death drops everything here
-        return p.hurt(source, amount);
+        if (p == null || !Body.isBodyOf(p, this) || p.isCreative() || p.isSpectator()) return false;
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !isDeadOrDying()) {
+            p.setHealth(getHealth());
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.airwar.body_hurt",
+                    (int) Math.ceil(getHealth())), true);
+        }
+        return hurt;
+    }
+
+    /** The body was killed: the player returns to it and dies there, so his things drop on the spot. */
+    @Override
+    public void die(DamageSource source) {
+        if (level().isClientSide || owner() == null) return;
+        ServerPlayer p = level().getServer().getPlayerList().getPlayer(owner());
+        if (p == null || !Body.isBodyOf(p, this)) return;
+        Body.exit(p);
+        p.hurt(source, Float.MAX_VALUE);
+        if (p.isAlive() && p.getHealth() > 1.5f) p.kill(); // a totem leaves half a heart and counts
     }
 }

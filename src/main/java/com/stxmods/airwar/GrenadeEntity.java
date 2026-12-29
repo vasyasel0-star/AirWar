@@ -17,7 +17,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     }
 
     @Override
-    protected Item getDefaultItem() { return Items.FIRE_CHARGE; }
+    protected Item getDefaultItem() { return Items.GUNPOWDER; }
 
     @Override
     protected boolean canHitEntity(Entity e) {
@@ -28,8 +28,8 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (!level().isClientSide) {
-            if (power >= 4 && level() instanceof net.minecraft.server.level.ServerLevel server) { // flash, fireball and smoke
-                Net.toNear(server, getX(), getY(), getZ(), new Net.Boom(getX(), getY(), getZ(), power, -1, 0, 0, 0, false));
+            if (level() instanceof net.minecraft.server.level.ServerLevel server) { // flash, fireball and smoke
+                Net.toNear(server, getX(), getY(), getZ(), new Net.Boom(getX(), getY(), getZ(), Math.max(power, 6f), -1, 0, 0, 0, false));
                 server.playSound(null, getX(), getY(), getZ(), AirWar.SND_BOOM.get(), net.minecraft.sounds.SoundSource.BLOCKS, 8f, 1f);
             }
             level().explode(this, getX(), getY(), getZ(), power, Level.ExplosionInteraction.TNT);

@@ -93,11 +93,6 @@ final class DroneHud {
         return String.format("%02d:%02d", sec / 60, sec % 60);
     }
 
-    private static int link() {
-        float v = 99 - homeDistance() / 12f - s.jam * 90;
-        return Mth.clamp((int) v, 0, 99);
-    }
-
     private static String t(String r, String e) { return ru ? r : e; }
 
     private static String optics() {
@@ -138,7 +133,7 @@ final class DroneHud {
     /** FPV sight: a small smooth picture, sized with the screen height. */
     private static void diamondSight() {
         float u = pixels();
-        int size = Math.round(84 * u);
+        int size = Math.round(56 * u);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         g.blit(SIGHT, -size / 2, -size / 2, 0f, 0f, size, size, size, size);
         g.pose().popPose();
@@ -200,7 +195,6 @@ final class DroneHud {
 
     private static void fpv() {
         DroneType type = s.drone.droneType();
-        int link = link();
 
         // coordinates on both sides of the compass, like longitude and latitude on a real OSD
         right("X " + (int) Math.floor(s.drone.getX()), cx - 92, 10, WHITE);
@@ -208,7 +202,6 @@ final class DroneHud {
         compass(10);
 
         left(t("ДОМ ", "HOME ") + homeDistance() + t(" м", " m"), 14, 30, WHITE);
-        right(t("СВЯЗЬ ", "LINK ") + link, w - 14, 30, link < 40 ? RED : WHITE);
 
         horizon();
         if (Pilot.view() == 0) diamondSight();
@@ -241,7 +234,6 @@ final class DroneHud {
                 t("СКОР ", "SPD  ") + speedKmh(),
                 t("ВЫС  ", "ALT  ") + altitude(),
                 t("КУРС ", "HDG  ") + String.format("%03d", bearing(s.drone.getYRot())),
-                t("СВЯЗЬ ", "LINK ") + link(),
                 optics() + String.format("  %.1fx", s.zoom),
                 time(),
                 fuel(),
@@ -251,7 +243,7 @@ final class DroneHud {
         int width = 0;
         for (String line : lines) width = Math.max(width, mc.font.width(line));
         g.fill(10, 10, 16 + width, 14 + lines.length * 11, 0x60000000);
-        for (int i = 0; i < lines.length; i++) left(lines[i], 13, 13 + i * 11, i == 5 && link() < 40 ? RED : WHITE);
+        for (int i = 0; i < lines.length; i++) left(lines[i], 13, 13 + i * 11, WHITE);
 
         if (aim != null) {
             Camera camera = mc.gameRenderer.getMainCamera();

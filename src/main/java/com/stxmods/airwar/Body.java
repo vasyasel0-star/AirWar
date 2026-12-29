@@ -95,7 +95,11 @@ public final class Body {
         if (level == null) level = p.serverLevel();
         if (level.getEntity(tag.getUUID("clone")) instanceof OperatorEntity body) body.discard();
         OperatorEntity held = BODIES.remove(p.getUUID());
-        if (held != null) held.discard();
+        if (held != null) {
+            held.discard();
+            // tell this client directly, without waiting for the entity tracker
+            p.connection.send(new net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket(held.getId()));
+        }
         restore(p, tag);
         p.teleportTo(level, tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"), tag.getFloat("yaw"), tag.getFloat("pitch"));
         p.serverLevel().getChunkSource().move(p);

@@ -7,7 +7,7 @@ public enum DroneType {
     FPV_7("fpv_7", 3.6f, 27f, 3f, Engine.FPV),
     FPV_10("fpv_10", 2.8f, 24f, 4f, Engine.FPV),
     QUEEN_HORNET("queen_hornet", 2.8f, 22f, 3f, Engine.FPV),
-    STRIZH("strizh", 3.2f, 34f, 3.5f, Engine.FPV),
+    STRIZH("strizh", 3.2f, 42f, 3.5f, Engine.FPV),
     VAMPIRE("vampire", 2.0f, 13f, 5f, Engine.FPV),
     BABA_YAGA("baba_yaga", 1.9f, 14f, 6f, Engine.FPV),
     CARGO("cargo_drone", 1.8f, 12f, 0f, Engine.FPV),

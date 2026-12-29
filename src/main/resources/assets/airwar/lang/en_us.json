@@ -166,7 +166,7 @@
   "screen.airwar.pick.none": "No drones: click a drone with the remote",
   "screen.airwar.chuika.title": "DETECTOR — PICK A DRONE",
   "screen.airwar.chuika.range": "Flying drones within %s blocks",
-  "hud.airwar.watch": "DETECTOR  %s  %s m  SIGNAL %s%%",
+  "hud.airwar.watch": "DETECTOR  %s  %s m",
   "hud.airwar.hint.watch": "[TAB] drones  [Esc] disconnect",
   "hud.airwar.hint.thermal": "[T] THERMAL: %s",
   "hud.airwar.hint.quad": "[R] arcade/acro  [C] drop  [K] land  [Esc] disconnect",
@@ -235,5 +235,6 @@
   "screen.airwar.radar.north": "N",
   "msg.airwar.searching": "The drone is far away, connecting...",
   "hud.airwar.stall": "STALL: throttle up or nose down",
-  "hud.airwar.launch_wheels": "W: throttle up and roll"
+  "hud.airwar.launch_wheels": "W: throttle up and roll",
+  "msg.airwar.body_hurt": "Your body is under attack! Health: %s"
 }

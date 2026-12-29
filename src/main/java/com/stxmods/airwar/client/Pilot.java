@@ -87,7 +87,10 @@ public final class Pilot {
     static void onPacket(Net.Pilot msg) {
         Minecraft mc = Minecraft.getInstance();
         if (!msg.on()) {
-            if (pendingId == msg.id()) pendingTicks = 0;
+            if (pendingId == msg.id() && pendingTicks > 0) {
+                pendingTicks = 0;
+                SignalLost.show(); // destroyed while the picture was away
+            }
             if (drone != null && drone.getId() == msg.id()) {
                 if (!watching) {
                     RemoteLinkState.onSignalLost();
@@ -349,13 +352,18 @@ public final class Pilot {
             }
             return;
         }
-        if (mc.player == null || mc.level == null || drone.isRemoved()) {
-            if (drone != null && drone.isRemoved()) {
-                RemoteLinkState.onSignalLost();
-                SignalLost.show();
-                Net.toServer(new Net.Leave(drone.getId(), false));
-            }
+        if (mc.player == null || mc.level == null) {
             stop();
+            return;
+        }
+        if (drone.isRemoved()) { // out of the client's sight for a moment: the server still has the link, wait for it
+            int id = drone.getId();
+            boolean watch = watching;
+            stop();
+            pendingId = id;
+            pendingWatch = watch;
+            pendingTicks = 200;
+            home = mc.player.position();
             return;
         }
         mc.player.setPos(drone.getX(), drone.getY(), drone.getZ());
@@ -508,6 +516,10 @@ public final class Pilot {
         // Direction behind the view ray
         Vec3 back = new Vec3(Math.sin(yr) * Math.cos(pr), Math.sin(pr), -Math.cos(yr) * Math.cos(pr));
         double dist = Settings.thirdPersonDist;
+        if (view() == 1 && !freeLook && !watching && !drone.droneType().quad) { // behind and above in the plane's frame
+            Vector3f behind = flight.attitude().transform(new Vector3f(0, 0.16f, -1)).normalize();
+            back = new Vec3(behind.x, behind.y, behind.z);
+        }
         Vec3 desired = pivot.add(back.scale(dist));
 
         // Raycast so 3rd person camera never clips through blocks
@@ -568,6 +580,7 @@ public final class Pilot {
             Quaternionf now = rotation(drone.getYRot(), drone.getXRot(), drone.roll);
             Quaternionf old = rotation(drone.yRotO, drone.xRotO, drone.rollO);
             Quaternionf q = old.slerp(now, pt);
+            if (!watching && !drone.droneType().quad) q = flight.attitude();
             if (flight.acro && drone.droneType().quad) {
                 q = new Quaternionf(flight.q); // already updated this frame
                 q.rotateX((float) Math.toRadians(-Settings.cameraTilt));
@@ -575,6 +588,12 @@ public final class Pilot {
             Vector3f a = q.getEulerAnglesYXZ(new Vector3f());
             e.setYaw((float) -Math.toDegrees(a.y));
             e.setPitch((float) Math.toDegrees(a.x) + flight.nod(pt));
+            e.setRoll((float) Math.toDegrees(a.z));
+        } else if (view() == 1 && !watching && !drone.droneType().quad) {
+            // chase camera fixed to the plane, so that it goes through loops with it
+            Vector3f a = flight.attitude().getEulerAnglesYXZ(new Vector3f());
+            e.setYaw((float) -Math.toDegrees(a.y));
+            e.setPitch((float) Math.toDegrees(a.x) + 8f);
             e.setRoll((float) Math.toDegrees(a.z));
         } else if (view() == 1) {
             // Smooth 3rd person chase angles
@@ -644,12 +663,6 @@ public final class Pilot {
             }
         }
 
-        if (Settings.showHints) {
-            Hints.draw(g, h - 62,
-                    Component.translatable("hud.airwar.hint.thermal", Component.translatable(opticsMode == 2 ? "options.on" : "options.off")),
-                    Component.translatable(drone.droneType().quad ? "hud.airwar.hint.quad" : "hud.airwar.hint.plane"));
-        }
-
         if (flight.stalling && System.currentTimeMillis() / 250 % 2 == 0) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.stall"), w / 2, h / 2 + 34, 0xFFFF4433);
         }
@@ -662,9 +675,6 @@ public final class Pilot {
 
         if (jamLevel > 0.25f && System.currentTimeMillis() / 220L % 2 == 0) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 44, 0xFFFF4444);
-        }
-        if (!watching && !drone.droneType().quad && !flight.launched && Settings.showHints) {
-            g.drawCenteredString(mc.font, Component.translatable(drone.droneType().wheeled() ? "hud.airwar.launch_wheels" : "hud.airwar.launch"), w / 2, h / 2 + 52, 0xFFFFD166);
         }
     }
 

@@ -187,8 +187,5 @@ public final class Watch {
         }
         g.drawString(mc.font, Component.translatable("hud.airwar.watch", Component.translatable("item.airwar." + target.droneType().id),
                 (int) target.distanceTo(mc.player), Math.round((1 - far * 0.8f) * 100)), 10, 10, 0xFFF2F4F6);
-        Hints.draw(g, h - 34,
-                Component.translatable("hud.airwar.hint.thermal", Component.translatable(thermal ? "options.on" : "options.off")),
-                Component.translatable("hud.airwar.hint.watch"));
     }
 }
