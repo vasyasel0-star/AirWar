@@ -134,6 +134,15 @@ public final class Body {
         }
     }
 
+    /** The invisible pilot rides inside the drone: shots must pass through him and reach it. */
+    @SubscribeEvent
+    public static void projectile(net.minecraftforge.event.entity.ProjectileImpactEvent e) {
+        if (e.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof ServerPlayer p && away(p)) {
+            e.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void pickup(EntityItemPickupEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && away(p)) e.setCanceled(true);

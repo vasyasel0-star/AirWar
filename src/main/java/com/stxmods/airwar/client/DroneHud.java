@@ -169,7 +169,7 @@ final class DroneHud {
 
     /** Compass strip with a mark in the middle. */
     private static void compass(int y) {
-        int head = bearing(s.drone.getYRot());
+        int head = bearing(Mth.rotLerp(mc.getFrameTime(), s.drone.yRotO, s.drone.getYRot()));
         for (int d = head / 10 * 10 - 40; d <= head + 50; d += 10) {
             int x = cx + (d - head) * 2;
             if (Math.abs(x - cx) > 80) continue;
@@ -185,7 +185,7 @@ final class DroneHud {
         int y = Mth.clamp((int) (-mc.gameRenderer.getMainCamera().getXRot() * h / 90f), -h / 3, h / 3);
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
-        g.pose().mulPose(Axis.ZP.rotationDegrees(-s.drone.roll));
+        g.pose().mulPose(Axis.ZP.rotationDegrees(-Mth.rotLerp(mc.getFrameTime(), s.drone.rollO, s.drone.roll)));
         g.fill(-90, y, -50, y + 1, 0x80F4F6F4);
         g.fill(50, y, 90, y + 1, 0x80F4F6F4);
         g.pose().popPose();
@@ -251,6 +251,5 @@ final class DroneHud {
             right("X " + (int) Math.floor(aim.x) + "  Z " + (int) Math.floor(aim.z), w - 13, 24, WHITE);
             right(t("ДАЛЬН ", "RNG ") + (int) aim.distanceTo(camera.getPosition()), w - 13, 35, WHITE);
         }
-        if (type.oneWay() && s.flight.launched) center(t("БЧ ВЗВЕДЕНА", "ARMED"), cx, h - 22, AMBER);
     }
 }

@@ -17,20 +17,40 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         super(ctx);
     }
 
+    private static org.joml.Quaternionf pose(float yaw, float pitch, float roll) {
+        return new org.joml.Quaternionf().rotationYXZ(-yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD);
+    }
+
     @Override
     public void render(DroneEntity d, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         if (Watch.isWatching(d)) return;
         DroneType t = d.droneType();
         ps.pushPose();
         ps.translate(0, 0.125, 0);
-        ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, d.yRotO, d.getYRot())));
-        ps.mulPose(Axis.XP.rotationDegrees(-Mth.rotLerp(pt, d.xRotO, d.getXRot())));
-        ps.mulPose(Axis.ZP.rotationDegrees(-Mth.rotLerp(pt, d.rollO, d.roll)));
+        int broken = d.broken();
+        float since = (d.tickCount - d.brokeTick + pt) / 20f;
+        if (broken != 0 && since < 3f) { // the torn-off part tumbles away and falls behind
+            if (d.brokePose == null) d.brokePose = pose(d.getYRot(), d.getXRot(), d.roll);
+            org.joml.Vector3f away = d.brokePose.transform(new org.joml.Vector3f(
+                    broken == DroneEntity.RIGHT_WING ? 1 : broken == DroneEntity.LEFT_WING ? -1 : 0, 0,
+                    broken == DroneEntity.TAIL ? -1 : 0));
+            ps.pushPose();
+            ps.translate(away.x * since * 2.5f, since * since * 1.2f, away.z * since * 2.5f);
+            ps.mulPose(d.brokePose);
+            ps.mulPose(Axis.XP.rotationDegrees(since * 260));
+            ps.mulPose(Axis.YP.rotationDegrees(180));
+            ps.scale(-t.scale, -t.scale, t.scale);
+            Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, 0, broken, true);
+            ps.popPose();
+        }
+        // blend whole orientations: angle by angle the model would flip for a frame at the top of a loop
+        ps.mulPose(pose(d.yRotO, d.xRotO, d.rollO).slerp(pose(d.getYRot(), d.getXRot(), d.roll), pt));
+        ps.mulPose(Axis.YP.rotationDegrees(180));
         ps.scale(-t.scale, -t.scale, t.scale);
         float power = d.droneType().quad ? 1f : d.throttle();
         boolean turning = d.isPiloted() && !(d.droneType().wheeled() && power < 0.01f);
         float spin = turning ? (d.tickCount + pt) * 1.75f : 0;
-        Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, spin);
+        Mesh.get(t.mesh).render(ps, buf.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(d))), light, spin, broken, false);
         ps.popPose();
         if (d.chute()) {
             float radius = t == DroneType.TU_141 ? 2.8f : 1.4f;

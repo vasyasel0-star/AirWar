@@ -48,6 +48,7 @@ public class DroneItem extends Item {
                 drone.moveTo(clicked.getX() + 0.5, clicked.getY() + 1.35, clicked.getZ() + 0.5, facing, rail.heavy ? -14 : -22.5f);
                 drone.mounted = true;
             }
+            if (ctx.getPlayer() != null) drone.claim(ctx.getPlayer().getUUID());
             level.addFreshEntity(drone);
             ctx.getItemInHand().shrink(1);
         }

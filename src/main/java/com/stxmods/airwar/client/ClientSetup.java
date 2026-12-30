@@ -29,6 +29,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
         Settings.load();
+        e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
+                com.stxmods.airwar.AirWar.BENCH_MENU.get(), BenchScreen::new));
         net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(
                 net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
@@ -36,7 +38,6 @@ public final class ClientSetup {
         Net.boomHandler = Effects::boom;
         Net.pickerHandler = m -> Minecraft.getInstance().setScreen(new PickScreen(m));
         com.stxmods.airwar.item.ChuikaItem.clientOpener = () -> Minecraft.getInstance().setScreen(new ChuikaScreen());
-        com.stxmods.airwar.block.BenchBlock.clientOpener = pos -> Minecraft.getInstance().setScreen(new BenchScreen(pos));
         Net.openHandler = m -> Minecraft.getInstance().setScreen(m.designator() ? new DesignatorScreen(m) : new TabletScreen(m));
         Net.statusHandler = m -> {
             if (Minecraft.getInstance().screen instanceof TabletScreen tablet) {

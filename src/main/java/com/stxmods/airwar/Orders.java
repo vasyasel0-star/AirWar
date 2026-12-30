@@ -105,7 +105,7 @@ public final class Orders {
     static DroneEntity linkNearest(ServerPlayer p, ItemStack stack) {
         DroneEntity best = null;
         for (DroneEntity d : p.serverLevel().getEntitiesOfClass(DroneEntity.class, p.getBoundingBox().inflate(32),
-                e -> e.isAlive() && !e.isPiloted())) {
+                e -> e.isAlive() && !e.isPiloted() && e.mayLink(p.getUUID()))) {
             if (best == null || d.distanceToSqr(p) < best.distanceToSqr(p)) best = d;
         }
         if (best != null) {

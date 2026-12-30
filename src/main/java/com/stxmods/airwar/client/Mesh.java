@@ -81,13 +81,39 @@ public final class Mesh {
         return m;
     }
 
-    public void render(PoseStack ps, VertexConsumer vc, int light, float spin) {
+    private float spanX, tailZ;
+
+    /** Does triangle t belong to the part that can break off: 1 and 2 are the wings, 3 the tail. */
+    private boolean belongs(int t, int part) {
+        if (spanX == 0) {
+            for (int v = 0; v < pos.length; v += 3) {
+                spanX = Math.max(spanX, Math.abs(pos[v]));
+                tailZ = Math.max(tailZ, pos[v + 2]);
+            }
+        }
+        float x = 0, z = 0;
+        for (int k = 0; k < 3; k++) {
+            x += pos[idx[t * 3 + k] * 3] / 3;
+            z += pos[idx[t * 3 + k] * 3 + 2] / 3;
+        }
+        return switch (part) {
+            case 1 -> x > spanX * 0.28f;
+            case 2 -> x < -spanX * 0.28f;
+            default -> z > tailZ * 0.5f;
+        };
+    }
+
+    public void render(PoseStack ps, VertexConsumer vc, int light, float spin) { render(ps, vc, light, spin, 0, false); }
+
+    /** broken: the part that came off; piece: draw only that part, otherwise everything but it. */
+    public void render(PoseStack ps, VertexConsumer vc, int light, float spin, int broken, boolean piece) {
         Matrix4f m4 = ps.last().pose();
         Matrix3f m3 = ps.last().normal();
         Vector4f p = new Vector4f();
         Vector3f n = new Vector3f();
         float cos = (float) Math.cos(spin), sin = (float) Math.sin(spin);
         for (int t = 0; t < tris; t++) {
+            if (broken != 0 && belongs(t, broken) != piece) continue;
             int rotor = -1;
             if (t >= body && rotorEnd != null) {
                 rotor = 0;

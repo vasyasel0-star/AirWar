@@ -36,7 +36,8 @@ public final class Flight {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         Vec3 m = d.getDeltaMovement().scale(20);
         vel.set((float) m.x, (float) m.y, (float) m.z);
-        if (!d.droneType().quad) {
+        plane = !d.droneType().quad;
+        if (plane) {
             q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), (float) Math.toRadians(d.roll));
             throttle = d.throttle();
             if (!d.grounded() && m.length() > 1) {
@@ -44,6 +45,7 @@ public final class Flight {
                 speed = (float) m.length();
             }
         }
+        before.set(attitude());
     }
 
     public Vector3f velocity() { return vel; }
@@ -55,12 +57,19 @@ public final class Flight {
         return out;
     }
     private boolean plane;
+    /** Orientation at the start of this tick: the camera moves between it and the current one every frame. */
+    private final Quaternionf before = new Quaternionf();
+
+    Quaternionf view(float partial) {
+        return new Quaternionf(before).slerp(attitude(), partial);
+    }
 
     /** Visual lean of the arcade camera in degrees. */
     private float bank, nod, nodO;
     public float nod(float partial) { return acro ? 0 : Mth.lerp(partial, nodO, nod); }
 
     public void tick(DroneEntity d, Input in) {
+        before.set(attitude());
         DroneType t = d.droneType();
         plane = !t.quad;
         if (!t.quad) plane(d, t, in);
@@ -138,6 +147,8 @@ public final class Flight {
     void resume(DroneEntity d) {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         if (launched) age = 16;
+        bank = 0;
+        before.set(attitude());
         if (!d.droneType().quad) throttle = d.throttle();
     }
 
@@ -239,6 +250,7 @@ public final class Flight {
             speed = Math.max(0, speed + Mth.clamp(throttle * t.maxSpeed - speed, -brake * DT, t.minSpeed * DT));
             float heading = d.getYRot() + in.side * t.turnRate * 1.5f * DT * Math.min(1, speed / 3);
             q.rotationYXZ(-heading * Mth.DEG_TO_RAD, 0, 0);
+            bank = 0;
             vel.set(-Mth.sin(heading * Mth.DEG_TO_RAD) * speed, -1f, Mth.cos(heading * Mth.DEG_TO_RAD) * speed);
             if (speed >= t.minSpeed) {
                 launched = true;

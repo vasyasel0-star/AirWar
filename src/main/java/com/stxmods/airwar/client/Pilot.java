@@ -517,7 +517,7 @@ public final class Pilot {
         Vec3 back = new Vec3(Math.sin(yr) * Math.cos(pr), Math.sin(pr), -Math.cos(yr) * Math.cos(pr));
         double dist = Settings.thirdPersonDist;
         if (view() == 1 && !freeLook && !watching && !drone.droneType().quad) { // behind and above in the plane's frame
-            Vector3f behind = flight.attitude().transform(new Vector3f(0, 0.16f, -1)).normalize();
+            Vector3f behind = flight.view(pt).transform(new Vector3f(0, 0.16f, -1)).normalize();
             back = new Vec3(behind.x, behind.y, behind.z);
         }
         Vec3 desired = pivot.add(back.scale(dist));
@@ -580,7 +580,7 @@ public final class Pilot {
             Quaternionf now = rotation(drone.getYRot(), drone.getXRot(), drone.roll);
             Quaternionf old = rotation(drone.yRotO, drone.xRotO, drone.rollO);
             Quaternionf q = old.slerp(now, pt);
-            if (!watching && !drone.droneType().quad) q = flight.attitude();
+            if (!watching && !drone.droneType().quad) q = flight.view(pt);
             if (flight.acro && drone.droneType().quad) {
                 q = new Quaternionf(flight.q); // already updated this frame
                 q.rotateX((float) Math.toRadians(-Settings.cameraTilt));
@@ -591,9 +591,10 @@ public final class Pilot {
             e.setRoll((float) Math.toDegrees(a.z));
         } else if (view() == 1 && !watching && !drone.droneType().quad) {
             // chase camera fixed to the plane, so that it goes through loops with it
-            Vector3f a = flight.attitude().getEulerAnglesYXZ(new Vector3f());
+            // tilted down a little in the plane's own frame, which stays right in a loop
+            Vector3f a = flight.view(pt).rotateX((float) Math.toRadians(8)).getEulerAnglesYXZ(new Vector3f());
             e.setYaw((float) -Math.toDegrees(a.y));
-            e.setPitch((float) Math.toDegrees(a.x) + 8f);
+            e.setPitch((float) Math.toDegrees(a.x));
             e.setRoll((float) Math.toDegrees(a.z));
         } else if (view() == 1) {
             // Smooth 3rd person chase angles
@@ -663,12 +664,6 @@ public final class Pilot {
             }
         }
 
-        if (flight.stalling && System.currentTimeMillis() / 250 % 2 == 0) {
-            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.stall"), w / 2, h / 2 + 34, 0xFFFF4433);
-        }
-        if (watching) {
-            g.drawCenteredString(mc.font, Component.translatable("hud.airwar.watching"), w / 2, 56, 0xFFFFD166);
-        }
 
         // airframe specific display
         DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));

@@ -155,7 +155,7 @@
   "msg.airwar.no_fuel": "No fuel: use a canister",
   "msg.airwar.low_fuel": "Low fuel",
   "msg.airwar.refueled": "Refuelled",
-  "msg.airwar.bench.missing": "Not enough materials",
+  "msg.airwar.bench.missing": "Some parts are missing",
   "screen.airwar.pick.question": "Which drone?",
   "screen.airwar.pick.state.0": "  -  on the ground",
   "screen.airwar.pick.state.1": "  -  in flight",
@@ -236,5 +236,15 @@
   "msg.airwar.searching": "The drone is far away, connecting...",
   "hud.airwar.stall": "STALL: throttle up or nose down",
   "hud.airwar.launch_wheels": "W: throttle up and roll",
-  "msg.airwar.body_hurt": "Your body is under attack! Health: %s"
+  "msg.airwar.body_hurt": "Your body is under attack! Health: %s",
+  "item.airwar.motor": "Electric motor",
+  "item.airwar.carbon_frame": "Carbon frame",
+  "item.airwar.wing": "Wing",
+  "item.airwar.flight_controller": "Flight controller",
+  "item.airwar.drone_camera": "Drone camera",
+  "item.airwar.battery": "Battery",
+  "item.airwar.piston_engine": "Piston engine",
+  "item.airwar.jet_engine": "Jet engine",
+  "item.airwar.warhead": "Warhead",
+  "screen.airwar.bench": "Assembly bench"
 }

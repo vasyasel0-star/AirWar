@@ -34,6 +34,12 @@ import java.util.Map;
 public class AirWar {
     public static final String ID = "airwar";
 
+    private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
+            DeferredRegister.create(ForgeRegistries.MENU_TYPES, "airwar");
+    public static final RegistryObject<net.minecraft.world.inventory.MenuType<com.stxmods.airwar.block.BenchMenu>> BENCH_MENU =
+            MENUS.register("bench", () -> new net.minecraft.world.inventory.MenuType<>(
+                    com.stxmods.airwar.block.BenchMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+    public static final java.util.List<RegistryObject<Item>> PARTS = new java.util.ArrayList<>();
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
@@ -192,6 +198,7 @@ public class AirWar {
                 .icon(() -> new ItemStack(DRONES.get(DroneType.SHAHED_136).get()))
                 .displayItems((params, out) -> {
                     section(out, "airwar.section.drones", ordered());
+                    PARTS.forEach(part -> out.accept(part.get()));
                     section(out, "airwar.section.gear", List.of(
                             REMOTE.get(), DESIGNATOR.get(), LAUNCHER_ITEM.get(), HEAVY_ITEM.get(),
                             BENCH_ITEM.get(), FUEL.get(),
@@ -199,6 +206,11 @@ public class AirWar {
                 }).build());
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        for (String part : new String[]{"motor", "carbon_frame", "wing", "flight_controller", "drone_camera",
+                "battery", "piston_engine", "jet_engine", "warhead"}) {
+            PARTS.add(ITEMS.register(part, () -> new Item(new Item.Properties())));
+        }
+        MENUS.register(bus);
         ITEMS.register(bus);
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(OPERATOR.get(), OperatorEntity.attributes().build()));
         ENTITIES.register(bus);

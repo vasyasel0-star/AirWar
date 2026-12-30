@@ -1,78 +1,93 @@
 package com.stxmods.airwar.client;
 
-import com.stxmods.airwar.Net;
+import com.stxmods.airwar.block.BenchMenu;
 import com.stxmods.airwar.block.BenchRecipes;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
+/** Recipe list on the left (click lays it out), the 5x5 grid, the output and the inventory. */
+final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
+    private static final int ROWS = 8;
+    private static int page, selected = -1;
 
-/** Workbench: every recipe as an icon, the cost in the tooltip, click to build. */
-final class BenchScreen extends Screen {
-    private static final int COLS = 10, CELL = 22;
-    private final BlockPos bench;
-    private int left, top, rows;
-
-    BenchScreen(BlockPos bench) {
-        super(Component.translatable("block.airwar.assembly_bench"));
-        this.bench = bench;
+    BenchScreen(BenchMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = 286;
+        imageHeight = 200;
     }
 
     @Override
     protected void init() {
-        rows = (BenchRecipes.all().size() + COLS - 1) / COLS;
-        left = (width - COLS * CELL) / 2;
-        top = Math.max(26, (height - rows * CELL) / 2);
+        super.init();
+        int count = BenchRecipes.all().size(), pages = (count + ROWS - 1) / ROWS;
+        page = Math.floorMod(page, pages);
+        for (int row = 0; row < ROWS && page * ROWS + row < count; row++) {
+            int index = page * ROWS + row;
+            Component name = BenchRecipes.all().get(index).result().getHoverName();
+            addRenderableWidget(Button.builder(name, b -> {
+                selected = index;
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
+            }).bounds(leftPos + 6, topPos + 18 + row * 19, 104, 18).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("<"), b -> turn(-1)).bounds(leftPos + 6, topPos + 176, 30, 18).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), b -> turn(1)).bounds(leftPos + 80, topPos + 176, 30, 18).build());
     }
 
-    private int at(double mx, double my) {
-        if (mx < left || my < top || mx >= left + COLS * CELL) return -1;
-        int i = (int) ((my - top) / CELL) * COLS + (int) ((mx - left) / CELL);
-        return i < BenchRecipes.all().size() ? i : -1;
+    private void turn(int by) {
+        page += by;
+        rebuildWidgets();
+    }
+
+    /** The ingredient the chosen recipe wants in this cell, for empty cells. */
+    private Item ghost(int cell) {
+        if (selected < 0 || selected >= BenchRecipes.all().size() || menu.getSlot(cell).hasItem()) return null;
+        BenchRecipes.Recipe r = BenchRecipes.all().get(selected);
+        int x = cell % 5 - (5 - r.width()) / 2, y = cell / 5 - (5 - r.height()) / 2;
+        return x < 0 || y < 0 || x >= r.width() || y >= r.height() ? null : r.at(x, y);
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
+    protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
+        g.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xF014181D);
+        for (var slot : menu.slots) {
+            g.fill(leftPos + slot.x - 1, topPos + slot.y - 1, leftPos + slot.x + 17, topPos + slot.y + 17, 0xFF4A5058);
+            g.fill(leftPos + slot.x, topPos + slot.y, leftPos + slot.x + 16, topPos + slot.y + 16, 0xFF22272E);
+        }
+        for (int i = 0; i < BenchMenu.CELLS; i++) {
+            Item item = ghost(i);
+            if (item == null) continue;
+            int x = leftPos + menu.getSlot(i).x, y = topPos + menu.getSlot(i).y;
+            g.renderFakeItem(new ItemStack(item), x, y);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(x, y, x + 16, y + 16, 0x9022272E);
+            g.pose().popPose();
+        }
+        g.drawString(font, "=>", leftPos + 216, topPos + 59, 0xFF9AA7AE);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, title, 8, 6, 0xFFFFFFFF);
+        int pages = (BenchRecipes.all().size() + ROWS - 1) / ROWS;
+        g.drawCenteredString(font, (page + 1) + "/" + pages, 58, 181, 0xFF9AA7AE);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
-        g.fill(left - 8, top - 22, left + COLS * CELL + 8, top + rows * CELL + 8, 0xF016181D);
-        g.fill(left - 8, top - 22, left + COLS * CELL + 8, top - 21, 0xFFFFFFFF);
-        g.drawCenteredString(font, title, width / 2, top - 14, 0xFFF2F4F6);
-        int hover = at(mx, my);
-        for (int i = 0; i < BenchRecipes.all().size(); i++) {
-            int x = left + i % COLS * CELL, y = top + i / COLS * CELL;
-            g.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, i == hover ? 0xFF3A3E46 : 0xFF0C0E11);
-            ItemStack out = BenchRecipes.all().get(i).result();
-            g.renderItem(out, x + 3, y + 3);
-            g.renderItemDecorations(font, out, x + 3, y + 3);
+        super.render(g, mouseX, mouseY, partial);
+        renderTooltip(g, mouseX, mouseY);
+        for (int i = 0; i < BenchMenu.CELLS; i++) { // what belongs in an empty cell
+            Item item = ghost(i);
+            if (item != null && isHovering(menu.getSlot(i).x, menu.getSlot(i).y, 16, 16, mouseX, mouseY)) {
+                g.renderTooltip(font, new ItemStack(item).getHoverName(), mouseX, mouseY);
+            }
         }
-        if (hover < 0) return;
-        BenchRecipes.Recipe recipe = BenchRecipes.all().get(hover);
-        List<Component> lines = new ArrayList<>();
-        lines.add(recipe.result().getHoverName());
-        for (ItemStack need : recipe.cost()) {
-            int have = BenchRecipes.count(minecraft.player.getInventory(), need.getItem());
-            boolean ok = minecraft.player.isCreative() || have >= need.getCount();
-            lines.add(Component.literal(need.getCount() + " x ").append(need.getHoverName()).append("  (" + have + ")")
-                    .withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.RED));
-        }
-        g.renderComponentTooltip(font, lines, mx, my);
     }
-
-    @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        int i = at(mx, my);
-        if (button == 0 && i >= 0) {
-            Net.toServer(new Net.Craft(bench, i));
-            return true;
-        }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public boolean isPauseScreen() { return false; }
 }

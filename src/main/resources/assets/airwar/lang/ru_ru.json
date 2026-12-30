@@ -155,7 +155,7 @@
   "msg.airwar.no_fuel": "Нет топлива: заправьте канистрой",
   "msg.airwar.low_fuel": "Топливо на исходе",
   "msg.airwar.refueled": "Дрон заправлен",
-  "msg.airwar.bench.missing": "Не хватает материалов",
+  "msg.airwar.bench.missing": "Не хватает деталей",
   "screen.airwar.pick.question": "Каким дроном управлять?",
   "screen.airwar.pick.state.0": "  -  на земле",
   "screen.airwar.pick.state.1": "  -  в полёте",
@@ -236,5 +236,15 @@
   "msg.airwar.searching": "Дрон далеко, подключаюсь...",
   "hud.airwar.stall": "СВАЛИВАНИЕ: газ или нос вниз",
   "hud.airwar.launch_wheels": "W: газ и разбег по земле",
-  "msg.airwar.body_hurt": "Твоё тело бьют! Здоровье: %s"
+  "msg.airwar.body_hurt": "Твоё тело бьют! Здоровье: %s",
+  "item.airwar.motor": "Электромотор",
+  "item.airwar.carbon_frame": "Карбоновый луч",
+  "item.airwar.wing": "Крыло",
+  "item.airwar.flight_controller": "Полётный контроллер",
+  "item.airwar.drone_camera": "Курсовая камера",
+  "item.airwar.battery": "Аккумулятор",
+  "item.airwar.piston_engine": "Поршневой двигатель",
+  "item.airwar.jet_engine": "Реактивный двигатель",
+  "item.airwar.warhead": "Боевая часть",
+  "screen.airwar.bench": "Стол сборки"
 }

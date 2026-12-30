@@ -47,7 +47,11 @@ public class OperatorEntity extends LivingEntity {
         }
         getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(p.getMaxHealth());
         setHealth(p.getHealth());
+        mirrored = getHealth();
     }
+
+    /** The health copied last; a drop below it means something wrote to the stand-in directly. */
+    private float mirrored = -1;
 
     private final ItemStack[] equipment = new ItemStack[6];
 
@@ -74,6 +78,18 @@ public class OperatorEntity extends LivingEntity {
 
     @Override
     public void tick() {
+        ServerPlayer owner = level().isClientSide || owner() == null ? null
+                : level().getServer().getPlayerList().getPlayer(owner());
+        if (owner != null && !isRemoved() && Body.isBodyOf(owner, this) && !owner.isCreative()
+                && mirrored >= 0 && getHealth() < mirrored - 0.01f) {
+            // some mods lower health without calling hurt(): pass that on too
+            owner.setHealth(getHealth());
+            mirrored = getHealth();
+            if (getHealth() <= 0) {
+                die(damageSources().generic());
+                return;
+            }
+        }
         super.tick();
         if (level().isClientSide || isRemoved()) return;
         ServerPlayer p = owner() == null ? null : level().getServer().getPlayerList().getPlayer(owner());
@@ -82,6 +98,7 @@ public class OperatorEntity extends LivingEntity {
             return;
         }
         if (getHealth() != p.getHealth() && !isDeadOrDying()) setHealth(p.getHealth()); // hunger regen and potions
+        mirrored = getHealth();
         if (tickCount % 20 == 0) {
             // monsters must see the operator here, not the invisible player up in the drone
             for (Monster m : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(16))) {
@@ -99,6 +116,8 @@ public class OperatorEntity extends LivingEntity {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !isDeadOrDying()) {
             p.setHealth(getHealth());
+            mirrored = getHealth();
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_HURT, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("msg.airwar.body_hurt",
                     (int) Math.ceil(getHealth())), true);
         }

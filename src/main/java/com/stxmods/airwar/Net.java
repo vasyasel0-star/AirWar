@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public final class Net {
     private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(AirWar.ID, "main"), () -> "5", "5"::equals, "5"::equals);
+            new ResourceLocation(AirWar.ID, "main"), () -> "6", "6"::equals, "6"::equals);
 
     /** Set by the client. */
     public static Consumer<Pilot> pilotHandler = p -> {};
@@ -28,7 +28,6 @@ public final class Net {
     public record Entry(String kind, int state, int distance) {}
     public record Picker(boolean offhand, java.util.List<Entry> drones) {}
     public static Consumer<Picker> pickerHandler = m -> {};
-    public record Craft(net.minecraft.core.BlockPos bench, int index) {}
     /** Client -> server: an order from one of those screens. */
     public record Order(boolean offhand, int action, net.minecraft.core.BlockPos pos) {}
     /** Server -> client: where the drone on autopilot is. */
@@ -133,13 +132,6 @@ public final class Net {
                     ctx.get().enqueueWork(() -> pickerHandler.accept(m));
                     ctx.get().setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CH.registerMessage(11, Craft.class,
-                (m, b) -> { b.writeBlockPos(m.bench); b.writeVarInt(m.index); },
-                b -> new Craft(b.readBlockPos(), b.readVarInt()),
-                (m, ctx) -> {
-                    ctx.get().enqueueWork(() -> com.stxmods.airwar.block.BenchRecipes.craft(ctx.get().getSender(), m.bench, m.index));
-                    ctx.get().setPacketHandled(true);
-                }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(9, Trigger.class,
                 (m, b) -> { b.writeVarInt(m.id); b.writeBoolean(m.land); b.writeFloat(m.x); b.writeFloat(m.y); b.writeFloat(m.z); },
                 b -> new Trigger(b.readVarInt(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readFloat()),
