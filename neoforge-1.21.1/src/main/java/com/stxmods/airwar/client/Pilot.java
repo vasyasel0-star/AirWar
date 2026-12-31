@@ -217,8 +217,6 @@ public final class Pilot {
         if (!d.droneType().quad) mx = my = 0; // planes and missiles fly by keyboard only
 
         // Calculate EW jammer interference
-        float rawJam = JammerBlock.scanClientInterference(d);
-        jamLevel = Mth.lerp(0.15f, jamLevel, rawJam);
         flight.jamDrag = 1f - jamLevel * 0.25f;
         flight.slow = d.droneType().quad && mc.options.keySprint.isDown();
 
@@ -372,6 +370,8 @@ public final class Pilot {
         }
         mc.player.setPos(drone.getX(), drone.getY(), drone.getZ());
         mc.player.setDeltaMovement(0, 0, 0);
+        // also while only watching a falling drone
+        jamLevel = Mth.lerp(0.25f, jamLevel, JammerBlock.scanClientInterference(drone));
 
         Controls.poll();
         if (EXIT.consumeClick() || Controls.pressed(Controls.EXIT)) {
@@ -668,18 +668,7 @@ public final class Pilot {
             g.fill(0, 0, w, h, 0x48DCE4EA);
         }
 
-        // Subtle EW Jammer static interference on screen
-        if (jamLevel > 0.08f) {
-            RNG.setSeed(System.currentTimeMillis() / 40L);
-            int lines = (int) (jamLevel * 45);
-            for (int i = 0; i < lines; i++) {
-                int y = RNG.nextInt(Math.max(1, h));
-                int alpha = Math.min(180, (int) (jamLevel * 120));
-                int shade = RNG.nextBoolean() ? 0xFFFFFF : 0x080A0C;
-                g.fill(0, y, w, y + 1 + RNG.nextInt(2), (alpha << 24) | shade);
-            }
-        }
-
+        Static.draw(g, w, h, jamLevel);
 
         // airframe specific display
         DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));
