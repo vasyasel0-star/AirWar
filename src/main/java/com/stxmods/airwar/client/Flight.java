@@ -30,7 +30,7 @@ public final class Flight {
     public boolean acro, launched, crashed;
     public float jamDrag = 1f;
     private int age;
-    private boolean flare;
+    private boolean flare, righting;
 
     public Flight(DroneEntity d) {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
@@ -93,35 +93,44 @@ public final class Flight {
         }
     }
 
-    /** Arcade quad: horizontal speed by type, climb and descent at half of it. */
+    /** Precise flying for gaps: held sprint key. */
+    public boolean slow;
+
+    /**
+     * Arcade quad. The momentum turns together with the nose and sideways drift dies quickly, so the
+     * drone goes where it looks. It gathers speed gently and stops in a few metres.
+     */
     private void arcade(DroneEntity d, DroneType t, Input in) {
         float yaw = d.getYRot() + in.mouseX * 0.15f + in.yaw * 4f;
         float camPitch = Mth.clamp(d.getXRot() + in.mouseY * 0.15f, -89, 89);
         float r = yaw * Mth.DEG_TO_RAD;
-        Vector3f want = new Vector3f(
-                (-Mth.sin(r) * in.forward - Mth.cos(r) * in.side) * t.maxSpeed,
-                in.lift * Math.min(12f, t.maxSpeed * 0.5f),
-                (Mth.cos(r) * in.forward - Mth.sin(r) * in.side) * t.maxSpeed).mul(jamDrag);
-        // light and crisp when slow, inertia only builds up at speed
-        float now = (float) Math.sqrt(vel.x * vel.x + vel.z * vel.z);
-        float fast = Mth.clamp((now / t.maxSpeed - 0.3f) / 0.6f, 0f, 1f);
-        float gain = Mth.lerp(fast, 0.5f, 0.1f);
-        float dx = (want.x - vel.x) * gain, dz = (want.z - vel.z) * gain;
-        float step = (float) Math.sqrt(dx * dx + dz * dz);
-        float limit = t.maxSpeed * Mth.lerp(fast, 2.5f, in.forward != 0 || in.side != 0 ? 0.6f : 0.45f) * DT;
-        if (t == DroneType.STRIZH) { // the fast interceptor spools up smoothly, but still brakes well
-            boolean faster = want.x * want.x + want.z * want.z > now * now;
-            gain = 0.08f;
-            limit = (faster ? 7f : 18f) * DT;
-            dx = (want.x - vel.x) * gain;
-            dz = (want.z - vel.z) * gain;
-            step = (float) Math.sqrt(dx * dx + dz * dz);
+        float turn = Mth.wrapDegrees(yaw - d.getYRot()) * 0.9f * Mth.DEG_TO_RAD;
+        float c = Mth.cos(turn), sn = Mth.sin(turn);
+        vel.set(vel.x * c - vel.z * sn, vel.y, vel.x * sn + vel.z * c);
+
+        float top = t.maxSpeed * (slow ? 0.3f : 1f) * jamDrag;
+        float forward = in.forward > 0 ? in.forward : in.forward * 0.6f;
+        float side = in.side * 0.55f;
+        float wx = (-Mth.sin(r) * forward - Mth.cos(r) * side) * top;
+        float wz = (Mth.cos(r) * forward - Mth.sin(r) * side) * top;
+        float want = (float) Math.sqrt(wx * wx + wz * wz);
+        boolean interceptor = t == DroneType.STRIZH; // spools up more slowly, brakes well
+        if (want > 0.01f) {
+            float ux = wx / want, uz = wz / want;
+            float along = vel.x * ux + vel.z * uz;
+            float sx = (vel.x - ux * along) * 0.7f, sz = (vel.z - uz * along) * 0.7f;
+            float gain = interceptor ? 7f : Mth.lerp(Mth.clamp(along / want, 0f, 1f), 8f, 14f);
+            float brake = interceptor ? 18f : 24f;
+            along += Mth.clamp(want - along, -brake * DT, (along < 0 ? brake : gain) * DT);
+            vel.x = ux * along + sx;
+            vel.z = uz * along + sz;
+        } else {
+            float keep = interceptor ? 0.9f : 0.84f;
+            vel.x *= keep;
+            vel.z *= keep;
         }
-        if (step > limit) {
-            dx *= limit / step;
-            dz *= limit / step;
-        }
-        vel.add(dx, Mth.clamp((want.y - vel.y) * 0.18f, -16f * DT, 16f * DT), dz);
+        float climb = Math.min(9f, t.maxSpeed * 0.4f) * (slow ? 0.45f : 1f);
+        vel.y += Mth.clamp((in.lift * climb - vel.y) * 0.22f, -18f * DT, 18f * DT);
         q.rotationYXZ(-r, camPitch * Mth.DEG_TO_RAD, 0);
         throttle += (load(t, in.lift) - throttle) * 0.25f;
     }
@@ -291,7 +300,7 @@ public final class Flight {
             return;
         }
         // drag and engine pull the speed towards the lever, climbing costs speed, diving gives it back
-        speed += Mth.clamp(throttle * t.maxSpeed - speed, -3f * DT, 12f * DT);
+        speed += Mth.clamp(throttle * t.maxSpeed - speed, -3f * DT, 5f * DT);
         speed = Mth.clamp(speed - nose.y * 8f * DT, 0f, t.maxSpeed * 1.15f);
         float wing = Mth.clamp(speed / (t.minSpeed * 0.85f), 0f, 1f);
         stalling = wing < 1f;
@@ -300,7 +309,7 @@ public final class Flight {
         float climb = Mth.clamp(-in.lift + in.mouseY * 0.04f, -1, 1);
         // turning goes around the vertical while upright, around the plane's own axis on its back or in a loop
         float heading = turn * t.turnRate * 1.4f * grip * DT * Mth.DEG_TO_RAD;
-        if (top.y > 0.5f) q.premul(new Quaternionf().rotationY(-heading));
+        if (top.y > 0.5f || righting) q.premul(new Quaternionf().rotationY(-heading));
         else q.rotateY(-heading);
         q.rotateX(climb * t.turnRate * 1.6f * grip * DT * Mth.DEG_TO_RAD);
         if (wing < 1f) { // the nose falls towards the ground
@@ -312,6 +321,7 @@ public final class Flight {
         // hands off the turn: a plane that is right way up levels its wings
         Vector3f e = q.getEulerAnglesYXZ(new Vector3f());
         if (turn == 0 && climb == 0 && top.y > 0.5f && Math.abs(e.x) < 1f) q.rotationYXZ(e.y, e.x, e.z * 0.92f);
+        righting = DroneEntity.rightSelf(q, righting, Math.abs(climb) > 0.2f, 70f * DT * Mth.DEG_TO_RAD);
         q.normalize();
         bank = Mth.lerp(0.16f, bank, turn * 38f);
         q.transform(vel.set(0, 0, speed));
@@ -325,16 +335,9 @@ public final class Flight {
         return hit.getType() == HitResult.Type.MISS ? max : from.y - hit.getLocation().y;
     }
 
-    /**
-     * Impact limits in m/s. A strike drone goes off on almost any touch, reusable ones survive
-     * light bumps. Coming down gently (a landing) is allowed for both.
-     */
-    private boolean crashes(DroneType t, Vec3 lost) {
-        double side = Math.sqrt(lost.x * lost.x + lost.z * lost.z) / DT;
-        double down = Math.max(0, -lost.y) / DT, up = Math.max(0, lost.y) / DT;
-        double limit = t.oneWay() ? 2.5 : 5.0;
-        double landing = t.quad ? (t.oneWay() ? 4.5 : 6.5) : flare || !t.oneWay() ? 6.0 : 1.5;
-        return side > limit || up > limit || down > landing;
+    /** Only a blocked speed above 25 km/h sets the drone off; slower touches and landings do not. */
+    private static boolean crashes(Vec3 lost) {
+        return lost.length() / DT > DroneType.CRASH_SPEED;
     }
 
     private void move(DroneEntity d) {
@@ -348,7 +351,7 @@ public final class Flight {
         // rolling up onto a slab or snow is a step, not a hit
         if (want.y <= 0 && got.y > want.y + 0.05 && d.droneType().wheeled()) lost = new Vec3(lost.x, 0, lost.z);
         if (lost.lengthSqr() > 1e-8) {
-            if (age > 15 && crashes(d.droneType(), lost)) crashed = true;
+            if (age > 15 && crashes(lost)) crashed = true;
             if (Math.abs(lost.x) > 1e-4) vel.x = 0;
             if (Math.abs(lost.y) > 1e-4) vel.y = 0;
             if (Math.abs(lost.z) > 1e-4) vel.z = 0;

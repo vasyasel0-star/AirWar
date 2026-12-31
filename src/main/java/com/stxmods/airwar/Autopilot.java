@@ -238,9 +238,10 @@ final class Autopilot {
         Vec3 v = new Vec3(-Math.sin(yaw * Mth.DEG_TO_RAD) * forward, -down, Math.cos(yaw * Mth.DEG_TO_RAD) * forward);
         d.setAutoRoll(roll);
         d.setDeltaMovement(v);
+        Vec3 from = d.position();
         d.move(MoverType.SELF, v);
         if (d.horizontalCollision) {
-            if (h > 4) d.detonate();
+            if (h > 4 && d.hardImpact(v, from)) d.detonate();
             else d.touchDown(level);
         }
     }
@@ -294,7 +295,8 @@ final class Autopilot {
         Vec3 from = d.position();
         d.move(MoverType.SELF, v);
         if (d.caughtByNet(from, d.position())) return;
-        if ((age > 20 || phase == Phase.DIVE) && (d.horizontalCollision || d.verticalCollision && phase != Phase.TAKEOFF)) d.detonate();
+        if ((age > 20 || phase == Phase.DIVE) && (d.horizontalCollision || d.verticalCollision && phase != Phase.TAKEOFF)
+                && d.hardImpact(v, from)) d.detonate();
     }
 
     private static float bearing(double dx, double dz) {

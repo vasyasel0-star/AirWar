@@ -44,6 +44,8 @@ public class DroneEntity extends Entity {
     private Vec3 coast;
     private boolean failsafeHome = true;
     private long lastShot;
+    private int lastBulletId;
+    private long lastBulletTick;
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> BROKEN =
             net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
@@ -92,7 +94,13 @@ public class DroneEntity extends Entity {
     @Override
     public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (TYPE.equals(key)) refreshDimensions();
+        if (TYPE.equals(key)) {
+            refreshDimensions();
+            if (hitPart != null) {
+                hitPart.refreshDimensions();
+                placeHitPart();
+            }
+        }
         if (BROKEN.equals(key)) brokeTick = tickCount;
     }
 
@@ -128,9 +136,50 @@ public class DroneEntity extends Entity {
     private int lerpSteps;
     private double lx, ly, lz, lyaw, lpitch;
 
+    private DroneHitPart hitPart;
+
     public DroneEntity(EntityType<?> type, Level level) {
         super(type, level);
+        hitPart = new DroneHitPart(this);
     }
+
+    @Override
+    public boolean isMultipartEntity() { return true; }
+
+    @Override
+    public net.minecraftforge.entity.PartEntity<?>[] getParts() { return new net.minecraftforge.entity.PartEntity<?>[]{hitPart}; }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        if (hitPart != null) hitPart.setId(id + 1);
+    }
+
+    @Override
+    public void setPos(double x, double y, double z) {
+        super.setPos(x, y, z);
+        placeHitPart();
+    }
+
+    private void placeHitPart() {
+        if (hitPart == null) return; // still being constructed
+        DroneType t = droneType();
+        hitPart.setPos(getX(), getY() + t.hitOffset(), getZ());
+        hitPart.setOldPosAndRot();
+        // a shooter sees a fast drone slightly in the past: the box reaches back to where it just was
+        Vec3 past = level().isClientSide ? null : trail[(int) Math.floorMod(level().getGameTime() - 2, (long) trail.length)];
+        if (past != null && past.distanceToSqr(position()) < 25) {
+            AABB box = hitPart.getBoundingBox();
+            hitPart.setBoundingBox(box.minmax(box.move(past.subtract(position()))));
+        }
+    }
+
+    /** Far bigger than vanilla's size-based limit, which hides a small quad after some 30 blocks. */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) { return distance < 512.0 * 512.0; }
+
+    @Override
+    public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(Math.max(1.5, droneType().hitWidth())); }
 
     @Override
     protected void defineSynchedData() {
@@ -148,6 +197,10 @@ public class DroneEntity extends Entity {
     public void setDroneType(DroneType t) {
         entityData.set(TYPE, t.ordinal());
         refreshDimensions();
+        if (hitPart != null) {
+            hitPart.refreshDimensions();
+            placeHitPart();
+        }
         entityData.set(AMMO, t.cargo() ? 0 : t.maxAmmo());
     }
     public int ammo() { return entityData.get(AMMO); }
@@ -158,7 +211,7 @@ public class DroneEntity extends Entity {
     public boolean isPiloted() { return entityData.get(PILOTED); }
 
     @Override
-    protected float getEyeHeight(Pose pose, EntityDimensions dims) { return 0.2f; }
+    protected float getEyeHeight(Pose pose, EntityDimensions dims) { return dims.height < 0.3f ? 0.14f : 0.18f; }
 
     @Override
     public boolean isPickable() { return isAlive(); }
@@ -169,9 +222,20 @@ public class DroneEntity extends Entity {
         rollO = roll;
         if (level().isClientSide) {
             clientTick();
+            placeHitPart();
         } else {
             serverTick();
+            settle();
         }
+    }
+
+    /**
+     * On the server the "previous position" is kept equal to the current one: TACZ and SuperbWarfare
+     * shift a target's box back by several ticks of that difference, and their bullets then miss.
+     */
+    private void settle() {
+        setOldPosAndRot();
+        placeHitPart();
     }
 
     private void clientTick() {
@@ -322,10 +386,51 @@ public class DroneEntity extends Entity {
             owner = p.getUUID();
             autoAge = 0;
             entityData.set(PILOTED, true);
+        } else if (flying && v.horizontalDistanceSqr() > 0.0225) {
+            // a quad that was moving (over 3 m/s) keeps its course
+            cruising = true;
+            owner = p.getUUID();
+            autoAge = 0;
+            entityData.set(PILOTED, true);
         } else if (flying) {
             engage(p, idle());
             autoAge = 40;
         }
+        if (isPiloted() && level() instanceof ServerLevel server) keepLoaded(server, v);
+    }
+
+    /** A quad left alone at speed flies straight and level until it meets something or runs dry. */
+    private void cruiseQuad(ServerLevel server) {
+        autoAge++;
+        Vec3 v = getDeltaMovement();
+        v = new Vec3(v.x, v.y * 0.85, v.z);
+        setDeltaMovement(v);
+        Vec3 from = position();
+        move(MoverType.SELF, v);
+        if (caughtByNet(from, position())) return;
+        if (horizontalCollision) {
+            if (droneType().oneWay() && hardImpact(v, from)) {
+                detonate();
+                return;
+            }
+            cruising = false;
+            setDeltaMovement(Vec3.ZERO);
+            auto = idle(); // stops and hovers in front of the obstacle
+            autoAge = 40;
+        } else if (verticalCollision && v.y < 0) {
+            touchDown(server);
+            return;
+        }
+        burn(0.8f);
+        if (fuel() <= 0) return;
+        keepLoaded(server, v);
+        if (autoAge % 10 == 0) report(true);
+        if (autoAge % 100 == 0) rememberForOwner(server);
+    }
+
+    /** Was the part of the movement that got blocked faster than the detonation speed? */
+    boolean hardImpact(Vec3 wanted, Vec3 from) {
+        return wanted.subtract(position().subtract(from)).length() * 20 > DroneType.CRASH_SPEED;
     }
 
     private void report(boolean active) {
@@ -334,9 +439,11 @@ public class DroneEntity extends Entity {
     }
 
     private void keepLoaded(ServerLevel server, Vec3 v) {
-        for (Vec3 at : new Vec3[]{position(), position().add(v.scale(40))}) {
-            ChunkPos chunk = new ChunkPos(BlockPos.containing(at));
-            server.getChunkSource().addRegionTicket(TICKET, chunk, 2, chunk);
+        // radius 3 ticks a 3x3 square; points up to a second ahead overlap for the fastest planes.
+        // Bigger or farther tickets made the server generate so much terrain that it lagged.
+        for (int ahead = 0; ahead <= 20; ahead += 10) {
+            ChunkPos chunk = new ChunkPos(BlockPos.containing(position().add(v.x * ahead, 0, v.z * ahead)));
+            server.getChunkSource().addRegionTicket(TICKET, chunk, 3, chunk);
         }
     }
 
@@ -546,12 +653,23 @@ public class DroneEntity extends Entity {
     /** Same flight law as at the sticks, with the controls frozen. */
     private void cruise(ServerLevel server) {
         DroneType t = droneType();
+        if (t.quad) {
+            cruiseQuad(server);
+            return;
+        }
         autoAge++;
         cruiseSpeed += Mth.clamp(throttle() * t.maxSpeed - cruiseSpeed, -0.2f, 0.5f);
         cruiseSpeed = Mth.clamp(cruiseSpeed + Mth.sin(getXRot() * Mth.DEG_TO_RAD) * 0.4f, 0f, t.maxSpeed * 1.15f);
         float wing = Mth.clamp(cruiseSpeed / (t.minSpeed * 0.85f), 0f, 1f);
         org.joml.Quaternionf q = attitude(getYRot(), getXRot(), entityData.get(ROLL)).mul(cruiseStep);
         org.joml.Vector3f e = q.getEulerAnglesYXZ(new org.joml.Vector3f());
+        boolean looping = Math.abs(cruiseStep.getEulerAnglesYXZ(new org.joml.Vector3f()).x) > 0.2f * Mth.DEG_TO_RAD;
+        righting = rightSelf(q, righting, looping, 70f / 20 * Mth.DEG_TO_RAD);
+        if (righting) { // the roll the pilot left in must not fight the recovery
+            org.joml.Vector3f step = cruiseStep.getEulerAnglesYXZ(new org.joml.Vector3f());
+            cruiseStep.rotationYXZ(step.y, step.x, 0);
+            q.getEulerAnglesYXZ(e);
+        }
         float pitch = e.x * Mth.RAD_TO_DEG;
         if (wing < 1) pitch = Math.min(75, pitch + (1 - wing) * 2.75f);
         if (getY() > level().getMaxBuildHeight() + 200) pitch = Math.max(pitch, 0);
@@ -565,7 +683,8 @@ public class DroneEntity extends Entity {
         move(MoverType.SELF, v);
         if (caughtByNet(from, position())) return;
         if (horizontalCollision || verticalCollision) {
-            if (!horizontalCollision && !t.oneWay() && v.y > -0.3 && pitch < 15) touchDown(server);
+            boolean gentle = !horizontalCollision && (!hardImpact(v, from) || !t.oneWay() && v.y > -0.3 && pitch < 15);
+            if (gentle) touchDown(server);
             else detonate();
             return;
         }
@@ -603,9 +722,12 @@ public class DroneEntity extends Entity {
                 return;
             }
             boolean holds = p != null && (p.getMainHandItem().is(AirWar.REMOTE.get()) || p.getOffhandItem().is(AirWar.REMOTE.get()));
-            if (p == null || !p.isAlive() || p.level() != level() || !holds || level().getGameTime() - lastInput > 200) {
+            if (p == null || !p.isAlive() || p.level() != level()) {
                 stopPilot();
                 if (auto != null) entityData.set(PILOTED, true); // the task goes on
+            } else if (!holds || level().getGameTime() - lastInput > 200) {
+                release(p);
+                return;
             } else {
                 Body.follow(p, this);
                 if (auto == null && !grounded()) burn(1f);
@@ -644,7 +766,8 @@ public class DroneEntity extends Entity {
             move(MoverType.SELF, coast);
             if (caughtByNet(from, position())) return;
             if (horizontalCollision || verticalCollision) {
-                detonate();
+                if (hardImpact(coast, from)) detonate();
+                else touchDown(server);
                 return;
             }
             burn(1f);
@@ -657,12 +780,16 @@ public class DroneEntity extends Entity {
         Vec3 v = getDeltaMovement();
         if (!grounded() || v.lengthSqr() > 1e-4) {
             boolean glide = !droneType().quad && v.horizontalDistanceSqr() > 0.09;
-            v = new Vec3(v.x * 0.99, v.y - (glide ? 0.008 : 0.049), v.z * 0.99);
+            v = new Vec3(v.x * 0.996, v.y - (glide ? 0.008 : 0.049), v.z * 0.996);
             setDeltaMovement(v);
+            Vec3 from = position();
             move(MoverType.SELF, v);
+            if (caughtByNet(from, position())) return;
             if (horizontalCollision || verticalCollision) {
-                if (v.length() > (droneType().oneWay() ? 0.15 : 0.3)) detonate();
+                if (hardImpact(v, from)) detonate();
                 else setDeltaMovement(Vec3.ZERO);
+            } else {
+                keepLoaded(server, v);
             }
         }
     }
@@ -692,6 +819,8 @@ public class DroneEntity extends Entity {
         entityData.set(ROLL, s.roll());
         setOnGround(grounded());
         if (caughtByNet(from, to)) return;
+        // flew into an upright net: the client stopped at it and reports a crash
+        if (s.crashed() && caughtByNet(from, to.add(to.subtract(from).normalize().scale(0.6)))) return;
         if (launchPending && v.length() > 0.25) {
             launchPending = false;
             mounted = false;
@@ -705,22 +834,39 @@ public class DroneEntity extends Entity {
                     && !e.getUUID().equals(pilot) && !(e instanceof OperatorEntity o && pilot.equals(o.owner()))).isEmpty();
         }
         if (hit) detonate();
+        else settle();
     }
 
     boolean caughtByNet(Vec3 from, Vec3 to) {
-        if (from.distanceToSqr(to) < 0.01) return false;
+        if (from.distanceToSqr(to) < 0.0004) return false;
         int steps = Mth.ceil(from.distanceTo(to) / 0.25);
         for (int i = 0; i <= steps; i++) {
             Vec3 at = from.lerp(to, (double) i / steps);
-            BlockPos pos = BlockPos.containing(at);
-            if (level().getBlockState(pos).getBlock() instanceof com.stxmods.airwar.block.DroneNet) {
-                setPos(at.x, at.y, at.z);
-                level().destroyBlock(pos, false);
-                detonate();
+            // the whole body counts: an upright net stops a wide drone before its centre gets into the block
+            AABB body = getBoundingBox().move(at.subtract(position())).inflate(0.15);
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY, body.minZ),
+                    BlockPos.containing(body.maxX, body.maxY, body.maxZ))) {
+                net.minecraft.world.level.block.state.BlockState state = level().getBlockState(pos);
+                if (!(state.getBlock() instanceof com.stxmods.airwar.block.DroneNet)) continue;
+                var shape = state.getShape(level(), pos);
+                if (shape.isEmpty() || !shape.bounds().move(pos).intersects(body)) continue;
+                vanish();
                 return true;
             }
         }
         return false;
+    }
+
+    /** Caught in a net: gone without an explosion. */
+    public void vanish() {
+        if (isRemoved() || !(level() instanceof ServerLevel server)) return;
+        ServerPlayer holder = pilot != null ? pilotPlayer() : owner == null ? null : server.getServer().getPlayerList().getPlayer(owner);
+        stopPilot();
+        if (holder != null) Orders.forget(holder, this);
+        if (isAuto()) report(false);
+        for (ItemStack s : hold) spawnAtLocation(s);
+        hold.clear();
+        discard();
     }
 
     public void detonate() {
@@ -804,6 +950,25 @@ public class DroneEntity extends Entity {
         return InteractionResult.PASS;
     }
 
+    /**
+     * A plane left lying on its side (usually after pulling through the vertical) rolls itself upright.
+     * Starts past about 50 degrees of bank, or belly up once the pilot stops pitching (so that loops
+     * still work). Never while the nose points nearly straight up or down, and
+     * runs until the wings are level. Returns whether it is still rolling.
+     */
+    public static boolean rightSelf(org.joml.Quaternionf q, boolean active, boolean pitching, float maxStep) {
+        org.joml.Vector3f up = new org.joml.Quaternionf(q).conjugate().transform(new org.joml.Vector3f(0, 1, 0));
+        float side = Math.abs(up.x), nose = Math.abs(up.z);
+        boolean bellyUp = up.y < 0 && !pitching;
+        if (nose > (active ? 0.92f : 0.8f)) return false;
+        if (side < 0.75f && !bellyUp && (!active || up.y < 0)) return false;
+        float error = (float) Math.atan2(-up.x, up.y);
+        q.rotateZ(Mth.clamp(error, -maxStep, maxStep));
+        return Math.abs(error) > 0.03f;
+    }
+
+    private boolean righting;
+
     /** Quadcopters die after two hits; a plane loses a wing or its tail after nine. */
     private void takeHit(Vec3 at) {
         hits++;
@@ -823,8 +988,9 @@ public class DroneEntity extends Entity {
             if (Math.abs(local.x) > targetRadius() * 0.3) part = local.x > 0 ? RIGHT_WING : LEFT_WING;
             else if (local.z < 0) part = TAIL;
         }
-        Vec3 motion = position().subtract(xOld, yOld, zOld);
-        if (cruising) motion = Vec3.directionFromRotation(getXRot(), getYRot()).scale(cruiseSpeed / 20);
+        // the velocity sent by the pilot (or set by the autopilot), not the position difference
+        Vec3 motion = getDeltaMovement();
+        if (cruising && !droneType().quad) motion = Vec3.directionFromRotation(getXRot(), getYRot()).scale(cruiseSpeed / 20);
         auto = null;
         coast = null;
         cruising = false;
@@ -850,8 +1016,11 @@ public class DroneEntity extends Entity {
         float build = Math.min(1f, autoAge / 30f);
         float spin = (heavy ? 4f : 13f) * build * (part == LEFT_WING ? -1 : 1) * (part == TAIL ? 0.35f : 1f);
         Vec3 v = getDeltaMovement();
-        v = new Vec3(v.x * 0.985, Math.max(v.y - (heavy ? 0.018 : 0.035), heavy ? -0.9 : -1.4), v.z * 0.985);
-        float aim = part == TAIL ? 45 + Mth.sin(autoAge * (heavy ? 0.12f : 0.35f)) * 35 : 65;
+        // little air drag: the wreck carries on along its path and curves down
+        v = new Vec3(v.x * 0.995, Math.max(v.y - (heavy ? 0.018 : 0.03), heavy ? -1.1 : -1.8), v.z * 0.995);
+        // the nose follows the path
+        float path = (float) Math.toDegrees(Math.atan2(-v.y, Math.max(0.2, v.horizontalDistance())));
+        float aim = part == TAIL ? path + Mth.sin(autoAge * (heavy ? 0.12f : 0.35f)) * 35 : path + 10;
         setXRot(getXRot() + (aim - getXRot()) * (heavy ? 0.025f : 0.06f));
         setYRot(getYRot() + spin * 0.15f);
         entityData.set(ROLL, Mth.wrapDegrees(entityData.get(ROLL) + spin));
@@ -881,9 +1050,18 @@ public class DroneEntity extends Entity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isInvulnerableTo(source) || level().isClientSide || isRemoved()) return false;
-        if (source.getEntity() instanceof Player p && source.getDirectEntity() == p && !isPiloted()) {
+        Entity direct = source.getDirectEntity();
+        boolean bullet = direct instanceof net.minecraft.world.entity.projectile.Projectile;
+        if (source.getEntity() instanceof Player p && direct == p && !isPiloted()) {
             pickUp(p);
-        } else if (amount >= 2f) {
+        } else if (bullet ? amount > 0f : amount >= 2f) {
+            // gun mods deal one bullet's damage in two portions (normal and armour piercing): count it once
+            if (bullet && !source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
+                long now = level().getGameTime();
+                if (direct.getId() == lastBulletId && now - lastBulletTick <= 1) return true;
+                lastBulletId = direct.getId();
+                lastBulletTick = now;
+            }
             // blasts and crushing blows finish it at once, bullets wear it down
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || amount >= 40f) {
                 detonate();

@@ -219,6 +219,7 @@ public final class Pilot {
         float rawJam = JammerBlock.scanClientInterference(d);
         jamLevel = Mth.lerp(0.15f, jamLevel, rawJam);
         flight.jamDrag = 1f - jamLevel * 0.25f;
+        flight.slow = d.droneType().quad && mc.options.keySprint.isDown();
 
         // Slight control jitter under heavy jamming
         if (jamLevel > 0.35f) {
@@ -616,6 +617,15 @@ public final class Pilot {
 
     private static Quaternionf rotation(float yaw, float pitch, float roll) {
         return new Quaternionf().rotationYXZ((float) Math.toRadians(-yaw), (float) Math.toRadians(pitch), (float) Math.toRadians(roll));
+    }
+
+    /**
+     * The player's body rides inside the drone and his eyes are 1.6 m higher, in whatever block is
+     * above: vanilla would then paint that block's inside over half of the picture.
+     */
+    @SubscribeEvent
+    public static void onBlockOverlay(RenderBlockScreenEffectEvent e) {
+        if (drone != null) e.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -81,6 +81,26 @@ public final class Mesh {
         return m;
     }
 
+    private float[] box;
+
+    /** How far below its origin the model reaches when turned like this. */
+    public float depth(org.joml.Quaternionf turn) {
+        if (box == null) {
+            box = new float[6];
+            if (pos != null) for (int v = 0; v < pos.length; v++) {
+                box[v % 3] = Math.min(box[v % 3], pos[v]);
+                box[v % 3 + 3] = Math.max(box[v % 3 + 3], pos[v]);
+            }
+        }
+        float depth = 0;
+        Vector3f corner = new Vector3f();
+        for (int c = 0; c < 8; c++) { // the mesh is drawn turned half round and upside down: (x, -y, -z)
+            corner.set(box[(c & 1) * 3], -box[1 + (c >> 1 & 1) * 3], -box[2 + (c >> 2 & 1) * 3]);
+            depth = Math.max(depth, -turn.transform(corner).y);
+        }
+        return depth;
+    }
+
     private float spanX, tailZ;
 
     /** Does triangle t belong to the part that can break off: 1 and 2 are the wings, 3 the tail. */

@@ -62,6 +62,7 @@ public final class Body {
         p.setInvisible(true);
         p.setInvulnerable(true);
         p.setNoGravity(true);
+        p.refreshDimensions();
     }
 
     static void follow(ServerPlayer p, DroneEntity drone) {
@@ -111,6 +112,18 @@ public final class Body {
         p.setInvulnerable(tag.getBoolean("invulnerable"));
         p.setNoGravity(false);
         p.fallDistance = 0;
+        p.refreshDimensions();
+    }
+
+    /**
+     * The invisible pilot sits where the drone is, and his hitbox would catch the bullets of TACZ and
+     * SuperbWarfare before the drone does. While away it shrinks to a point.
+     */
+    @SubscribeEvent
+    public static void size(net.minecraftforge.event.entity.EntityEvent.Size e) {
+        if (e.getEntity() instanceof ServerPlayer p && away(p)) {
+            e.setNewSize(net.minecraft.world.entity.EntityDimensions.fixed(0.01f, 0.01f));
+        }
     }
 
     @SubscribeEvent

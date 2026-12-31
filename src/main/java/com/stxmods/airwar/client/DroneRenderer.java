@@ -26,7 +26,10 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         if (Watch.isWatching(d)) return;
         DroneType t = d.droneType();
         ps.pushPose();
-        ps.translate(0, 0.125, 0);
+        // a warhead slung under a quad hangs below its origin: raise the model so it rests on the ground
+        org.joml.Quaternionf now = pose(d.yRotO, d.xRotO, d.rollO).slerp(pose(d.getYRot(), d.getXRot(), d.roll), pt);
+        float lift = t.quad ? Math.max(0f, Mesh.get(t.mesh).depth(now) * t.scale - 0.125f) : 0f;
+        ps.translate(0, 0.125 + lift, 0);
         int broken = d.broken();
         float since = (d.tickCount - d.brokeTick + pt) / 20f;
         if (broken != 0 && since < 3f) { // the torn-off part tumbles away and falls behind
@@ -44,7 +47,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
             ps.popPose();
         }
         // blend whole orientations: angle by angle the model would flip for a frame at the top of a loop
-        ps.mulPose(pose(d.yRotO, d.xRotO, d.rollO).slerp(pose(d.getYRot(), d.getXRot(), d.roll), pt));
+        ps.mulPose(now);
         ps.mulPose(Axis.YP.rotationDegrees(180));
         ps.scale(-t.scale, -t.scale, t.scale);
         float power = d.droneType().quad ? 1f : d.throttle();

@@ -21,7 +21,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity e) {
-        return !(e instanceof DroneEntity) && super.canHitEntity(e);
+        return !(e instanceof DroneEntity || e instanceof DroneHitPart) && super.canHitEntity(e);
     }
 
     @Override

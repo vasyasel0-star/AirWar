@@ -63,8 +63,7 @@ public class DroneNetBlock extends Block implements DroneNet {
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide && entity instanceof DroneEntity drone && drone.isAlive()
                 && drone.getDeltaMovement().lengthSqr() > 0.04) {
-            drone.detonate();
-            level.destroyBlock(pos, false);
+            drone.vanish();
         }
     }
 }

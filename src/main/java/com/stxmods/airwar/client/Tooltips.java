@@ -28,7 +28,7 @@ public final class Tooltips {
             DroneType t = drone.type();
             String role = t.dropper() ? "dropper" : t.shooter() ? "gun" : t.warhead > 0 ? "strike" : "recon";
             lines.add(at++, line("tooltip.airwar.role." + role, ChatFormatting.GRAY));
-            lines.add(at++, line("tooltip.airwar.speed", ChatFormatting.DARK_GRAY, Math.round(t.maxSpeed * 0.85f)));
+            lines.add(at++, line("tooltip.airwar.speed", ChatFormatting.DARK_GRAY, Math.round(t.realSpeed())));
             if (t.warhead == 0) lines.add(at++, line("tooltip.airwar.no_warhead", ChatFormatting.AQUA));
             if (t.oneWay()) lines.add(at++, line("tooltip.airwar.warhead", ChatFormatting.RED, String.format("%.1f", t.warhead)));
             if (t.maxAmmo() > 0) lines.add(at++, line("tooltip.airwar.ammo", ChatFormatting.GOLD, t.maxAmmo()));

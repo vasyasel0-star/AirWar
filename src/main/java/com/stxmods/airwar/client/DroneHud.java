@@ -70,15 +70,38 @@ final class DroneHud {
 
     private static String fuel() { return t("ТОПЛИВО ", "FUEL ") + Math.round(s.drone.fuel() * 100) + "%"; }
 
-    private static int speedKmh() { return Math.round(s.flight.velocity().length() * 3.6f); }
+    private static float shownSpeed;
+    private static long shownAt;
+    private static DroneEntity shownFor;
+
+    /** Display only: the game speed scaled to the real aircraft, and the needle runs up to it smoothly. */
+    private static int speedKmh() {
+        DroneType type = s.drone.droneType();
+        float target = s.flight.velocity().length() / type.maxSpeed * type.realSpeed();
+        long now = System.nanoTime();
+        float dt = Math.min(0.1f, (now - shownAt) / 1.0e9f);
+        shownAt = now;
+        if (shownFor != s.drone) {
+            shownFor = s.drone;
+            shownSpeed = 0;
+        }
+        shownSpeed += (target - shownSpeed) * (float) (1 - Math.exp(-dt / 0.8));
+        return Math.round(shownSpeed);
+    }
     private static int altitude() { return (int) Math.floor(s.drone.getY()); }
+
+    private static long aglAt;
+    private static int aglShown;
 
     /** Height above the ground under the drone, up to 256. */
     private static int agl() {
+        long now = System.currentTimeMillis();
+        if (now - aglAt < 150) return aglShown;
+        aglAt = now;
         Vec3 p = s.drone.position();
         BlockHitResult hit = mc.level.clip(new ClipContext(p, p.add(0, -256, 0),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, s.drone));
-        return hit.getType() == HitResult.Type.MISS ? 256 : (int) Math.round(p.y - hit.getLocation().y);
+        return aglShown = hit.getType() == HitResult.Type.MISS ? 256 : (int) Math.round(p.y - hit.getLocation().y);
     }
 
     private static int homeDistance() {
@@ -102,7 +125,7 @@ final class DroneHud {
     private static String mode() {
         DroneType type = s.drone.droneType();
         String m = !type.quad ? (s.flight.launched ? t("РУЧНОЙ", "MANUAL") : t("СТАРТ", "READY"))
-                : !s.flight.acro ? t("АРКАДА", "ARCADE") : "ACRO";
+                : !s.flight.acro ? t("АРКАДА", "ARCADE") + (s.flight.slow ? " · " + t("ТОЧНО", "PRECISE") : "") : "ACRO";
         return s.freeLook ? m + " · " + t("ПОДВЕС", "GIMBAL") : m;
     }
 

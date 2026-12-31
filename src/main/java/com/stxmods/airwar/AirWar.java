@@ -198,11 +198,12 @@ public class AirWar {
                 .icon(() -> new ItemStack(DRONES.get(DroneType.SHAHED_136).get()))
                 .displayItems((params, out) -> {
                     section(out, "airwar.section.drones", ordered());
-                    PARTS.forEach(part -> out.accept(part.get()));
-                    section(out, "airwar.section.gear", List.of(
+                    List<Item> gear = new java.util.ArrayList<>(List.of(
                             REMOTE.get(), DESIGNATOR.get(), LAUNCHER_ITEM.get(), HEAVY_ITEM.get(),
                             BENCH_ITEM.get(), FUEL.get(),
                             CHUIKA.get(), SIGNAL_JAMMER_ITEM.get(), RADAR_ITEM.get(), DRONE_NET_WALL_ITEM.get(), DRONE_NET_ITEM.get(), MANUAL.get()));
+                    PARTS.forEach(part -> gear.add(part.get())); // crafting parts sit with the equipment
+                    section(out, "airwar.section.gear", gear);
                 }).build());
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);

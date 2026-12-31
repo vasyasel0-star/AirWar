@@ -110,6 +110,62 @@ public enum DroneType {
         };
     }
 
+    /** Top speed of the real aircraft in km/h (rounded, partly estimates); shown on the screen only. */
+    public float realSpeed() { return data()[0]; }
+    /** Box that bullets hit: width, height and how far its floor is above the drone's position. */
+    public float hitWidth() { return data()[1]; }
+    public float hitHeight() { return data()[2]; }
+    public float hitOffset() { return data()[3]; }
+
+    private float[] data;
+    private float[] data() {
+        if (data == null) data = switch (id) {
+            case "fpv_scout" -> new float[]{140, 0.80f, 0.50f, 0.00f};
+            case "fpv_7" -> new float[]{150, 1.20f, 0.80f, 0.00f};
+            case "fpv_10" -> new float[]{130, 1.20f, 0.90f, 0.00f};
+            case "queen_hornet" -> new float[]{160, 1.60f, 0.90f, 0.00f};
+            case "strizh" -> new float[]{300, 1.00f, 0.80f, 0.00f};
+            case "vampire" -> new float[]{80, 1.40f, 0.80f, 0.00f};
+            case "baba_yaga" -> new float[]{80, 2.80f, 1.30f, 0.00f};
+            case "cargo_drone" -> new float[]{70, 1.70f, 1.10f, 0.00f};
+            case "shahed_101" -> new float[]{150, 1.40f, 0.60f, -0.17f};
+            case "shahed_107" -> new float[]{150, 1.40f, 0.60f, -0.17f};
+            case "shahed_131" -> new float[]{185, 1.96f, 0.60f, -0.01f};
+            case "shahed_136" -> new float[]{185, 2.61f, 0.69f, 0.00f};
+            case "shahed_238" -> new float[]{600, 2.19f, 0.60f, -0.18f};
+            case "geran_3" -> new float[]{370, 2.23f, 0.60f, -0.18f};
+            case "geran_5" -> new float[]{600, 3.85f, 1.04f, -0.40f};
+            case "gerbera" -> new float[]{160, 2.24f, 0.68f, 0.00f};
+            case "garpiya_a1" -> new float[]{180, 1.97f, 0.60f, 0.08f};
+            case "palianytsia" -> new float[]{900, 3.28f, 1.49f, -0.22f};
+            case "molniya" -> new float[]{120, 1.49f, 0.60f, -0.06f};
+            case "kub_bla" -> new float[]{130, 1.20f, 0.60f, -0.17f};
+            case "liutyi" -> new float[]{200, 5.00f, 1.93f, 0.00f};
+            case "bober" -> new float[]{200, 1.90f, 1.24f, 0.03f};
+            case "fp_5" -> new float[]{950, 5.00f, 1.67f, -0.19f};
+            case "tb_01" -> new float[]{150, 2.80f, 1.14f, 0.00f};
+            case "furia" -> new float[]{130, 2.34f, 0.70f, 0.26f};
+            case "eleron_3" -> new float[]{130, 1.54f, 0.60f, -0.19f};
+            case "granat_4" -> new float[]{145, 2.36f, 0.60f, -0.11f};
+            case "orlan_10" -> new float[]{150, 2.10f, 0.60f, -0.05f};
+            case "orlan_30" -> new float[]{170, 2.52f, 0.70f, -0.08f};
+            case "zala_421_08" -> new float[]{130, 1.20f, 0.60f, -0.23f};
+            case "zala_421_16e" -> new float[]{110, 1.96f, 0.60f, -0.13f};
+            case "supercam_s350" -> new float[]{120, 1.75f, 0.60f, -0.21f};
+            case "shark" -> new float[]{150, 1.79f, 0.60f, -0.09f};
+            case "bayraktar_tb2" -> new float[]{220, 5.00f, 2.13f, 0.00f};
+            case "orion" -> new float[]{200, 4.77f, 1.22f, -0.06f};
+            case "shahed_129" -> new float[]{175, 5.00f, 1.81f, 0.01f};
+            case "s_70" -> new float[]{1000, 5.00f, 1.51f, 0.00f};
+            case "tu_141" -> new float[]{1100, 5.00f, 1.38f, 0.06f};
+            default -> new float[]{maxSpeed * 3.6f, 1.2f, 0.7f, 0f};
+        };
+        return data;
+    }
+
+    /** Touching something slower than this (25 km/h), in m/s, does not set a drone off. */
+    public static final double CRASH_SPEED = 25 / 3.6;
+
     public static DroneType byIndex(int i) {
         return values()[Math.floorMod(i, values().length)];
     }
