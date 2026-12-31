@@ -402,8 +402,12 @@ public class DroneEntity extends Entity {
         Vec3 from = position();
         move(MoverType.SELF, v);
         if (caughtByNet(from, position())) return;
+        if (ranInto(from)) {
+            detonate();
+            return;
+        }
         if (horizontalCollision) {
-            if (droneType().oneWay() && hardImpact(v, from)) {
+            if (hardImpact(v, from)) {
                 detonate();
                 return;
             }
@@ -412,7 +416,8 @@ public class DroneEntity extends Entity {
             auto = idle(); // stops and hovers in front of the obstacle
             autoAge = 40;
         } else if (verticalCollision && v.y < 0) {
-            touchDown(server);
+            if (hardImpact(v, from)) detonate();
+            else touchDown(server);
             return;
         }
         burn(0.8f);
@@ -424,7 +429,30 @@ public class DroneEntity extends Entity {
 
     /** Was the part of the movement that got blocked faster than the detonation speed? */
     boolean hardImpact(Vec3 wanted, Vec3 from) {
-        return wanted.subtract(position().subtract(from)).length() * 20 > DroneType.CRASH_SPEED;
+        Vec3 got = position().subtract(from);
+        if (wanted.subtract(got).length() * 20 > DroneType.CRASH_SPEED) return true;
+        // a shallow dive blocks only the small downward part: there the whole speed counts
+        boolean ground = wanted.y < 0 && got.y - wanted.y > 1e-4;
+        return ground && !chute() && wanted.length() * 20 > droneType().groundLimit();
+    }
+
+    /** A living thing or vehicle the drone has just run into. */
+    private boolean ranInto(Vec3 from) {
+        AABB path = getBoundingBox().expandTowards(from.subtract(position())).inflate(0.2);
+        return !level().getEntities(this, path, e -> e.isAlive() && e.isPickable() && !e.isSpectator()
+                && !(e instanceof DroneHitPart) && (pilot == null || !e.getUUID().equals(pilot)
+                        && !(e instanceof OperatorEntity o && pilot.equals(o.owner())))).isEmpty();
+    }
+
+    /** Villagers run from a drone that flies near them. */
+    private void scare(ServerLevel server) {
+        for (var villager : server.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, getBoundingBox().inflate(20))) {
+            var brain = villager.getBrain();
+            brain.setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY, damageSources().generic());
+            Vec3 away = net.minecraft.world.entity.ai.util.LandRandomPos.getPosAway(villager, 14, 6, position());
+            if (away != null) brain.setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                    new net.minecraft.world.entity.ai.memory.WalkTarget(away, 0.8f, 1));
+        }
     }
 
     private void report(boolean active) {
@@ -676,8 +704,12 @@ public class DroneEntity extends Entity {
         setDeltaMovement(v);
         move(MoverType.SELF, v);
         if (caughtByNet(from, position())) return;
+        if (ranInto(from)) {
+            detonate();
+            return;
+        }
         if (horizontalCollision || verticalCollision) {
-            boolean gentle = !horizontalCollision && (!hardImpact(v, from) || !t.oneWay() && v.y > -0.3 && pitch < 15);
+            boolean gentle = !horizontalCollision && !hardImpact(v, from);
             if (gentle) touchDown(server);
             else detonate();
             return;
@@ -695,6 +727,7 @@ public class DroneEntity extends Entity {
     }
 
     private void serverTick() {
+        if (tickCount % 10 == 0 && !grounded()) scare((ServerLevel) level());
         trail[(int) (level().getGameTime() % trail.length)] = position();
         if (burst > 1 && level().getGameTime() - lastShot == 3) { // the echo after the last round
             level().playSound(null, blockPosition(), AirWar.SND_SHOT_TAIL.get(), SoundSource.PLAYERS, 5f, 1f);
@@ -759,6 +792,10 @@ public class DroneEntity extends Entity {
             setDeltaMovement(coast);
             move(MoverType.SELF, coast);
             if (caughtByNet(from, position())) return;
+            if (ranInto(from)) {
+                detonate();
+                return;
+            }
             if (horizontalCollision || verticalCollision) {
                 if (hardImpact(coast, from)) detonate();
                 else touchDown(server);
@@ -824,7 +861,7 @@ public class DroneEntity extends Entity {
         boolean hit = s.crashed();
         if (!hit && v.length() > 0.35 && level().getGameTime() - pilotSince > 20) {
             AABB path = getBoundingBox().expandTowards(from.subtract(to)).inflate(0.2);
-            hit = !level().getEntitiesOfClass(LivingEntity.class, path, e -> e.isAlive() && !e.isSpectator()
+            hit = !level().getEntities(this, path, e -> e.isAlive() && e.isPickable() && !e.isSpectator() && !(e instanceof DroneHitPart)
                     && !e.getUUID().equals(pilot) && !(e instanceof OperatorEntity o && pilot.equals(o.owner()))).isEmpty();
         }
         if (hit) detonate();
@@ -876,6 +913,11 @@ public class DroneEntity extends Entity {
         for (ItemStack s : hold) spawnAtLocation(s);
         hold.clear();
         discard();
+        if (t.warhead <= 0) {
+            for (var victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.8))) {
+                victim.hurt(damageSources().explosion(this, null), 6f);
+            }
+        }
         if (t.warhead > 0) {
             server.explode(this, getX(), getY(), getZ(), t.warhead, Level.ExplosionInteraction.TNT);
             server.playSound(null, getX(), getY(), getZ(), AirWar.SND_BOOM.get(), SoundSource.BLOCKS, 8f, 1f);

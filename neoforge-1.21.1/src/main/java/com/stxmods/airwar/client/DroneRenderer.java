@@ -28,7 +28,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
         ps.pushPose();
         // a warhead slung under a quad hangs below its origin: raise the model so it rests on the ground
         org.joml.Quaternionf now = pose(d.yRotO, d.xRotO, d.rollO).slerp(pose(d.getYRot(), d.getXRot(), d.roll), pt);
-        float lift = t.quad ? Math.max(0f, Mesh.get(t.mesh).depth(now) * t.scale - 0.125f) : 0f;
+        float lift = t.quad && d.grounded() ? Math.max(0f, Mesh.get(t.mesh).depth(now) * t.scale - 0.125f) : 0f;
         ps.translate(0, 0.125 + lift, 0);
         int broken = d.broken();
         float since = (d.tickCount - d.brokeTick + pt) / 20f;

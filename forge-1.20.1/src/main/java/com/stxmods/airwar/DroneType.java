@@ -166,6 +166,9 @@ public enum DroneType {
     /** Touching something slower than this (25 km/h), in m/s, does not set a drone off. */
     public static final double CRASH_SPEED = 25 / 3.6;
 
+    /** Speed above which touching the ground is a crash. A wheeled plane can still land at landing speed. */
+    public double groundLimit() { return wheeled() ? minSpeed * 1.4 : CRASH_SPEED; }
+
     public static DroneType byIndex(int i) {
         return values()[Math.floorMod(i, values().length)];
     }

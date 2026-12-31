@@ -497,7 +497,10 @@ public final class Pilot {
             flight.look(drone.droneType(), dx, dy, dt);
         }
 
-        if (view() == 0) return;
+        if (view() == 0) {
+            if (mc.getCameraEntity() != drone) mc.setCameraEntity(drone);
+            return;
+        }
         if (cameraAnchor == null || cameraAnchor.level() != mc.level) {
             cameraAnchor = new CameraAnchor(mc.level);
         }
@@ -638,8 +641,8 @@ public final class Pilot {
 
     @SubscribeEvent
     public static void onOverlay(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
-        if (drone != null && e.getName().getNamespace().equals("minecraft")
-                && !e.getName().getPath().equals("chat")) {
+        if (drone != null && !e.getName().getNamespace().equals(AirWar.ID)
+                && !e.getName().getPath().startsWith("chat")) {
             e.setCanceled(true);
         }
     }

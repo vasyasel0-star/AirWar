@@ -351,7 +351,8 @@ public final class Flight {
         // rolling up onto a slab or snow is a step, not a hit
         if (want.y <= 0 && got.y > want.y + 0.05 && d.droneType().wheeled()) lost = new Vec3(lost.x, 0, lost.z);
         if (lost.lengthSqr() > 1e-8) {
-            if (age > 15 && crashes(lost)) crashed = true;
+            boolean ground = want.y < 0 && got.y - want.y > 1e-4; // flying or rolling into the ground
+            if (age > 15 && (crashes(lost) || ground && want.length() / DT > d.droneType().groundLimit())) crashed = true;
             if (Math.abs(lost.x) > 1e-4) vel.x = 0;
             if (Math.abs(lost.y) > 1e-4) vel.y = 0;
             if (Math.abs(lost.z) > 1e-4) vel.z = 0;

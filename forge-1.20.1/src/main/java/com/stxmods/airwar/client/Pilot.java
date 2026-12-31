@@ -494,7 +494,10 @@ public final class Pilot {
             flight.look(drone.droneType(), dx, dy, dt);
         }
 
-        if (view() == 0) return;
+        if (view() == 0) {
+            if (mc.getCameraEntity() != drone) mc.setCameraEntity(drone);
+            return;
+        }
         if (cameraAnchor == null || cameraAnchor.level() != mc.level) {
             cameraAnchor = new CameraAnchor(mc.level);
         }
@@ -635,7 +638,7 @@ public final class Pilot {
 
     @SubscribeEvent
     public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
-        if (drone != null && e.getOverlay().id().getNamespace().equals("minecraft")
+        if (drone != null && !e.getOverlay().id().getNamespace().equals(AirWar.ID)
                 && !e.getOverlay().id().getPath().equals("chat_panel")) {
             e.setCanceled(true);
         }
