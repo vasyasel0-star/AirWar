@@ -1022,8 +1022,8 @@ public class DroneEntity extends Entity {
         float build = Math.min(1f, autoAge / 30f);
         float spin = (heavy ? 4f : 13f) * build * (part == LEFT_WING ? -1 : 1) * (part == TAIL ? 0.35f : 1f);
         Vec3 v = getDeltaMovement();
-        // the remaining wing still carries: the wreck flies on, loses height gradually and curves to the hurt side
-        v = new Vec3(v.x * 0.998, Math.max(v.y - 0.01, heavy ? -0.5 : -0.65), v.z * 0.998)
+        // momentum carries the wreck on while gravity pulls it into an arc, curving to the hurt side
+        v = new Vec3(v.x * 0.985, Math.max(v.y - 0.025, heavy ? -1.2 : -1.4), v.z * 0.985)
                 .yRot((part == RIGHT_WING ? -0.6f : part == LEFT_WING ? 0.6f : 0f) * build * Mth.DEG_TO_RAD);
         // the nose follows the path
         float path = (float) Math.toDegrees(Math.atan2(-v.y, Math.max(0.2, v.horizontalDistance())));
