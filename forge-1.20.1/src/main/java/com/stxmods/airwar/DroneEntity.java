@@ -316,7 +316,11 @@ public class DroneEntity extends Entity {
     }
 
     public void startMission(ServerPlayer p, Mission mission) {
-        if (broken() != 0) return;
+        if (broken() != 0 || downed) return;
+        if (com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position()) >= 1f) {
+            p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
+            return;
+        }
         if (mission.points().isEmpty() || !hasFuel(p) || !canTakeOff(p)) return;
         stopPilot();
         boolean fromGround = grounded();
@@ -337,7 +341,7 @@ public class DroneEntity extends Entity {
     }
 
     public void returnHome(ServerPlayer p) {
-        if (broken() != 0) return;
+        if (broken() != 0 || downed) return;
         if (grounded() || home == null) return;
         stopPilot();
         Autopilot a = idle();
@@ -346,7 +350,7 @@ public class DroneEntity extends Entity {
     }
 
     public void startLanding(ServerPlayer p) {
-        if (broken() != 0) return;
+        if (broken() != 0 || downed) return;
         if (droneType().landing() == DroneType.Landing.NONE) {
             p.displayClientMessage(Component.translatable("msg.airwar.no_landing"), true);
             return;
@@ -365,7 +369,7 @@ public class DroneEntity extends Entity {
 
     /** The pilot left on purpose. A dive goes on as it was, otherwise the drone holds position. */
     public void release(ServerPlayer p) {
-        if (auto != null || broken() != 0) { // was only watching: the flight goes on
+        if (auto != null || broken() != 0 || downed) { // was only watching: the flight goes on
             stopPilot();
             entityData.set(PILOTED, true);
             return;
@@ -446,7 +450,7 @@ public class DroneEntity extends Entity {
     private boolean ranInto(Vec3 from) {
         AABB path = getBoundingBox().expandTowards(from.subtract(position())).inflate(0.2);
         return !level().getEntities(this, path, e -> e.isAlive() && e.isPickable() && !e.isSpectator()
-                && !(e instanceof DroneHitPart) && (pilot == null || !e.getUUID().equals(pilot)
+                && !(e instanceof DroneHitPart) && !(e instanceof DroneEntity) && (pilot == null || !e.getUUID().equals(pilot)
                         && !(e instanceof OperatorEntity o && pilot.equals(o.owner())))).isEmpty();
     }
 
@@ -467,6 +471,12 @@ public class DroneEntity extends Entity {
     }
 
     private void keepLoaded(ServerLevel server, Vec3 v) {
+        boolean watched = server.players().stream().anyMatch(p -> p.distanceToSqr(getX(), p.getY(), getZ()) < 200 * 200);
+        if (!watched) { // over 200 blocks from every player: only the chunk it is entering
+            ChunkPos next = new ChunkPos(BlockPos.containing(position().add(v.x * 5, 0, v.z * 5)));
+            server.getChunkSource().addRegionTicket(TICKET, next, 2, next);
+            return;
+        }
         // radius 3 ticks a 3x3 square; points up to a second ahead overlap for the fastest planes.
         // Bigger or farther tickets made the server generate so much terrain that it lagged.
         for (int ahead = 0; ahead <= 20; ahead += 10) {
@@ -640,7 +650,7 @@ public class DroneEntity extends Entity {
         }
         if (!hasFuel(p) || !canTakeOff(p)) return;
         if (Body.away(p)) Body.exit(p); // still attached to another drone
-        boolean watch = auto != null || broken() != 0; // the autopilot (or gravity) flies while the player looks
+        boolean watch = auto != null || broken() != 0 || downed; // the autopilot (or gravity) flies while the player looks
         if (!watch) {
             if (grounded()) home = blockPosition();
             coast = null;
@@ -732,21 +742,51 @@ public class DroneEntity extends Entity {
         if (p != null) Orders.remember(p, this);
     }
 
+    /** Ticks in the air: two drones just leaving neighbouring launchers must not count as a ram. */
+    private int airTime;
+
+    /** Where this drone was a tick ago. */
+    private Vec3 before() {
+        Vec3 last = trail[(int) Math.floorMod(level().getGameTime() - 1, (long) trail.length)];
+        return last == null || last.distanceToSqr(position()) > 100 ? position() : last;
+    }
+
+    /** Flying into another drone destroys both. The whole path of the last tick counts, so fast ones cannot slip past. */
+    private boolean ram() {
+        if (airTime < 40) return false;
+        for (DroneEntity other : level().getEntitiesOfClass(DroneEntity.class, getBoundingBox().inflate(12),
+                o -> o != this && o.isAlive() && (o.airTime >= 40 || o.grounded()))) {
+            Vec3 start = before().subtract(other.before());
+            Vec3 step = position().subtract(other.position()).subtract(start);
+            double when = step.lengthSqr() < 1e-6 ? 0 : Mth.clamp(-start.dot(step) / step.lengthSqr(), 0, 1);
+            double reach = (targetRadius() + other.targetRadius()) * 0.7;
+            if (start.add(step.scale(when)).lengthSqr() > reach * reach) continue;
+            other.detonate();
+            detonate();
+            return true;
+        }
+        return false;
+    }
+
     private void serverTick() {
         if (tickCount % 10 == 0 && !grounded()) scare((ServerLevel) level());
         trail[(int) (level().getGameTime() % trail.length)] = position();
+        airTime = grounded() || mounted ? 0 : airTime + 1;
+        if (ram()) return;
         if (burst > 1 && level().getGameTime() - lastShot == 3) { // the echo after the last round
             level().playSound(null, blockPosition(), AirWar.SND_SHOT_TAIL.get(), SoundSource.PLAYERS, 5f, 1f);
             burst = 0;
         }
         float jam = com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position());
         ServerLevel server = (ServerLevel) level();
-        if (pilot != null && jam > 0.75f) {
-            ServerPlayer p = pilotPlayer();
-            if (p != null) p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
-            stopPilot();
-            if (p != null && failsafeHome && jam < 0.85f) returnHome(p);
-            return;
+        if (jam >= 1f && !downed) {
+            if (!grounded()) goDown();
+            else if (pilot != null) {
+                ServerPlayer p = pilotPlayer();
+                if (p != null) p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
+                stopPilot();
+                return;
+            }
         }
         if (pilot != null) {
             ServerPlayer p = pilotPlayer();
@@ -763,20 +803,17 @@ public class DroneEntity extends Entity {
                 return;
             } else {
                 Body.follow(p, this);
-                if (auto == null && !grounded()) burn(1f);
+                if (auto == null && !downed && !grounded()) burn(1f);
             }
-            if (auto == null && broken() == 0) return;
+            if (auto == null && broken() == 0 && !downed) return;
             lastInput = level().getGameTime();
+        }
+        if (downed) {
+            crashDown(server);
+            return;
         }
         if (auto != null) {
             autoAge++;
-            if (jam > 0.85f) {
-                auto = null;
-                entityData.set(PILOTED, false);
-                report(false);
-                return;
-            }
-            if (jam > 0.5f && auto.mission.homeOnLost()) auto.goHome();
             auto.tick(server);
             if (isRemoved()) return;
             if (auto != null) burn(auto.mission.speed() / 100f);
@@ -833,7 +870,7 @@ public class DroneEntity extends Entity {
 
     /** State sent by the pilot's client. */
     public void applyPilotState(Net.State s) {
-        if (broken() != 0) return;
+        if (broken() != 0 || downed) return;
         if (auto != null) return;
         lastInput = level().getGameTime();
         Vec3 from = position();
@@ -867,7 +904,7 @@ public class DroneEntity extends Entity {
         boolean hit = s.crashed();
         if (!hit && v.length() > 0.35 && level().getGameTime() - pilotSince > 20) {
             AABB path = getBoundingBox().expandTowards(from.subtract(to)).inflate(0.2);
-            hit = !level().getEntities(this, path, e -> e.isAlive() && e.isPickable() && !e.isSpectator() && !(e instanceof DroneHitPart)
+            hit = !level().getEntities(this, path, e -> e.isAlive() && e.isPickable() && !e.isSpectator() && !(e instanceof DroneHitPart) && !(e instanceof DroneEntity)
                     && !e.getUUID().equals(pilot) && !(e instanceof OperatorEntity o && pilot.equals(o.owner()))).isEmpty();
         }
         if (hit) detonate();
@@ -1022,6 +1059,43 @@ public class DroneEntity extends Entity {
         }
     }
 
+    /** The link is jammed dead: the drone falls with what speed it has. The pilot can only watch. */
+    private void goDown() {
+        downed = true;
+        auto = null;
+        coast = null;
+        cruising = false;
+        mounted = false;
+        setThrottle(0);
+        setChute(false);
+        autoAge = 0;
+        entityData.set(PILOTED, true);
+        ServerPlayer p = pilot != null ? pilotPlayer() : null;
+        if (p != null) {
+            Net.toPlayer(p, new Net.Pilot(getId(), true, true));
+            p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
+        }
+    }
+
+    private void crashDown(ServerLevel server) {
+        autoAge++;
+        Vec3 v = getDeltaMovement();
+        v = new Vec3(v.x * 0.985, Math.max(v.y - 0.04, -1.5), v.z * 0.985);
+        setDeltaMovement(v);
+        setXRot(Math.min(70f, getXRot() + 2f));
+        setYRot(getYRot() + 6f);
+        Vec3 from = position();
+        move(MoverType.SELF, v);
+        if (caughtByNet(from, position())) return;
+        if (horizontalCollision || verticalCollision || ranInto(from) || autoAge > 600) {
+            detonate();
+            return;
+        }
+        keepLoaded(server, v);
+    }
+
+    private boolean downed;
+
     private void breakOff(Vec3 at) {
         int part = random.nextBoolean() ? RIGHT_WING : LEFT_WING;
         if (at != null) { // the side that was hit, in the drone's own frame
@@ -1071,7 +1145,7 @@ public class DroneEntity extends Entity {
         float spin = (heavy ? 4f : 13f) * build * (part == LEFT_WING ? -1 : 1) * (part == TAIL ? 0.35f : 1f);
         Vec3 v = getDeltaMovement();
         // momentum carries the wreck on while gravity pulls it into an arc, curving to the hurt side
-        v = new Vec3(v.x * 0.985, Math.max(v.y - 0.025, heavy ? -1.2 : -1.4), v.z * 0.985)
+        v = new Vec3(v.x * 0.992, Math.max(v.y - 0.02, heavy ? -1.2 : -1.4), v.z * 0.992)
                 .yRot((part == RIGHT_WING ? -0.6f : part == LEFT_WING ? 0.6f : 0f) * build * Mth.DEG_TO_RAD);
         // the nose follows the path
         float path = (float) Math.toDegrees(Math.atan2(-v.y, Math.max(0.2, v.horizontalDistance())));
