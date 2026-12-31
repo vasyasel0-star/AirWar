@@ -1001,6 +1001,11 @@ public final class BlastFx {
         return RAMP;
     }
 
+    /** The camera's turn in the axes these sprites were drawn for (1.21 turned the camera half round). */
+    private static Quaternionf sprite(Camera cam) {
+        return new Quaternionf(cam.rotation()).rotateY((float) Math.PI);
+    }
+
     private static void quad(PoseStack ps, VertexConsumer vc, Camera cam, Vec3 cp, double x, double y, double z, float size, float roll,
                              boolean flat, boolean up, float u0, float v0, float u1, float v1, float r, float g, float b, float a, int light) {
         ps.pushPose();
@@ -1008,7 +1013,7 @@ public final class BlastFx {
         if (flat) {
             ps.mulPose(Axis.XP.rotationDegrees(-90f));
         } else {
-            ps.mulPose(cam.rotation());
+            ps.mulPose(sprite(cam));
         }
         ps.mulPose(Axis.ZP.rotationDegrees(roll));
         ps.scale(size, size, size);
@@ -1018,7 +1023,7 @@ public final class BlastFx {
         Vector3f n = new Vector3f(0f, 0f, 1f);
         if (up && !flat) {
             n.set(0f, 1f, 0f);
-            new Quaternionf(cam.rotation()).mul(Axis.ZP.rotationDegrees(roll)).conjugate().transform(n);
+            sprite(cam).mul(Axis.ZP.rotationDegrees(roll)).conjugate().transform(n);
         }
         float nx = n.x, ny = n.y, nz = n.z;
         vtx(vc, pose, 1f, -1f, u1, v1, r, g, b, a, light, nx, ny, nz);

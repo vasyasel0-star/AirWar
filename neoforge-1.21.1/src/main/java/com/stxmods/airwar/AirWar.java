@@ -113,7 +113,7 @@ public class AirWar {
 
     public static final Supplier<EntityType<DroneEntity>> DRONE = ENTITIES.register("drone",
             () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
-                    .sized(0.8f, 0.35f).clientTrackingRange(32).updateInterval(1).build("drone"));
+                    .sized(0.8f, 0.35f).eyeHeight(0.18f).clientTrackingRange(32).updateInterval(1).build("drone"));
 
     public static final Supplier<EntityType<OperatorEntity>> OPERATOR = ENTITIES.register("operator",
             () -> EntityType.Builder.<OperatorEntity>of(OperatorEntity::new, MobCategory.MISC)

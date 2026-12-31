@@ -82,10 +82,10 @@ public class DroneEntity extends Entity {
         if (entityData != null) {
             DroneType t = droneType();
             if (t.quad && t != DroneType.BABA_YAGA && t != DroneType.CARGO && t != DroneType.QUEEN_HORNET) {
-                return net.minecraft.world.entity.EntityDimensions.fixed(0.45f, 0.28f);
+                return net.minecraft.world.entity.EntityDimensions.fixed(0.45f, 0.28f).withEyeHeight(0.14f);
             }
         }
-        return super.getDimensions(pose);
+        return super.getDimensions(pose).withEyeHeight(0.18f);
     }
 
     @Override
@@ -206,9 +206,6 @@ public class DroneEntity extends Entity {
     public void setFuel(float f) { entityData.set(FUEL, Mth.clamp(f, 0f, 1f)); }
     public BlockPos home() { return home; }
     public boolean isPiloted() { return entityData.get(PILOTED); }
-
-    @Override
-    protected float getEyeHeight(Pose pose, EntityDimensions dims) { return dims.height < 0.3f ? 0.14f : 0.18f; }
 
     @Override
     public boolean isPickable() { return isAlive(); }

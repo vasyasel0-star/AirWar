@@ -151,7 +151,7 @@ final class DroneHud {
     }
 
     private static final net.minecraft.resources.ResourceLocation SIGHT =
-            new net.minecraft.resources.ResourceLocation("airwar", "textures/gui/fpv_sight.png");
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("airwar", "textures/gui/fpv_sight.png");
 
     /** FPV sight: a small smooth picture, sized with the screen height. */
     private static void diamondSight() {

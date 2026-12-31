@@ -235,7 +235,6 @@ public class TabletScreen extends Screen {
 
     @Override
     public void tick() {
-        if (coordBox != null) coordBox.tick();
         if (++age % 25 == 0) redraw();
     }
 

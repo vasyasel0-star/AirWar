@@ -29,7 +29,7 @@ public record Mission(List<BlockPos> points, int altitude, int speed, int radius
     }
 
     public void write(FriendlyByteBuf b) {
-        b.writeCollection(points, FriendlyByteBuf::writeBlockPos);
+        b.writeCollection(points, (buf, pos) -> buf.writeBlockPos(pos));
         b.writeVarInt(altitude);
         b.writeVarInt(speed);
         b.writeVarInt(radius);
@@ -40,7 +40,7 @@ public record Mission(List<BlockPos> points, int altitude, int speed, int radius
     }
 
     public static Mission read(FriendlyByteBuf b) {
-        return new Mission(b.readList(FriendlyByteBuf::readBlockPos), b.readVarInt(), b.readVarInt(), b.readVarInt(),
+        return new Mission(b.readList(buf -> buf.readBlockPos()), b.readVarInt(), b.readVarInt(), b.readVarInt(),
                 b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readVarInt());
     }
 
