@@ -1,0 +1,54 @@
+package com.stxmods.airwar;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+
+public class DroneItem extends Item {
+    private final DroneType type;
+
+    public DroneItem(DroneType type, Properties props) {
+        super(props);
+        this.type = type;
+    }
+
+    public DroneType type() { return type; }
+
+    public boolean heavy() {
+        return type == DroneType.FP_5 || type == DroneType.TU_141 || type == DroneType.PALIANYTSIA || type == DroneType.GERAN_5;
+    }
+
+    public boolean needsRail() { return type.needsRail(); }
+
+    @Override
+    public InteractionResult useOn(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        if (!level.isClientSide) {
+            BlockPos clicked = ctx.getClickedPos();
+            LauncherBlock rail = level.getBlockState(clicked).getBlock() instanceof LauncherBlock b ? b : null;
+            boolean heavy = heavy(), needsRail = needsRail();
+            if (needsRail && (rail == null || heavy && !rail.heavy)) {
+                return InteractionResult.FAIL;
+            }
+            BlockPos pos = clicked.relative(ctx.getClickedFace());
+            DroneEntity drone = new DroneEntity(AirWar.DRONE.get(), level);
+            drone.setDroneType(type);
+            net.minecraft.nbt.CompoundTag data = Data.orNew(ctx.getItemInHand());
+            if (data.contains("Fuel")) drone.setFuel(data.getFloat("Fuel"));
+            if (data.contains("Ammo")) drone.setAmmo(data.getInt("Ammo"));
+            float yaw = ctx.getPlayer() == null ? 0 : ctx.getPlayer().getYRot();
+            drone.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5, yaw, 0);
+            if (rail != null && type.needsRail()) {
+                float facing = level.getBlockState(clicked).getValue(LauncherBlock.FACING).toYRot();
+                drone.moveTo(clicked.getX() + 0.5, clicked.getY() + 1.35, clicked.getZ() + 0.5, facing, rail.heavy ? -14 : -22.5f);
+                drone.mounted = true;
+            }
+            if (ctx.getPlayer() != null) drone.claim(ctx.getPlayer().getUUID());
+            level.addFreshEntity(drone);
+            ctx.getItemInHand().shrink(1);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

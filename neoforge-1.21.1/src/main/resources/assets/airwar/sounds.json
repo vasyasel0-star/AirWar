@@ -1,0 +1,162 @@
+{
+  "fpv_engine": {
+    "sounds": [
+      {
+        "name": "airwar:fpv_engine",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "rc_piston_engine": {
+    "sounds": [
+      {
+        "name": "airwar:rc_piston_engine",
+        "attenuation_distance": 180
+      }
+    ]
+  },
+  "rc_jet_engine": {
+    "sounds": [
+      {
+        "name": "airwar:rc_jet_engine",
+        "attenuation_distance": 260
+      }
+    ]
+  },
+  "explosion_near": {
+    "sounds": [
+      "airwar:explosion_near"
+    ]
+  },
+  "remote_link": {
+    "sounds": [
+      "airwar:remote_link"
+    ]
+  },
+  "shahed_engine": {
+    "sounds": [
+      {
+        "name": "airwar:shahed_engine",
+        "attenuation_distance": 220
+      }
+    ]
+  },
+  "fpv_cam": {
+    "sounds": [
+      "airwar:fpv_cam"
+    ]
+  },
+  "rc_piston_cam": {
+    "sounds": [
+      "airwar:rc_piston_cam"
+    ]
+  },
+  "rc_jet_cam": {
+    "sounds": [
+      "airwar:rc_jet_cam"
+    ]
+  },
+  "shahed_cam": {
+    "sounds": [
+      "airwar:shahed_cam"
+    ]
+  },
+  "explosion_distant": {
+    "sounds": [
+      "airwar:explosion_distant"
+    ]
+  },
+  "debris_fall": {
+    "sounds": [
+      "airwar:debris_fall"
+    ]
+  },
+  "launch_catapult": {
+    "sounds": [
+      "airwar:launch_catapult"
+    ]
+  },
+  "launch_rotor": {
+    "sounds": [
+      "airwar:launch_rotor"
+    ]
+  },
+  "remote_error": {
+    "sounds": [
+      "airwar:remote_error"
+    ]
+  },
+  "remote_beep": {
+    "sounds": [
+      "airwar:remote_beep"
+    ]
+  },
+  "airraid_loop": {
+    "sounds": [
+      "airwar:airraid_loop"
+    ]
+  },
+  "map_mark": {
+    "sounds": [
+      "airwar:map_mark"
+    ]
+  },
+  "touchdown_soft": {
+    "sounds": [
+      "airwar:touchdown_soft"
+    ]
+  },
+  "hornet_shot1": {
+    "sounds": [
+      "airwar:hornet_shot1",
+      "airwar:hornet_shot2",
+      "airwar:hornet_shot3",
+      "airwar:hornet_shot4",
+      "airwar:hornet_shot5",
+      "airwar:hornet_shot6"
+    ]
+  },
+  "fpv_sharp_engine": {
+    "sounds": [
+      {
+        "name": "airwar:fpv_sharp_engine",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "fpv_sharp_cam": {
+    "sounds": [
+      "airwar:fpv_sharp_cam"
+    ]
+  },
+  "land_rotor": {
+    "sounds": [
+      "airwar:land_rotor"
+    ]
+  },
+  "land_runway": {
+    "sounds": [
+      "airwar:land_runway"
+    ]
+  },
+  "launch_rato": {
+    "sounds": [
+      "airwar:launch_rato"
+    ]
+  },
+  "engine_failure": {
+    "sounds": [
+      "airwar:engine_failure"
+    ]
+  },
+  "hornet_single": {
+    "sounds": [
+      "airwar:hornet_single"
+    ]
+  },
+  "hornet_tail": {
+    "sounds": [
+      "airwar:hornet_tail"
+    ]
+  }
+}

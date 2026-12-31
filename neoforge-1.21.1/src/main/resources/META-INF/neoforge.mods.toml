@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="airwar"
+version="0.16.0"
+displayName="AirWar"
+authors="stx-mods"
+description="FPV and fixed-wing drones with Chuika, Radar, EW Jammer, and Anti-Drone Net."
+[[dependencies.airwar]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.airwar]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
