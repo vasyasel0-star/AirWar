@@ -1,5 +1,6 @@
 package com.stxmods.airwar.client;
 
+import net.minecraft.world.item.ItemStack;
 import com.stxmods.airwar.AirWar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -31,43 +32,37 @@ public final class Sections {
         return title.endsWith("drones") ? ACC_DRONES : ACC_GEAR;
     }
 
-    @SubscribeEvent
-    public static void render(ScreenEvent.Render.Post e) {
-        if (!(e.getScreen() instanceof CreativeModeInventoryScreen screen)) return;
-        GuiGraphics g = e.getGuiGraphics();
-        int left = screen.getGuiLeft();
-        int top = screen.getGuiTop();
+    /**
+     * Drawn as a decoration of each section cell, not over the finished screen: it then moves with the
+     * cell, also when a smooth-scrolling mod slides the rows by a few pixels.
+     */
+    static boolean decorate(GuiGraphics g, Font font, ItemStack stack, int sx, int sy) {
+        if (!(Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen)) return false;
+        CompoundTag tag = com.stxmods.airwar.Data.get(stack);
+        if (tag == null) return false;
+        String title = tag.getString("title");
+        int idx = tag.getInt("i");
         g.pose().pushPose();
-        g.pose().translate(0, 0, 300);
-        for (Slot slot : screen.getMenu().slots) {
-            if (!slot.getItem().is(AirWar.SECTION.get()) || com.stxmods.airwar.Data.get(slot.getItem()) == null) continue;
-            CompoundTag tag = com.stxmods.airwar.Data.get(slot.getItem());
-            String title = tag.getString("title");
-            int idx = tag.getInt("i");
-            int sx = left + slot.x;
-            int sy = top + slot.y;
-            if (title.endsWith(".pad")) {
-                g.fill(sx, sy, sx + 16, sy + 16, PAD_BG);
-                continue;
-            }
-            int x0 = sx - 1;
-            int x1 = sx + 17;
+        g.pose().translate(0, 0, 200);
+        if (title.endsWith(".pad")) {
+            g.fill(sx, sy, sx + 16, sy + 16, PAD_BG);
+        } else {
+            int x0 = sx - 1, x1 = sx + 17;
             int acc = accentFor(title);
             g.fill(x0, sy - 1, x1, sy + 17, BODY);
             g.fill(x0, sy - 1, x1, sy, acc);
             g.fill(x0, sy + 16, x1, sy + 17, acc);
-            if (idx == 0) g.fill(x0, sy - 1, x0 + 1, sy + 17, acc);
+            if (idx == 0) {
+                g.fill(x0, sy - 1, x0 + 1, sy + 17, acc);
+                // higher than the cells drawn after this one, so they do not paint over the name
+                Component label = Component.translatable(title);
+                g.pose().translate(0, 0, 50);
+                g.drawString(font, label, x0 + 81 - font.width(label) / 2, sy + 4, LABEL_FG, true);
+            }
             if (idx == 8) g.fill(x1 - 1, sy - 1, x1, sy + 17, acc);
         }
-        Font font = Minecraft.getInstance().font;
-        for (Slot slot : screen.getMenu().slots) {
-            CompoundTag tag = com.stxmods.airwar.Data.get(slot.getItem());
-            if (!slot.getItem().is(AirWar.SECTION.get()) || tag == null || tag.getInt("i") != 0 || tag.getString("title").endsWith(".pad")) continue;
-            Component label = Component.translatable(tag.getString("title"));
-            int centerX = left + slot.x - 1 + 81;
-            g.drawString(font, label, centerX - font.width(label) / 2, top + slot.y + 4, LABEL_FG, true);
-        }
         g.pose().popPose();
+        return true;
     }
 
     @SubscribeEvent

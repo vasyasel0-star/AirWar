@@ -53,7 +53,7 @@ public class OperatorEntity extends LivingEntity {
     /** The health copied last; a drop below it means something wrote to the stand-in directly. */
     private float mirrored = -1;
 
-    private final ItemStack[] equipment = new ItemStack[6];
+    private final ItemStack[] equipment = new ItemStack[EquipmentSlot.values().length];
 
     @Override
     public ItemStack getItemBySlot(EquipmentSlot slot) {

@@ -51,6 +51,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void decorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent e) {
+        e.register(com.stxmods.airwar.AirWar.SECTION.get(), Sections::decorate);
+    }
+
+    @SubscribeEvent
     public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) {
         e.register(com.stxmods.airwar.AirWar.BENCH_MENU.get(), BenchScreen::new);
     }
