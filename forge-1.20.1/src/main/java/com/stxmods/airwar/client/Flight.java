@@ -31,6 +31,10 @@ public final class Flight {
     public float jamDrag = 1f;
     private int age;
     private boolean flare, righting;
+    /** Ticks after a wheeled take-off during which touching the ground is forgiven. */
+    private int liftoff;
+    /** A wheeled plane that has touched down softly and is rolling. */
+    private boolean landed;
 
     public Flight(DroneEntity d) {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
@@ -101,7 +105,13 @@ public final class Flight {
      * drone goes where it looks. It gathers speed gently and stops in a few metres.
      */
     private void arcade(DroneEntity d, DroneType t, Input in) {
-        float yaw = d.getYRot() + in.mouseX * 0.15f + in.yaw * 4f;
+        // arcade: the faster the drone, the wider it turns. Up to a third of top speed as sharp as you like,
+        // at top speed 2.5 degrees a tick (50 a second). Extra mouse movement is dropped, not saved up.
+        float wanted = in.mouseX * 0.15f + in.yaw * 4f;
+        float pace = (float) Math.sqrt(vel.x * vel.x + vel.z * vel.z) / d.droneType().maxSpeed;
+        float heavy = Mth.clamp((pace - 1f / 3f) * 1.5f, 0f, 1f);
+        if (heavy > 0f) wanted = Mth.clamp(wanted, -2.5f / heavy, 2.5f / heavy);
+        float yaw = d.getYRot() + wanted;
         float camPitch = Mth.clamp(d.getXRot() + in.mouseY * 0.15f, -89, 89);
         float r = yaw * Mth.DEG_TO_RAD;
         float turn = Mth.wrapDegrees(yaw - d.getYRot()) * 0.9f * Mth.DEG_TO_RAD;
@@ -156,6 +166,7 @@ public final class Flight {
     void resume(DroneEntity d) {
         q.rotationYXZ((float) Math.toRadians(-d.getYRot()), (float) Math.toRadians(d.getXRot()), 0);
         if (launched) age = 16;
+        landed = d.grounded(); // taken over while already rolling
         bank = 0;
         before.set(attitude());
         if (!d.droneType().quad) throttle = d.throttle();
@@ -263,6 +274,7 @@ public final class Flight {
             vel.set(-Mth.sin(heading * Mth.DEG_TO_RAD) * speed, -1f, Mth.cos(heading * Mth.DEG_TO_RAD) * speed);
             if (speed >= t.minSpeed) {
                 launched = true;
+                liftoff = 30;
                 d.setXRot(-12);
                 d.setPos(d.getX(), d.getY() + 0.4, d.getZ());
             }
@@ -357,6 +369,35 @@ public final class Flight {
             if (Math.abs(lost.y) > 1e-4) vel.y = 0;
             if (Math.abs(lost.z) > 1e-4) vel.z = 0;
         }
+        if (d.droneType().wheeled() && launched) wheels(d, want);
         d.setDeltaMovement(vel.x * DT, vel.y * DT, vel.z * DT);
+    }
+
+    /** The first touch decides: slow, gentle, wings level and nose not down is a landing, anything else a crash. */
+    private void wheels(DroneEntity d, Vec3 want) {
+        if (liftoff > 0) {
+            liftoff--;
+            landed = false;
+            return;
+        }
+        if (!d.grounded()) {
+            landed = false;
+            return;
+        }
+        if (age <= 15) return;
+        DroneType t = d.droneType();
+        if (!landed) {
+            Vector3f nose = q.transform(new Vector3f(0, 0, 1)), top = q.transform(new Vector3f(0, 1, 0));
+            if (speed > t.minSpeed * 1.3f          // too fast
+                    || -want.y / DT > 5            // coming down too hard
+                    || top.y < 0.94f               // on a side or on the back
+                    || Math.abs(bank) > 20f        // wings not level
+                    || nose.y < -0.14f) {          // nose down more than 8 degrees
+                crashed = true;
+            }
+            landed = true;
+        } else if (speed > t.groundLimit()) { // racing along the ground
+            crashed = true;
+        }
     }
 }
