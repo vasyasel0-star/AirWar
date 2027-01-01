@@ -275,5 +275,6 @@
   "screen.airwar.pad.axis.2": "Правый стик ←→",
   "screen.airwar.pad.axis.3": "Правый стик ↑↓",
   "screen.airwar.pad.axis.8": "Крестовина ←→",
-  "screen.airwar.pad.axis.9": "Крестовина ↑↓"
+  "screen.airwar.pad.axis.9": "Крестовина ↑↓",
+  "screen.airwar.set.arcade_turn": "Тяжесть поворота в аркаде: %s%%"
 }

@@ -56,6 +56,8 @@ final class SettingsScreen extends PanelScreen {
                         () -> change(() -> Settings.showHints = !Settings.showHints));
                 button(tr("rain", onOff(Settings.rainFx)), x, y + 3 * ROW, w,
                         () -> change(() -> Settings.rainFx = !Settings.rainFx));
+                addRenderableWidget(new IntSlider(x, y + 4 * ROW, w, 0, 100, Settings.arcadeTurn,
+                        n -> tr("arcade_turn", n), n -> { Settings.arcadeTurn = n; Settings.save(); }));
             }
             case 1 -> {
                 for (int i = 0; i < Controls.keys.length; i++) {

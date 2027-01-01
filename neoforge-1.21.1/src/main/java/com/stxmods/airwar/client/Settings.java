@@ -21,6 +21,8 @@ public final class Settings {
     public static boolean rainFx = true;
     /** Interface colour as a hue 1..360; 0 is the original white. */
     public static int accent;
+    /** How heavy arcade turning gets near top speed: 0 not at all, 100 the most. */
+    public static int arcadeTurn = 35;
 
     public static int hudColor() {
         return switch (hudTheme & 3) {
@@ -58,6 +60,7 @@ public final class Settings {
             showHints = Boolean.parseBoolean(p.getProperty("showHints", "true"));
             rainFx = Boolean.parseBoolean(p.getProperty("rainFx", "true"));
             accent = Math.max(0, Math.min(360, parseInt(p.getProperty("accent"), 0)));
+            arcadeTurn = Math.max(0, Math.min(100, parseInt(p.getProperty("arcadeTurn"), 35)));
         } catch (IOException ignored) {
             // first start: defaults
         }
@@ -76,6 +79,7 @@ public final class Settings {
         p.setProperty("showHints", Boolean.toString(showHints));
         p.setProperty("rainFx", Boolean.toString(rainFx));
         p.setProperty("accent", Integer.toString(accent));
+        p.setProperty("arcadeTurn", Integer.toString(arcadeTurn));
         try (OutputStream out = Files.newOutputStream(f.toPath())) {
             p.store(out, "AirWar Client Settings");
         } catch (IOException e) {
