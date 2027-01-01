@@ -17,6 +17,10 @@ public final class Settings {
     /** 0 = Tactical Green, 1 = Amber, 2 = White, 3 = Cyan */
     public static int hudTheme = 0;
     public static boolean showHints = true;
+    /** Water drops and camera sway in rain. */
+    public static boolean rainFx = true;
+    /** Interface colour as a hue 1..360; 0 is the original white. */
+    public static int accent;
 
     public static int hudColor() {
         return switch (hudTheme & 3) {
@@ -52,6 +56,8 @@ public final class Settings {
             thirdPersonDist = clamp(parseFloat(p.getProperty("thirdPersonDist"), 5.5f), 3f, 40f);
             hudTheme = Math.max(0, Math.min(3, parseInt(p.getProperty("hudTheme"), 0)));
             showHints = Boolean.parseBoolean(p.getProperty("showHints", "true"));
+            rainFx = Boolean.parseBoolean(p.getProperty("rainFx", "true"));
+            accent = Math.max(0, Math.min(360, parseInt(p.getProperty("accent"), 0)));
         } catch (IOException ignored) {
             // first start: defaults
         }
@@ -68,6 +74,8 @@ public final class Settings {
         p.setProperty("thirdPersonDist", Float.toString(thirdPersonDist));
         p.setProperty("hudTheme", Integer.toString(hudTheme));
         p.setProperty("showHints", Boolean.toString(showHints));
+        p.setProperty("rainFx", Boolean.toString(rainFx));
+        p.setProperty("accent", Integer.toString(accent));
         try (OutputStream out = Files.newOutputStream(f.toPath())) {
             p.store(out, "AirWar Client Settings");
         } catch (IOException e) {

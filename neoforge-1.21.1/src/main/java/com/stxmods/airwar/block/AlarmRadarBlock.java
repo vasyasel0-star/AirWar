@@ -58,7 +58,7 @@ public class AlarmRadarBlock extends Block implements net.minecraft.world.level.
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         AABB box = new AABB(pos).inflate(RANGE);
-        List<DroneEntity> threats = level.getEntitiesOfClass(DroneEntity.class, box,
+        List<DroneEntity> threats = DroneEntity.near(level, box,
                 d -> d.isAlive() && (d.isPiloted() || d.isAuto() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
         boolean alarm = !(level.getBlockEntity(pos) instanceof RadarBlockEntity radar) || radar.alarm();
         if (alarm && !threats.isEmpty()) {
@@ -95,8 +95,7 @@ public class AlarmRadarBlock extends Block implements net.minecraft.world.level.
     /** What the radar sees, for its screen: offsets north and east of the station. */
     public static void sendScreen(ServerLevel level, BlockPos pos, ServerPlayer p) {
         if (!(level.getBlockEntity(pos) instanceof RadarBlockEntity radar)) return;
-        List<com.stxmods.airwar.Net.Contact> contacts = level.getEntitiesOfClass(DroneEntity.class,
-                        new AABB(pos).inflate(RANGE), d -> d.isAlive() && (d.isPiloted() || d.isAuto() || !d.onGround()))
+        List<com.stxmods.airwar.Net.Contact> contacts = DroneEntity.near(level, new AABB(pos).inflate(RANGE), d -> d.isAlive() && (d.isPiloted() || d.isAuto() || !d.onGround()))
                 .stream().limit(32)
                 .map(d -> new com.stxmods.airwar.Net.Contact(d.droneType().id, (int) (d.getX() - pos.getX()),
                         (int) (d.getY() - pos.getY()), (int) (d.getZ() - pos.getZ())))

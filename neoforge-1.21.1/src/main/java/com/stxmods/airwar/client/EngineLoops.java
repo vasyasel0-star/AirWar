@@ -26,8 +26,16 @@ public final class EngineLoops {
         LOOPS.keySet().removeIf(d -> d.isRemoved() || d.level() != mc.level);
         if (mc.level == null || mc.isPaused()) return;
         var sounds = mc.getSoundManager();
+        java.util.List<DroneEntity> near = new java.util.ArrayList<>();
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (!(entity instanceof DroneEntity d) || !EngineSound.running(d)) continue;
+            if (entity instanceof DroneEntity d && EngineSound.running(d)) near.add(d);
+        }
+        if (near.size() > 8 && mc.gameRenderer.getMainCamera().isInitialized()) {
+            var ear = mc.gameRenderer.getMainCamera().getPosition();
+            near.sort(java.util.Comparator.comparingDouble(d -> d.localView ? -1 : d.distanceToSqr(ear)));
+            near = near.subList(0, 8);
+        }
+        for (DroneEntity d : near) {
             EngineSound[] loops = LOOPS.computeIfAbsent(d, k -> new EngineSound[2]);
             // restart whenever the game dropped the loop (channel limit, resource reload, volume change)
             if (loops[0] == null || loops[0].isStopped() || !sounds.isActive(loops[0])) {

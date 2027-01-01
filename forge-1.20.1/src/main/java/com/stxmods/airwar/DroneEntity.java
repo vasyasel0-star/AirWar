@@ -64,6 +64,13 @@ public class DroneEntity extends Entity {
     private static final net.minecraft.network.syncher.EntityDataAccessor<Float> THROTTLE =
             net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
                     net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Float> JAM =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
+    /** Jamming at the drone, measured by the server. */
+    public float jam() { return entityData.get(JAM); }
+    /** Exact fuel on the server; the synced value moves in steps so it is not sent every tick. */
+    private float tank = 1f;
     /** A plane left alone keeps flying the way the pilot set it. */
     private boolean cruising;
     private float cruiseSpeed;
@@ -138,6 +145,29 @@ public class DroneEntity extends Entity {
 
     private DroneHitPart hitPart;
 
+    /** Drones in loaded chunks: radars and detectors look here instead of searching huge areas. */
+    private static final java.util.Set<DroneEntity> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        if (!level().isClientSide) LOADED.add(this);
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        LOADED.remove(this);
+        super.onRemovedFromWorld();
+    }
+
+    public static java.util.List<DroneEntity> near(Level level, AABB box, java.util.function.Predicate<DroneEntity> test) {
+        java.util.List<DroneEntity> out = new java.util.ArrayList<>();
+        for (DroneEntity d : LOADED) {
+            if (d.level() == level && !d.isRemoved() && box.intersects(d.getBoundingBox()) && test.test(d)) out.add(d);
+        }
+        return out;
+    }
+
     public DroneEntity(EntityType<?> type, Level level) {
         super(type, level);
         hitPart = new DroneHitPart(this);
@@ -191,6 +221,7 @@ public class DroneEntity extends Entity {
         entityData.define(CHUTE, false);
         entityData.define(THROTTLE, 0f);
         entityData.define(BROKEN, 0);
+        entityData.define(JAM, 0f);
     }
 
     public DroneType droneType() { return DroneType.byIndex(entityData.get(TYPE)); }
@@ -205,8 +236,11 @@ public class DroneEntity extends Entity {
     }
     public int ammo() { return entityData.get(AMMO); }
     public void setAmmo(int n) { entityData.set(AMMO, Mth.clamp(n, 0, droneType().maxAmmo())); }
-    public float fuel() { return entityData.get(FUEL); }
-    public void setFuel(float f) { entityData.set(FUEL, Mth.clamp(f, 0f, 1f)); }
+    public float fuel() { return level().isClientSide ? entityData.get(FUEL) : tank; }
+    public void setFuel(float f) {
+        tank = Mth.clamp(f, 0f, 1f);
+        entityData.set(FUEL, (float) Math.ceil(tank * 200f) / 200f);
+    }
     public BlockPos home() { return home; }
     public boolean isPiloted() { return entityData.get(PILOTED); }
 
@@ -276,8 +310,20 @@ public class DroneEntity extends Entity {
 
     /** Really standing on something. The onGround flag goes stale while a client moves the drone. */
     public boolean grounded() {
-        return mounted || !level().noCollision(this, getBoundingBox().expandTowards(0, -0.08, 0));
+        if (mounted) return true;
+        // asked many times a tick (and every frame by the renderer): look at the blocks once per tick and place
+        long now = level().getGameTime();
+        if (now != groundAt || !position().equals(groundPos)) {
+            groundAt = now;
+            groundPos = position();
+            groundIs = !level().noCollision(this, getBoundingBox().expandTowards(0, -0.08, 0));
+        }
+        return groundIs;
     }
+
+    private long groundAt = Long.MIN_VALUE;
+    private Vec3 groundPos;
+    private boolean groundIs;
 
     public double heightAboveGround(double max) {
         var hit = level().clip(new net.minecraft.world.level.ClipContext(position(), position().add(0, -max, 0),
@@ -644,7 +690,7 @@ public class DroneEntity extends Entity {
             p.displayClientMessage(Component.translatable("msg.airwar.busy"), true);
             return;
         }
-        if (com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position()) > 0.75f) {
+        if (com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position()) >= 1f) {
             p.displayClientMessage(Component.translatable("hud.airwar.jammed"), true);
             return;
         }
@@ -777,8 +823,12 @@ public class DroneEntity extends Entity {
             level().playSound(null, blockPosition(), AirWar.SND_SHOT_TAIL.get(), SoundSource.PLAYERS, 5f, 1f);
             burst = 0;
         }
-        float jam = com.stxmods.airwar.block.JammerBlock.interferenceAt(level(), position());
         ServerLevel server = (ServerLevel) level();
+        if (tickCount % 2 == 0 || tickCount == 1) { // in steps of 0.05, sent only when it changes
+            float now = downed ? 1f : com.stxmods.airwar.block.JammerBlock.interferenceAt(server, position());
+            entityData.set(JAM, Math.round(now * 20f) / 20f);
+        }
+        float jam = jam();
         if (jam >= 1f && !downed) {
             if (!grounded()) goDown();
             else if (pilot != null) {
@@ -880,6 +930,8 @@ public class DroneEntity extends Entity {
             return;
         }
         Vec3 v = new Vec3(s.vx(), s.vy(), s.vz());
+        // a broken client must not write NaN into the saved drone
+        if (!Float.isFinite(s.yaw() + s.pitch() + s.roll()) || !Double.isFinite(v.lengthSqr())) return;
         setPos(to.x, to.y, to.z);
         if (!droneType().quad) {
             org.joml.Quaternionf step = attitude(getYRot(), getXRot(), entityData.get(ROLL)).conjugate()
@@ -963,6 +1015,7 @@ public class DroneEntity extends Entity {
         }
         if (t.warhead > 0) {
             server.explode(this, getX(), getY(), getZ(), t.warhead, Level.ExplosionInteraction.TNT);
+            com.stxmods.airwar.compat.SbwCompat.damageVehicles(server, position(), t.warhead, this);
             server.playSound(null, getX(), getY(), getZ(), AirWar.SND_BOOM.get(), SoundSource.BLOCKS, 8f, 1f);
         } else {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.02);
@@ -1138,7 +1191,7 @@ public class DroneEntity extends Entity {
     /** Out of control: tumbling down until it hits something. Big airframes turn slowly. */
     private void fall(ServerLevel server) {
         DroneType t = droneType();
-        boolean heavy = t.wheeled() && t != DroneType.TB_01 && t != DroneType.BOBER;
+        boolean heavy = t.wheeled() && t != DroneType.TB_01 && t != DroneType.BOBER && t != DroneType.UJ_22;
         int part = broken();
         autoAge++;
         float build = Math.min(1f, autoAge / 30f);

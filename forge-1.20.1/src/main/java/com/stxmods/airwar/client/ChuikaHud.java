@@ -41,17 +41,17 @@ public final class ChuikaHud {
         GuiGraphics g = e.getGuiGraphics();
         int x = g.guiWidth() - 92, y = g.guiHeight() - 66;
         g.fill(x, y, x + 84, y + 42, 0xC0101418);
-        g.drawString(mc.font, "CHUIKA", x + 5, y + 4, 0xFF9AA7AE);
+        g.drawString(mc.font, "CHUIKA", x + 5, y + 4, Theme.tint(0xFF9AA7AE));
         int bars = count == 0 ? 0 : 1 + (int) ((ChuikaItem.RANGE - nearest) / ChuikaItem.RANGE * 4);
         for (int i = 0; i < 5; i++) {
             g.fill(x + 56 + i * 5, y + 11 - i * 2, x + 59 + i * 5, y + 12, i < bars ? 0xFFFF4433 : 0xFF33404A);
         }
         if (count == 0) {
-            g.drawString(mc.font, "---", x + 5, y + 18, 0xFF42FF8A);
+            g.drawString(mc.font, "---", x + 5, y + 18, Theme.tint(0xFF42FF8A));
             return;
         }
         String arrow = ARROWS[Math.floorMod(Math.round(bearing / 45f), 8)];
         g.drawString(mc.font, arrow + " " + (int) nearest + " m", x + 5, y + 18, 0xFFFF4433);
-        g.drawString(mc.font, "x" + count, x + 5, y + 30, 0xFF9AA7AE);
+        g.drawString(mc.font, "x" + count, x + 5, y + 30, Theme.tint(0xFF9AA7AE));
     }
 }

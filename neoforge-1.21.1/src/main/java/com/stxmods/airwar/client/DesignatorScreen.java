@@ -21,7 +21,7 @@ public class DesignatorScreen extends Screen {
     private EditBox zBox;
     @Nullable
     private Component status;
-    private int statusColor = 0xFF39FF88;
+    private int statusColor = Theme.tint(0xFF39FF88);
 
     public DesignatorScreen(Net.Open data) {
         super(Component.translatable("screen.airwar.designator"));
@@ -98,7 +98,7 @@ public class DesignatorScreen extends Screen {
         if (pos == null) return;
         Net.toServer(new Net.Order(data.offhand(), Orders.SAVE, pos));
         this.status = Component.translatable("screen.airwar.designator.saved");
-        this.statusColor = 0xFF39FF88;
+        this.statusColor = Theme.tint(0xFF39FF88);
     }
 
     private void saveAndLaunch() {
@@ -120,23 +120,23 @@ public class DesignatorScreen extends Screen {
         g.fill(x0 + 6, y0 + 26, x0 + PANEL_W - 6, y0 + PANEL_H - 8, 0xFF09140E);
         // Top header bar
         g.fill(x0, y0, x0 + PANEL_W, y0 + 24, 0xFF1D262D);
-        g.drawString(this.font, this.title, x0 + 10, y0 + 8, 0xFF39FF88, false);
+        g.drawString(this.font, this.title, x0 + 10, y0 + 8, Theme.tint(0xFF39FF88), false);
 
         Component linkComp = data.linked()
                 ? Component.translatable("item.airwar." + com.stxmods.airwar.DroneType.byIndex(data.kind()).id)
                 : Component.translatable("screen.airwar.designator.no_link");
-        g.drawString(this.font, linkComp, x0 + PANEL_W - this.font.width(linkComp) - 10, y0 + 8, data.linked() ? 0xFF39FF88 : 0xFFFF6666, false);
+        g.drawString(this.font, linkComp, x0 + PANEL_W - this.font.width(linkComp) - 10, y0 + 8, data.linked() ? Theme.tint(0xFF39FF88) : 0xFFFF6666, false);
 
-        g.drawString(this.font, Component.translatable("screen.airwar.designator.recent"), x0 + 12, y0 + 34, 0xFF8BE8A8, false);
-        g.drawString(this.font, Component.translatable("screen.airwar.designator.edit"), x0 + 152, y0 + 34, 0xFF8BE8A8, false);
+        g.drawString(this.font, Component.translatable("screen.airwar.designator.recent"), x0 + 12, y0 + 34, Theme.tint(0xFF8BE8A8), false);
+        g.drawString(this.font, Component.translatable("screen.airwar.designator.edit"), x0 + 152, y0 + 34, Theme.tint(0xFF8BE8A8), false);
 
         if (data.history().isEmpty()) {
-            g.drawString(this.font, Component.translatable("screen.airwar.designator.empty"), x0 + 12, y0 + 54, 0xFF557766, false);
+            g.drawString(this.font, Component.translatable("screen.airwar.designator.empty"), x0 + 12, y0 + 54, Theme.tint(0xFF557766), false);
         }
 
-        g.drawString(this.font, "X:", x0 + 152, y0 + 53, 0xFFB8FFD0, false);
-        g.drawString(this.font, "Y:", x0 + 152, y0 + 77, 0xFFB8FFD0, false);
-        g.drawString(this.font, "Z:", x0 + 152, y0 + 101, 0xFFB8FFD0, false);
+        g.drawString(this.font, "X:", x0 + 152, y0 + 53, Theme.tint(0xFFB8FFD0), false);
+        g.drawString(this.font, "Y:", x0 + 152, y0 + 77, Theme.tint(0xFFB8FFD0), false);
+        g.drawString(this.font, "Z:", x0 + 152, y0 + 101, Theme.tint(0xFFB8FFD0), false);
 
         if (this.status != null) {
             g.drawString(this.font, this.status, x0 + 152, y0 + 178, this.statusColor, false);

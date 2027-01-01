@@ -22,7 +22,8 @@ final class DroneHud {
     /** What the pilot class knows about the current flight. */
     record State(DroneEntity drone, Flight flight, Vec3 home, long startMs, float zoom, float jam, int optics, boolean freeLook) {}
 
-    private static final int WHITE = 0xFFF4F6F4, RED = 0xFFFF4A3D, AMBER = 0xFFFFC040;
+    private static int WHITE;
+    private static final int RED = 0xFFFF4A3D, AMBER = 0xFFFFC040;
 
     private static GuiGraphics g;
     private static Minecraft mc;
@@ -45,6 +46,7 @@ final class DroneHud {
         h = (int) (g.guiHeight() / scale);
         cx = w / 2;
         cy = h / 2;
+        WHITE = Theme.tint(0xFFF4F6F4);
         updateAim();
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1f);
@@ -78,6 +80,10 @@ final class DroneHud {
     private static int speedKmh() {
         DroneType type = s.drone.droneType();
         float target = s.flight.velocity().length() / type.maxSpeed * type.realSpeed();
+        if (type.diveSpeed() > 0) { // nose down by 20 to 50 degrees: run up to the dive figure
+            float dive = Mth.clamp((s.drone.getXRot() - 20f) / 30f, 0f, 1f);
+            target = Math.min(type.diveSpeed(), target * Mth.lerp(dive, 1f, type.diveSpeed() / type.realSpeed()));
+        }
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - shownAt) / 1.0e9f);
         shownAt = now;
@@ -186,7 +192,7 @@ final class DroneHud {
             int y = cy - (tick * 5 - value) * 2;
             if (Math.abs(y - cy) > 60) continue;
             int len = Math.floorMod(tick, 5) == 0 ? 7 : 4;
-            g.fill(Math.min(x, x + dir * len), y, Math.max(x, x + dir * len), y + 1, 0xC0F4F6F4);
+            g.fill(Math.min(x, x + dir * len), y, Math.max(x, x + dir * len), y + 1, Theme.tint(0xC0F4F6F4));
         }
     }
 
@@ -197,7 +203,7 @@ final class DroneHud {
             int x = cx + (d - head) * 2;
             if (Math.abs(x - cx) > 80) continue;
             int b = Math.floorMod(d, 360);
-            g.fill(x, y + 10, x + 1, y + (b % 90 == 0 ? 16 : 13), 0xC0F4F6F4);
+            g.fill(x, y + 10, x + 1, y + (b % 90 == 0 ? 16 : 13), Theme.tint(0xC0F4F6F4));
             if (b % 90 == 0) center(b == 0 ? "N" : b == 90 ? "E" : b == 180 ? "S" : "W", x, y, WHITE);
         }
         center(String.format("%03d", head), cx, y + 19, WHITE);
@@ -209,8 +215,8 @@ final class DroneHud {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().mulPose(Axis.ZP.rotationDegrees(-Mth.rotLerp(mc.getFrameTime(), s.drone.rollO, s.drone.roll)));
-        g.fill(-90, y, -50, y + 1, 0x80F4F6F4);
-        g.fill(50, y, 90, y + 1, 0x80F4F6F4);
+        g.fill(-90, y, -50, y + 1, Theme.tint(0x80F4F6F4));
+        g.fill(50, y, 90, y + 1, Theme.tint(0x80F4F6F4));
         g.pose().popPose();
     }
 

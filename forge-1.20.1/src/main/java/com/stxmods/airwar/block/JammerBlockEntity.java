@@ -10,21 +10,10 @@ public class JammerBlockEntity extends BlockEntity {
         super(AirWar.JAMMER_BE.get(), pos, state);
     }
 
+    /** Picks up jammers that were placed before positions were saved. */
     @Override
     public void onLoad() {
         super.onLoad();
         JammerBlock.track(level, worldPosition);
-    }
-
-    @Override
-    public void setRemoved() {
-        JammerBlock.untrack(level, worldPosition);
-        super.setRemoved();
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        JammerBlock.untrack(level, worldPosition);
-        super.onChunkUnloaded();
     }
 }

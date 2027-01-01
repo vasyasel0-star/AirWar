@@ -165,7 +165,8 @@ public class AirWar {
             "fpv_7", "fpv_10", "fpv_scout", "strizh", "queen_hornet", "vampire", "baba_yaga", "cargo_drone",
             "shahed_101", "shahed_107", "shahed_131", "shahed_136", "shahed_238", "geran_3", "garpiya_a1", "gerbera",
             "shahed_129", "s_70", "orion", "bayraktar_tb2", "tb_01", "bober",
-            "kub_bla", "molniya", "orlan_10", "orlan_30", "tu_141", "fp_5", "palianytsia", "geran_5"};
+            "kub_bla", "molniya", "orlan_10", "orlan_30", "tu_141", "fp_5", "palianytsia", "geran_5",
+            "geran_2", "lancet_1", "lancet_3", "leleka_100", "uj_22", "ram_ii"};
 
     private static List<Item> ordered() {
         java.util.Set<DroneType> types = new java.util.LinkedHashSet<>();

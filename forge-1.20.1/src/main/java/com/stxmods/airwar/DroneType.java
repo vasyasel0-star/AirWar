@@ -42,7 +42,14 @@ public enum DroneType {
     ORION("orion", 15, 29, 28, 6f, Engine.PISTON),
     SHAHED_129("shahed_129", 15, 29, 28, 6f, Engine.PISTON),
     S_70("s_70", 35, 68, 35, 8f, Engine.JET),
-    TU_141("tu_141", 34, 65, 25, 0f, Engine.JET);
+    TU_141("tu_141", 34, 65, 25, 0f, Engine.JET),
+    // new ones go at the end: the order of this list is used by byIndex
+    GERAN_2("geran_2", 16, 30, 40, 7f, Engine.PISTON),
+    LANCET_1("lancet_1", 14, 28, 55, 3f, Engine.FPV),
+    LANCET_3("lancet_3", 15, 30, 52, 4.5f, Engine.FPV),
+    LELEKA_100("leleka_100", 11, 21, 60, 0f, Engine.FPV),
+    UJ_22("uj_22", 15, 29, 40, 5f, Engine.PISTON),
+    RAM_II("ram_ii", 15, 30, 55, 3.5f, Engine.FPV);
 
     public enum Engine { FPV, PISTON, JET }
 
@@ -80,7 +87,7 @@ public enum DroneType {
     /** Takes off and lands on its own wheels. */
     public boolean wheeled() {
         return this == BAYRAKTAR_TB2 || this == BOBER || this == LIUTYI || this == ORION || this == S_70
-                || this == SHAHED_129 || this == TB_01;
+                || this == SHAHED_129 || this == TB_01 || this == UJ_22;
     }
     /** Starts from a launcher only. */
     public boolean needsRail() { return !quad && !wheeled(); }
@@ -112,6 +119,14 @@ public enum DroneType {
 
     /** Top speed of the real aircraft in km/h (rounded, partly estimates); shown on the screen only. */
     public float realSpeed() { return data()[0]; }
+    /** Real speed in the attack dive where it is far above level flight, else 0; screen only. */
+    public float diveSpeed() {
+        return switch (this) {
+            case LANCET_1, LANCET_3 -> 300f;
+            case RAM_II -> 150f;
+            default -> 0f;
+        };
+    }
     /** Box that bullets hit: width, height and how far its floor is above the drone's position. */
     public float hitWidth() { return data()[1]; }
     public float hitHeight() { return data()[2]; }
@@ -158,6 +173,12 @@ public enum DroneType {
             case "shahed_129" -> new float[]{175, 5.00f, 1.81f, 0.01f};
             case "s_70" -> new float[]{1000, 5.00f, 1.51f, 0.00f};
             case "tu_141" -> new float[]{1100, 5.00f, 1.38f, 0.06f};
+            case "geran_2" -> new float[]{185, 2.90f, 0.69f, 0.00f};
+            case "lancet_1" -> new float[]{110, 1.20f, 0.60f, 0.00f};
+            case "lancet_3" -> new float[]{110, 1.20f, 0.72f, 0.00f};
+            case "leleka_100" -> new float[]{120, 3.20f, 0.83f, 0.00f};
+            case "uj_22" -> new float[]{160, 4.40f, 1.22f, 0.00f};
+            case "ram_ii" -> new float[]{70, 2.20f, 0.69f, 0.00f};
             default -> new float[]{maxSpeed * 3.6f, 1.2f, 0.7f, 0f};
         };
         return data;

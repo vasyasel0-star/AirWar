@@ -36,7 +36,7 @@ public class ChuikaItem extends Item {
         if (sp.tickCount % 20 != 0) return;
 
         AABB box = new AABB(sp.blockPosition()).inflate(RANGE);
-        List<DroneEntity> nearby = level.getEntitiesOfClass(DroneEntity.class, box,
+        List<DroneEntity> nearby = DroneEntity.near(level, box,
                 d -> d.isAlive() && (d.isPiloted() || d.getDeltaMovement().horizontalDistanceSqr() > 0.02));
 
         Set<UUID> prev = SEEN.computeIfAbsent(sp.getUUID(), k -> new HashSet<>());

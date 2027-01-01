@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.stxmods.airwar.AirWar;
 import com.stxmods.airwar.DroneEntity;
 import com.stxmods.airwar.Net;
-import com.stxmods.airwar.block.JammerBlock;
 import com.stxmods.airwar.client.ui.SignalLost;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -92,7 +91,7 @@ public final class Pilot {
                 SignalLost.show(); // destroyed while the picture was away
             }
             if (drone != null && drone.getId() == msg.id()) {
-                if (!watching) {
+                if (!watching || jamLevel > 0.9f) {
                     RemoteLinkState.onSignalLost();
                     SignalLost.show();
                 }
@@ -127,6 +126,8 @@ public final class Pilot {
         drone = d;
         flightStart = System.currentTimeMillis();
         flight = new Flight(d);
+        Static.prepare();
+        RainFx.clear();
         watching = pendingWatch;
         takeOverSent = false;
         flight.acro = !watching && acroPreferred && d.droneType().quad;
@@ -216,14 +217,8 @@ public final class Pilot {
         if (!d.droneType().quad) mx = my = 0; // planes and missiles fly by keyboard only
 
         // Calculate EW jammer interference
-        flight.jamDrag = 1f - jamLevel * 0.25f;
+        flight.jamDrag = 1f;
         flight.slow = d.droneType().quad && mc.options.keySprint.isDown();
-
-        // Slight control jitter under heavy jamming
-        if (jamLevel > 0.35f) {
-            mx += (RNG.nextFloat() - 0.5f) * jamLevel * 8f;
-            my += (RNG.nextFloat() - 0.5f) * jamLevel * 6f;
-        }
 
         // In free-look (gimbal) mode, mouse is sampled per-frame in onRenderTick for buttery smooth rotation!
         // Here we pass zero mouse delta so the drone flies cleanly by keyboard (W/S, A/D, Space/Shift).
@@ -237,6 +232,7 @@ public final class Pilot {
         float fwd = Controls.keyAxis(Controls.FORWARD, Controls.BACK);
         float right = Controls.keyAxis(Controls.RIGHT, Controls.LEFT);
         float lift = Controls.keyAxis(Controls.UP, Controls.DOWN);
+        fwd += (Controls.held(Controls.THRUST) ? 1 : 0) - (Controls.held(Controls.BRAKE) ? 1 : 0);
         boolean acro = flight.acro && d.droneType().quad;
         // gamepad on top of the keyboard
         float roll = Controls.stick(Controls.ROLL), pitch = Controls.stick(Controls.PITCH);
@@ -368,7 +364,7 @@ public final class Pilot {
         mc.player.setPos(drone.getX(), drone.getY(), drone.getZ());
         mc.player.setDeltaMovement(0, 0, 0);
         // also while only watching a falling drone
-        jamLevel = Mth.lerp(0.25f, jamLevel, JammerBlock.scanClientInterference(drone));
+        jamLevel = Mth.lerp(0.25f, jamLevel, drone.jam());
 
         Controls.poll();
         if (EXIT.consumeClick() || Controls.pressed(Controls.EXIT)) {
@@ -385,7 +381,8 @@ public final class Pilot {
                     || Controls.keyAxis(Controls.RIGHT, Controls.LEFT) != 0
                     || Controls.keyAxis(Controls.UP, Controls.DOWN) != 0
                     || Math.abs(Controls.stick(Controls.ROLL)) + Math.abs(Controls.stick(Controls.PITCH))
-                    + Math.abs(Controls.stick(Controls.THROTTLE)) > 0.5f;
+                    + Math.abs(Controls.stick(Controls.THROTTLE)) > 0.5f
+                    || Controls.held(Controls.THRUST) || Controls.held(Controls.BRAKE);
             if (sticks && !takeOverSent) {
                 takeOverSent = true;
                 Net.toServer(new Net.TakeOver(drone.getId()));
@@ -485,10 +482,6 @@ public final class Pilot {
             mc.player.yRotO = bodyYaw;
             mc.player.setXRot(0f);
             mc.player.xRotO = 0f;
-            if (jamLevel > 0.35f) {
-                dx += (RNG.nextFloat() - 0.5f) * jamLevel * 0.6f;
-                dy += (RNG.nextFloat() - 0.5f) * jamLevel * 0.45f;
-            }
             dx += Controls.stick(Controls.ROLL) * 500f * Controls.padSens * dt;
             dy -= Controls.stick(Controls.PITCH) * 500f * Controls.padSens * dt;
             flight.look(drone.droneType(), dx, dy, dt);
@@ -644,6 +637,8 @@ public final class Pilot {
         }
     }
 
+    static boolean flying() { return drone != null; }
+
     @SubscribeEvent
     public static void onHud(RenderGuiEvent.Post e) {
         GuiGraphics g = e.getGuiGraphics();
@@ -653,6 +648,8 @@ public final class Pilot {
         }
         Minecraft mc = Minecraft.getInstance();
         int w = g.guiWidth(), h = g.guiHeight();
+
+        RainFx.render(g, e.getPartialTick()); // first: it bends the bare picture
 
         // Tactical optics overlay for NVG (Thermal uses the real post-processing shader + ThermalLayer!)
         if (opticsMode == 1) {
@@ -670,7 +667,7 @@ public final class Pilot {
         // airframe specific display
         DroneHud.draw(g, new DroneHud.State(drone, flight, home, flightStart, fpvZoom, jamLevel, opticsMode, freeLook));
 
-        if (jamLevel > 0.25f && System.currentTimeMillis() / 220L % 2 == 0) {
+        if (jamLevel > 0.5f && System.currentTimeMillis() / 220L % 2 == 0) {
             g.drawCenteredString(mc.font, Component.translatable("hud.airwar.jammed"), w / 2, 44, 0xFFFF4444);
         }
     }

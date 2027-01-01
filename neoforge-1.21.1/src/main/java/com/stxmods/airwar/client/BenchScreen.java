@@ -68,14 +68,14 @@ final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             g.fill(x, y, x + 16, y + 16, 0x9022272E);
             g.pose().popPose();
         }
-        g.drawString(font, "=>", leftPos + 216, topPos + 59, 0xFF9AA7AE);
+        g.drawString(font, "=>", leftPos + 216, topPos + 59, Theme.tint(0xFF9AA7AE));
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, 8, 6, 0xFFFFFFFF);
+        g.drawString(font, title, 8, 6, Theme.tint(0xFFFFFFFF));
         int pages = (BenchRecipes.all().size() + ROWS - 1) / ROWS;
-        g.drawCenteredString(font, (page + 1) + "/" + pages, 58, 181, 0xFF9AA7AE);
+        g.drawCenteredString(font, (page + 1) + "/" + pages, 58, 181, Theme.tint(0xFF9AA7AE));
     }
 
     @Override

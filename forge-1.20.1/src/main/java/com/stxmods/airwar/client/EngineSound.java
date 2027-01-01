@@ -35,7 +35,7 @@ public class EngineSound extends AbstractTickableSoundInstance {
     private static SoundEvent event(DroneType t, boolean cam) {
         // Shahed 129 is a different, propeller reconnaissance UAV, so match the loitering ones by id
         if (t.id.equals("shahed_101") || t.id.equals("shahed_107") || t.id.equals("shahed_131")
-                || t.id.equals("shahed_136") || t.id.equals("gerbera")) {
+                || t.id.equals("shahed_136") || t.id.equals("geran_2") || t.id.equals("gerbera")) {
             return (cam ? AirWar.SND_SHAHED_CAM : AirWar.SND_SHAHED).get();
         }
         if (t.id.equals("fpv_7") || t.id.equals("fpv_10") || t.id.equals("strizh")) {

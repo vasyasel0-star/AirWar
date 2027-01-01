@@ -209,6 +209,12 @@ public final class Orders {
     private record Waiting(Net.Order order, long until) {}
     private static final java.util.Map<java.util.UUID, Waiting> WAITING = new java.util.HashMap<>();
 
+    /** An order still waiting for a far drone must not carry over to the next world. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) {
+        WAITING.remove(e.getEntity().getUUID());
+    }
+
     @net.neoforged.bus.api.SubscribeEvent
     public static void retry(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;

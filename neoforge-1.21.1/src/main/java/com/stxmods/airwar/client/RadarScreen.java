@@ -50,7 +50,7 @@ public final class RadarScreen extends Screen {
         renderTransparentBackground(g);
         int left = width / 2 - 150, top = height / 2 - 100;
         g.fill(left, top, left + 300, top + 208, 0xF010151A);
-        g.drawString(font, title, left + 8, top + 7, 0xFFFFFFFF);
+        g.drawString(font, title, left + 8, top + 7, Theme.tint(0xFFFFFFFF));
         int cx = left + 8 + SCOPE, cy = top + 22 + SCOPE;
         g.fill(cx - SCOPE, cy - SCOPE, cx + SCOPE, cy + SCOPE, 0xFF06140C);
         for (int ring = 1; ring <= 2; ring++) {
@@ -58,11 +58,11 @@ public final class RadarScreen extends Screen {
             for (int a = 0; a < 90; a++) {
                 double rad = a * Math.PI / 45;
                 int x = cx + (int) (Math.cos(rad) * r), y = cy + (int) (Math.sin(rad) * r);
-                g.fill(x, y, x + 1, y + 1, 0xFF2E7D4F);
+                g.fill(x, y, x + 1, y + 1, Theme.tint(0xFF2E7D4F));
             }
         }
-        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
-        g.drawCenteredString(font, Component.translatable("screen.airwar.radar.north"), cx, cy - SCOPE + 3, 0xFF2E7D4F);
+        g.fill(cx - 1, cy - 1, cx + 2, cy + 2, Theme.tint(0xFFFFFFFF));
+        g.drawCenteredString(font, Component.translatable("screen.airwar.radar.north"), cx, cy - SCOPE + 3, Theme.tint(0xFF2E7D4F));
         int row = top + 22, listX = left + 156;
         for (Net.Contact c : data.contacts()) {
             double scale = (SCOPE - 4) / com.stxmods.airwar.block.AlarmRadarBlock.RANGE;
@@ -72,12 +72,12 @@ public final class RadarScreen extends Screen {
             if (row < top + 158) {
                 int dist = (int) Math.sqrt((double) c.x() * c.x() + (double) c.z() * c.z());
                 g.drawString(font, font.plainSubstrByWidth(Component.translatable("item.airwar." + c.kind()).getString(), 90),
-                        listX, row, 0xFFE0E6EA);
-                g.drawString(font, dist + " m  " + (c.y() >= 0 ? "+" : "") + c.y(), listX + 94, row, 0xFF9AA7AE);
+                        listX, row, Theme.tint(0xFFE0E6EA));
+                g.drawString(font, dist + " m  " + (c.y() >= 0 ? "+" : "") + c.y(), listX + 94, row, Theme.tint(0xFF9AA7AE));
                 row += 11;
             }
         }
-        if (data.contacts().isEmpty()) g.drawString(font, Component.translatable("msg.airwar.radar.clear"), listX, row, 0xFF42FF8A);
+        if (data.contacts().isEmpty()) g.drawString(font, Component.translatable("msg.airwar.radar.clear"), listX, row, Theme.tint(0xFF42FF8A));
         super.render(g, mouseX, mouseY, partial);
     }
 

@@ -201,6 +201,12 @@ public final class Orders {
     private record Waiting(Net.Order order, long until) {}
     private static final java.util.Map<java.util.UUID, Waiting> WAITING = new java.util.HashMap<>();
 
+    /** An order still waiting for a far drone must not carry over to the next world. */
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) {
+        WAITING.remove(e.getEntity().getUUID());
+    }
+
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void retry(net.minecraftforge.event.TickEvent.PlayerTickEvent e) {
         if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;

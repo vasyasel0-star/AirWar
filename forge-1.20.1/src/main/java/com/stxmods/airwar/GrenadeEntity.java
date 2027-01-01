@@ -33,6 +33,9 @@ public class GrenadeEntity extends ThrowableItemProjectile {
                 server.playSound(null, getX(), getY(), getZ(), AirWar.SND_BOOM.get(), net.minecraft.sounds.SoundSource.BLOCKS, 8f, 1f);
             }
             level().explode(this, getX(), getY(), getZ(), power, Level.ExplosionInteraction.TNT);
+            if (level() instanceof net.minecraft.server.level.ServerLevel server) {
+                com.stxmods.airwar.compat.SbwCompat.damageVehicles(server, position(), power, this);
+            }
             discard();
         }
     }

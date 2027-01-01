@@ -77,7 +77,13 @@ public final class BenchRecipes {
             {"airwar:orion", "1", "..D..|wwcww|..d..|.faf.|N.e.N", "D=minecraft:orange_dye,w=airwar:wing,c=airwar:flight_controller,d=minecraft:dispenser,f=airwar:carbon_frame,a=airwar:battery,N=minecraft:iron_nugget,e=airwar:piston_engine"},
             {"airwar:shahed_129", "1", "..D..|wwcww|..W..|.faf.|N.e.N", "D=minecraft:magenta_dye,w=airwar:wing,c=airwar:flight_controller,W=airwar:warhead,f=airwar:carbon_frame,a=airwar:battery,N=minecraft:iron_nugget,e=airwar:piston_engine"},
             {"airwar:s_70", "1", "..D..|wwcww|..dg.|.faf.|N.j.N", "D=minecraft:white_dye,w=airwar:wing,c=airwar:flight_controller,d=minecraft:dispenser,g=minecraft:gunpowder,f=airwar:carbon_frame,a=airwar:battery,N=minecraft:iron_nugget,j=airwar:jet_engine"},
-            {"airwar:tu_141", "1", "..D..|.wcw.|..v..|.faf.|..j..", "D=minecraft:white_dye,w=airwar:wing,c=airwar:flight_controller,v=airwar:drone_camera,f=airwar:carbon_frame,a=airwar:battery,j=airwar:jet_engine"}
+            {"airwar:tu_141", "1", "..D..|.wcw.|..v..|.faf.|..j..", "D=minecraft:white_dye,w=airwar:wing,c=airwar:flight_controller,v=airwar:drone_camera,f=airwar:carbon_frame,a=airwar:battery,j=airwar:jet_engine"},
+            {"airwar:geran_2", "1", "..D..|wwcww|..W..|.faf.|..e..", "D=minecraft:black_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,W=airwar:warhead,e=airwar:piston_engine"},
+            {"airwar:lancet_1", "1", "..D..|.wcw.|..W..|.faf.|..m..", "D=minecraft:light_gray_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,W=airwar:warhead,m=airwar:motor"},
+            {"airwar:lancet_3", "1", "..D..|wwcww|..W..|.faf.|..m..", "D=minecraft:light_gray_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,W=airwar:warhead,m=airwar:motor"},
+            {"airwar:leleka_100", "1", "..D..|.wcw.|..v..|.faf.|..m..", "D=minecraft:white_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,v=airwar:drone_camera,m=airwar:motor"},
+            {"airwar:uj_22", "1", "..D..|wwcww|..W..|.faf.|N.e.N", "D=minecraft:gray_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,W=airwar:warhead,N=minecraft:iron_nugget,e=airwar:piston_engine"},
+            {"airwar:ram_ii", "1", "..D..|.wcw.|..W..|.faf.|..m..", "D=minecraft:yellow_dye,w=airwar:wing,c=airwar:flight_controller,f=airwar:carbon_frame,a=airwar:battery,W=airwar:warhead,m=airwar:motor"},
     };
 
     private static List<Recipe> list;

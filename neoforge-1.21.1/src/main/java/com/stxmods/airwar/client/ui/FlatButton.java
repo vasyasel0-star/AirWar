@@ -1,5 +1,6 @@
 package com.stxmods.airwar.client.ui;
 
+import com.stxmods.airwar.client.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -20,11 +21,11 @@ public class FlatButton extends Button {
    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
       int x = this.getX(), y = this.getY(), w = this.getWidth(), h = this.getHeight();
       boolean hover = this.active && this.isHoveredOrFocused();
-      int edge = !this.active ? 0xFF3A3D42 : hover ? 0xFFFFFFFF : 0xFF77797D;
+      int edge = Theme.tint(!this.active ? 0xFF3A3D42 : hover ? 0xFFFFFFFF : 0xFF77797D);
       g.fill(x, y, x + w, y + h, edge);
       g.fill(x + 1, y + 1, x + w - 1, y + h - 1, hover ? 0xFF2A2D32 : 0xFF0C0E11);
       int color = !this.active ? 0x6B7078 : hover ? 0xFFFFFF : 0xD5DAE1;
-      this.renderString(g, Minecraft.getInstance().font, color | 0xFF000000);
+      this.renderString(g, Minecraft.getInstance().font, Theme.tint(color | 0xFF000000));
    }
 
    public static final class Flat {

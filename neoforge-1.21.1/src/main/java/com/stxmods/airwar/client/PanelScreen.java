@@ -31,8 +31,8 @@ abstract class PanelScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderTransparentBackground(g);
         g.fill(left, top, left + W, top + panelHeight, 0xF016181D);
-        g.fill(left, top, left + W, top + 1, 0xFFFFFFFF);
-        g.drawCenteredString(font, title, width / 2, top + 13, 0xFFF2F4F6);
+        g.fill(left, top, left + W, top + 1, Theme.tint(0xFFFFFFFF));
+        g.drawCenteredString(font, title, width / 2, top + 13, Theme.tint(0xFFF2F4F6));
         super.render(g, mx, my, pt);
         Hints.draw(g, top + panelHeight, null, hint());
     }

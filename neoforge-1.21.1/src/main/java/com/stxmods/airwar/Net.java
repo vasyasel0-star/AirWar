@@ -76,7 +76,7 @@ public final class Net {
     public record Trigger(int id, boolean land, float x, float y, float z) implements Msg {}
 
     static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("6");
+        PayloadRegistrar r = event.registrar("7");
         toServer(r, "takeover", TakeOver.class, (m, b) -> b.writeVarInt(m.id),
                 b -> new TakeOver(b.readVarInt()),
                 (m, ctx) -> {

@@ -27,11 +27,11 @@ public final class ManualScreen extends Screen {
     private static final int BODY_TOP = 24;
     private static final int BODY_BOTTOM = PH - 22;
     private static final int TXT_W = PW - 28;
-    private static final int WHITE = 0xFFFFFFFF;
-    private static final int BODY = 0xFFDDE7F0;
-    private static final int GREY = 0xFF8FA5BA;
-    private static final int BLUE = 0xFF58B8F0;
-    private static final int LINE = 0xFF3C5470;
+    private static int WHITE = 0xFFFFFFFF;
+    private static int BODY = 0xFFDDE7F0;
+    private static int GREY = 0xFF8FA5BA;
+    private static int BLUE = 0xFF58B8F0;
+    private static int LINE = 0xFF3C5470;
 
     /** kind: 0 title, 1 subtitle, 2 paragraph, 3 pictures, 4 gap, 5 label (blue) */
     private record Block(int kind, String text, String[] items) {}
@@ -145,6 +145,8 @@ public final class ManualScreen extends Screen {
         all.add(new Block(1, t("Дальние ударные и разведывательные БПЛА", "Long-range strike and recon UAVs"), null));
         all.add(new Block(3, "", new String[]{"shahed_launcher", "shahed_136", "fpv_7"}));
         all.add(new Block(3, "", new String[]{"heavy_launcher", "tu_141", "palianytsia"}));
+        all.add(new Block(3, "", new String[]{"geran_2", "lancet_1", "lancet_3"}));
+        all.add(new Block(3, "", new String[]{"leleka_100", "uj_22", "ram_ii"}));
         all.add(new Block(2, t(
                 "Тяжёлая пусковая нужна для TU-141, FP-5, Паляницы и Герани-5. Обычная рельса — для Шахедов и разведывательных крыльев. Старт: W в ручном режиме или кнопка «Пуск на метку» в планшете.",
                 "Heavy launcher is for TU-141, FP-5, Palianytsia and Geran-5. Standard rail is for Shaheds and recon wings. Launch with W or via 'Launch to mark' on the tablet."), null));
@@ -255,6 +257,11 @@ public final class ManualScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        WHITE = Theme.tint(0xFFFFFFFF);
+        BODY = Theme.tint(0xFFDDE7F0);
+        GREY = Theme.tint(0xFF8FA5BA);
+        BLUE = Theme.tint(0xFF58B8F0);
+        LINE = Theme.tint(0xFF3C5470);
         this.renderBackground(g);
         this.scale = Math.max(0.5F, Math.min(1.8F, Math.min((this.height - 16.0F) / PH, (this.width - 16.0F) / TOTAL_W)));
         this.ox = (this.width - TOTAL_W * this.scale) / 2.0F;

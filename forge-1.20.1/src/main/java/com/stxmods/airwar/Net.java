@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 public final class Net {
     private static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(AirWar.ID, "main"), () -> "6", "6"::equals, "6"::equals);
+            new ResourceLocation(AirWar.ID, "main"), () -> "7", "7"::equals, "7"::equals);
 
     /** Set by the client. */
     public static Consumer<Pilot> pilotHandler = p -> {};

@@ -28,7 +28,7 @@ import java.util.Map;
 public class TabletScreen extends Screen {
     private static final int TEX_SIZE = 256;
     private static final int[] ZOOMS = {1, 2, 4, 8, 16};
-    private static final int PANEL = 0xF016181D, EDGE = 0xFF77797D, TEXT = 0xFFF2F4F6, MUTED = 0xFF8B9099, OK = 0xFF38E58C, BAD = 0xFFFF5555;
+    private static int PANEL = 0xF016181D, EDGE = 0xFF77797D, TEXT = 0xFFF2F4F6, MUTED = 0xFF8B9099, OK = 0xFF38E58C, BAD = 0xFFFF5555;
 
     private static final Map<Long, Integer> SEEN = new HashMap<>();
     private static ClientLevel seenLevel;
@@ -263,6 +263,9 @@ public class TabletScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        EDGE = Theme.tint(0xFF77797D);
+        TEXT = Theme.tint(0xFFF2F4F6);
+        MUTED = Theme.tint(0xFF8B9099);
         renderTransparentBackground(g);
         int total = rightX + panelW - leftX, ph = Math.max(mapSize, 180);
         g.fill(leftX, 3, leftX + total, 30, PANEL);
