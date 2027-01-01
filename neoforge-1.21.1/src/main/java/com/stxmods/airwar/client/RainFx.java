@@ -130,7 +130,7 @@ public final class RainFx {
             spot(light, m, d[0] + r * 0.12f, d[1] + r * 0.82f, r * 0.62f, r * 0.24f, alpha * 0.38f); // light gathered at the bottom
             if (r > 4f) spot(light, m, d[0] + r * 0.4f, d[1] + r * 0.3f, r * 0.1f, r * 0.1f, alpha * 0.6f);
         }
-        BufferUploader.drawWithShader(light.end());
+        BufferUploader.drawWithShader(light.buildOrThrow());
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
     }
